@@ -15,11 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.28-1355"></script>
-<script src="game-data.js?v=2026.11.28-1355"></script>
-<script src="sound.js?v=2026.11.28-1355"></script>
+<script src="config.js?v=2026.11.29-0031"></script>
+<script src="game-data.js?v=2026.11.29-0031"></script>
+<script src="sound.js?v=2026.11.29-0031"></script>
+<script src="raid-engine.js?v=2026.11.29-0031"></script>
+<script src="raid.js?v=2026.11.29-0031"></script>
 <script>
-window.RR_VERSION='2026.11.28-1355';
+window.RR_VERSION='2026.11.29-0031';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -405,6 +407,43 @@ details summary{cursor:pointer;padding:4px 0}
 @keyframes skShake{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
 @keyframes skGiftPulse{50%{box-shadow:0 4px 0 #2B1D16,0 0 0 6px rgba(255,210,63,.45)}}
 @media (prefers-reduced-motion:reduce){.giftcard,.giftbox{animation:none}}
+
+/* ===== 월말 보스 레이드 ===== */
+.mr{position:fixed;inset:0;z-index:900;background:radial-gradient(120% 70% at 50% 0%,#3B2A6B 0%,#1A1233 55%,#0E0A1F 100%);color:#F6E3B4;display:flex;justify-content:center;overflow:hidden;touch-action:manipulation}
+.mr .mrwrap{width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px;position:relative}
+.mrtop{display:flex;align-items:center;gap:8px}.mrx{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;width:36px;height:36px;font-size:18px}
+.mrbn{flex:1;display:flex;flex-direction:column;line-height:1.15}.mrbn b{font-size:16px}.mrbn .tiny{opacity:.75}
+.mrtime{font-family:var(--f-pixel);font-size:15px;background:rgba(0,0,0,.35);padding:4px 8px;border-radius:8px}.mrtime.hot{color:#FF6B6B;animation:skBlink 1s steps(2) infinite}
+.mrhp{position:relative;height:18px;border-radius:9px;background:rgba(0,0,0,.45);border:2px solid #000;overflow:hidden}.mrhp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#E2453C,#FF8A3D);transition:width .4s}
+.mrhp span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:14px;color:#fff;text-shadow:0 1px 2px #000}
+.mrarena{position:relative;flex:1 1 auto;min-height:250px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(120,90,200,.18) 60%,rgba(60,40,110,.55));border:2px solid rgba(255,255,255,.12);overflow:hidden}
+.mrarena.rage{box-shadow:inset 0 0 40px rgba(255,60,60,.55)}.mrarena.buff{box-shadow:inset 0 0 40px rgba(255,220,90,.6)}
+.mrboss{position:absolute;left:50%;top:4%;transform:translateX(-50%);animation:skBob 2.4s ease-in-out infinite;z-index:5}.mrboss.sil span{filter:brightness(0);opacity:.75}
+.mrboss.hit span{animation:shake .35s}.mrsay{position:absolute;left:50%;top:100%;transform:translateX(-50%);background:#fff;color:#2B1D16;font-size:12px;padding:5px 9px;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}.mrsay.on{opacity:1}
+.mrc{position:absolute;transform:translate(-50%,-50%);transition:left 1.6s ease-in-out,top 1.6s ease-in-out;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.mrc .nm{font-style:normal;font-size:10px;background:rgba(0,0,0,.45);padding:0 5px;border-radius:6px;white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis}.mrc .hb{font-style:normal;font-size:7px;letter-spacing:-1px;line-height:1}
+.mrc.me .nm{background:#F2C14E;color:#2B1D16;font-weight:700}.mrc.sel{outline:2px dashed #FF8FB8;outline-offset:3px;border-radius:10px}.mrc.away{opacity:.4}
+.mrc.ko>span{filter:grayscale(1);transform:rotate(90deg)}.mrc.sh>span{filter:drop-shadow(0 0 4px #7FD1FF)}
+.mrc.jump>span{animation:mrJump .45s ease-out}.mrc.hurt>span{animation:mrHurt .5s}.mrc.block>span{animation:mrBlock .5s}.mrc.pop{animation:lpin .4s}
+@keyframes mrJump{40%{transform:translateY(-22px) scale(1.15)}}@keyframes mrHurt{20%,60%{filter:drop-shadow(0 0 6px red) brightness(1.6);transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}@keyframes mrBlock{30%{filter:drop-shadow(0 0 10px #7FD1FF)}}
+.mreb{position:absolute;bottom:100%;left:50%;transform:translateX(-50%) scale(0);font-size:20px;background:#fff;border-radius:12px;padding:1px 5px;opacity:0;pointer-events:none}.mreb.on{animation:mrBub 3.4s}
+@keyframes mrBub{8%{transform:translateX(-50%) scale(1.2);opacity:1}15%,85%{transform:translateX(-50%) scale(1);opacity:1}100%{transform:translateX(-50%) scale(.8) translateY(-8px);opacity:0}}
+.mrfx{position:absolute;inset:0;pointer-events:none;z-index:200}.mrp{position:absolute;font-weight:900;font-size:16px;color:#FFE066;text-shadow:0 0 6px #000}.mrp.s1{color:#7FE0FF}.mrp.s2{color:#C6F36B}.mrp.s3{color:#FFB86B}.mrp.boss{font-size:22px}
+.mrn{position:absolute;transform:translate(-50%,-50%);font-family:var(--f-pixel);font-size:15px;color:#fff;text-shadow:2px 0 #2B1D16,-2px 0 #2B1D16,0 2px #2B1D16,0 -2px #2B1D16;animation:up 1s ease-out forwards}.mrn.mine{font-size:19px;color:#FFE066}.mrn.crit{font-size:24px;color:#FF8A3D}.mrn.bad{color:#FF6B6B}
+.mrban{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(0,0,0,.6);padding:8px 14px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:250;text-align:center}.mrban.on{opacity:1}.mrban.big{font-size:24px;color:#FFE066}.mrban.bad{color:#FF8A8A}.mrban.good{color:#9BF0B0}
+.mrstar{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,230,120,.55),transparent 70%);animation:mrStar 1.8s forwards;z-index:240;pointer-events:none}.mrstar b{font-size:20px;color:#fff;text-shadow:0 0 8px #F7A531}.mrstar span{font-size:12px}
+@keyframes mrStar{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.05)}80%{opacity:1}100%{opacity:0}}
+.mrfeed{height:94px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;font-size:12px;background:rgba(0,0,0,.3);border-radius:10px;padding:4px 8px}
+.mrl{animation:lpin .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}.mrl.mine{color:#FFE066}.mrl.k-hit,.mrl.k-ko{color:#FF9B9B}.mrl.k-save,.mrl.k-heal{color:#FFB3D1}.mrl.k-say{color:#C9B5FF}.mrl.k-end{color:#FFE066;font-weight:700}
+.mrme{display:flex;justify-content:space-between;gap:6px;font-size:12px;align-items:center;flex-wrap:wrap}
+.mrsk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mrsk button{position:relative;overflow:hidden;border:2px solid #000;border-radius:12px;background:linear-gradient(180deg,#FFF3D6,#F2C14E);color:#2B1D16;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:74px}
+.mrsk button:active{transform:translateY(2px)}.mrsk .ic{font-size:22px}.mrsk .nm{font-size:10px;line-height:1.1;text-align:center;font-weight:700}.mrsk .dm{font-size:11px;color:#C2272D;font-weight:900}
+.mrsk .cdv{position:absolute;left:0;right:0;bottom:0;height:var(--cd,0%);background:rgba(0,0,0,.45);pointer-events:none}.mrsk button:disabled{filter:grayscale(.7);opacity:.6}
+.mremo{display:flex;justify-content:space-between;gap:4px}.mremo button{flex:1;font-size:20px;border:0;border-radius:10px;background:rgba(255,255,255,.12);padding:4px 0}.mremo button.cool{opacity:.35}
+.mrres{position:absolute;inset:0;background:rgba(10,6,25,.82);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}.mrres .card{color:#2B1D16;text-align:center;max-width:360px;width:100%}.mrmvp{list-style:none;padding:0;margin:8px 0;text-align:left}
+.mr.shk .mrwrap{animation:shake .35s}
+.mrcard{background:linear-gradient(180deg,#2A1F4D,#1A1233)!important;color:#F6E3B4!important;border-color:#1A1233!important}
 </style>
 
 </head>
@@ -682,7 +721,7 @@ async function api(action,data,opt){
 function setSync(s){SYNC=s;setFoot()}
 function forceLogout(msg){AUTH=null;try{localStorage.removeItem(AUTH_KEY)}catch(e){}MODE_DB=false;NEED_LOGIN=true;LOADING=false;S=freshState();ALL={};setFoot();render();if(msg)toast(msg)}
 let rosterTimer=null;
-function loadRoster(){if(!MODE_DB)return;api('roster').then(j=>{ALL=j.students||{};mergeServer(j);if(UI.mode==='student'&&(UI.tab==='rank'||UI.tab==='me')&&canRerender())render()}).catch(e=>{if(e.code==='auth')forceLogout(e.message)})}
+function loadRoster(){if(!MODE_DB)return;api('roster').then(j=>{ALL=j.students||{};mergeServer(j);{const was=JSON.stringify(window.MR_BRIEF&&MR_BRIEF.test||null);window.MR_BRIEF=j.mr||null;if(JSON.stringify(j.mr&&j.mr.test||null)!==was&&UI.mode==='student'&&UI.tab==='today'&&canRerender())render()}if(UI.mode==='student'&&(UI.tab==='rank'||UI.tab==='me')&&canRerender())render()}).catch(e=>{if(e.code==='auth')forceLogout(e.message)})}
 async function startSession(){
   MODE_DB=true;NEED_LOGIN=false;const cached=load();
   try{PRIV={text:{},...JSON.parse(localStorage.getItem(KEY()+':priv')||'{}')}}catch(e){}
@@ -743,6 +782,8 @@ function damageFor(q,L,k){
 /* ---------- 렌더 공통 ---------- */
 const $=s=>document.querySelector(s);
 const scr=$('#screen'),nav=$('#nav'),phone=$('#phone');
+/* 월말 보스 레이드 화면(raid.js)이 앱 상태를 쓰는 다리 */
+window.SKAPP={get S(){return S},get UID(){return UID},get MODE_DB(){return MODE_DB},api:(...x)=>api(...x),toast:t=>toast(t),save:()=>save(),computeDaily:st=>computeDaily(st),syncBgm:()=>syncBgm(),phone};
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;phone.appendChild(el);setTimeout(()=>el.remove(),2400)}
 function subjDot(s){return s?`var(--${s})`:'var(--gold)'}
 const ICONS={
@@ -952,6 +993,7 @@ function renderToday(){
   h+=`<div class="quest ${L.life.clean?'done':''}"><span class="dot" style="background:var(--gold)"></span><div class="body"><div class="t">${ACT.clean.n}</div><div class="tiny muted">+1점 · 궁극기 게이지 +20%</div></div><button class="check" data-life="clean" ${closed?'disabled':''}>${L.life.clean?'✓':'완료'}</button></div>
   ${SK.newOn()||L.life.bag?'':'<!--'}<div class="quest ${L.life.bag?'done':''}"><span class="dot" style="background:var(--gold)"></span><div class="body"><div class="t">${ACT.bag.n}</div><div class="tiny muted">+1점 · 습관</div></div><button class="check" data-life="bag" ${closed?'disabled':''}>${L.life.bag?'✓':'완료'}</button></div>${SK.newOn()||L.life.bag?'':'-->'}</div>`;
   {const SS=shieldState();const mOn=miniOn(L),mWait=!!L.miniReq&&!mOn;const showMini=SK.MINI&&(!hasStudy(L)||mOn||mWait);
+   if(window.mrCardHTML)h+=mrCardHTML();
    {const T=evNow(),ce=SK.coopEvent&&SK.coopEvent([],k,T.h,T.m);if(ce&&!ce.over)h+=`<button class="card evcard" id="coopc" type="button" style="background:#22183A;color:#F6E3B4;border-color:#22183A"><b>${ce.lobby?'🌙 대기실 열림! 지금 입장하기':ce.soon?'🌙 깜짝 협동 이벤트 예고':'🌙 지금 반 협동 이벤트 진행 중!'}</b><div class="tiny">${fmt(ce.ev.day)} 밤 ${ce.ev.from-12}시 대기실 → ${ce.ev.from-12}시 ${ce.ev.lobby||0}분 다 같이 입장 · 그림자 군단 Lv.1~${ce.ev.levels.length} · 눌러서 보기</div></button>`}
    {const E=incubating(),P=partner();h+=`<button class="card evcard" id="eggc" type="button" style="background:linear-gradient(180deg,#FFF3D6,#fff)"><div class="row" style="gap:10px">${E?`<span class="${E.stage?'':'eggwob'}" data-spr="${E.stage?'pet_'+E.id:'egg_'+E.id}" data-sc="3"></span><div style="flex:1"><b>${E.stage?esc(petName(E))+' 키우는 중':esc(SK.EGGS[E.id].egg)+' 품는 중'}</b><div class="tiny">${E.xp}점 · ${SK.EGG_STAGES.find(t=>E.xp<t)-E.xp}점 더 하면 ${['부화','2차 성장','최종 각성'][E.stage]}!</div></div>`:`<span data-spr="egg_fire" data-sc="3"></span><div style="flex:1"><b>${P?'새 알을 품어 볼까?':'알을 골라 품어 봐!'}</b><div class="tiny">공부 점수 30점이면 부화해서 내 옆에 따라다녀요</div></div>`}</div></button>`}
    h+=`<div class="card shcard"><div class="row between"><b>🛡 스트릭 방패 ${'🛡'.repeat(SS.shields)}${'<span style="opacity:.25">🛡</span>'.repeat(Math.max(0,SK.SHIELD.max-SS.shields))}</b><span class="small">연속 <b>${SS.n}</b>일</span></div>
@@ -967,6 +1009,7 @@ function renderToday(){
   if($('#evc'))$('#evc').onclick=()=>{UI.tab=k<=WIN.novEnd?'boss':'raid';if(UI.tab==='boss')UI.bm=WIN.nov;render()};
   if($('#gift'))$('#gift').onclick=giftModal;
   scr.querySelectorAll('.check[data-i]').forEach(b=>b.onclick=()=>askQuest(+b.dataset.i));
+  if(window.mrBind)mrBind(scr);
   {const cc=scr.querySelector('#coopc');if(cc)cc.onclick=()=>{const T=evNow(),ce=SK.coopEvent([],TODAY(),T.h,T.m);if(ce&&ce.lobby&&ce.ev.day!==S.lobby){lobbyModal(ce.ev);return}UI.tab='raid';render()}}
   {const ec=scr.querySelector('#eggc');if(ec)ec.onclick=()=>{if(!incubating())eggPicker();else{UI.tab='me';render();setTimeout(()=>{const x=document.getElementById('eggs');if(x)x.scrollIntoView({block:'start'})},60)}}}
   scr.querySelectorAll('.check[data-life="mini"]').forEach(b=>b.onclick=()=>{if(SK.closed()){toast('밤 12시가 지나서 마감됐어');return}if(dayEnded(k)){toast('마음 체크를 해서 오늘 체크는 끝났어');return}
@@ -1369,7 +1412,7 @@ function renderMe(){
   const c=S.char,K=KINGDOMS[c.kingdom];const total=Object.keys(S.logs).reduce((a,k)=>a+dayScore(k).raw,0);const lv=Math.floor(total/300)+1;
   const ms=monthScoreRaw();const stg=SK.stage(ms);const nextStg=SK.STAGES.find(x=>x[0]>ms);const st=streak();
   const titles=[];Object.keys(S.seasons||{}).forEach(mk=>(S.seasons[mk].killed||[]).forEach(x=>titles.push(SUBJ[x].title)));SUBJ_KEYS.forEach(x=>{if(!bossLeft(x))titles.push(SUBJ[x].title)});
-  RAIDS.forEach(r=>{const I=raidInst(r);if(I.open&&I.left===0)titles.push(r.title)});{const wh=winterHid();if(wh&&wh.dead)titles.push(WIN.hidTitle)}
+  RAIDS.forEach(r=>{const I=raidInst(r);if(I.open&&I.left===0)titles.push(r.title)});Object.values(S.mraid||{}).forEach(x=>{if(x.win&&x.title)titles.push(x.title)});{const wh=winterHid();if(wh&&wh.dead)titles.push(WIN.hidTitle)}
   const friends=Object.keys(ALL).filter(id=>id!==UID&&ALL[id].char);
   let h=`${UI.justMade?'<h1>캐릭터 카드 완성!</h1>':''}
   <div class="charcard" style="background:linear-gradient(150deg,${c.color},${K.c})">
