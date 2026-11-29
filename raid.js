@@ -4,9 +4,11 @@
 (function(){
 const QS=new URLSearchParams(location.search);
 const BOT_TEST=QS.has('raidtest');
+const BOSS_TEST=QS.has('bosstest')||BOT_TEST;
 window.MR_BRIEF=null;
 let M=null;
 const sNow=()=>Date.now()+(M?M.off:0);
+const VV=()=>(M&&M.R&&M.R.V)||MR.C.v2;
 const mmss=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const e_=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const snd=(k)=>{try{window.SKSound&&SKSound.play(k)}catch(e){}};
@@ -22,27 +24,29 @@ function testInfo(){const b=window.MR_BRIEF,t=b&&b.test;if(!t||Date.now()>=t.clo
 window.mrCardHTML=function(){const S=window.SKAPP&&SKAPP.S;if(!window.MR||!S||!S.char)return '';let h='';const now=Date.now();
   if(BOT_TEST)h+=`<button class="card evcard mrcard" data-mr="bot" type="button"><b>🧪 혼자 테스트 레이드</b><div class="tiny">가짜 친구 12명과 바로 시작 (20초 대기실 → 전투 10분) · 기록·보상 없음</div></button>`;
   const T=testInfo();if(T)h+=`<button class="card evcard mrcard" data-mr="test" type="button"><b>🧪 테스트 레이드 열림! 지금 입장하기</b><div class="tiny">${now<T.lb?'전투 시작까지 '+mmss(T.lb-now):now<T.be?'전투 중 · 남은 시간 '+mmss(T.be-now):'끝났어요 · 결과 보기'} · 보상 없음</div></button>`;
+  h+=soloCards();
   const N=MR.next(now);if(!N||now<N.t0-MR.C.notice*864e5)return h;
   const dd=Math.ceil((MR.msOf(N.day,0)-MR.msOf(SK.dayKey(),0))/864e5),en=myEnergy(SK.dayKey()<N.day?SK.dayKey():N.day).en;
   const md=N.day.slice(5).replace('-','/');
   if(now>=N.t0){h+=`<button class="card evcard mrcard" data-mr="live" type="button"><b>${now<N.lb?'🌑 월말 레이드 대기실 열림! 지금 입장하기':now<N.be?'🌑 월말 보스 레이드 진행 중! 지금 입장하기':'🌑 월말 보스 레이드 결과 보기'}</b><div class="tiny">${e_(N.boss.n)} · 내 에너지 ⚡${en}</div></button>`;return h}
   const hint=dd>=6?'정체를 알 수 없는 그림자가 다가와요…':dd>=4?`보스 이름: ${N.boss.n}`:dd>=2?`지금까지 모은 내 에너지 ⚡${en} (공부할수록 스킬이 세져요)`:'오늘 밤 10시! 대기실은 10시, 전투는 10시 3분부터';
   h+=`<button class="card evcard mrcard" data-mr="info" type="button"><b>🌑 월말 보스 레이드 ${dd>0?'D-'+dd:'오늘'} · ${md}(토) 밤 10시</b><div class="tiny">${e_(hint)} · 눌러서 규칙 보기</div></button>`;return h};
-window.mrBind=function(root){root.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{const k=b.dataset.mr;if(k==='bot')openBot();else if(k==='test')openLive(testInfo());else if(k==='live')openLive(MR.live(Date.now()));else infoModal()})};
+window.mrBind=function(root){root.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{const k=b.dataset.mr;if(k==='bot')openBot();else if(k==='sw'||k==='sm')soloModal(k.slice(1));else if(k==='test')openLive(testInfo());else if(k==='live')openLive(MR.live(Date.now()));else infoModal()})};
 function infoModal(){const N=MR.next(Date.now());if(!N)return;const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" style="max-width:380px"><h3>🌑 월말 보스 레이드</h3><p class="small">${N.day.slice(5).replace('-','/')}(토) 밤 10시 대기실 → 10시 3분 전투 10분. 반 친구들과 같이 ${e_(N.boss.n)}을(를) 쓰러뜨려요.</p>
   <ul class="small" style="padding-left:18px;margin:6px 0"><li>이번 달 공부 포인트가 <b>에너지(공격력)</b>가 돼요. 지금 내 에너지 ⚡${myEnergy(SK.dayKey()<N.day?SK.dayKey():N.day).en}</li><li>스킬 4개: ${MR.C.skills.map(s=>s.ic+' '+s.n).join(', ')}</li><li>보스가 반격해서 하트가 줄면 기절해요. 친구가 💖로 응원하면 일어나요</li><li>레이드는 점수·랭킹을 깎지 않아요</li></ul><button class="btn" type="button">알겠어요</button></div>`;
   (SKAPP.phone||document.body).appendChild(m);m.querySelector('button').onclick=()=>m.remove();m.onclick=ev=>{if(ev.target===m)m.remove()}}
 
 /* ---------- 화면 열기 ---------- */
-function shell(v2){const o=document.createElement('div');o.className='mr';o.id='mr';
+function shell(v2,solo){const o=document.createElement('div');o.className='mr';o.id='mr';
   o.innerHTML=`<div class="mrwrap"><div class="mrtop"><button class="mrx" type="button" aria-label="닫기">✕</button><div class="mrbn"><b id="mrbn"></b><span class="tiny" id="mrtag"></span></div><span class="mrtime" id="mrtime"></span></div>
   <div class="mrhp"><i id="mrhpi"></i><span id="mrhpt"></span></div>
-  <div class="mrarena" id="mra"><div class="mrz L" id="mrzL"></div><div class="mrz R" id="mrzR"></div><div class="mrboss" id="mrb"><span class="mrclone l"></span><span class="mrclone r"></span><span id="mrbs"></span><div class="mrsay" id="mrsay"></div></div><div id="mrcs"></div><div class="mrfx" id="mrfx"></div><div class="mrban" id="mrban"></div></div>
+  <div class="mrarena" id="mra">${v2?'<div class="mrfloor"><i></i><b class="l">왼쪽</b><b class="r">오른쪽</b></div>':''}<div class="mrz L" id="mrzL"></div><div class="mrz R" id="mrzR"></div><div class="mrboss" id="mrb"><span class="mrclone l"></span><span class="mrclone r"></span><span id="mrbs"></span><div class="mrsay" id="mrsay"></div></div><div id="mrcs"></div><div class="mrfx" id="mrfx"></div><div class="mrban" id="mrban"></div></div>
   <div class="mrfeed" id="mrf"></div>
   <div class="mrme"><span id="mrhearts"></span><span id="mrpow"></span><span id="mrdm"></span></div>
   <div class="mrsk" id="mrsk">${MR.C.skills.map((s,i)=>`<button type="button" data-sk="${i}"><span class="ic">${s.ic}</span><span class="nm">${s.n}</span><span class="dm" id="mrsd${i}">-${s.d}</span><i class="cdv"></i></button>`).join('')}</div>
-  <div class="mremo">${v2?'<button type="button" class="mrmv" data-mv="-1" aria-label="왼쪽으로">◀</button>':''}${MR.C.emos.map((x,i)=>`<button type="button" data-emo="${i}">${x}</button>`).join('')}${v2?'<button type="button" class="mrmv" data-mv="1" aria-label="오른쪽으로">▶</button>':''}</div>
+  ${v2&&!solo?'<div class="mrpos"><span class="L"></span><span class="R"></span><i id="mrposd">나</i></div>':''}
+  <div class="mremo${solo?' solo':''}">${solo?'<button type="button" class="mrmv" data-mv="-1" aria-label="왼쪽으로">◀</button><div class="mrpos"><span class="L"></span><span class="R"></span><i id="mrposd">나</i></div><button type="button" class="mrmv" data-mv="1" aria-label="오른쪽으로">▶</button>':(v2?'<button type="button" class="mrmv" data-mv="-1" aria-label="왼쪽으로">◀</button>':'')+MR.C.emos.map((x,i)=>`<button type="button" data-emo="${i}">${x}</button>`).join('')+(v2?'<button type="button" class="mrmv" data-mv="1" aria-label="오른쪽으로">▶</button>':'')}</div>
   <div class="mrres" id="mrres" hidden></div></div>`;
   document.body.appendChild(o);
   o.querySelector('.mrx').onclick=closeMR;
@@ -52,7 +56,7 @@ function shell(v2){const o=document.createElement('div');o.className='mr';o.id='
   o.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>useEmo(+b.dataset.emo));
   o.querySelector('#mrcs').onclick=ev=>{const c=ev.target.closest('.mrc');if(!c||!M||c.dataset.id===M.me)return;M.sel=M.sel===c.dataset.id?null:c.dataset.id;paintSel();if(M.sel){const p=(M.v.P||[]).find(x=>x.id===M.sel);toast2(`💖를 누르면 ${p?p.n:'친구'}을(를) 응원해요`)}};
   return o}
-function base(kind,I,v2){closeMR();M={kind,I,v2:!!v2,x:50,dir:0,fx:{},slId:0,sls:[],bs:{},v:null,off:0,lastQ:0,acts:[],uses:0,cd:{},emoT:0,sel:null,chars:{},el:shell(v2),busy:false,fails:0,pend:0,done:false,said:''};
+function base(kind,I,v2,solo){closeMR();M={kind,I,v2:!!v2,solo:solo||null,x:solo?30:50,dir:0,fx:{},slId:0,sls:[],bs:{},v:null,off:0,lastQ:0,acts:[],uses:0,cd:{},emoT:0,sel:null,chars:{},el:shell(v2,solo),busy:false,fails:0,pend:0,done:false,said:''};
   M.tick=setInterval(tick,200);if(v2){M.mv=setInterval(moveTick,50);M.kd=e=>{if(!M)return;const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')M.dir=-1;else if(k==='ArrowRight'||k==='d'||k==='D')M.dir=1;else return;e.preventDefault()};M.ku=e=>{if(!M)return;if(/^(ArrowLeft|ArrowRight|a|A|d|D)$/.test(e.key))M.dir=0};addEventListener('keydown',M.kd);addEventListener('keyup',M.ku)}M.wander=setInterval(wander,1700);try{window.SKSound&&SKSound.bgm('raid')}catch(e){}}
 function closeMR(){if(!M)return;clearInterval(M.tick);clearInterval(M.mv);if(M.kd){removeEventListener('keydown',M.kd);removeEventListener('keyup',M.ku)}clearInterval(M.wander);clearInterval(M.bot);clearTimeout(M.syncT);M.el.remove();M=null;try{SKAPP.syncBgm()}catch(e){}}
 window.mrClose=closeMR;
@@ -70,7 +74,7 @@ function botTick(){if(!M||!M.R)return;const R=M.R,t=Date.now();MR.step(R,t);
     if(R.ph==='battle'&&Math.random()<0.1){for(const k of['s4','s3','s2','s1'])if(MR.act(R,id,{k,t},t))break}
     if(Math.random()<0.012)MR.act(R,id,{k:'emo',e:Math.floor(Math.random()*5),t},t);
     if(Math.random()<0.04){const ko=Object.values(R.P).find(q=>q.ko>t&&q.id!==id);if(ko)MR.act(R,id,{k:'emo',e:5,to:ko.id,t},t)}});
-  if(R.ph==='battle'&&R.sl&&t>R.sl.t+1500&&t<R.sl.t+MR.C.v2.slimeLife)Object.keys(R.P).forEach(id=>{const p=R.P[id];if(p.bot&&Math.random()<0.012)MR.act(R,id,{k:'slime',g:0,t},t)});
+  if(R.ph==='battle'&&R.sl&&t>R.sl.t+1500&&t<R.sl.t+VV().slimeLife)Object.keys(R.P).forEach(id=>{const p=R.P[id];if(p.bot&&Math.random()<0.012)MR.act(R,id,{k:'slime',g:0,t},t)});
   if(R.ph==='lobby'&&Math.random()<0.08){const ids=Object.keys(R.P).filter(x=>R.P[x].bot);MR.act(R,ids[Math.floor(Math.random()*ids.length)],{k:'emo',e:Math.floor(Math.random()*5),t},t)}
   apply(MR.view(R,M.me,M.lastQ,t))}
 
@@ -109,17 +113,17 @@ function $m(s){return M&&M.el.querySelector(s)}
 function setBan(t,cls){const b=$m('#mrban');if(!b)return;b.textContent=t;b.className='mrban'+(t?' on':'')+(cls?' '+cls:'')}
 function toast2(t){try{SKAPP.toast(t)}catch(e){}}
 function apply(v){if(!M)return;const first=!M.v;const prevPh=M.v&&M.v.ph;M.v=v;
-  if(first){$m('#mrbn').textContent=v.boss.n;$m('#mrtag').textContent=v.test?'🧪 테스트 · 보상 없음':'월말 보스 레이드';M.el.querySelectorAll('.mrclone').forEach(x=>{x.setAttribute('data-spr',v.boss.spr);x.setAttribute('data-sc','4')});const bs=$m('#mrbs');bs.setAttribute('data-spr',v.boss.spr);bs.setAttribute('data-sc','6');SK.hydrate(M.el)}
+  if(first){$m('#mrbn').textContent=v.boss.n;$m('#mrtag').textContent=v.solo?(v.solo.kind==='m'?'👑 월간 보스':'⚔️ 주간 보스')+' · 혼자'+(M.solo&&M.solo.practice?' 연습':' 정식 도전')+(v.weak>=0?' · 약점 '+MR.C.skills[v.weak].ic:''):v.test?'🧪 테스트 · 보상 없음':'월말 보스 레이드';if(v.solo&&v.solo.big)$m('#mrb').classList.add('big');M.el.querySelectorAll('.mrclone').forEach(x=>{x.setAttribute('data-spr',v.boss.spr);x.setAttribute('data-sc','4')});const bs=$m('#mrbs');bs.setAttribute('data-spr',v.boss.spr);bs.setAttribute('data-sc','6');SK.hydrate(M.el)}
   $m('#mrb').classList.toggle('sil',v.ph==='lobby');$m('#mra').classList.toggle('rage',!!v.rage);
   const pct=v.max?Math.max(0,v.hp/v.max*100):100;$m('#mrhpi').style.width=pct+'%';$m('#mrhpt').textContent=v.ph==='lobby'?'체력은 입장한 친구들 에너지로 정해져요':`HP ${v.hp.toLocaleString()} / ${v.max.toLocaleString()}`;
   /* 캐릭터 */
   const seen={};(v.P||[]).forEach(p=>{seen[p.id]=1;let c=M.chars[p.id];
     if(!c){c=document.createElement('div');c.className='mrc'+(p.id===M.me?' me':'');c.dataset.id=p.id;
-      c.innerHTML=`<div class="mreb"></div>${SK.heroTag({animal:p.a,color:p.c,job:p.j},2)}<i class="nm">${e_(p.n)}</i><i class="hb"></i>`;
-      const me=p.id===M.me&&M.v2;const x=me?M.x:6+Math.random()*80,y=me?82:55+Math.random()*30;c.style.left=x+'%';c.style.top=y+'%';c.style.zIndex=10+Math.round(y);if(me)c.classList.add('ctl');
+      const isMe=p.id===M.me;c.innerHTML=`<div class="mreb"></div>${isMe?'<b class="metag">▼ 나</b><b class="dz"></b><i class="hb"></i>':''}${SK.heroTag({animal:p.a,color:p.c,job:p.j},2)}<i class="nm">${e_(p.n)}</i>${isMe?'':'<i class="hb"></i>'}`;
+      const me=isMe&&M.v2;const x=isMe?(M.v2?M.x:20+Math.random()*60):6+Math.random()*80,y=isMe?84:50+Math.random()*22;c.style.left=x+'%';c.style.top=y+'%';c.style.zIndex=10+Math.round(y);if(me)c.classList.add('ctl');
       $m('#mrcs').appendChild(c);M.chars[p.id]=c;SK.hydrate(c);if(!first&&v.ph!=='end')c.classList.add('pop')}
     c.classList.toggle('ko',!!p.ko);c.classList.toggle('away',!!p.away);c.classList.toggle('sh',p.sh>0);
-    c.querySelector('.hb').textContent=p.ko?'💤':'❤️'.repeat(Math.max(0,Math.min(5,p.h)));
+    c.querySelector('.hb').textContent=p.ko?'💤':p.id===M.me?'❤️'.repeat(Math.max(0,Math.min(5,p.h)))+'🤍'.repeat(Math.max(0,MR.C.hearts-p.h)):'';
     if(p.emo>=0&&p.id!==M.me&&c.dataset.emo!==String(p.emo)){bubble(p.id,MR.C.emos[p.emo])}c.dataset.emo=String(p.emo)});
   Object.keys(M.chars).forEach(id=>{if(!seen[id]){M.chars[id].remove();delete M.chars[id]}});
   /* 새 소식 */
@@ -128,7 +132,7 @@ function apply(v){if(!M)return;const first=!M.v;const prevPh=M.v&&M.v.ph;M.v=v;
   const me=v.me;if(me){$m('#mrhearts').textContent=me.ko?'💤 기절 '+Math.ceil((me.ko-sNow())/1000)+'초':'❤️'.repeat(me.h)+'🤍'.repeat(Math.max(0,MR.C.hearts-me.h))+(me.sh?' 🛡':'');
     $m('#mrpow').textContent='⚡'+me.en0+' (공격력 ×'+(Math.min(me.en0,MR.C.enCap)/100).toFixed(1)+')';$m('#mrdm').textContent='내 데미지 '+me.dm.toLocaleString();
     if(M.kind==='live'&&(me.uses||0)>=M.uses){M.pend=0;M.uses=me.uses}
-    MR.C.skills.forEach((s,i)=>{const el=$m('#mrsd'+i);if(el)el.textContent='-'+Math.max(1,Math.round(s.d*Math.min(me.en0,MR.C.enCap)/100*(MR.C.favSkill[me.fav]===i?MR.C.favX:1)))+(MR.C.favSkill[me.fav]===i?' 주력':'')})}
+    MR.C.skills.forEach((s,i)=>{const el=$m('#mrsd'+i);if(el)el.textContent='-'+Math.max(1,Math.round(s.d*Math.min(me.en0,MR.C.enCap)/100*(MR.C.favSkill[me.fav]===i?MR.C.favX:1)*(v.weak===i?MR.C.solo.weakX:1)))+(v.weak===i?' 약점':MR.C.favSkill[me.fav]===i?' 주력':'')})}
   if(v.ph==='end'&&prevPh!=='end')setTimeout(()=>result(v),first?0:1200);
   if(v.ph==='battle'&&prevPh==='lobby'){setBan('전투 시작!','big');snd('confirm');setTimeout(()=>setBan(''),1600)}}
 function onFeed(f,quiet){const box=$m('#mrf');const d=document.createElement('div');d.className='mrl k-'+f.k+(f.w===M.me||f.x===M.me?' mine':'');d.textContent=MR.line(f);box.appendChild(d);while(box.children.length>5)box.firstChild.remove();
@@ -152,18 +156,20 @@ function moveTick(){if(!M||!M.v)return;const v=M.v,t=sNow(),me=v.me;const c=M.ch
   if(!v.v2)return;
   const zL=$m('#mrzL'),zR=$m('#mrzR');let wL=0,wR=0,bL=0,bR=0;
   (v.fires||[]).forEach(f=>{if(t>=f.w&&t<f.b){if(f.s==='L')wL=1;else wR=1}
-    if(t>=f.b&&t<f.b+MR.C.v2.burn){if(f.s==='L')bL=1;else bR=1}
+    if(t>=f.b&&t<f.b+VV().burn){if(f.s==='L')bL=1;else bR=1}
     if(t>=f.w&&!M.fx['w'+f.id]){M.fx['w'+f.id]=1;const b=$m('#mrb');b.classList.remove('gL','gR');void b.offsetWidth;b.classList.add(f.s==='L'?'gL':'gR');snd('error');
       if(M.kind==='bot')Object.keys(M.chars).forEach(id=>{if(id===M.me)return;const cc=M.chars[id];if(Math.random()<.75){const nx=f.s==='L'?55+Math.random()*35:8+Math.random()*35;cc.style.left=nx+'%';M.bs[id]=f.b+800}})}
     if(t>=f.b&&!M.fx['b'+f.id]){M.fx['b'+f.id]=1;const cc=M.chars[M.me];
       if(me&&!(me.ko>t)&&cc){const [x,y]=center(cc);if(side(M.x)===f.s){const r=doAct({k:'burn',d:f.d});pop(r&&r.block?'🛡 막음!':'🔥❤️-'+f.d,x,y-34,'bad');if(!(r&&r.block)){M.el.classList.remove('shk');void M.el.offsetWidth;M.el.classList.add('shk');buzz([90]);snd('error')}}
         else{doAct({k:'dodge'});pop('회피!',x,y-34,'good');snd('heal')}}
       if(M.kind==='bot'){const R=M.R;Object.keys(M.chars).forEach(id=>{if(id===M.me||!R.P[id])return;const bx=parseFloat(M.chars[id].style.left);MR.act(R,id,{k:side(bx)===f.s?'burn':'dodge',d:f.d,t:Date.now()},Date.now())});botTick()}}});
+  {const mySide=side(M.x),dz=(mySide==='L'?wL:wR)&&me&&!(me.ko>t);M.el.classList.toggle('danger',!!dz);const cc=M.chars[M.me];if(cc){const d=cc.querySelector('.dz');if(d)d.textContent=dz?(mySide==='L'?'피해요! ▶':'◀ 피해요!'):''}
+   const pd=$m('#mrposd');if(pd){pd.style.left=M.x+'%';const pb=pd.parentNode;pb.querySelector('.L').classList.toggle('warn',!!wL);pb.querySelector('.R').classList.toggle('warn',!!wR)}}
   zL.classList.toggle('warn',!!wL);zL.classList.toggle('burn',!!bL);zR.classList.toggle('warn',!!wR);zR.classList.toggle('burn',!!bR);
-  let nL='',nR='';(v.fires||[]).forEach(f=>{if(t>=f.w&&t<f.b){const n=String(Math.ceil((f.b-t)/1000));if(f.s==='L')nL=n;else nR=n}if(t>=f.b&&t<f.b+MR.C.v2.burn){if(f.s==='L')nL='🔥';else nR='🔥'}});
+  let nL='',nR='';(v.fires||[]).forEach(f=>{if(t>=f.w&&t<f.b){const n=String(Math.ceil((f.b-t)/1000));if(f.s==='L')nL=n;else nR=n}if(t>=f.b&&t<f.b+VV().burn){if(f.s==='L')nL='🔥';else nR='🔥'}});
   [[zL,nL],[zR,nR]].forEach(([z,n])=>{if(z.dataset.n!==n){z.dataset.n=n;z.textContent=n;if(n&&n!=='🔥'){snd('click');z.classList.remove('cnt');void z.offsetWidth;z.classList.add('cnt')}}});
   /* 슬라임: 통통 뛰어다니고, 눌러서 처치! 한 번 누를 때 데미지 = 내 공격력 × 10, 체력 = 그 20배(약 5초). 못 잡으면 남아서 쌓이고 10초마다 덤벼요 */
-  const V2=MR.C.v2,pwr=me?Math.min(me.en0,MR.C.enCap)/100:1,td=Math.max(1,Math.round(pwr*10));
+  const V2=VV(),pwr=me?Math.min(me.en0,MR.C.enCap)/100:1,td=Math.max(1,Math.round(pwr*10));
   const sl=v.sl;if(sl&&sl.id!==M.slId&&t>=sl.t){M.slId=sl.id;const room=Math.max(0,V2.slimeMax-M.sls.length);
     for(let i=0;i<Math.min(sl.n,room);i++){const g=sl.gold&&i===0;const e=document.createElement('button');e.type='button';e.className='mrsl'+(g?' gold':'');
       const mx=td*V2.slimeTaps*(g?1.5:1);e._hp=mx;e._mx=mx;e._g=g;e._side=sl.side;
@@ -195,14 +201,14 @@ function fxHit(id,h,blocked){const c=M.chars[id],b=$m('#mrbs');if(!c||!b)return;
 function starFx(n){const s=document.createElement('div');s.className='mrstar';s.innerHTML=`<b>⭐ ${e_(n)}의 별빛 필살기!</b><span>10초 동안 모두 데미지 +20%</span>`;$m('#mra').appendChild(s);setTimeout(()=>s.remove(),1800)}
 function bubble(id,t){const c=M&&M.chars[id];if(!c)return;const b=c.querySelector('.mreb');b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 function paintSel(){Object.values(M.chars).forEach(c=>c.classList.toggle('sel',c.dataset.id===M.sel))}
-function wander(){if(!M)return;Object.values(M.chars).forEach(c=>{if(c.classList.contains('ctl')||(M.bs[c.dataset.id]&&sNow()<M.bs[c.dataset.id]))return;if(Math.random()<.55&&!c.classList.contains('ko')){const x=Math.max(3,Math.min(88,parseFloat(c.style.left)+(Math.random()*24-12))),y=Math.max(52,Math.min(86,parseFloat(c.style.top)+(Math.random()*14-7)));c.style.left=x+'%';c.style.top=y+'%';c.style.zIndex=10+Math.round(y)}})}
+function wander(){if(!M)return;Object.values(M.chars).forEach(c=>{if(c.classList.contains('me')||c.classList.contains('ctl')||(M.bs[c.dataset.id]&&sNow()<M.bs[c.dataset.id]))return;if(Math.random()<.55&&!c.classList.contains('ko')){const x=Math.max(3,Math.min(88,parseFloat(c.style.left)+(Math.random()*24-12))),y=Math.max(50,Math.min(72,parseFloat(c.style.top)+(Math.random()*12-6)));c.style.left=x+'%';c.style.top=y+'%';c.style.zIndex=10+Math.round(y)}})}
 function tick(){if(!M||!M.v)return;const v=M.v,t=sNow();const tm=$m('#mrtime');
-  tm.textContent=v.ph==='lobby'?'시작까지 '+mmss(v.lb-t):v.ph==='battle'?'⏱ '+mmss(v.be-t):'끝';tm.classList.toggle('hot',v.ph==='battle'&&v.be-t<MR.C.rageMs);
+  tm.textContent=v.ph==='lobby'?'시작까지 '+mmss(v.lb-t):v.ph==='battle'?'⏱ '+mmss(v.be-t):'끝';tm.classList.toggle('hot',v.ph==='battle'&&v.be-t<(v.rageMs||MR.C.rageMs));
   const me=v.me;M.el.querySelectorAll('[data-sk]').forEach(b=>{const i=+b.dataset.sk,s=MR.C.skills[i];const until=Math.max(M.cd[s.k]||0,(me&&me.cd||{})[s.k]||0);const left=until-t;
     b.style.setProperty('--cd',left>0?(left/s.cd*100)+'%':'0%');b.disabled=v.ph!=='battle'||!me||me.ko>t;b.classList.toggle('wait',left>0)});
   if(me&&me.ko){$m('#mrhearts').textContent=me.ko>t?'💤 기절 '+Math.ceil((me.ko-t)/1000)+'초':'❤️❤️'}
   if(v.buff>t)$m('#mra').classList.add('buff');else $m('#mra').classList.remove('buff')}
-function result(v){if(!M)return;M.done=true;const r=v.res||{};const me=v.me||{dm:0};const box=$m('#mrres');
+function result(v){if(!M)return;M.done=true;if(v.solo)return soloResult(v);const r=v.res||{};const me=v.me||{dm:0};const box=$m('#mrres');
   const S=SKAPP.S;let reward='';if(!v.test&&M.kind==='live'&&S&&me.dm>0){const g=MR.reward(r,M.me),key=v.id+'#mr';S.coopWins=S.coopWins||{};S.mraid=S.mraid||{};
     if(!S.coopWins[key]){S.coopWins[key]=g;S.mraid[v.id]={win:r.win,pct:r.pct,dm:me.dm,title:r.win?v.boss.title:''};try{SKAPP.save()}catch(e){}}
     reward=`<p>🥚 알 부화 가속 <b>+${S.coopWins[key]}점</b>${r.win?` · 칭호 <b>[${e_(v.boss.title)}]</b>`:''}</p>`}
@@ -211,4 +217,49 @@ function result(v){if(!M)return;M.done=true;const r=v.res||{};const me=v.me||{dm
   box.innerHTML=`<div class="card"><h2>${r.win?'🏆 우리 반 대승리!':'💨 보스가 도망갔어요'}</h2><p>${r.win?'모두 힘을 합쳐 쓰러뜨렸어요!':'보스 체력을 <b>'+r.pct+'%</b> 깎았어요. 다음 달에 다시!'}</p>
    <ul class="mrmvp">${r.rank?r.rank.map((x,i)=>`<li>${['🥇','🥈','🥉'][i]} 데미지 ${i+1}등 <b>${e_(x.n)}</b> (${x.d.toLocaleString()}) +${MR.C.rankEgg[i]}${x.id===M.me?' 🎉':''}</li>`).join(''):mv('top','🗡 최다 딜러')}${mv('slime','🟢 슬라임왕')}${mv('dodge','🏃 회피왕')}${mv('last','🎯 결정적 막타')}${mv('cheer','💖 응원왕')}</ul><p>참가 ${r.n}명 · 내 데미지 <b>${me.dm.toLocaleString()}</b></p>${reward}<button class="btn" type="button">닫기</button></div>`;
   box.hidden=false;box.querySelector('button').onclick=closeMR}
+
+/* ===== v0.3 혼자 보스: 주간·월간 (반 랭킹) =====
+ * 판은 이 폰에서 엔진(MR)을 돌려요. 정식 도전(하루 1번)이 끝나면 점수를 서버에 보내고, 서버가 그 주·그 달 최고 기록으로 반 랭킹을 만들어요. */
+function soloOn(){const id=(window.SKAPP&&SKAPP.UID)||'';return BOSS_TEST||/^test/.test(id)||SK.dayKey()>=MR.C.solo.from}
+function soloStore(){const S=SKAPP.S;S.solo=S.solo||{};return S.solo}
+function soloList(kind,pid){const b=window.MR_BRIEF&&MR_BRIEF.sb;const L=b&&b[kind]&&b[kind].pid===pid?b[kind].list:null;return L||[]}
+function soloMine(pid){return soloStore()[pid]||{best:null,days:{}}}
+function soloRankOf(list,id){const i=list.findIndex(x=>x.id===id);return i<0?0:i+1}
+function soloCards(){if(!soloOn())return '';const S=SKAPP.S,day=SK.dayKey(),me=(SKAPP.UID)||'me';let h='';
+  ['w','m'].forEach(k=>{const P=MR.soloPeriod(k,day);if(!P.open)return;const b=MR.soloBoss(k,P.pid),mine=soloMine(P.pid),L=soloList(k,P.pid),rk=soloRankOf(L,me);
+    const left=Math.round((MR.msOf(P.to,24)-Date.now())/864e5);
+    h+=`<button class="card evcard mrcard sbcard" data-mr="s${k}" type="button"><span class="sbspr" data-spr="${b.spr}" data-sc="3"></span><span><b>${k==='m'?'👑 이번 달 월간 보스':'⚔️ 이번 주 주간 보스'}: ${e_(b.n)}</b><div class="tiny">혼자 ${MR.C.solo[k].min}분 · ${mine.days[day]?'오늘 정식 도전 완료 (연습은 계속 돼요)':'오늘 정식 도전 1번 남음'} · ${mine.best?'내 최고 '+mine.best.score.toLocaleString()+'점'+(rk?' · 반 '+rk+'등':''):'아직 기록 없음'} · ${left>0?left+'일 남음':'오늘 마감'}</div></span></button>`});
+  return h}
+function soloModal(kind){const day=SK.dayKey(),P=MR.soloPeriod(kind,day),b=MR.soloBoss(kind,P.pid),K=MR.C.solo[kind],me=SKAPP.UID||'me',mine=soloMine(P.pid);
+  const E=MR.soloEnergy((SKAPP.S||{}).daily||(SKAPP.computeDaily?SKAPP.computeDaily(SKAPP.S):{}),P,day);const L=soloList(kind,P.pid),rk=soloRankOf(L,me);
+  const used=!!mine.days[day],canRec=!!SKAPP.MODE_DB;
+  const rows=L.slice(0,10).map((x,i)=>`<li class="${x.id===me?'me':''}"><b>${i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'}</b> ${e_(x.n)} <span>${x.s.toLocaleString()}점</span></li>`).join('')||'<li class="muted">아직 아무도 도전하지 않았어요. 첫 1등이 되어 봐요!</li>';
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card sbmodal" style="max-width:380px"><div style="display:flex;gap:10px;align-items:center"><span data-spr="${b.spr}" data-sc="5"></span><div><h3 style="margin:0">${kind==='m'?'👑 월간 보스':'⚔️ 주간 보스'}</h3><b>${e_(b.n)}</b><div class="tiny">${P.from.slice(5).replace('-','/')}~${P.to.slice(5).replace('-','/')} · 혼자 ${K.min}분 · 약점 ${MR.C.skills[b.weak].ic} ${MR.C.skills[b.weak].n} (데미지 ×${MR.C.solo.weakX})</div></div></div>
+  <p class="small" style="margin:8px 0 4px">공격력은 ${kind==='m'?'이번 달':'이번 주'} 공부 에너지 ⚡${E.raw}${E.raw<E.en?' (적어도 '+E.en+'으로 쳐요)':''}. 불은 ◀ ▶로 피하고, 슬라임은 눌러서 처치!</p>
+  <p class="tiny muted" style="margin:0 0 6px">점수 = 데미지 + 슬라임 ${MR.C.solo.pts.sp} + 피한 불 ${MR.C.solo.pts.dg} + 남은 하트 ${MR.C.solo.pts.h} + 잡으면 남은 1초 ${MR.C.solo.pts.sec}</p>
+  <h4 style="margin:6px 0 2px">반 랭킹 ${rk?'· 나 '+rk+'등':''}</h4><ol class="sbrank">${rows}</ol>
+  ${mine.best?`<p class="tiny">내 최고 기록 <b>${mine.best.score.toLocaleString()}점</b></p>`:''}
+  <div style="display:flex;gap:6px;margin-top:8px"><button class="btn" type="button" data-go="1" ${used?'disabled':''}>${used?'오늘 정식 도전 끝':'정식 도전 (오늘 1번)'}</button><button class="btn ghost" type="button" data-go="0">연습하기</button></div>
+  <p class="tiny muted" style="margin:6px 0 0">${canRec?'정식 도전은 시작하면 오늘 기회를 써요. 그 주(달) 최고 기록만 랭킹에 올라가요.':'로그인하지 않은 화면이라 기록은 이 기기에만 남아요.'}</p><button class="btn ghost" type="button" data-x style="margin-top:6px;width:100%">닫기</button></div>`;
+  (SKAPP.phone||document.body).appendChild(m);SK.hydrate(m);m.onclick=ev=>{if(ev.target===m)m.remove()};m.querySelector('[data-x]').onclick=()=>m.remove();
+  m.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{m.remove();openSolo(kind,x.dataset.go!=='1')})}
+function openSolo(kind,practice){const now=Date.now(),day=SK.dayKey(),P=MR.soloPeriod(kind,day);if(!P.open){toast2('지금은 열려 있지 않아요');return}
+  const S=SKAPP.S,c=S.char||{},E=MR.soloEnergy(S.daily||(SKAPP.computeDaily?SKAPP.computeDaily(S):{}),P,day),me=SKAPP.UID||'me';
+  if(!practice){const st=soloStore();st[P.pid]=st[P.pid]||{best:null,days:{}};if(st[P.pid].days[day]){toast2('오늘 정식 도전은 이미 했어요. 연습은 계속 할 수 있어요');practice=true}else{st[P.pid].days[day]=1;try{SKAPP.save()}catch(e){}}}
+  const R=MR.soloCreate(kind,P,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:c.job,en:E.en,fav:E.fav},now);
+  base('bot',{id:R.id,lb:R.lb,be:R.be},true,{kind,practice,pid:P.pid,en:E.en,raw:E.raw});M.R=R;M.me=me;
+  toast2(practice?'연습 모드! 기록은 남지 않아요':'정식 도전! 3초 뒤 시작');
+  M.bot=setInterval(botTick,250);botTick()}
+async function soloResult(v){const r=v.res||{},s=r.solo||{score:0,dm:0,sp:0,dg:0,h:0,sec:0},box=$m('#mrres'),Z=M.solo,pts=MR.C.solo.pts,me=M.me;
+  let rec='';
+  if(!Z.practice){const st=soloStore(),o=st[Z.pid]=st[Z.pid]||{best:null,days:{}};const nb=!o.best||s.score>o.best.score;if(nb)o.best=Object.assign({at:SK.dayKey()},s);try{SKAPP.save()}catch(e){}
+    rec=`<p>${nb?'🎉 내 최고 기록!':'내 최고 기록 '+o.best.score.toLocaleString()+'점'}</p><p class="tiny" id="sbsend">${SKAPP.MODE_DB?'랭킹에 올리는 중…':'이 기기에만 저장했어요'}</p>`}
+  else rec='<p class="tiny">연습이라 기록은 남지 않아요</p>';
+  box.innerHTML=`<div class="card"><h2>${r.win?'🏆 보스 처치!':'⏱ 도전 끝!'}</h2><p class="sbscore"><b>${s.score.toLocaleString()}</b>점</p>
+   <ul class="mrmvp"><li>🗡 데미지 ${s.dm.toLocaleString()}</li><li>🟢 슬라임 ${s.sp}마리 × ${pts.sp}</li><li>🏃 피한 불 ${s.dg}번 × ${pts.dg}</li><li>❤️ 남은 하트 ${s.h}개 × ${pts.h}</li>${s.sec?`<li>⏱ 남은 시간 ${s.sec}초 × ${pts.sec}</li>`:''}</ul>${rec}<button class="btn" type="button">닫기</button></div>`;
+  box.hidden=false;box.querySelector('button').onclick=closeMR;
+  if(!Z.practice&&SKAPP.MODE_DB){const el=()=>$m('#sbsend');try{const j=await SKAPP.api('bossSubmit',{kind:Z.kind,pid:Z.pid,score:s.score,dm:s.dm,sp:s.sp,dg:s.dg,h:s.h,sec:s.sec,win:r.win?1:0});
+      if(j.sb){window.MR_BRIEF=window.MR_BRIEF||{};MR_BRIEF.sb=j.sb}const L=soloList(Z.kind,Z.pid),rk=soloRankOf(L,me);if(el())el().textContent=rk?`반 랭킹 ${rk}등 (${L.length}명 중)`:'랭킹에 올렸어요'}
+    catch(e){if(el())el().textContent='랭킹에 못 올렸어요: '+(e.message||'인터넷을 확인해 주세요')}}}
 })();
