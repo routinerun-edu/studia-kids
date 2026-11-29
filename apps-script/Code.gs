@@ -14,7 +14,7 @@
  *   레이드: 월말 보스 레이드 결과 (한 회 한 줄, 테스트 레이드 포함)
  */
 
-var SERVER_VERSION = '2026.11.29-k8';  // k8: 월말 보스 레이드 (raidJoin/raidSync/adminRaid)
+var SERVER_VERSION = '2026.11.29-k9';  // k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -28,7 +28,8 @@ var SHEETS = {
   ap:   { name: '승인', head: ['아이디', '날짜', '승인시각', '승인자'] },
   adj:  { name: '조정', head: ['아이디', '날짜', '종류', '체크', '과목', '점수', '사유', '시각', '선생님', '번호'] },
   err:  { name: '오류', head: ['시각', '아이디', '버전', '화면', '탭', '내용', '스택', '기기'] },
-  raid: { name: '레이드', head: ['레이드', '끝난시각', '테스트', '결과', '깎은%', '참가', '최다딜러', '막타', '응원왕', '보스체력', '친구별(아이디:데미지:응원)'] }
+  raid: { name: '레이드', head: ['레이드', '끝난시각', '테스트', '결과', '깎은%', '참가', '최다딜러', '막타', '응원왕', '보스체력', '친구별(아이디:데미지:응원)'] },
+  boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지'] }
 };
 var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13 };  // m1: 히든미션(미션1) '주 횟수x점수' 예: 2x3, 1x6 (빈칸 = 2x3, 예전 숫자 5·10 = 주 2회)  // ebs: on 매일 / wd 평일만 / off 안 보임 / 빈칸 = 앱 기본값
 /* 초등판 점수표 (game-data.js 와 같게 유지) */
@@ -130,6 +131,7 @@ var ROUTES = {
   raidJoin: raidJoin_,
   raidSync: raidSync_,
   adminRaid: adminRaid_,
+  bossSubmit: bossSubmit_,
   adminClearErrors: function (b) { auth_(b, 'admin'); clearErrorsMenu(); return {}; }
 };
 
@@ -211,7 +213,7 @@ function roster_(b) {
   var myAdj = u.role === 'student' ? adjList_(u.id) : [];
   var myEbs = String(u.row[A.ebs] || ''), myM1 = m1Plan_(u.row[A.m1]);
   var hit = cache.get('roster');
-  if (hit) return { students: JSON.parse(hit), approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, mr: raidBrief_(), cached: true };
+  if (hit) return { students: JSON.parse(hit), approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, mr: raidBrief_(), sb: soloBrief_(), cached: true };
   var since = dayKey_(-62);
   var out = {};
   eachState_(function (id, sum) {
@@ -221,7 +223,7 @@ function roster_(b) {
     out[id] = { char: { name: sum.char.name, color: sum.char.color, kingdom: sum.char.kingdom, job: sum.char.job, animal: sum.char.animal || '' }, daily: daily, board: sum.board || null, lobby: sum.lobby || null };  // lobby: 깜짝 협동 이벤트 대기실에 들어온 날
   });
   try { cache.put('roster', JSON.stringify(out), 30); } catch (x) {}
-  return { students: out, approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, mr: raidBrief_() };
+  return { students: out, approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, mr: raidBrief_(), sb: soloBrief_() };
 }
 
 /* ===================== 월말 보스 레이드 =====================
@@ -314,6 +316,56 @@ function raidRecord_(R) {
     var r = R.res || {}, L = Object.keys(R.P).map(function (k) { var p = R.P[k]; return p.id + ':' + p.dm + ':' + p.ch; }).join(' ');
     sheet_('raid').appendRow([R.id, new Date(), R.test ? 'Y' : '', r.win ? '처치' : '도망', r.pct || 0, r.n || 0, r.top ? r.top.n + ' (' + r.top.d + ')' : '', r.last ? r.last.n : '', r.cheer ? r.cheer.n + ' (' + r.cheer.d + ')' : '', R.max, L]);
   } catch (x) {}
+}
+/* ===================== 혼자 하는 주간·월간 보스 (v0.3) =====================
+ * 판은 앱에서 돌고, 정식 도전(하루 1번)이 끝나면 점수만 여기로 보내요. '보스기록' 탭에 한 줄씩 쌓이고,
+ * 그 주(월~일)·그 달(1일~레이드 전날) 아이별 최고 점수로 반 랭킹을 만들어요. 점수가 그 아이 공부 에너지로 낼 수 있는 한도를 넘으면 받지 않아요. */
+function soloSum_(id) {
+  var sh = sheet_('st'), last = sh.getLastRow();
+  if (last < 2) return null;
+  var rs = sh.getRange(2, 1, last - 1, 4).getValues();
+  for (var i = 0; i < rs.length; i++) if (String(rs[i][0]) === id) { try { return rs[i][3] ? JSON.parse(rs[i][3]) : null; } catch (x) { return null; } }
+  return null;
+}
+function soloRows_() {
+  var sh = sheet_('boss'), last = sh.getLastRow();
+  return last < 2 ? [] : sh.getRange(2, 1, last - 1, SHEETS.boss.head.length).getValues();
+}
+function soloBrief_() {
+  var cache = CacheService.getScriptCache(), hit = cache.get('sb');
+  if (hit) return JSON.parse(hit);
+  var day = dayKey_(0), out = {}, rows = soloRows_();
+  ['w', 'm'].forEach(function (k) {
+    var P = MR.soloPeriod(k, day), best = {};
+    rows.forEach(function (r) {
+      if (String(r[3]) !== k || String(r[4]) !== P.pid) return;
+      var id = String(r[1]), sc = Number(r[6]) || 0;
+      if (!best[id] || sc > best[id].s) best[id] = { id: id, n: String(r[2]), s: sc };
+    });
+    out[k] = { pid: P.pid, open: P.open, list: Object.keys(best).map(function (id) { return best[id]; }).sort(function (a, b) { return b.s - a.s; }) };
+  });
+  try { cache.put('sb', JSON.stringify(out), 60); } catch (x) {}
+  return out;
+}
+function bossSubmit_(b) {
+  var u = auth_(b, 'student');
+  var kind = b.kind === 'm' ? 'm' : 'w', day = dayKey_(0), P = MR.soloPeriod(kind, day);
+  if (String(b.pid || '') !== P.pid || !P.open) fail_('보스 기간이 바뀌어서 이번 기록은 올리지 못했어요', 'sb_period');
+  var sum = soloSum_(u.id), c = (sum && sum.char) || {};
+  var E = MR.soloEnergy(sum && sum.daily, P, day);
+  var n = function (k, mx) { return Math.max(0, Math.min(mx, Math.floor(Number(b[k]) || 0))); };
+  var cap = MR.soloCap(kind, E.en), K = MR.C.solo[kind];
+  if (Number(b.dm) > cap) fail_('점수가 이상해서 받지 않았어요', 'sb_cap');
+  var s = MR.score({ ko: 0 }, { dm: n('dm', cap), sp: n('sp', 40), dg: n('dg', 30), h: n('h', MR.C.hearts) }, n('sec', K.min * 60) * 1000);
+  if (s.score > cap) fail_('점수가 이상해서 받지 않았어요', 'sb_cap');
+  var lock = raidLock_();
+  try {
+    var dup = soloRows_().some(function (r) { return String(r[1]) === u.id && String(r[3]) === kind && String(r[4]) === P.pid && String(r[5]) === day; });
+    if (dup) fail_('오늘 정식 도전은 이미 올렸어요', 'sb_done');
+    sheet_('boss').appendRow([new Date(), u.id, c.name || u.id, kind, P.pid, day, s.score, s.dm, s.sp, s.dg, s.h, s.sec, b.win ? 'Y' : '', E.raw]);
+    CacheService.getScriptCache().remove('sb');
+  } finally { lock.releaseLock(); }
+  return { score: s.score, sb: soloBrief_() };
 }
 /** 선생님: 테스트 레이드 열기·닫기, 지금 상황 보기 */
 function adminRaid_(b) {
@@ -815,7 +867,7 @@ function ensureSheets_() {
       sh.getRange(1, 1, 1, def.head.length).setValues([def.head]).setFontWeight('bold');
       sh.setFrozenRows(1);
       // 아이디·날짜·코드가 숫자나 날짜로 바뀌지 않게 글자 형식으로 고정
-      var textCols = { acc: 'A:G', st: 'A:A', ap: 'A:B', adj: 'A:G', err: 'B:B' }[k];
+      var textCols = { acc: 'A:G', st: 'A:A', ap: 'A:B', adj: 'A:G', err: 'B:B', boss: 'B:F' }[k];
       if (textCols) sh.getRange(textCols).setNumberFormat('@');
       if (k === 'acc') sh.getRange('L:L').setNumberFormat('@');
     }
@@ -879,6 +931,7 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 
 
 
+
 /* ==MR-ENGINE-START (raid-engine.js 사본, 직접 고치지 말고 ./sync-raid.sh) == */
 /* ===== 월말 보스 레이드 엔진 (MR) =====
  * 학생 앱(index.html)과 서버(apps-script/Code.gs)가 똑같은 코드를 써요.
@@ -930,6 +983,26 @@ var MR = (function () {
       names: ['', '분노', '그림자 분신', '마지막 발악'],
       lines: ['', '눈이 빨개졌다! 불을 두 번 뿜는다!', '그림자 분신이 나타났다! 불이 3번 연속!', '마지막 발악! 불에 맞으면 하트 2개!']
     },
+    /* v0.3 혼자 보스: 주간(매주 월~일, 3분)·월간(1일~레이드 전날, 5분). 체력은 고정, 시간 안에 낸 점수로 반 랭킹 */
+    solo: {
+      from: '2026-12-07',       /* 이날부터 모두에게 보여요 (그 전엔 ?bosstest=1 이나 test 계정만) */
+      w: { n: '주간 보스', min: 3, hp: 9000, fireEvery: [20000, 17000, 14000, 10000], slimeEvery: 40000, hitMs: 25000, rageMs: 60000 },
+      m: { n: '월간 보스', min: 5, hp: 30000, fireEvery: [18000, 15000, 12000, 9000], slimeEvery: 45000, hitMs: 22000, rageMs: 60000 },
+      floor: 30,                /* 공부 에너지가 적어도 이만큼은 있는 걸로 쳐서 도전할 수 있어요 */
+      pts: { sp: 300, dg: 200, h: 500, sec: 100 },   /* 점수 = 데미지 + 슬라임×300 + 피한 불×200 + 남은 하트×500 + (잡으면) 남은 초×100 */
+      egg: { w: [10, 7, 5], m: [20, 14, 10], wk: 3, mk: 5, wj: 2, mj: 3 },   /* 1·2·3등, 슬라임왕·회피왕, 참가 */
+      subj: [
+        { s: '수학', sk: 0, mon: [['분수 골렘', 'winter'], ['구구단 거미', 'hidden'], ['도형 로봇', 'icedragon']] },
+        { s: '영어', sk: 1, mon: [['스펠링 박쥐', 'hidden'], ['알파벳 뱀', 'spring'], ['단어 도둑 여우', 'autumn']] },
+        { s: '국어', sk: 2, mon: [['맞춤법 유령', 'hidden'], ['받침 도깨비', 'autumn'], ['띄어쓰기 거북', 'summer']] },
+        { s: '과학', sk: 1, mon: [['실험실 슬라임킹', 'spring'], ['번개 로봇', 'icedragon'], ['화산 공룡', 'summer']] },
+        { s: '한국사', sk: 2, mon: [['시간 도깨비', 'sleepy'], ['고분 수호 해태', 'winter']] },
+        { s: '사회', sk: 2, mon: [['지도 거북이', 'summer'], ['나침반 해적', 'autumn']] },
+        { s: '음악', sk: 3, mon: [['음표 요정', 'spring'], ['박자 북 거인', 'sleepy']] },
+        { s: '미술', sk: 3, mon: [['물감 카멜레온', 'spring'], ['크레파스 용', 'icedragon']] }
+      ],
+      weakX: 1.5
+    },
     lines: { start: '내 그림자 군단을 이길 수 있을까?', p70: '제법인데? 하지만 아직이야!', p40: '으윽… 공부한 힘이 이렇게 세다니!', p10: '안 돼… 조금만 더 버텨야 해!', rage: '화났다! 마지막 2분, 폭주한다!' }
   };
   var H = 3600000, D = 86400000;
@@ -974,12 +1047,13 @@ var MR = (function () {
   function recharge(R, id, en) { var p = R.P[id]; if (p && en > p.en0) { feed(R, { k: 'charge', w: id, n: p.n, d: en - p.en0 }); p.en0 = en; } }
   function enOf(p) { return Math.max(0, p.en0); }
   function pw(p) { return Math.min(p.en0, C.enCap) / 100; }
-  function rage(R, t) { return R.ph === 'battle' && (t >= R.be - C.rageMs || R.pz === 4); }
+  function rms(R) { return R.rageMs || C.rageMs; }
+  function rage(R, t) { return R.ph === 'battle' && (t >= R.be - rms(R) || R.pz === 4); }
   /* v0.2: 단계 바꾸기 → 불뿜기 예약 → 슬라임 예약 (불 앞뒤로는 슬라임이 안 나와요) */
   function v2step(R, now, rnd) {
-    var V = C.v2, left = R.hp / R.max, z = 1;
+    var V = R.V || C.v2, left = R.hp / R.max, z = 1;
     for (var i = 1; i < V.pz.length; i++) if (left <= V.pz[i]) z = i + 1;
-    if (now >= R.be - C.rageMs) z = 4;
+    if (now >= R.be - rms(R)) z = 4;
     if (z > R.pz) {
       R.pz = z; R.morph = now + V.morph; feed(R, { k: 'phase', d: z });
       if (R.nf < R.morph + 1000) R.nf = R.morph + 1000;
@@ -1015,16 +1089,23 @@ var MR = (function () {
     R.res.rank = L.slice().sort(function (a, b) { return b.dm - a.dm; }).filter(function (p) { return p.dm > 0; }).slice(0, 3).map(function (p) { return { id: p.id, n: p.n, d: p.dm }; });
     if (R.v2) { var dg = L.slice().sort(function (a, b) { return (b.dg || 0) - (a.dg || 0); })[0]; R.res.dodge = dg && dg.dg > 0 ? { id: dg.id, n: dg.n, d: dg.dg } : null;
       var sk = L.slice().sort(function (a, b) { return (b.sp || 0) - (a.sp || 0); })[0]; R.res.slime = sk && sk.sp > 0 ? { id: sk.id, n: sk.n, d: sk.sp } : null; }
-    feed(R, { k: 'end', d: R.res.win, x: R.res.pct });
+    if (R.solo) { var me = L[0] || {}; R.res.solo = score(R, me, win ? Math.max(0, R.be - t) : 0); }
+    feed(R, { k: 'end', d: R.res.win, x: R.res.pct, s: R.solo ? 1 : 0 });
+  }
+  /* 혼자 보스 점수 */
+  function score(R, p, leftMs) {
+    var P = C.solo.pts, h = p.ko || p.h <= 0 ? 0 : p.h, sec = Math.floor((leftMs || 0) / 1000);
+    var s = { dm: p.dm || 0, sp: p.sp || 0, dg: p.dg || 0, h: h, sec: sec };
+    s.score = s.dm + s.sp * P.sp + s.dg * P.dg + s.h * P.h + s.sec * P.sec; return s;
   }
   /* 시간이 흐르며 생기는 일: 전투 시작, 보스 반격, 기절에서 깨기, 시간 끝 */
   function step(R, now, rnd) {
     rnd = rnd || Math.random;
     if (R.ph === 'lobby' && now >= R.lb) {
       var tot = 0; Object.keys(R.P).forEach(function (k) { tot += pw(R.P[k]); });
-      R.max = R.hp = Math.round(Math.max(tot, 1) * C.hpK / 10) * 10; R.ph = 'battle'; R.nh = R.lb + C.hitMs;
+      R.max = R.hp = R.fixHp || Math.round(Math.max(tot, 1) * C.hpK / 10) * 10; R.ph = 'battle'; R.nh = R.lb + C.hitMs;
       feed(R, { k: 'start', d: R.max }); say(R, 'start');
-      if (R.v2) { R.nh = R.lb + C.v2.hitMs; R.pz = 1; R.fires = []; R.nf = R.lb + C.v2.fireEvery[0]; R.nfs = rnd() < 0.5 ? 'L' : 'R'; R.ns = R.lb + C.v2.slimeEvery - 5000; R.sl = null; R.sq = 0; }
+      if (R.v2) { var V0 = R.V || C.v2; R.nh = R.lb + V0.hitMs; R.pz = 1; R.fires = []; R.nf = R.lb + (R.solo ? 8000 : V0.fireEvery[0]); R.nfs = rnd() < 0.5 ? 'L' : 'R'; R.ns = R.lb + V0.slimeEvery - (R.solo ? 20000 : 5000); R.sl = null; R.sq = 0; }
     }
     if (R.ph === 'battle' && R.v2) v2step(R, now, rnd);
     if (R.ph !== 'battle') return;
@@ -1038,9 +1119,9 @@ var MR = (function () {
         var p = alive.splice(Math.floor(rnd() * alive.length), 1)[0], hk = Math.floor(rnd() * C.hits.length);
         if (p.sh > 0) { p.sh--; feed(R, { k: 'block', w: p.id, n: p.n, h: hk }); continue; }
         p.h--; feed(R, { k: 'hit', w: p.id, n: p.n, h: hk });
-        if (p.h <= 0) { p.h = 0; p.ko = t + C.koMs; feed(R, { k: 'ko', w: p.id, n: p.n }); }
+        if (p.h <= 0) { p.h = 0; p.ko = t + C.koMs; feed(R, { k: 'ko', w: p.id, n: p.n }); if (R.solo) { finish(R, false, t); return; } }
       }
-      R.nh += rage(R, t) ? C.rageHitMs : (R.v2 ? C.v2.hitMs : C.hitMs);
+      R.nh += rage(R, t) ? C.rageHitMs : (R.v2 ? (R.V || C.v2).hitMs : C.hitMs);
     }
     if (rage(R, now)) say(R, 'rage');
     if (R.ph === 'battle' && now >= R.be) finish(R, false, now);
@@ -1048,6 +1129,7 @@ var MR = (function () {
   function dmgOf(R, p, i, t) {
     var s = C.skills[i], x = pw(p), crit = s.crit && (hs(p.id) + p.uses) % 4 === 0;
     if (C.favSkill[p.fav] === i) x *= C.favX;
+    if (R.weak === i) x *= C.solo.weakX;
     if (t < R.buff) x *= C.buffX;
     if (rage(R, t)) x *= C.rageX;
     if (crit) x *= C.critX;
@@ -1075,13 +1157,13 @@ var MR = (function () {
       var hurt = Math.max(1, Math.min(2, +a.d || 1));
       if (p.sh > 0) { p.sh--; feed(R, { k: 'fblock', w: id, n: p.n, x: a.k }); return { block: 1 }; }
       p.h -= hurt; feed(R, { k: a.k, w: id, n: p.n, d: hurt });
-      if (p.h <= 0) { p.h = 0; p.ko = t + C.koMs; feed(R, { k: 'ko', w: id, n: p.n }); }
+      if (p.h <= 0) { p.h = 0; p.ko = t + C.koMs; feed(R, { k: 'ko', w: id, n: p.n }); if (R.solo) finish(R, false, t); }
       return { hurt: hurt };
     }
     if (R.v2 && a.k === 'slime') {
       if (!R.sl || p.ko > t) return null;
       p.sp = (p.sp || 0) + 1; if (p.sp > 80) return null;
-      var sd = Math.max(1, Math.round(pw(p) * C.v2.slimeX * (a.g ? C.v2.goldX : 1)));
+      var sd = Math.max(1, Math.round(pw(p) * (R.V || C.v2).slimeX * (a.g ? C.v2.goldX : 1)));
       p.dm += sd; R.hp -= sd;
       if (R.hp <= 0) { R.hp = 0; finish(R, true, t, id); }
       return { d: sd };
@@ -1101,7 +1183,7 @@ var MR = (function () {
   /* 화면에 보낼 모습 (since 뒤 소식만) */
   function view(R, id, since, now) {
     var me = R.P[id] || null;
-    return { id: R.id, test: R.test, ph: R.ph, t0: R.t0, lb: R.lb, be: R.be, close: R.close, now: now, boss: R.boss, hp: R.hp, max: R.max, buff: R.buff, buffBy: R.buffBy, rage: rage(R, now) ? 1 : 0, res: R.res, v2: R.v2 ? 1 : 0, pz: R.pz || 1, morph: R.morph || 0, fires: R.fires || [], sl: R.sl || null,
+    return { id: R.id, test: R.test, ph: R.ph, solo: R.solo || null, weak: R.weak == null ? -1 : R.weak, rageMs: rms(R), t0: R.t0, lb: R.lb, be: R.be, close: R.close, now: now, boss: R.boss, hp: R.hp, max: R.max, buff: R.buff, buffBy: R.buffBy, rage: rage(R, now) ? 1 : 0, res: R.res, v2: R.v2 ? 1 : 0, pz: R.pz || 1, morph: R.morph || 0, fires: R.fires || [], sl: R.sl || null,
       me: me ? { en: enOf(me), en0: me.en0, h: me.h, ko: me.ko > now ? me.ko : 0, sh: me.sh, cd: me.cd, dm: me.dm, uses: me.uses, fav: me.fav, emoT: me.emoT } : null,
       P: Object.keys(R.P).map(function (k) { var p = R.P[k]; return { id: p.id, n: p.n, c: p.c, a: p.a, j: p.j, h: p.h, ko: p.ko > now ? 1 : 0, sh: p.sh, dm: p.dm, emo: p.emo && p.emo.u > now ? p.emo.e : -1, away: !p.bot && now - p.seen > C.seenMs ? 1 : 0 }; }),
       F: R.F.filter(function (f) { return f.q > (since || 0); }).slice(-30), q: R.q };
@@ -1127,15 +1209,43 @@ var MR = (function () {
       case 'goo': return f.n + '이(가) 남은 슬라임에게 붙잡혔어요 ❤️-' + (f.d || 1);
       case 'fblock': return f.n + '이(가) 방패로 ' + (f.x === 'goo' ? '슬라임을' : '불을') + ' 막았어요!';
       case 'slime': return '🟢 그림자 슬라임 ' + f.d + '마리 등장! 눌러서 처치! (안 잡으면 남아서 계속 덤벼요)';
-      case 'end': return f.d ? '보스를 쓰러뜨렸어요! 우리 반 대승리!' : '시간 끝! 보스가 도망갔어요 (' + f.x + '% 깎음)';
+      case 'end': if (f.s) return f.d ? '보스를 쓰러뜨렸어요! 남은 시간도 점수가 돼요' : (f.x >= 100 ? '끝!' : '끝! 보스 체력을 ' + f.x + '% 깎았어요');
+        return f.d ? '보스를 쓰러뜨렸어요! 우리 반 대승리!' : '시간 끝! 보스가 도망갔어요 (' + f.x + '% 깎음)';
     }
     return '';
   }
+  /* ---------- v0.3 혼자 보스 ---------- */
+  function addDay(day, n) { return kst(msOf(day, 12) + n * D).key; }
+  function weekFrom(day) { var w = new Date(msOf(day, 12) + 9 * H).getUTCDay(); return addDay(day, -((w + 6) % 7)); }   /* 그 주 월요일 */
+  /* kind 'w'|'m' 의 지금 기간. 월간은 1일~레이드 전날 (레이드 날·그 뒤는 다음 달 몫이 열리기 전까지 닫혀요) */
+  function soloPeriod(kind, day) {
+    if (kind === 'w') { var f = weekFrom(day); return { kind: 'w', pid: 'w-' + f, from: f, to: addDay(f, 6), open: true }; }
+    var mk = day.slice(0, 7), rd = dayOf(mk), y = +mk.slice(0, 4), m = +mk.slice(5, 7);
+    var end = rd ? addDay(rd, -1) : kst(Date.UTC(y, m, 0, 3)).key;
+    return { kind: 'm', pid: 'm-' + mk, from: mk + '-01', to: end, open: day <= end };
+  }
+  function soloBoss(kind, pid) {
+    var L = C.solo.subj, h = hs(pid + 'sb'), sb = L[h % L.length], mo = sb.mon[Math.floor(h / L.length) % sb.mon.length];
+    var mm = +pid.slice(7, 9);
+    return { n: kind === 'm' ? mm + '월 ' + sb.s + ' ' + mo[0] + ' 대왕' : sb.s + ' ' + mo[0], spr: mo[1], sub: sb.s, weak: sb.sk, big: kind === 'm' ? 1 : 0 };
+  }
+  function soloEnergy(daily, P, day) { var e = energy(daily, P.from, day < P.to ? day : P.to); e.raw = e.en; if (e.en < C.solo.floor) e.en = C.solo.floor; return e; }
+  /* 한 판 만들기 (앱에서 돌려요). me = {id,n,c,a,j,en,fav} */
+  function soloCreate(kind, P, me, now) {
+    var K = C.solo[kind], b = soloBoss(kind, P.pid), lb = now + 3500, be = lb + K.min * 60000;
+    var R = create({ id: 'solo-' + P.pid + '-' + now, day: P.from, t0: now, lb: lb, be: be, close: be + 600000, test: false, boss: { n: b.n, spr: b.spr, title: '' } });
+    R.v2 = 1; R.solo = { kind: kind, pid: P.pid, sub: b.sub, big: b.big }; R.weak = b.weak; R.fixHp = K.hp; R.rageMs = K.rageMs;
+    var V = {}; Object.keys(C.v2).forEach(function (k) { V[k] = C.v2[k]; }); V.fireEvery = K.fireEvery; V.slimeEvery = K.slimeEvery; V.hitMs = K.hitMs; R.V = V;
+    join(R, me, now); return R;
+  }
+  /* 서버가 받아 줄 수 있는 점수 한도 (공격력으로 낼 수 있는 넉넉한 최대치) */
+  function soloCap(kind, en) { var K = C.solo[kind], p = Math.min(Math.max(en, C.solo.floor), C.enCap) / 100; return Math.round(p * K.min * 3500 + 40 * C.solo.pts.sp + 30 * C.solo.pts.dg + C.hearts * C.solo.pts.h + K.min * 60 * C.solo.pts.sec); }
+
   /* 보상(알 부화 가속 점수) */
   function reward(res, id) { if (!res) return 0; var g = res.win ? C.egg : Math.round(res.pct / 100 * C.egg);
     if (res.rank) res.rank.forEach(function (r, i) { if (r.id === id) g += C.rankEgg[i]; }); else if (res.top && res.top.id === id) g += C.mvpEgg;
     ['last', 'cheer', 'dodge', 'slime'].forEach(function (k) { if (res[k] && res[k].id === id) g += C.mvpEgg; }); return g; }
-  return { C: C, kst: kst, msOf: msOf, lastSat: lastSat, dayOf: dayOf, boss: boss, info: info, next: next, live: live, energy: energy, create: create, join: join, recharge: recharge, step: step, act: act, view: view, line: line, dmgOf: dmgOf, enOf: enOf, pw: pw, reward: reward };
+  return { C: C, kst: kst, msOf: msOf, lastSat: lastSat, dayOf: dayOf, boss: boss, info: info, next: next, live: live, energy: energy, create: create, join: join, recharge: recharge, step: step, act: act, view: view, line: line, dmgOf: dmgOf, enOf: enOf, pw: pw, reward: reward, score: score, weekFrom: weekFrom, addDay: addDay, soloPeriod: soloPeriod, soloBoss: soloBoss, soloEnergy: soloEnergy, soloCreate: soloCreate, soloCap: soloCap };
 })();
 if (typeof window !== 'undefined') window.MR = MR;
 /* ==MR-ENGINE-END== */

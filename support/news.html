@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.29-0315">
-<script src="../game-data.js?v=2026.11.29-0315"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.29-0357">
+<script src="../game-data.js?v=2026.11.29-0357"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-11-29',title:'⚔️ 혼자 하는 주간·월간 보스 테스트 시작',
+  body:'<p>월말 레이드 패턴(불 피하기·슬라임·4단계)으로 <b>혼자 싸우는 보스</b>가 생겨요. <b>주간 보스</b>는 매주 월~일 3분, <b>월간 보스</b>는 1일~레이드 전날 5분. 보스 이름은 수학·영어·국어·과학·한국사 등 과목 랜덤이고, 정식 도전(하루 1번) 최고 점수로 <b>반 랭킹</b>을 겨뤄요.</p><p>지금은 선생님이 테스트 중이고, <b>12월 7일(월)</b>부터 모두에게 열려요. 화면도 바뀌어서 <b>내 캐릭터가 크게, 노란 빛과 ▼ 나</b>로 보여요.</p>'},
  {type:'notice',date:'2026-11-29',title:'🔥 월말 레이드 새 패턴 테스트 중',
   body:'<p>월말 보스 레이드에 <b>3·2·1 예고 뒤 좌우로 불 피하기</b>, <b>통통 뛰는 슬라임 눌러서 처치하기</b>(안 잡으면 쌓여요!), <b>체력에 따라 바뀌는 보스 패턴</b>을 시험하고 있어요. 지금은 테스트 화면에만 있고, 12월 26일 레이드 전에 확정해서 알려 줄게요.</p>'},
  {type:'event',date:'2026-11-29',start:'2026-12-19',end:'2026-12-26',title:'🌑 12/26(토) 밤 10시 첫 월말 보스 레이드: 연말 눈보라 그림자 군주',
@@ -84,6 +86,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.11.29-0315"></script>
+<script src="site.js?v=2026.11.29-0357"></script>
 </body>
 </html>
