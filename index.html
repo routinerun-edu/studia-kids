@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.29-0623"></script>
-<script src="game-data.js?v=2026.11.29-0623"></script>
-<script src="sound.js?v=2026.11.29-0623"></script>
-<script src="raid-engine.js?v=2026.11.29-0623"></script>
-<script src="raid.js?v=2026.11.29-0623"></script>
+<script src="config.js?v=2026.11.29-0637"></script>
+<script src="game-data.js?v=2026.11.29-0637"></script>
+<script src="sound.js?v=2026.11.29-0637"></script>
+<script src="raid-engine.js?v=2026.11.29-0637"></script>
+<script src="raid.js?v=2026.11.29-0637"></script>
 <script>
-window.RR_VERSION='2026.11.29-0623';
+window.RR_VERSION='2026.11.29-0637';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -78,6 +78,20 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;RR_REPOR
 .dgtap.sq{transform:translate(-50%,-50%) scale(.9)}
 @keyframes dgshake{50%{margin-left:3px}}
 .mrc.dgstun{filter:saturate(.3) brightness(1.2)}
+.petroom{background:linear-gradient(180deg,#FFF6E0,#FFE9C2);border-color:#8A5A35}.petroom.night{background:linear-gradient(180deg,#2E3260,#4A4E86);color:#F1ECFF}
+.proom{position:relative;height:170px;border-radius:14px;background:radial-gradient(80% 60% at 50% 100%,#F7D9A6,transparent),repeating-linear-gradient(90deg,#F3D7A8 0 24px,#EFD09D 24px 48px);border:2px solid #C79B66;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.petroom.night .proom{background:radial-gradient(60% 50% at 70% 20%,#FFF7C2 0 6%,transparent 7%),linear-gradient(#20244A,#3A3F78);border-color:#1A1D3A}
+.pbig{position:relative;margin-bottom:10px;animation:bob 1s steps(2) infinite}.pbig b{position:absolute;right:-18px;top:-6px;font-size:24px}.pbig .pcrown{position:absolute;top:-22px;left:50%;transform:translateX(-50%)}
+.pbig.sad{filter:saturate(.5);animation:none;transform:translateY(6px)}.pbig.zz{animation:none;filter:brightness(.8)}
+.pbig.eat{animation:peat .5s ease-in-out 2}.pbig.love{animation:plove .6s ease-in-out 2}.pbig.ex{animation:pex .35s ease-in-out 4}
+@keyframes peat{50%{transform:scale(1.15,.9)}}@keyframes plove{50%{transform:translateY(-14px) rotate(-6deg)}}@keyframes pex{50%{transform:translateX(16px)}}
+.pbub{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fff;color:#2B1D16;border:2px solid #2B1D16;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700;max-width:86%;text-align:center}
+.pstats{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;font-size:12px;margin-top:8px}.pstats .pbar{height:10px;margin:0}
+.pbar.full i{background:#F28C38}.pbar.mood i{background:#EE7FAE}.pbar.pow i{background:#5B8DEF}.pbar.grow i{background:#F6C453}.pbar.lv i{background:#7FC8A9}
+.pbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.pbtns .btn{padding:8px 4px;font-size:15px;display:flex;flex-direction:column;align-items:center}.pbtns small{font-size:11px;opacity:.85}
+.pmini{display:grid;grid-template-columns:auto 1fr auto 1fr auto;gap:4px;align-items:center;font-size:11px;margin-top:3px}.pmini i{display:block;height:7px;background:#EADBC0;border-radius:4px;overflow:hidden}.pmini u{display:block;height:100%;background:#F28C38}.pmini i+span+i u{background:#EE7FAE}
+.petroom.night h3,.petroom.night .pstats,.petroom.night p{color:#F1ECFF}
+.petbuddy .pmood{position:absolute;top:-16px;right:-12px;font-size:14px}
 </style>
 <title>스터디아 왕국 키즈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -609,12 +623,13 @@ function eggXp(e,st){st=st||S;const cw=Object.entries(st.coopWins||{}).filter(([
   const f=(st.eggs||[])[0],gift=f&&f.id===e.id&&f.start===e.start?Object.keys(st.logs||{}).filter(k=>k<e.start).reduce((a,k)=>a+adjOf(st.logs[k],'bonus').filter(x=>/알 부화/.test(x.why||'')).reduce((b,x)=>b+(+x.pts||0),0),0):0;
   const emoP=(SK.EMO_EGG||0)*Object.keys(st.emo||{}).filter(d=>d>=e.start&&!st.emo[d].demo).length;
   return cw+gift+emoP+Object.keys(st.logs||{}).filter(k=>k>=e.start).reduce((a,k)=>a+dayScoreOf(st,k).raw,0)}
-function eggStage(xp){let n=0;SK.EGG_STAGES.forEach(t=>{if(xp>=t)n++});return n}
+function eggStages(){return V1()&&SK.PET?SK.PET.stages:SK.EGG_STAGES}
+function eggStage(xp){let n=0;eggStages().forEach(t=>{if(xp>=t)n++});return n}
 function eggList(st){st=st||S;return (st.eggs||[]).map(e=>{const xp=eggXp(e,st);return {...e,xp,stage:eggStage(xp)}})}
-function incubating(st){return eggList(st).find(e=>e.stage<SK.EGG_STAGES.length)||null}
+function incubating(st){return eggList(st).find(e=>e.stage<eggStages().length)||null}
 function partner(st){st=st||S;const L=eggList(st).filter(e=>e.stage>=1);return L.find(e=>e.id===st.partner)||null}
-function petName(e){return SK.EGGS[e.id].n[Math.max(0,e.stage-1)]}
-function petBuf(id,st){const p=partner(st);return p&&p.id===id?SK.EGGS[id].buf[p.stage-1]:0}
+function petName(e){const N=SK.EGGS[e.id].n;return e.stage>=4?'전설의 '+N[2]:N[Math.max(0,Math.min(3,e.stage)-1)]}
+function petBuf(id,st){const p=partner(st);return p&&p.id===id?SK.EGGS[id].buf[Math.min(3,p.stage)-1]:0}
 function weekScore(k){const w=weekKey(k||TODAY());let t=0;for(let i=0;i<7;i++)t+=dayScore(addDays(w,i)).rank;return t}
 function monthScoreRaw(mk,st){st=st||S;mk=mk||monthKeyOf(TODAY());return Object.keys(st.logs||{}).filter(x=>x.startsWith(mk)).reduce((a,x)=>a+dayScoreOf(st,x).raw,0)}
 
@@ -712,7 +727,7 @@ function sceneHTML(inner,opts){opts=opts||{};
    <div class="fx" id="fx"></div><canvas class="fx" id="pfx" width="420" height="250"></canvas><div class="flash" id="flash"></div></div>`}
 function heroHTML(){const c=S.char||{};const P=S.char?partner():null,E=S.char?incubating():null;
   return `<div class="hero" id="hero"><div class="aura" style="background:${esc(c.color||'#EE7FAE')}"></div>${SK.heroTag(c,6)}</div>
-  ${P?`<div class="petbuddy st${P.stage}" id="pet" data-pet="${P.id}" title="${esc(petName(P))}">${P.stage>=3?'<span class="pcrown" data-spr="crown" data-sc="3"></span>':''}<span data-spr="pet_${P.id}" data-sc="${P.stage>=2?4:3}"></span></div>`:''}
+  ${P?`<div class="petbuddy st${P.stage}" id="pet" data-pet="${P.id}" title="${esc(petName(P))}">${P.stage>=3?'<span class="pcrown" data-spr="crown" data-sc="3"></span>':''}<span data-spr="pet_${P.id}" data-sc="${P.stage>=2?4:3}"></span>${V1()&&SK.PET?`<b class="pmood">${petCare().face}</b>`:''}</div>`:''}
   ${E&&(!P||E.id!==P.id)?`<div class="eggbuddy" title="${esc(SK.EGGS[E.id].egg)} 부화 중"><span data-spr="egg_${E.id}" data-sc="${P?2:3}"></span></div>`:''}`}
 const FIRE=['#FFE066','#F7A531','#E2453C','#FFF3B0','#D7263D'];
 function burst(x,y,colors,n){const cv=document.getElementById('pfx');if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const g=cv.getContext('2d');const sx=cv.width/(cv.clientWidth||420);
@@ -847,7 +862,7 @@ function damageFor(q,L,k){
   if(S.gauge>=100){mult*=3;S.gauge=0;hit='ult';why.push('궁극기 MEGA ×3')}
   else{const C=SK.CRIT,r=Math.random()*100;if(r<C.megaPct){mult*=C.megaMult;hit='mega';why.push('MEGA HIT ×'+C.megaMult)}else if(r<C.megaPct+C.pct+petBuf('fire')){mult*=C.mult;hit='crit';why.push('CRITICAL ×'+C.mult)}}
   mult=Math.min(4,mult);
-  let pet=0;{const P=partner(),H=SK.PET_HIT;if(P&&H&&k>=H.from){pet=H.dmg[P.stage-1]||0;if(pet)why.push(petName(P)+' 같이 공격 +'+pet)}}
+  let pet=0;{const P=partner(),H=SK.PET_HIT;if(P&&H&&k>=H.from){pet=H.dmg[Math.min(3,P.stage)-1]||0;if(V1()&&SK.PET){const C=petCare();if(C.sad){pet=0;why.push(petName(P)+'(이)가 시무룩해서 쉬었어요')}else pet+=C.powLv}if(pet)why.push(petName(P)+' 같이 공격 +'+pet)}}
   return {dmg:Math.round(base*mult)+pet,why,hit,combo,golden,pet}}
 
 /* ---------- 렌더 공통 ---------- */
@@ -1099,10 +1114,44 @@ function badgeRowHTML(){const B=S.badges||{},by={};Object.keys(B).forEach(pid=>{
   return `<h3 style="margin-top:10px">🏅 보스 뱃지 · 트로피</h3>${ks.length?ks.map(mk=>`<div class="row between small"><span>${Number(mk.slice(5))}월</span><span style="font-size:20px;letter-spacing:2px">${by[mk].sort().join('')}</span></div>`).join(''):'<p class="small muted">주간 보스를 정식 도전으로 잡으면 🏅, 월간 보스를 잡으면 🏆. 달마다 쌓이고 랭킹에도 보여요.</p>'}`}
 function petFriendsHTML(){const st=streak();return `<div class="card"><h3>출석 친구</h3><div class="row" style="gap:12px;flex-wrap:wrap"><span data-spr="owl" data-sc="3" style="${st>=7||(S.pets||{}).owl?'':'opacity:.25;filter:grayscale(1)'}"></span><span class="small">알람 부엉이 ${st>=7?'(함께하는 중)':'· 7일 연속'}</span>
    <span data-spr="fish" data-sc="3" style="${st>=30?'':'opacity:.25;filter:grayscale(1)'}"></span><span class="small">황금 붕어빵 펫 ${st>=30?'(함께하는 중)':'· 30일 연속'}</span></div><p class="tiny muted">연속 출석 <b>${st}</b>일 (체크 1개 이상 한 날)</p></div>`}
-function petTopHTML(){const E=incubating(),P=partner();return `<button class="card evcard" id="eggc" type="button" style="background:linear-gradient(180deg,#FFF3D6,#fff)"><div class="row" style="gap:10px">${E?`<span class="${E.stage?'':'eggwob'}" data-spr="${E.stage?'pet_'+E.id:'egg_'+E.id}" data-sc="3"></span><div style="flex:1"><b>${E.stage?esc(petName(E))+' 키우는 중':esc(SK.EGGS[E.id].egg)+' 품는 중'}</b><div class="tiny">${E.xp}점 · ${SK.EGG_STAGES.find(t=>E.xp<t)-E.xp}점 더 하면 ${['부화','2차 성장','최종 각성'][E.stage]}!</div></div>`:`<span data-spr="egg_fire" data-sc="3"></span><div style="flex:1"><b>${P?'새 알을 품어 볼까?':'알을 골라 품어 봐!'}</b><div class="tiny">공부 점수 30점이면 부화해서 내 옆에 따라다녀요</div></div>`}</div></button>`}
-function renderPet(){let h=`<h1>펫</h1>`+eggCardHTML()+petFriendsHTML()+
-  `<div class="card" style="gap:4px;background:linear-gradient(180deg,#EAF6FF,#fff)"><h3>🍖 펫 돌보기 (준비 중)</h3><p class="small">곧 출석과 공부로 모은 포인트로 밥 주기·놀아 주기·운동을 할 수 있어요. 공부를 쉬면 펫이 배고프고 시무룩해져요.</p></div>`;
-  scr.innerHTML=h}
+function petTopHTML(){const E=incubating(),P=partner();if(V1()&&SK.PET&&P){const c=petCare();return `<button class="card evcard" id="eggc" type="button" style="background:linear-gradient(180deg,#FFF3D6,#fff)"><div class="row" style="gap:10px"><span data-spr="pet_${P.id}" data-sc="3"></span><div style="flex:1;min-width:0"><b>${c.face} ${esc(petName(P))} <span class="tiny">Lv.${c.lv}</span></b><div class="tiny">${esc(petSay(c))}</div><div class="pmini"><span>🍖</span><i><u style="width:${Math.round(c.p.full)}%"></u></i><span>💖</span><i><u style="width:${Math.round(c.p.mood)}%"></u></i><span>🍪${c.cookies}</span></div></div></div></button>`}return `<button class="card evcard" id="eggc" type="button" style="background:linear-gradient(180deg,#FFF3D6,#fff)"><div class="row" style="gap:10px">${E?`<span class="${E.stage?'':'eggwob'}" data-spr="${E.stage?'pet_'+E.id:'egg_'+E.id}" data-sc="3"></span><div style="flex:1"><b>${E.stage?esc(petName(E))+' 키우는 중':esc(SK.EGGS[E.id].egg)+' 품는 중'}</b><div class="tiny">${E.xp}점 · ${SK.EGG_STAGES.find(t=>E.xp<t)-E.xp}점 더 하면 ${['부화','2차 성장','최종 각성'][E.stage]}!</div></div>`:`<span data-spr="egg_fire" data-sc="3"></span><div style="flex:1"><b>${P?'새 알을 품어 볼까?':'알을 골라 품어 봐!'}</b><div class="tiny">공부 점수 30점이면 부화해서 내 옆에 따라다녀요</div></div>`}</div></button>`}
+/* ---------- v1 펫 돌보기 (다마고치) ---------- */
+function petSt(){const p=S.pet=S.pet||{};p.spent=p.spent||0;p.xp=p.xp||{};p.pow=p.pow||0;if(p.full==null){p.full=70;p.fullT=Date.now()}if(p.mood==null){p.mood=70;p.moodD=TODAY()}p.day=p.day||{};return p}
+function petCookies(){const C=SK.PET,f=C.from,c=C.cookie;let n=0;
+  Object.keys(S.logs||{}).forEach(k=>{if(k<f)return;const L=S.logs[k];if(attOK(L))n+=c.att;n+=Math.max(0,dayScore(k).raw)*c.pt});
+  Object.keys(S.emo||{}).forEach(k=>{if(k>=f&&!S.emo[k].demo)n+=c.emo});
+  Object.values(S.solo||{}).forEach(x=>Object.keys((x&&x.days)||{}).forEach(d=>{if(d>=f)n+=c.play*(+x.days[d]||0)}));
+  (S.dgn||[]).forEach(x=>{if(x.day>=f)n+=c.play});Object.keys(S.mraid||{}).forEach(k=>{const m=String(k).match(/\d{4}-\d{2}-\d{2}/);if(m&&m[0]>=f&&S.mraid[k].pct!=null)n+=c.play});
+  return Math.max(0,n-petSt().spent)}
+/* 하루가 지날 때마다 기분 계산 (공부한 날 +10, 이틀 연속 안 하면 -20) */
+function petTick(){const p=petSt(),C=SK.PET,t=TODAY();const now=Date.now();
+  p.full=Math.max(0,p.full-C.hungerDay*(now-(p.fullT||now))/864e5);p.fullT=now;
+  let d=p.moodD||t;while(d<t){if(hasStudy(S.logs[d]))p.mood+=C.moodStudy;else if(!hasStudy(S.logs[addDays(d,-1)]))p.mood-=C.moodSkip;d=addDays(d,1)}
+  if(hasStudy(S.logs[t])&&p.moodS!==t){p.moodS=t;p.mood+=C.moodStudy}
+  p.mood=Math.max(0,Math.min(100,p.mood));p.moodD=t;if(p.day.d!==t)p.day={d:t,pat:0,ex:0};return p}
+function petCare(){const P=partner(),C=SK.PET;if(!P||!C)return {face:'',sad:false,powLv:0};const p=petTick(),id=P.id+'@'+P.start,xp=p.xp[id]||0;
+  const h=SK.seoulHour(),sleep=h>=C.sleep[0]||h<C.sleep[1];const sad=p.mood<C.sad.mood||p.full<C.sad.full;
+  const face=sleep?'💤':sad?'😞':p.mood>=60&&p.full>=30?'😄':'😐';
+  return {P,p,id,xp,lv:Math.min(C.lvMax,1+Math.floor(xp/C.lvXp)),lvIn:xp%C.lvXp,powLv:Math.min(C.powMax,Math.floor(p.pow/C.powStep)),sleep,sad,face,cookies:petCookies()}}
+function petSay(c){if(c.sleep)return '쿨쿨… 내일 또 같이 공부하자…';if(c.p.full<10)return '배고파… 먹이 줄래?';if(c.p.mood<30)return '오늘 같이 공부하자… 나 심심해…';
+  if(c.p.full<40)return '꼬르륵… 간식 먹고 싶어!';if(c.p.mood>=80)return '오늘 최고야! 같이 보스 잡으러 가자!';return ['공부하면 나도 쑥쑥 커!','쓰다듬어 줘!','운동하면 같이 공격할 때 더 세져!'][new Date().getMinutes()%3]}
+function petRoomHTML(){const c=petCare();if(!c.P)return `<div class="card petroom"><h3>🏠 내 펫 방</h3><p class="small">알이 부화하면 여기서 펫을 돌볼 수 있어요. 공부 점수 30점이면 부화!</p></div>`;
+  const C=SK.PET,P=c.P,T=eggStages(),nx=T.find(t=>P.xp<t),bar=(v,cl)=>`<div class="bar pbar ${cl}"><i style="width:${Math.round(v)}%"></i></div>`;
+  return `<div class="card petroom ${c.sleep?'night':''}"><div class="row between"><h3>🏠 ${esc(petName(P))} <span class="tiny">Lv.${c.lv}</span></h3><span class="pill">🍪 ${c.cookies}</span></div>
+   <div class="proom"><div class="pbub">${esc(petSay(c))}</div><div class="pbig ${c.sad?'sad':''} ${c.sleep?'zz':''}" id="pbig">${P.stage>=3?'<span class="pcrown" data-spr="crown" data-sc="4"></span>':''}<span data-spr="pet_${P.id}" data-sc="${P.stage>=4?7:P.stage>=2?6:5}"></span><b>${c.face}</b></div></div>
+   <div class="pstats"><span>🍖 배부름</span>${bar(c.p.full,'full')}<span>💖 기분</span>${bar(c.p.mood,'mood')}<span>💪 힘 ${c.powLv}단계</span>${bar((c.p.pow%C.powStep)/C.powStep*100,'pow')}<span>⭐ 성장 ${P.stage}/4</span>${bar(nx?(P.xp-(T[T.indexOf(nx)-1]||0))/(nx-(T[T.indexOf(nx)-1]||0))*100:100,'grow')}<span>🎀 친밀도</span>${bar(c.lvIn/C.lvXp*100,'lv')}</div>
+   <div class="pbtns"><button class="btn" data-pc="feed" ${c.sleep?'disabled':''}>🍖 먹이<small>🍪${C.feed.cost}</small></button><button class="btn" data-pc="pat" ${c.sleep||c.p.day.pat>=C.pat.n?'disabled':''}>🤗 교감<small>${C.pat.n-c.p.day.pat}/${C.pat.n}</small></button><button class="btn" data-pc="ex" ${c.sleep||c.p.day.ex>=C.ex.n?'disabled':''}>🏃 운동<small>🍪${C.ex.cost} · ${C.ex.n-c.p.day.ex}/${C.ex.n}</small></button></div>
+   <p class="tiny muted">🍪 쿠키: 출석 +${C.cookie.att}, 공부 1점 +${C.cookie.pt}, 마음 체크 +${C.cookie.emo}, 보스·던전·레이드 도전 +${C.cookie.play}. 성장(⭐)은 공부로만 해요: ${T.join(' → ')}점이면 4단계. 공부를 쉬면 시무룩해져서 같이 공격을 안 해요(죽지는 않아요). 밤 10시~아침 7시는 자요.</p></div>`}
+function petBind(){scr.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{const c=petCare(),C=SK.PET,p=c.p,k=b.dataset.pc;if(!c.P||c.sleep)return;
+    let msg='',anim='hop';
+    if(k==='feed'){if(c.cookies<C.feed.cost){toast('🍪 쿠키가 모자라요. 공부하면 쿠키가 생겨요!');return}if(p.full>=98){toast('배불러! 나중에 줘~');return}p.spent+=C.feed.cost;p.full=Math.min(100,p.full+C.feed.full);p.xp[c.id]=(p.xp[c.id]||0)+C.feed.xp;msg='냠냠! 맛있다!';anim='eat'}
+    else if(k==='pat'){if(p.day.pat>=C.pat.n)return;p.day.pat++;p.mood=Math.min(100,p.mood+C.pat.mood);p.xp[c.id]=(p.xp[c.id]||0)+C.pat.xp;msg='헤헤, 좋아!';anim='love'}
+    else if(k==='ex'){if(p.day.ex>=C.ex.n)return;if(c.cookies<C.ex.cost){toast('🍪 쿠키가 모자라요');return}p.spent+=C.ex.cost;p.day.ex++;p.pow+=C.ex.pow;p.xp[c.id]=(p.xp[c.id]||0)+C.ex.xp;p.full=Math.max(0,p.full-5);msg='영차영차! 힘이 세졌어!';anim='ex'}
+    const lv0=c.lv,c2=petCare();save();if(window.SKSound)SKSound.play(k==='feed'?'item':k==='pat'?'heal':'confirm');
+    render();const pb=document.getElementById('pbig');if(pb){pb.classList.add(anim);const bu=document.querySelector('.pbub');if(bu)bu.textContent=msg}
+    if(c2.lv>lv0)setTimeout(()=>toast(`🎉 ${petName(c2.P)} Lv.${c2.lv}!`),300)})}
+function renderPet(){let h=`<h1>펫</h1>`+petRoomHTML()+eggCardHTML()+petFriendsHTML();
+  scr.innerHTML=h;petBind()}
 function renderToday(){
   if(UI.mode==='student'&&!READONLY&&S.char){attMark();const k0=TODAY();if(attOK(S.logs[k0])&&!(S.attBox||{})[k0]){attAfterCheck(k0);save()}}
   const k=TODAY(),L=log(k),sc=dayScore(k);const ended=dayEnded(k),closed=SK.closed()||ended;
@@ -1147,7 +1196,7 @@ function renderToday(){
   scr.querySelectorAll('.check[data-i]').forEach(b=>b.onclick=()=>askQuest(+b.dataset.i));
   if(window.mrBind)mrBind(scr);
   {const cc=scr.querySelector('#coopc');if(cc)cc.onclick=()=>{const T=evNow(),ce=SK.coopEvent([],TODAY(),T.h,T.m);if(ce&&ce.lobby&&ce.ev.day!==S.lobby){lobbyModal(ce.ev);return}UI.tab='raid';render()}}
-  {const ec=scr.querySelector('#eggc');if(ec)ec.onclick=()=>{if(!incubating())eggPicker();else{UI.tab=V1()?'pet':'me';render();setTimeout(()=>{const x=document.getElementById('eggs');if(x)x.scrollIntoView({block:'start'})},60)}}}
+  {const ec=scr.querySelector('#eggc');if(ec)ec.onclick=()=>{if(V1()&&partner()){UI.tab='pet';render();scr.scrollTop=0;return}if(!incubating())eggPicker();else{UI.tab=V1()?'pet':'me';render();setTimeout(()=>{const x=document.getElementById('eggs');if(x)x.scrollIntoView({block:'start'})},60)}}}
   scr.querySelectorAll('.check[data-life="mini"]').forEach(b=>b.onclick=()=>{if(SK.closed()){toast('밤 12시가 지나서 마감됐어');return}if(dayEnded(k)){toast('마음 체크를 해서 오늘 체크는 끝났어');return}
     confirmSheet('문제 1개 풀었니?','선생님께 알려요. 선생님이 허가하면 오늘 출석으로 인정되고 연속 기록이 이어져요.',()=>{L.miniReq=true;if(L.life)delete L.life.mini;save();toast('선생님께 알렸어요. 허가되면 출석 인정!');render()})});
   scr.querySelectorAll('.check[data-life="bag"]').forEach(b=>b.onclick=()=>{if(SK.closed()){toast('밤 12시가 지나서 마감됐어');return}if(dayEnded(k)){toast('마음 체크를 해서 오늘 체크는 끝났어');return}L.life.bag=!L.life.bag;if(L.life.bag)toast('가방 정리 완료! 내일 아침이 가벼워져 · +1점');afterCheck(k);save();render()});
@@ -1515,16 +1564,16 @@ function coopHTML(){const c=coopNow();if(!c||!c.R)return '';const R=c.R,mine=R.p
    <div class="tiny" style="line-height:1.8">🏆 최다 딜러: ${R.top?esc(R.top.name):'-'}<br>📅 매일 출석상: ${R.daily.length?R.daily.map(p=>esc(p.name)).join(', '):'-'}<br>⚔ 결정적 막타: ${R.lastHit?esc(R.lastHit.name):'-'}</div>
    <p class="tiny muted">매주 월요일 새 보스. 반 친구들 데미지를 모두 더해 일요일까지 쓰러뜨리면, 참여한 친구 모두 알 부화 가속 +${SK.COOP.egg}점!</p></div>`}
 /* ---------- 알·파트너 도감 ---------- */
-function eggCardHTML(){const E=incubating(),P=partner(),L=eggList(),T=SK.EGG_STAGES;
+function eggCardHTML(){const E=incubating(),P=partner(),L=eggList(),T=eggStages();
   let h=`<div class="card" id="eggs"><div class="row between"><h3>알 부화 · 파트너</h3>${P?`<span class="pill">함께하는 중: ${esc(petName(P))}</span>`:''}</div>`;
   if(E){const nx=T.find(t=>E.xp<t);const pv=T[T.indexOf(nx)-1]||0;
     h+=`<div class="row" style="gap:12px"><span class="${E.stage?'':'eggwob'}" data-spr="${E.stage?'pet_'+E.id:'egg_'+E.id}" data-sc="4"></span><div style="flex:1;min-width:0"><b>${E.stage?esc(petName(E)):esc(SK.EGGS[E.id].egg)+' 품는 중'}</b>
-      <div class="bar gauge"><i style="width:${pctOf(E.xp-pv,nx-pv)}%"></i></div><p class="tiny muted">${E.xp}점 · ${nx-E.xp}점 더 하면 ${['1차 부화','2차 성장','최종 각성'][T.indexOf(nx)]}! (알을 고른 날부터 공부 점수로 자라요)</p></div></div>`}
+      <div class="bar gauge"><i style="width:${pctOf(E.xp-pv,nx-pv)}%"></i></div><p class="tiny muted">${E.xp}점 · ${nx-E.xp}점 더 하면 ${(T.length>3?['부화','2단계','3단계','4단계(전설)']:['1차 부화','2차 성장','최종 각성'])[T.indexOf(nx)]}! (알을 고른 날부터 공부 점수로 자라요)</p></div></div>`}
   else h+=`<p class="small">${L.length?'최종 각성 완료! 새 알을 골라 품어 볼까?':'알을 하나 골라서 품어 봐! 공부 점수 30점이면 부화해서 내 옆에 따라다녀요.'}</p><button class="btn" id="pickEgg">알 고르기</button>`;
   h+=`<h3 style="margin-top:10px">파트너 도감</h3><div class="dex">${SK.EGG_KEYS.map(id=>{const own=L.filter(e=>e.id===id&&e.stage>=1).sort((a,b)=>b.stage-a.stage)[0];const on=P&&P.id===id;
     return own?`<button class="dexc ${on?'on':''}" data-equip="${id}"><span data-spr="pet_${id}" data-sc="3"></span><b>${esc(petName(own))}</b><span class="tiny">${'★'.repeat(own.stage)} · ${esc(SK.EGGS[id].d(SK.EGGS[id].buf[own.stage-1]))}</span><span class="tiny">${on?'✓ 함께하는 중':'눌러서 데려가기'}</span></button>`
       :`<div class="dexc off"><span data-spr="egg_${id}" data-sc="3" style="filter:grayscale(1);opacity:.4"></span><b>???</b><span class="tiny">${esc(SK.EGGS[id].egg)}에서 태어나요</span></div>`}).join('')}</div>
-    <p class="tiny muted">파트너는 한 번에 1마리만 데리고 다닐 수 있어요. 1차 부화 30점 → 2차 성장 150점(버프 강화) → 최종 각성 300점(왕관).</p></div>`;
+    <p class="tiny muted">${T.length>3?`파트너는 한 번에 1마리만 데리고 다녀요. 부화 ${T[0]} → 2단계 ${T[1]} → 3단계 ${T[2]}(왕관) → 4단계 ${T[3]}점(전설, 약 2달). 다 자라면 도감에 등록되고 새 알을 품을 수 있어요. 도감에서 누르면 언제든 바꿔 데리고 다녀요.`:'파트너는 한 번에 1마리만 데리고 다닐 수 있어요. 1차 부화 30점 → 2차 성장 150점(버프 강화) → 최종 각성 300점(왕관).'}</p></div>`;
   return h}
 function eggPicker(){const own=new Set((S.eggs||[]).map(e=>e.id));const m=document.createElement('div');m.className='modal';let pick=null,weak='m';
   const draw=()=>{m.innerHTML=`<div class="card" role="dialog" aria-label="알 고르기"><h2 style="text-align:center">어떤 알을 품을까?</h2>
@@ -1538,9 +1587,9 @@ function eggPicker(){const own=new Set((S.eggs||[]).map(e=>e.id));const m=docume
 /* 부화·성장 순간 연출 (한 번만) */
 function checkHatch(){if(READONLY||!S.char||UI.mode!=='student'||document.querySelector('.modal,.sheet'))return;const seen=S.eggSeen=S.eggSeen||{};
   const e=eggList().find(x=>x.stage>(seen[x.id+'@'+x.start]||0));if(!e)return;seen[e.id+'@'+e.start]=e.stage;if(e.stage===1&&!partner())S.partner=e.id;save();
-  const txt=['','알이 깨졌다! 부화 성공!','쑥쑥 컸다! 2차 성장!','최종 각성! 도감 완성!'][e.stage];const m=document.createElement('div');m.className='modal';
+  const txt=(V1()?['','알이 깨졌다! 부화 성공!','쑥쑥 컸다! 2단계 성장!','최종 각성! 3단계!','전설 등장! 4단계 다 자랐어요! 도감에 등록!']:['','알이 깨졌다! 부화 성공!','쑥쑥 컸다! 2차 성장!','최종 각성! 도감 완성!'])[e.stage];const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" role="dialog" aria-label="부화"><h2 style="text-align:center">${txt}</h2><div class="row" style="justify-content:center;position:relative">${e.stage>=3?'<span data-spr="crown" data-sc="5" style="position:absolute;top:-22px"></span>':''}<span data-spr="pet_${e.id}" data-sc="${4+e.stage}"></span></div>
-   <p style="text-align:center"><b>${esc(petName(e))}</b>${e.stage===1?'(이)가 태어났어!':'(으)로 변신!'}</p><p class="small" style="text-align:center">능력: ${esc(SK.EGGS[e.id].d(SK.EGGS[e.id].buf[e.stage-1]))}${e.stage>=2&&SK.EGGS[e.id].d2?' · '+esc(SK.EGGS[e.id].d2):''}</p>
+   <p style="text-align:center"><b>${esc(petName(e))}</b>${e.stage===1?'(이)가 태어났어!':'(으)로 변신!'}</p><p class="small" style="text-align:center">능력: ${esc(SK.EGGS[e.id].d(SK.EGGS[e.id].buf[Math.min(3,e.stage)-1]))}${e.stage>=2&&SK.EGGS[e.id].d2?' · '+esc(SK.EGGS[e.id].d2):''}</p>
    <p class="tiny muted" style="text-align:center">"오늘 같이 공부해서 힘이 났어! 최고야!"</p><button class="btn gold" id="hok">좋아!</button></div>`;
   phone.appendChild(m);hydrate(m);if(window.SKSound){SKSound.play('kill');SKSound.buzz([60,40,140])}m.querySelector('#hok').onclick=()=>{m.remove();render()}}
 /* ---------- 나 ---------- */
