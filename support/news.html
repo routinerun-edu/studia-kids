@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.29-0457">
-<script src="../game-data.js?v=2026.11.29-0457"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.29-0504">
+<script src="../game-data.js?v=2026.11.29-0504"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -25,6 +25,10 @@
 </main>
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
+ {type:'notice',date:'2026-11-29',title:'🎵 보스마다 다른 배경음악',
+  body:'<p>과목 보스 6마리와 충전 레이드 보스 7마리가 각자 자기 곡을 가졌어요. 주간·월간 보스, 월말 레이드 보스도 이름마다 곡이 달라요. 보스가 화나면(단계 변화) 음악이 빨라지고 반짝이 소리와 북 연타가 붙어요.</p>'},
+ {type:'notice',date:'2026-11-29',title:'🧪 새 화면(탭 6개·펫 탭·칭호 선반) 테스트 시작',
+  body:'<p>test 계정에서 먼저 시험해요. 오늘 맨 위에 마음 체크·펫 카드, 보스전 안에 주간·월간 보스, 레이드 안에 월말 레이드, 새 <b>펫</b> 탭에 도감, <b>나</b>에 칭호 선반이 생겨요. 모두에게는 다 만든 뒤 바뀌어요.</p>'},
  {type:'notice',date:'2026-11-29',title:'🎬🔊 월말 보스 레이드 30초 소개 영상 (보스전 음악·효과음)',
   body:'<video src="media/raid-intro.mp4?s=1" poster="media/raid-intro.jpg" controls playsinline preload="none" style="display:block;width:100%;max-width:360px;aspect-ratio:9/16;margin:0 auto;border-radius:12px;background:#0E0A1F"></video><p>스킬 4개로 공격하고, 3·2·1 불을 피하고, 슬라임을 눌러 잡아요. 12월 26일(토) 밤 10시 첫 레이드에서 만나요! 학생 가이드에도 있어요.</p>'},
  {type:'notice',date:'2026-11-29',title:'📱 레이드·보스 화면 스크롤 개선',
@@ -89,6 +93,6 @@
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.11.29-0457"></script>
+<script src="site.js?v=2026.11.29-0504"></script>
 </body>
 </html>

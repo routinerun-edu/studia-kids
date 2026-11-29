@@ -21,11 +21,13 @@ window.mrEnergy=myEnergy;
 
 /* [오늘] 탭 카드 */
 function testInfo(){const b=window.MR_BRIEF,t=b&&b.test;if(!t||Date.now()>=t.close)return null;const id=(window.SKAPP&&SKAPP.UID)||'';if(!t.all&&!/^test/.test(id))return null;return t}
-window.mrCardHTML=function(){const S=window.SKAPP&&SKAPP.S;if(!window.MR||!S||!S.char)return '';let h='';const now=Date.now();
+window.mrSoloHTML=function(){return window.MR?soloCards():''};
+/* o.noSolo: 주간·월간 보스 빼기(v1은 보스전 탭에) · o.urgent: 대기실·전투·당일만 · o.always: 예고 기간 전에도 다음 레이드 카드 */
+window.mrCardHTML=function(o){o=o||{};const S=window.SKAPP&&SKAPP.S;if(!window.MR||!S||!S.char)return '';let h='';const now=Date.now();
   if(BOT_TEST)h+=`<button class="card evcard mrcard" data-mr="bot" type="button"><b>🧪 혼자 테스트 레이드</b><div class="tiny">가짜 친구 12명과 바로 시작 (20초 대기실 → 전투 10분) · 기록·보상 없음</div></button>`;
   const T=testInfo();if(T)h+=`<button class="card evcard mrcard" data-mr="test" type="button"><b>🧪 테스트 레이드 열림! 지금 입장하기</b><div class="tiny">${now<T.lb?'전투 시작까지 '+mmss(T.lb-now):now<T.be?'전투 중 · 남은 시간 '+mmss(T.be-now):'끝났어요 · 결과 보기'} · 보상 없음</div></button>`;
-  h+=soloCards();
-  const N=MR.next(now);if(!N||now<N.t0-MR.C.notice*864e5)return h;
+  if(!o.noSolo)h+=soloCards();
+  const N=MR.next(now);if(!N)return h;if(now<N.t0-MR.C.notice*864e5&&!o.always)return h;if(o.urgent&&N.day!==SK.dayKey()&&now<N.t0)return h;
   const dd=Math.ceil((MR.msOf(N.day,0)-MR.msOf(SK.dayKey(),0))/864e5),en=myEnergy(SK.dayKey()<N.day?SK.dayKey():N.day).en;
   const md=N.day.slice(5).replace('-','/');
   if(now>=N.t0){h+=`<button class="card evcard mrcard" data-mr="live" type="button"><b>${now<N.lb?'🌑 월말 레이드 대기실 열림! 지금 입장하기':now<N.be?'🌑 월말 보스 레이드 진행 중! 지금 입장하기':'🌑 월말 보스 레이드 결과 보기'}</b><div class="tiny">${e_(N.boss.n)} · 내 에너지 ⚡${en}</div></button>`;return h}
@@ -58,7 +60,8 @@ function shell(v2,solo){const o=document.createElement('div');o.className='mr';o
   o.querySelector('#mrcs').onclick=ev=>{const c=ev.target.closest('.mrc');if(!c||!M||c.dataset.id===M.me)return;M.sel=M.sel===c.dataset.id?null:c.dataset.id;paintSel();if(M.sel){const p=(M.v.P||[]).find(x=>x.id===M.sel);toast2(`💖를 누르면 ${p?p.n:'친구'}을(를) 응원해요`)}};
   return o}
 function base(kind,I,v2,solo){closeMR();M={kind,I,v2:!!v2,solo:solo||null,x:solo?30:50,dir:0,fx:{},slId:0,sls:[],bs:{},v:null,off:0,lastQ:0,acts:[],uses:0,cd:{},emoT:0,sel:null,chars:{},el:shell(v2,solo),busy:false,fails:0,pend:0,done:false,said:''};
-  M.tick=setInterval(tick,200);if(v2){M.mv=setInterval(moveTick,50);M.kd=e=>{if(!M)return;const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')M.dir=-1;else if(k==='ArrowRight'||k==='d'||k==='D')M.dir=1;else return;e.preventDefault()};M.ku=e=>{if(!M)return;if(/^(ArrowLeft|ArrowRight|a|A|d|D)$/.test(e.key))M.dir=0};addEventListener('keydown',M.kd);addEventListener('keyup',M.ku)}M.wander=setInterval(wander,1700);try{window.SKSound&&SKSound.bgm('raid')}catch(e){}}
+  M.tick=setInterval(tick,200);if(v2){M.mv=setInterval(moveTick,50);M.kd=e=>{if(!M)return;const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')M.dir=-1;else if(k==='ArrowRight'||k==='d'||k==='D')M.dir=1;else return;e.preventDefault()};M.ku=e=>{if(!M)return;if(/^(ArrowLeft|ArrowRight|a|A|d|D)$/.test(e.key))M.dir=0};addEventListener('keydown',M.kd);addEventListener('keyup',M.ku)}M.wander=setInterval(wander,1700);try{if(window.SKSound){SKSound.bgm('x:'+((I.boss&&I.boss.n)||'boss'));SKSound.level(0)}}catch(e){}}
+window.mrActive=()=>!!M;
 function closeMR(){if(!M)return;clearInterval(M.tick);clearInterval(M.mv);if(M.kd){removeEventListener('keydown',M.kd);removeEventListener('keyup',M.ku)}clearInterval(M.wander);clearInterval(M.bot);clearTimeout(M.syncT);M.el.remove();M=null;try{SKAPP.syncBgm()}catch(e){}}
 window.mrClose=closeMR;
 if(BOT_TEST)window.MR_DEBUG=()=>M;   /* ?raidtest=1 에서만: 소개 영상·테스트용으로 판 상태 보기 */
@@ -148,7 +151,7 @@ function onFeed(f,quiet){const box=$m('#mrf');const near=box.scrollHeight-box.sc
   if(f.k==='atk'&&f.b){starFx(f.n)}
   if(f.k==='charge'&&f.w===M.me){setBan('공부 에너지 충전! ⚡+'+f.d,'good');setTimeout(()=>setBan(''),1600)}
   if(f.k==='end'){snd(f.d?'kill':'error');if(f.d)buzz([60,40,140])}
-  if(f.k==='phase'){setBan('⚠️ '+f.d+'단계: '+MR.C.v2.names[f.d-1]+'!','big');snd('crit');buzz([40,30,40]);setTimeout(()=>setBan(''),2600);const b=$m('#mrb');b.classList.add('morph');setTimeout(()=>b&&b.classList.remove('morph'),MR.C.v2.morph)}
+  if(f.k==='phase'){try{window.SKSound&&SKSound.level(f.d>=4?2:f.d>=2?1:0)}catch(e){}setBan('⚠️ '+f.d+'단계: '+MR.C.v2.names[f.d-1]+'!','big');snd('crit');buzz([40,30,40]);setTimeout(()=>setBan(''),2600);const b=$m('#mrb');b.classList.add('morph');setTimeout(()=>b&&b.classList.remove('morph'),MR.C.v2.morph)}
   if((f.k==='burn'||f.k==='goo')&&f.w!==M.me){const c=M.chars[f.w];if(c){c.classList.remove('hurt');void c.offsetWidth;c.classList.add('hurt')}}}
 /* v0.2: 좌우 이동, 불 피하기, 슬라임 */
 const side=x=>x<50?'L':'R';
@@ -260,7 +263,7 @@ function openSolo(kind,practice){const now=Date.now(),day=SK.dayKey(),P=MR.soloP
   const S=SKAPP.S,c=S.char||{},E=MR.soloEnergy(S.daily||(SKAPP.computeDaily?SKAPP.computeDaily(S):{}),P,day),me=SKAPP.UID||'me';
   if(!practice){const st=soloStore();st[P.pid]=st[P.pid]||{best:null,days:{}};if(st[P.pid].days[day]){toast2('오늘 정식 도전은 이미 했어요. 연습은 계속 할 수 있어요');practice=true}else{st[P.pid].days[day]=1;try{SKAPP.save()}catch(e){}}}
   const R=MR.soloCreate(kind,P,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:c.job,en:E.en,fav:E.fav},now);
-  base('bot',{id:R.id,lb:R.lb,be:R.be},true,{kind,practice,pid:P.pid,en:E.en,raw:E.raw});M.R=R;M.me=me;
+  base('bot',{id:R.id,lb:R.lb,be:R.be,boss:R.boss},true,{kind,practice,pid:P.pid,en:E.en,raw:E.raw});M.R=R;M.me=me;
   toast2(practice?'연습 모드! 기록은 남지 않아요':'정식 도전! 3초 뒤 시작');
   M.bot=setInterval(botTick,250);botTick()}
 async function soloResult(v){const r=v.res||{},s=r.solo||{score:0,dm:0,sp:0,dg:0,h:0,sec:0},box=$m('#mrres'),Z=M.solo,pts=MR.C.solo.pts,me=M.me;
