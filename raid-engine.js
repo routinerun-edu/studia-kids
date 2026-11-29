@@ -41,8 +41,9 @@ var MR = (function () {
       pz: [1, 0.7, 0.4, 0.1],                         /* 단계가 시작되는 남은 체력 비율 (30%·60%·90% 깎였을 때) */
       fireEvery: [30000, 25000, 20000, 15000],        /* 단계별 불뿜기 간격 */
       fireN: [1, 2, 3, 1], fireN2: 0.5,               /* 한 번에 불 개수(2단계는 50%만 2연속), 번갈아 왼·오 */
-      fireDmg: [1, 1, 1, 2], warn: 2000, gap: 2500, burn: 700,
-      slimeEvery: 50000, slimeN: [2, 3, 3, 0], slimeLife: 8000, slimeTaps: 3, slimeX: 10, goldX: 2, clear: 2000,
+      fireDmg: [1, 1, 1, 2], warn: 3000, gap: 3500, burn: 700,   /* 3·2·1 예고 뒤 불 */
+      slimeEvery: 50000, slimeN: [2, 3, 3, 0], slimeLife: 8000, slimeTaps: 20, slimeX: 200, goldX: 2, clear: 2000,
+      slimeHit: 10000, slimeMax: 8,                   /* 못 잡은 슬라임은 남아서 쌓이고 10초마다 덤벼요(4마리 이상이면 ❤️-2), 최대 8마리 */
       morph: 3000, dodgeEgg: 5,
       names: ['', '분노', '그림자 분신', '마지막 발악'],
       lines: ['', '눈이 빨개졌다! 불을 두 번 뿜는다!', '그림자 분신이 나타났다! 불이 3번 연속!', '마지막 발악! 불에 맞으면 하트 2개!']
@@ -187,7 +188,7 @@ var MR = (function () {
     if (R.v2 && (a.k === 'burn' || a.k === 'goo' || a.k === 'dodge')) {
       if (a.k === 'dodge') { p.dg = (p.dg || 0) + 1; return { ok: 1 }; }
       if (p.ko > t) return null;
-      var hurt = a.k === 'burn' ? Math.max(1, Math.min(2, +a.d || 1)) : 1;
+      var hurt = Math.max(1, Math.min(2, +a.d || 1));
       if (p.sh > 0) { p.sh--; feed(R, { k: 'fblock', w: id, n: p.n, x: a.k }); return { block: 1 }; }
       p.h -= hurt; feed(R, { k: a.k, w: id, n: p.n, d: hurt });
       if (p.h <= 0) { p.h = 0; p.ko = t + C.koMs; feed(R, { k: 'ko', w: id, n: p.n }); }
@@ -239,9 +240,9 @@ var MR = (function () {
       case 'phase': return '⚠️ 보스 ' + z(f.d) + '단계: ' + C.v2.names[f.d - 1] + '! ' + C.v2.lines[f.d - 1];
       case 'fire': return '🔥 보스가 불을 뿜으려 해요! ' + (f.d > 1 ? f.d + '연속! ' : '') + '◀ ▶로 피해요';
       case 'burn': return f.n + '이(가) 불에 맞았어요 ❤️-' + f.d;
-      case 'goo': return f.n + '이(가) 슬라임에 붙잡혔어요 ❤️-1';
+      case 'goo': return f.n + '이(가) 남은 슬라임에게 붙잡혔어요 ❤️-' + (f.d || 1);
       case 'fblock': return f.n + '이(가) 방패로 ' + (f.x === 'goo' ? '슬라임을' : '불을') + ' 막았어요!';
-      case 'slime': return '🟢 그림자 슬라임 ' + f.d + '마리 등장! 3번씩 눌러 터뜨려요';
+      case 'slime': return '🟢 그림자 슬라임 ' + f.d + '마리 등장! 눌러서 처치! (안 잡으면 남아서 계속 덤벼요)';
       case 'end': return f.d ? '보스를 쓰러뜨렸어요! 우리 반 대승리!' : '시간 끝! 보스가 도망갔어요 (' + f.x + '% 깎음)';
     }
     return '';
