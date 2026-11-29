@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.29-0649"></script>
-<script src="game-data.js?v=2026.11.29-0649"></script>
-<script src="sound.js?v=2026.11.29-0649"></script>
-<script src="raid-engine.js?v=2026.11.29-0649"></script>
-<script src="raid.js?v=2026.11.29-0649"></script>
+<script src="config.js?v=2026.11.29-0651"></script>
+<script src="game-data.js?v=2026.11.29-0651"></script>
+<script src="sound.js?v=2026.11.29-0651"></script>
+<script src="raid-engine.js?v=2026.11.29-0651"></script>
+<script src="raid.js?v=2026.11.29-0651"></script>
 <script>
-window.RR_VERSION='2026.11.29-0649';
+window.RR_VERSION='2026.11.29-0651';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -1531,7 +1531,7 @@ const MEDAL=['🥇','🥈','🥉'];
 function trackHTML(list,me){if(!document.getElementById('roadcss'))document.head.insertAdjacentHTML('beforeend','<style id="roadcss">'+SK.ROAD_CSS+'</style>');return SK.raceRoad(list,{h:240,medal:MEDAL})}
 /* ---------- v1 랭킹 (기간 × 과목 × 구역, 펫 랭킹, 지난 시상대) ---------- */
 function v1Sum(){const L=eggList(),P=partner(),N=(eggStages()||[]).length;let lv=0;if(P&&SK.PET){const p=S.pet||{},xp=(p.xp||{})[P.id+'@'+P.start]||0;lv=Math.min(SK.PET.lvMax,1+Math.floor(xp/SK.PET.lvXp))}
-  return {area:zoneOpen(),pet:P?{id:P.id,st:P.stage,lv}:null,full:L.filter(e=>e.stage>=Math.max(4,N)).length}}
+  return {area:zoneOpen(),pet:P?{id:P.id,st:P.stage,lv}:null,full:L.filter(e=>e.stage>=Math.max(4,N)).length,ready:zoneProg().ready?1:0}}
 function v1Of(p){return p.id===UID||p.id==='me'?v1Sum():(p.d.v1||null)}
 const RKPREF=(()=>{try{return JSON.parse(localStorage.getItem('sk-rank-v1')||'{}')}catch(e){return {}}})();
 function rkSet(k,v){RKPREF[k]=v;try{localStorage.setItem('sk-rank-v1',JSON.stringify(RKPREF))}catch(e){}}
