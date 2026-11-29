@@ -63,8 +63,9 @@
     raid:{bpm:112,root:43,dr:'half',lead:'sawtooth',bass:[0,0,0,0,-2,-2,-2,-2,-4,-4,-4,-4,-5,-5,-5,-5],chords:[[0,3,7],[-2,2,5],[-4,0,3],[-5,-1,2]],
       mel:[19,null,null,17,15,null,14,null,15,null,null,12,10,null,null,null, 19,null,22,null,24,null,22,19,20,null,19,null,15,null,14,null]},
     // 과목 보스
-    'b:m':{bpm:138,root:45,dr:'rock',lead:'square',bass:[0,0,12,0,0,0,12,0,-4,-4,8,-4,-5,-5,7,-5],chords:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]],
-      mel:[12,null,15,null,19,null,17,15,12,null,15,17,19,null,22,null, 20,null,19,17,15,null,12,null,14,null,15,null,14,null,10,null]},
+    'b:m':{bpm:164,root:48,dr:'four',lead:'square',arp:1,  // 수학: 경쾌한 장조 (11/29 사용자 요청)
+      bass:[0,12,7,12,5,17,12,17,7,19,14,19,0,12,7,12],chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],
+      mel:[12,null,16,19,24,null,19,16, 17,null,21,null,19,17,16,null, 12,null,16,19,24,null,26,24, 23,null,19,null,24,null,null,null]},
     'b:e':{bpm:150,root:47,dr:'four',lead:'square',arp:1,bass:[0,12,0,12,-2,10,-2,10,-4,8,-4,8,-5,7,-5,7],chords:[[0,3,7],[-2,2,5],[-4,0,3],[-5,-1,2]],
       mel:[7,7,null,10,null,12,null,10, 7,null,5,null,3,null,null,null, 7,7,null,10,null,12,null,15, 14,null,12,null,10,null,null,null]},
     'b:k':{bpm:104,root:50,dr:'swing',lead:'triangle',bass:[0,null,7,null,3,null,7,null,-2,null,5,null,-4,null,3,null],chords:[[0,3,7,10],[-2,2,5,9],[-4,0,3,7],[-5,-1,2,5]],

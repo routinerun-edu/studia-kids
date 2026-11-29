@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.29-0623">
-<script src="../game-data.js?v=2026.11.29-0623"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.29-0637">
+<script src="../game-data.js?v=2026.11.29-0637"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -25,6 +25,8 @@
 </main>
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
+{type:'notice',date:'2026-11-29',title:'🏠 펫 돌보기 테스트 시작 (test 계정)',
+  body:'<p>[펫] 탭에 내 펫 방이 생겼어요. 공부로 모은 🍪 쿠키로 먹이·운동, 교감은 무료! 공부를 쉬면 펫이 시무룩해져서 같이 공격을 쉬어요(죽지는 않아요). 펫은 4단계(약 2달)까지 자라요. 수학 보스 곡도 경쾌한 장조로 바꿨어요.</p>'},
  {type:'notice',date:'2026-11-29',title:'🏰 충전 레이드 던전 테스트 시작 (test 계정)',
   body:'<p>충전 게이지가 가득 찬 계절 보스는 🗝 열쇠가 생겨서 혼자 3층 던전에 들어가요. 보스마다 기술과 효과음이 달라요. 3층까지 깨면 칭호와 히든 알 조각! 모두에게는 다 만든 뒤 열려요.</p>'},
  {type:'notice',date:'2026-11-29',title:'⚔️ 주간·월간 보스: 공부한 만큼 세지고, 하루 2번 + 뱃지',
@@ -97,6 +99,6 @@
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.11.29-0623"></script>
+<script src="site.js?v=2026.11.29-0637"></script>
 </body>
 </html>
