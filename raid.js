@@ -35,40 +35,43 @@ function infoModal(){const N=MR.next(Date.now());if(!N)return;const m=document.c
   (SKAPP.phone||document.body).appendChild(m);m.querySelector('button').onclick=()=>m.remove();m.onclick=ev=>{if(ev.target===m)m.remove()}}
 
 /* ---------- 화면 열기 ---------- */
-function shell(){const o=document.createElement('div');o.className='mr';o.id='mr';
+function shell(v2){const o=document.createElement('div');o.className='mr';o.id='mr';
   o.innerHTML=`<div class="mrwrap"><div class="mrtop"><button class="mrx" type="button" aria-label="닫기">✕</button><div class="mrbn"><b id="mrbn"></b><span class="tiny" id="mrtag"></span></div><span class="mrtime" id="mrtime"></span></div>
   <div class="mrhp"><i id="mrhpi"></i><span id="mrhpt"></span></div>
-  <div class="mrarena" id="mra"><div class="mrboss" id="mrb"><span id="mrbs"></span><div class="mrsay" id="mrsay"></div></div><div id="mrcs"></div><div class="mrfx" id="mrfx"></div><div class="mrban" id="mrban"></div></div>
+  <div class="mrarena" id="mra"><div class="mrz L" id="mrzL"></div><div class="mrz R" id="mrzR"></div><div class="mrboss" id="mrb"><span class="mrclone l"></span><span class="mrclone r"></span><span id="mrbs"></span><div class="mrsay" id="mrsay"></div></div><div id="mrcs"></div><div class="mrfx" id="mrfx"></div><div class="mrban" id="mrban"></div></div>
   <div class="mrfeed" id="mrf"></div>
   <div class="mrme"><span id="mrhearts"></span><span id="mrpow"></span><span id="mrdm"></span></div>
   <div class="mrsk" id="mrsk">${MR.C.skills.map((s,i)=>`<button type="button" data-sk="${i}"><span class="ic">${s.ic}</span><span class="nm">${s.n}</span><span class="dm" id="mrsd${i}">-${s.d}</span><i class="cdv"></i></button>`).join('')}</div>
-  <div class="mremo">${MR.C.emos.map((x,i)=>`<button type="button" data-emo="${i}">${x}</button>`).join('')}</div>
+  <div class="mremo">${v2?'<button type="button" class="mrmv" data-mv="-1" aria-label="왼쪽으로">◀</button>':''}${MR.C.emos.map((x,i)=>`<button type="button" data-emo="${i}">${x}</button>`).join('')}${v2?'<button type="button" class="mrmv" data-mv="1" aria-label="오른쪽으로">▶</button>':''}</div>
   <div class="mrres" id="mrres" hidden></div></div>`;
   document.body.appendChild(o);
   o.querySelector('.mrx').onclick=closeMR;
+  o.querySelectorAll('[data-mv]').forEach(b=>{const d=+b.dataset.mv;const on=ev=>{ev.preventDefault();if(M)M.dir=d},off=()=>{if(M&&M.dir===d)M.dir=0};
+    b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,off));b.oncontextmenu=e=>e.preventDefault()});
   o.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>useSkill(+b.dataset.sk));
   o.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>useEmo(+b.dataset.emo));
   o.querySelector('#mrcs').onclick=ev=>{const c=ev.target.closest('.mrc');if(!c||!M||c.dataset.id===M.me)return;M.sel=M.sel===c.dataset.id?null:c.dataset.id;paintSel();if(M.sel){const p=(M.v.P||[]).find(x=>x.id===M.sel);toast2(`💖를 누르면 ${p?p.n:'친구'}을(를) 응원해요`)}};
   return o}
-function base(kind,I){closeMR();M={kind,I,v:null,off:0,lastQ:0,acts:[],uses:0,cd:{},emoT:0,sel:null,chars:{},el:shell(),busy:false,fails:0,pend:0,done:false,said:''};
-  M.tick=setInterval(tick,200);M.wander=setInterval(wander,1700);try{window.SKSound&&SKSound.bgm('raid')}catch(e){}}
-function closeMR(){if(!M)return;clearInterval(M.tick);clearInterval(M.wander);clearInterval(M.bot);clearTimeout(M.syncT);M.el.remove();M=null;try{SKAPP.syncBgm()}catch(e){}}
+function base(kind,I,v2){closeMR();M={kind,I,v2:!!v2,x:50,dir:0,fx:{},slId:0,sls:[],bs:{},v:null,off:0,lastQ:0,acts:[],uses:0,cd:{},emoT:0,sel:null,chars:{},el:shell(v2),busy:false,fails:0,pend:0,done:false,said:''};
+  M.tick=setInterval(tick,200);if(v2){M.mv=setInterval(moveTick,50);M.kd=e=>{if(!M)return;const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')M.dir=-1;else if(k==='ArrowRight'||k==='d'||k==='D')M.dir=1;else return;e.preventDefault()};M.ku=e=>{if(!M)return;if(/^(ArrowLeft|ArrowRight|a|A|d|D)$/.test(e.key))M.dir=0};addEventListener('keydown',M.kd);addEventListener('keyup',M.ku)}M.wander=setInterval(wander,1700);try{window.SKSound&&SKSound.bgm('raid')}catch(e){}}
+function closeMR(){if(!M)return;clearInterval(M.tick);clearInterval(M.mv);if(M.kd){removeEventListener('keydown',M.kd);removeEventListener('keyup',M.ku)}clearInterval(M.wander);clearInterval(M.bot);clearTimeout(M.syncT);M.el.remove();M=null;try{SKAPP.syncBgm()}catch(e){}}
 window.mrClose=closeMR;
 
 /* 혼자 테스트: 엔진을 이 폰에서 돌려요 */
 const BOTN=['토리','모모','하늘','콩이','루루','별이','다온','시우','하린','도담','유나','지호'];
 function openBot(){const now=Date.now(),day=SK.dayKey();const I=MR.info(day,now,true);I.id='bot-'+now;I.lb=now+20000;I.be=I.lb+MR.C.battleMin*60000;I.close=I.be+600000;
-  base('bot',I);const R=M.R=MR.create(I);const S=SKAPP.S;const me=M.me=SKAPP.UID||'me';const c=S.char||{},E=myEnergy(day);
+  base('bot',I,true);const R=M.R=MR.create(I);R.v2=1;const S=SKAPP.S;const me=M.me=SKAPP.UID||'me';const c=S.char||{},E=myEnergy(day);
   MR.join(R,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:c.job,en:Math.max(E.en,150),fav:E.fav},now);
   const an=Object.keys(SK.ANIMALS);BOTN.forEach((n,i)=>MR.join(R,{id:'bot'+i,n,c:SK.COLORS[i%SK.COLORS.length][1],a:an[i%an.length],j:'',en:60+Math.floor(Math.random()*320),fav:['m','e','k','r','w','b'][i%6],bot:1},now));
   toast2(E.en<150?`혼자 테스트: 내 에너지 ⚡${E.en} → 테스트용으로 150`:'혼자 테스트 레이드! 20초 뒤 시작');
   M.bot=setInterval(botTick,250);botTick()}
 function botTick(){if(!M||!M.R)return;const R=M.R,t=Date.now();MR.step(R,t);
   if(R.ph==='battle')Object.keys(R.P).forEach(id=>{const p=R.P[id];if(!p.bot)return;
-    if(Math.random()<0.1){for(const k of['s4','s3','s2','s1'])if(MR.act(R,id,{k,t},t))break}
+    if(R.ph==='battle'&&Math.random()<0.1){for(const k of['s4','s3','s2','s1'])if(MR.act(R,id,{k,t},t))break}
     if(Math.random()<0.012)MR.act(R,id,{k:'emo',e:Math.floor(Math.random()*5),t},t);
     if(Math.random()<0.04){const ko=Object.values(R.P).find(q=>q.ko>t&&q.id!==id);if(ko)MR.act(R,id,{k:'emo',e:5,to:ko.id,t},t)}});
-  else if(R.ph==='lobby'&&Math.random()<0.08){const ids=Object.keys(R.P).filter(x=>R.P[x].bot);MR.act(R,ids[Math.floor(Math.random()*ids.length)],{k:'emo',e:Math.floor(Math.random()*5),t},t)}
+  if(R.ph==='battle'&&R.sl&&t>R.sl.t+1500&&t<R.sl.t+MR.C.v2.slimeLife)Object.keys(R.P).forEach(id=>{const p=R.P[id];if(p.bot&&Math.random()<0.06)MR.act(R,id,{k:'slime',g:0,t},t)});
+  if(R.ph==='lobby'&&Math.random()<0.08){const ids=Object.keys(R.P).filter(x=>R.P[x].bot);MR.act(R,ids[Math.floor(Math.random()*ids.length)],{k:'emo',e:Math.floor(Math.random()*5),t},t)}
   apply(MR.view(R,M.me,M.lastQ,t))}
 
 /* 진짜 레이드(정기·테스트): 서버와 2초마다 주고받아요 */
@@ -106,14 +109,14 @@ function $m(s){return M&&M.el.querySelector(s)}
 function setBan(t,cls){const b=$m('#mrban');if(!b)return;b.textContent=t;b.className='mrban'+(t?' on':'')+(cls?' '+cls:'')}
 function toast2(t){try{SKAPP.toast(t)}catch(e){}}
 function apply(v){if(!M)return;const first=!M.v;const prevPh=M.v&&M.v.ph;M.v=v;
-  if(first){$m('#mrbn').textContent=v.boss.n;$m('#mrtag').textContent=v.test?'🧪 테스트 · 보상 없음':'월말 보스 레이드';const bs=$m('#mrbs');bs.setAttribute('data-spr',v.boss.spr);bs.setAttribute('data-sc','6');SK.hydrate(M.el)}
+  if(first){$m('#mrbn').textContent=v.boss.n;$m('#mrtag').textContent=v.test?'🧪 테스트 · 보상 없음':'월말 보스 레이드';M.el.querySelectorAll('.mrclone').forEach(x=>{x.setAttribute('data-spr',v.boss.spr);x.setAttribute('data-sc','4')});const bs=$m('#mrbs');bs.setAttribute('data-spr',v.boss.spr);bs.setAttribute('data-sc','6');SK.hydrate(M.el)}
   $m('#mrb').classList.toggle('sil',v.ph==='lobby');$m('#mra').classList.toggle('rage',!!v.rage);
   const pct=v.max?Math.max(0,v.hp/v.max*100):100;$m('#mrhpi').style.width=pct+'%';$m('#mrhpt').textContent=v.ph==='lobby'?'체력은 입장한 친구들 에너지로 정해져요':`HP ${v.hp.toLocaleString()} / ${v.max.toLocaleString()}`;
   /* 캐릭터 */
   const seen={};(v.P||[]).forEach(p=>{seen[p.id]=1;let c=M.chars[p.id];
     if(!c){c=document.createElement('div');c.className='mrc'+(p.id===M.me?' me':'');c.dataset.id=p.id;
       c.innerHTML=`<div class="mreb"></div>${SK.heroTag({animal:p.a,color:p.c,job:p.j},2)}<i class="nm">${e_(p.n)}</i><i class="hb"></i>`;
-      const x=6+Math.random()*80,y=55+Math.random()*30;c.style.left=x+'%';c.style.top=y+'%';c.style.zIndex=10+Math.round(y);
+      const me=p.id===M.me&&M.v2;const x=me?M.x:6+Math.random()*80,y=me?82:55+Math.random()*30;c.style.left=x+'%';c.style.top=y+'%';c.style.zIndex=10+Math.round(y);if(me)c.classList.add('ctl');
       $m('#mrcs').appendChild(c);M.chars[p.id]=c;SK.hydrate(c);if(!first&&v.ph!=='end')c.classList.add('pop')}
     c.classList.toggle('ko',!!p.ko);c.classList.toggle('away',!!p.away);c.classList.toggle('sh',p.sh>0);
     c.querySelector('.hb').textContent=p.ko?'💤':'❤️'.repeat(Math.max(0,Math.min(5,p.h)));
@@ -137,7 +140,36 @@ function onFeed(f,quiet){const box=$m('#mrf');const d=document.createElement('di
   if((f.k==='save'||f.k==='heal')){bubble(f.x,'💖');if(f.x===M.me){snd('heal');setBan(f.n+'의 응원! 힘이 나요','good');setTimeout(()=>setBan(''),1600)}}
   if(f.k==='atk'&&f.b){starFx(f.n)}
   if(f.k==='charge'&&f.w===M.me){setBan('공부 에너지 충전! ⚡+'+f.d,'good');setTimeout(()=>setBan(''),1600)}
-  if(f.k==='end'){snd(f.d?'kill':'error');if(f.d)buzz([60,40,140])}}
+  if(f.k==='end'){snd(f.d?'kill':'error');if(f.d)buzz([60,40,140])}
+  if(f.k==='phase'){setBan('⚠️ '+f.d+'단계: '+MR.C.v2.names[f.d-1]+'!','big');snd('crit');buzz([40,30,40]);setTimeout(()=>setBan(''),2600);const b=$m('#mrb');b.classList.add('morph');setTimeout(()=>b&&b.classList.remove('morph'),MR.C.v2.morph)}
+  if((f.k==='burn'||f.k==='goo')&&f.w!==M.me){const c=M.chars[f.w];if(c){c.classList.remove('hurt');void c.offsetWidth;c.classList.add('hurt')}}}
+/* v0.2: 좌우 이동, 불 피하기, 슬라임 */
+const side=x=>x<50?'L':'R';
+function doAct(a){if(M.kind==='bot'){const r=MR.act(M.R,M.me,Object.assign({t:Date.now()},a),Date.now());botTick();return r}M.acts.push(Object.assign({t:Date.now()},a));return {}}
+function pop(txt,x,y,cls){const n=document.createElement('div');n.className='mrn '+(cls||'');n.textContent=txt;n.style.left=x+'px';n.style.top=y+'px';$m('#mrfx').appendChild(n);setTimeout(()=>n.remove(),1000)}
+function moveTick(){if(!M||!M.v)return;const v=M.v,t=sNow(),me=v.me;const c=M.chars[M.me];
+  if(M.dir&&c&&!(me&&me.ko>t)&&v.ph!=='end'){M.x=Math.max(10,Math.min(90,M.x+M.dir*1.7));c.style.left=M.x+'%';c.classList.toggle('flip',M.dir<0)}
+  if(!v.v2)return;
+  const zL=$m('#mrzL'),zR=$m('#mrzR');let wL=0,wR=0,bL=0,bR=0;
+  (v.fires||[]).forEach(f=>{if(t>=f.w&&t<f.b){if(f.s==='L')wL=1;else wR=1}
+    if(t>=f.b&&t<f.b+MR.C.v2.burn){if(f.s==='L')bL=1;else bR=1}
+    if(t>=f.w&&!M.fx['w'+f.id]){M.fx['w'+f.id]=1;const b=$m('#mrb');b.classList.remove('gL','gR');void b.offsetWidth;b.classList.add(f.s==='L'?'gL':'gR');snd('error');
+      if(M.kind==='bot')Object.keys(M.chars).forEach(id=>{if(id===M.me)return;const cc=M.chars[id];if(Math.random()<.75){const nx=f.s==='L'?55+Math.random()*35:8+Math.random()*35;cc.style.left=nx+'%';M.bs[id]=f.b+800}})}
+    if(t>=f.b&&!M.fx['b'+f.id]){M.fx['b'+f.id]=1;const cc=M.chars[M.me];
+      if(me&&!(me.ko>t)&&cc){const [x,y]=center(cc);if(side(M.x)===f.s){const r=doAct({k:'burn',d:f.d});pop(r&&r.block?'🛡 막음!':'🔥❤️-'+f.d,x,y-34,'bad');if(!(r&&r.block)){M.el.classList.remove('shk');void M.el.offsetWidth;M.el.classList.add('shk');buzz([90]);snd('error')}}
+        else{doAct({k:'dodge'});pop('회피!',x,y-34,'good');snd('heal')}}
+      if(M.kind==='bot'){const R=M.R;Object.keys(M.chars).forEach(id=>{if(id===M.me||!R.P[id])return;const bx=parseFloat(M.chars[id].style.left);MR.act(R,id,{k:side(bx)===f.s?'burn':'dodge',d:f.d,t:Date.now()},Date.now())});botTick()}}});
+  zL.className='mrz L'+(wL?' warn':'')+(bL?' burn':'');zR.className='mrz R'+(wR?' warn':'')+(bR?' burn':'');
+  /* 슬라임 */
+  const sl=v.sl;if(sl&&sl.id!==M.slId&&t>=sl.t&&t<sl.t+MR.C.v2.slimeLife){M.slId=sl.id;M.sls=[];for(let i=0;i<sl.n;i++){const g=sl.gold&&i===0;const e=document.createElement('button');e.type='button';e.className='mrsl'+(g?' gold':'');
+      const x=(sl.side==='L'?8:56)+Math.random()*34,y=58+Math.random()*26;e.style.left=x+'%';e.style.top=y+'%';e.dataset.hp=MR.C.v2.slimeTaps;e.innerHTML='<i></i>';
+      e.onclick=()=>{if(!M||e.dataset.dead)return;const h=+e.dataset.hp-1;e.dataset.hp=h;e.classList.remove('sq');void e.offsetWidth;e.classList.add('sq');snd('attack');
+        if(h<=0){e.dataset.dead=1;const r=doAct({k:'slime',g:g?1:0});const [px,py]=center(e);pop(r&&r.d?'-'+r.d:'펑!',px,py-10,'mine');e.classList.add('pop');setTimeout(()=>e.remove(),350)}};
+      $m('#mra').appendChild(e);M.sls.push(e)}}
+  if(M.sls.length&&sl&&t>=sl.t+MR.C.v2.slimeLife){const left=M.sls.filter(e=>!e.dataset.dead);M.sls.forEach(e=>e.remove());M.sls=[];
+    if(left.length&&me&&!(me.ko>t)){const r=doAct({k:'goo'});const cc=M.chars[M.me];if(cc){const [x,y]=center(cc);pop(r&&r.block?'🛡 막음!':'🟢❤️-1',x,y-34,'bad')}}}
+  /* 단계 모습 */
+  const b=$m('#mrb');b.classList.toggle('pz2',v.pz>=2);b.classList.toggle('pz3',v.pz===3);b.classList.toggle('pz4',v.pz>=4)}
 function center(el){const a=$m('#mra').getBoundingClientRect(),r=el.getBoundingClientRect();return [r.left-a.left+r.width/2,r.top-a.top+r.height/2]}
 function fxAtk(id,i,dmg,crit,mine){const c=M.chars[id],b=$m('#mrbs');if(!c||!b)return;const s=MR.C.skills[i];
   c.classList.remove('jump');void c.offsetWidth;c.classList.add('jump');
@@ -154,7 +186,7 @@ function fxHit(id,h,blocked){const c=M.chars[id],b=$m('#mrbs');if(!c||!b)return;
 function starFx(n){const s=document.createElement('div');s.className='mrstar';s.innerHTML=`<b>⭐ ${e_(n)}의 별빛 필살기!</b><span>10초 동안 모두 데미지 +20%</span>`;$m('#mra').appendChild(s);setTimeout(()=>s.remove(),1800)}
 function bubble(id,t){const c=M&&M.chars[id];if(!c)return;const b=c.querySelector('.mreb');b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 function paintSel(){Object.values(M.chars).forEach(c=>c.classList.toggle('sel',c.dataset.id===M.sel))}
-function wander(){if(!M)return;Object.values(M.chars).forEach(c=>{if(Math.random()<.55&&!c.classList.contains('ko')){const x=Math.max(3,Math.min(88,parseFloat(c.style.left)+(Math.random()*24-12))),y=Math.max(52,Math.min(86,parseFloat(c.style.top)+(Math.random()*14-7)));c.style.left=x+'%';c.style.top=y+'%';c.style.zIndex=10+Math.round(y)}})}
+function wander(){if(!M)return;Object.values(M.chars).forEach(c=>{if(c.classList.contains('ctl')||(M.bs[c.dataset.id]&&sNow()<M.bs[c.dataset.id]))return;if(Math.random()<.55&&!c.classList.contains('ko')){const x=Math.max(3,Math.min(88,parseFloat(c.style.left)+(Math.random()*24-12))),y=Math.max(52,Math.min(86,parseFloat(c.style.top)+(Math.random()*14-7)));c.style.left=x+'%';c.style.top=y+'%';c.style.zIndex=10+Math.round(y)}})}
 function tick(){if(!M||!M.v)return;const v=M.v,t=sNow();const tm=$m('#mrtime');
   tm.textContent=v.ph==='lobby'?'시작까지 '+mmss(v.lb-t):v.ph==='battle'?'⏱ '+mmss(v.be-t):'끝';tm.classList.toggle('hot',v.ph==='battle'&&v.be-t<MR.C.rageMs);
   const me=v.me;M.el.querySelectorAll('[data-sk]').forEach(b=>{const i=+b.dataset.sk,s=MR.C.skills[i];const until=Math.max(M.cd[s.k]||0,(me&&me.cd||{})[s.k]||0);const left=until-t;
@@ -168,6 +200,6 @@ function result(v){if(!M)return;M.done=true;const r=v.res||{};const me=v.me||{dm
   else if(v.test||M.kind==='bot')reward='<p class="tiny">테스트라서 보상은 없어요</p>';
   const mv=(k,l)=>r[k]?`<li>${l} <b>${e_(r[k].n)}</b>${r[k].d?' ('+r[k].d.toLocaleString()+')':''}${r[k].id===M.me?' 🎉':''}</li>`:'';
   box.innerHTML=`<div class="card"><h2>${r.win?'🏆 우리 반 대승리!':'💨 보스가 도망갔어요'}</h2><p>${r.win?'모두 힘을 합쳐 쓰러뜨렸어요!':'보스 체력을 <b>'+r.pct+'%</b> 깎았어요. 다음 달에 다시!'}</p>
-   <ul class="mrmvp">${mv('top','🗡 최다 딜러')}${mv('last','🎯 결정적 막타')}${mv('cheer','💖 응원왕')}</ul><p>참가 ${r.n}명 · 내 데미지 <b>${me.dm.toLocaleString()}</b></p>${reward}<button class="btn" type="button">닫기</button></div>`;
+   <ul class="mrmvp">${mv('top','🗡 최다 딜러')}${mv('last','🎯 결정적 막타')}${mv('cheer','💖 응원왕')}${mv('dodge','🏃 회피왕')}</ul><p>참가 ${r.n}명 · 내 데미지 <b>${me.dm.toLocaleString()}</b></p>${reward}<button class="btn" type="button">닫기</button></div>`;
   box.hidden=false;box.querySelector('button').onclick=closeMR}
 })();

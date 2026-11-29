@@ -35,6 +35,18 @@ var MR = (function () {
       '08': { n: '늦잠 아이스크림 왕', spr: 'summer' }, '09': { n: '가을 핑계 허수아비', spr: 'autumn' },
       '10': { n: '단풍 딴짓 유령 군주', spr: 'autumn' }, '11': { n: '그림자 졸개 대장', spr: 'hidden' }
     },
+    /* v0.2 (지금은 테스트 레이드에만, R.v2): 좌우 피하기·불뿜기·슬라임·4단계 패턴 */
+    v2: {
+      hitMs: 20000,                                   /* 무작위 3명 반격은 20초마다로 늦춰요 */
+      pz: [1, 0.7, 0.4, 0.1],                         /* 단계가 시작되는 남은 체력 비율 (30%·60%·90% 깎였을 때) */
+      fireEvery: [30000, 25000, 20000, 15000],        /* 단계별 불뿜기 간격 */
+      fireN: [1, 2, 3, 1], fireN2: 0.5,               /* 한 번에 불 개수(2단계는 50%만 2연속), 번갈아 왼·오 */
+      fireDmg: [1, 1, 1, 2], warn: 2000, gap: 2500, burn: 700,
+      slimeEvery: 50000, slimeN: [2, 3, 3, 0], slimeLife: 8000, slimeTaps: 3, slimeX: 10, goldX: 2, clear: 2000,
+      morph: 3000, dodgeEgg: 5,
+      names: ['', '분노', '그림자 분신', '마지막 발악'],
+      lines: ['', '눈이 빨개졌다! 불을 두 번 뿜는다!', '그림자 분신이 나타났다! 불이 3번 연속!', '마지막 발악! 불에 맞으면 하트 2개!']
+    },
     lines: { start: '내 그림자 군단을 이길 수 있을까?', p70: '제법인데? 하지만 아직이야!', p40: '으윽… 공부한 힘이 이렇게 세다니!', p10: '안 돼… 조금만 더 버텨야 해!', rage: '화났다! 마지막 2분, 폭주한다!' }
   };
   var H = 3600000, D = 86400000;
@@ -79,7 +91,37 @@ var MR = (function () {
   function recharge(R, id, en) { var p = R.P[id]; if (p && en > p.en0) { feed(R, { k: 'charge', w: id, n: p.n, d: en - p.en0 }); p.en0 = en; } }
   function enOf(p) { return Math.max(0, p.en0); }
   function pw(p) { return Math.min(p.en0, C.enCap) / 100; }
-  function rage(R, t) { return R.ph === 'battle' && t >= R.be - C.rageMs; }
+  function rage(R, t) { return R.ph === 'battle' && (t >= R.be - C.rageMs || R.pz === 4); }
+  /* v0.2: 단계 바꾸기 → 불뿜기 예약 → 슬라임 예약 (불 앞뒤로는 슬라임이 안 나와요) */
+  function v2step(R, now, rnd) {
+    var V = C.v2, left = R.hp / R.max, z = 1;
+    for (var i = 1; i < V.pz.length; i++) if (left <= V.pz[i]) z = i + 1;
+    if (now >= R.be - C.rageMs) z = 4;
+    if (z > R.pz) {
+      R.pz = z; R.morph = now + V.morph; feed(R, { k: 'phase', d: z });
+      if (R.nf < R.morph + 1000) R.nf = R.morph + 1000;
+      R.fires = R.fires.filter(function (f) { return f.b < now; });
+    }
+    var guard = 0;
+    while (now >= R.nf && guard++ < 20) {
+      var zi = R.pz - 1, n = V.fireN[zi], side = R.nfs;
+      if (R.pz === 2 && rnd() >= V.fireN2) n = 1;
+      for (var k = 0; k < n; k++) { var b = R.nf + V.warn + k * V.gap; R.fires.push({ id: ++R.sq, w: b - V.warn, b: b, s: side, d: V.fireDmg[zi] }); side = side === 'L' ? 'R' : 'L'; }
+      feed(R, { k: 'fire', s: R.nfs, d: n });
+      R.nf += V.fireEvery[zi]; R.nfs = rnd() < 0.5 ? 'L' : 'R';
+    }
+    R.fires = R.fires.filter(function (f) { return f.b > now - 3000; });
+    if (!R.sl || now > R.sl.t + V.slimeLife + 1000) {
+      if (now >= R.ns) {
+        var cnt = V.slimeN[R.pz - 1], st = Math.max(now, R.ns);
+        var busy = function (t) { var lastB = R.fires.length ? R.fires[R.fires.length - 1].b : 0;
+          return (t < lastB + V.clear) || (t + V.slimeLife + V.clear > R.nf) || (R.morph && t < R.morph); };
+        if (!cnt) R.ns = now + 5000;
+        else if (busy(st)) R.ns = now + 1000;
+        else { R.sl = { id: ++R.sq, t: st, side: R.nfs === 'L' ? 'R' : 'L', n: cnt, gold: R.pz >= 3 ? 1 : 0 }; feed(R, { k: 'slime', d: cnt }); R.ns = st + V.slimeEvery; }
+      }
+    }
+  }
   function say(R, key) { if (!R.said[key]) { R.said[key] = 1; feed(R, { k: 'say', x: C.lines[key] }); } }
   function finish(R, win, t, killer) {
     R.ph = 'end'; R.endAt = t;
@@ -87,6 +129,7 @@ var MR = (function () {
     var top = L.slice().sort(function (a, b) { return b.dm - a.dm; })[0], ch = L.slice().sort(function (a, b) { return b.ch - a.ch; })[0], last = killer ? R.P[killer] : null;
     R.res = { win: win ? 1 : 0, pct: R.max ? Math.min(100, Math.round((R.max - Math.max(0, R.hp)) / R.max * 100)) : 0, n: L.length,
       top: top && top.dm > 0 ? { id: top.id, n: top.n, d: top.dm } : null, last: last ? { id: last.id, n: last.n } : null, cheer: ch && ch.ch > 0 ? { id: ch.id, n: ch.n, d: ch.ch } : null };
+    if (R.v2) { var dg = L.slice().sort(function (a, b) { return (b.dg || 0) - (a.dg || 0); })[0]; R.res.dodge = dg && dg.dg > 0 ? { id: dg.id, n: dg.n, d: dg.dg } : null; }
     feed(R, { k: 'end', d: R.res.win, x: R.res.pct });
   }
   /* 시간이 흐르며 생기는 일: 전투 시작, 보스 반격, 기절에서 깨기, 시간 끝 */
@@ -96,7 +139,9 @@ var MR = (function () {
       var tot = 0; Object.keys(R.P).forEach(function (k) { tot += pw(R.P[k]); });
       R.max = R.hp = Math.round(Math.max(tot, 1) * C.hpK / 10) * 10; R.ph = 'battle'; R.nh = R.lb + C.hitMs;
       feed(R, { k: 'start', d: R.max }); say(R, 'start');
+      if (R.v2) { R.nh = R.lb + C.v2.hitMs; R.pz = 1; R.fires = []; R.nf = R.lb + C.v2.fireEvery[0]; R.nfs = rnd() < 0.5 ? 'L' : 'R'; R.ns = R.lb + C.v2.slimeEvery - 5000; R.sl = null; R.sq = 0; }
     }
+    if (R.ph === 'battle' && R.v2) v2step(R, now, rnd);
     if (R.ph !== 'battle') return;
     Object.keys(R.P).forEach(function (k) { var p = R.P[k]; if (p.ko && now >= p.ko) { p.ko = 0; p.h = C.wake; feed(R, { k: 'up', w: p.id, n: p.n }); } });
     var guard = 0;
@@ -110,7 +155,7 @@ var MR = (function () {
         p.h--; feed(R, { k: 'hit', w: p.id, n: p.n, h: hk });
         if (p.h <= 0) { p.h = 0; p.ko = t + C.koMs; feed(R, { k: 'ko', w: p.id, n: p.n }); }
       }
-      R.nh += rage(R, t) ? C.rageHitMs : C.hitMs;
+      R.nh += rage(R, t) ? C.rageHitMs : (R.v2 ? C.v2.hitMs : C.hitMs);
     }
     if (rage(R, now)) say(R, 'rage');
     if (R.ph === 'battle' && now >= R.be) finish(R, false, now);
@@ -139,6 +184,23 @@ var MR = (function () {
       return { emo: e };
     }
     if (R.ph !== 'battle') return null;
+    if (R.v2 && (a.k === 'burn' || a.k === 'goo' || a.k === 'dodge')) {
+      if (a.k === 'dodge') { p.dg = (p.dg || 0) + 1; return { ok: 1 }; }
+      if (p.ko > t) return null;
+      var hurt = a.k === 'burn' ? Math.max(1, Math.min(2, +a.d || 1)) : 1;
+      if (p.sh > 0) { p.sh--; feed(R, { k: 'fblock', w: id, n: p.n, x: a.k }); return { block: 1 }; }
+      p.h -= hurt; feed(R, { k: a.k, w: id, n: p.n, d: hurt });
+      if (p.h <= 0) { p.h = 0; p.ko = t + C.koMs; feed(R, { k: 'ko', w: id, n: p.n }); }
+      return { hurt: hurt };
+    }
+    if (R.v2 && a.k === 'slime') {
+      if (!R.sl || p.ko > t) return null;
+      p.sp = (p.sp || 0) + 1; if (p.sp > 80) return null;
+      var sd = Math.max(1, Math.round(pw(p) * C.v2.slimeX * (a.g ? C.v2.goldX : 1)));
+      p.dm += sd; R.hp -= sd;
+      if (R.hp <= 0) { R.hp = 0; finish(R, true, t, id); }
+      return { d: sd };
+    }
     var i = +String(a.k).slice(1) - 1, s = C.skills[i];
     if (!s || p.ko > t || p.en0 <= 0 || (p.cd[s.k] || 0) > t + 300) return null;
     var r = dmgOf(R, p, i, t); if (r.d < 1) r.d = 1;
@@ -154,11 +216,12 @@ var MR = (function () {
   /* 화면에 보낼 모습 (since 뒤 소식만) */
   function view(R, id, since, now) {
     var me = R.P[id] || null;
-    return { id: R.id, test: R.test, ph: R.ph, t0: R.t0, lb: R.lb, be: R.be, close: R.close, now: now, boss: R.boss, hp: R.hp, max: R.max, buff: R.buff, buffBy: R.buffBy, rage: rage(R, now) ? 1 : 0, res: R.res,
+    return { id: R.id, test: R.test, ph: R.ph, t0: R.t0, lb: R.lb, be: R.be, close: R.close, now: now, boss: R.boss, hp: R.hp, max: R.max, buff: R.buff, buffBy: R.buffBy, rage: rage(R, now) ? 1 : 0, res: R.res, v2: R.v2 ? 1 : 0, pz: R.pz || 1, morph: R.morph || 0, fires: R.fires || [], sl: R.sl || null,
       me: me ? { en: enOf(me), en0: me.en0, h: me.h, ko: me.ko > now ? me.ko : 0, sh: me.sh, cd: me.cd, dm: me.dm, uses: me.uses, fav: me.fav, emoT: me.emoT } : null,
       P: Object.keys(R.P).map(function (k) { var p = R.P[k]; return { id: p.id, n: p.n, c: p.c, a: p.a, j: p.j, h: p.h, ko: p.ko > now ? 1 : 0, sh: p.sh, dm: p.dm, emo: p.emo && p.emo.u > now ? p.emo.e : -1, away: !p.bot && now - p.seen > C.seenMs ? 1 : 0 }; }),
       F: R.F.filter(function (f) { return f.q > (since || 0); }).slice(-30), q: R.q };
   }
+  function z(n) { return n; }
   function line(f) {
     var S = C.skills, H2 = C.hits;
     switch (f.k) {
@@ -173,12 +236,18 @@ var MR = (function () {
       case 'charge': return f.n + '이(가) 지금 공부해서 에너지 +' + f.d + ' 충전!';
       case 'start': return '보스 등장! 체력 ' + f.d;
       case 'say': return '보스: "' + f.x + '"';
+      case 'phase': return '⚠️ 보스 ' + z(f.d) + '단계: ' + C.v2.names[f.d - 1] + '! ' + C.v2.lines[f.d - 1];
+      case 'fire': return '🔥 보스가 불을 뿜으려 해요! ' + (f.d > 1 ? f.d + '연속! ' : '') + '◀ ▶로 피해요';
+      case 'burn': return f.n + '이(가) 불에 맞았어요 ❤️-' + f.d;
+      case 'goo': return f.n + '이(가) 슬라임에 붙잡혔어요 ❤️-1';
+      case 'fblock': return f.n + '이(가) 방패로 ' + (f.x === 'goo' ? '슬라임을' : '불을') + ' 막았어요!';
+      case 'slime': return '🟢 그림자 슬라임 ' + f.d + '마리 등장! 3번씩 눌러 터뜨려요';
       case 'end': return f.d ? '보스를 쓰러뜨렸어요! 우리 반 대승리!' : '시간 끝! 보스가 도망갔어요 (' + f.x + '% 깎음)';
     }
     return '';
   }
   /* 보상(알 부화 가속 점수) */
-  function reward(res, id) { if (!res) return 0; var g = res.win ? C.egg : Math.round(res.pct / 100 * C.egg); ['top', 'last', 'cheer'].forEach(function (k) { if (res[k] && res[k].id === id) g += C.mvpEgg; }); return g; }
+  function reward(res, id) { if (!res) return 0; var g = res.win ? C.egg : Math.round(res.pct / 100 * C.egg); ['top', 'last', 'cheer', 'dodge'].forEach(function (k) { if (res[k] && res[k].id === id) g += C.mvpEgg; }); return g; }
   return { C: C, kst: kst, msOf: msOf, lastSat: lastSat, dayOf: dayOf, boss: boss, info: info, next: next, live: live, energy: energy, create: create, join: join, recharge: recharge, step: step, act: act, view: view, line: line, dmgOf: dmgOf, enOf: enOf, pw: pw, reward: reward };
 })();
 if (typeof window !== 'undefined') window.MR = MR;
