@@ -51,10 +51,13 @@ var MR = (function () {
     /* v0.3 혼자 보스: 주간(매주 월~일, 3분)·월간(1일~레이드 전날, 5분). 체력은 고정, 시간 안에 낸 점수로 반 랭킹 */
     solo: {
       from: '2026-11-30', mFrom: '2026-12',   /* 주간은 11/30(월)부터, 월간은 12월부터 모두에게 (그 전엔 ?bosstest=1 이나 test 계정만) */
-      w: { n: '주간 보스', min: 3, hp: 9000, fireEvery: [20000, 17000, 14000, 10000], slimeEvery: 40000, hitMs: 25000, rageMs: 60000 },
-      m: { n: '월간 보스', min: 5, hp: 30000, fireEvery: [18000, 15000, 12000, 9000], slimeEvery: 45000, hitMs: 22000, rageMs: 60000 },
-      floor: 30,                /* 공부 에너지가 적어도 이만큼은 있는 걸로 쳐서 도전할 수 있어요 */
-      pts: { sp: 300, dg: 200, h: 500, sec: 100 },   /* 점수 = 데미지 + 슬라임×300 + 피한 불×200 + 남은 하트×500 + (잡으면) 남은 초×100 */
+      w: { n: '주간 보스', min: 3, hp: 2300, fireEvery: [20000, 17000, 14000, 10000], slimeEvery: 40000, hitMs: 25000, rageMs: 60000, slimeX: 6 },
+      m: { n: '월간 보스', min: 5, hp: 3450, fireEvery: [18000, 15000, 12000, 9000], slimeEvery: 45000, hitMs: 22000, rageMs: 60000, slimeX: 6 },
+      floor: 30,                /* (옛 규칙) */
+      /* v1: 공격력 = 공부 목표 달성률. 목표는 주간 150점·월간 600점을 지난 날 수만큼 나눠 셈(오늘까지).
+         달성률 r(0.3~1.5)이 곧 pw. 체력은 '잘하는 아이'가 75% 공부로 겨우(시간 88%쯤), 100%면 넉넉히 잡게 맞춤 */
+      tgt: { w: 150, m: 600 }, rMin: 0.3, rMax: 1.5, tries: 2,
+      pts: { sp: 30, dg: 200, h: 500, sec: 100 },   /* 점수 = 데미지 + 슬라임 탭×30 + 피한 불×200 + 남은 하트×500 + (잡으면) 남은 초×100 → 공부를 많이 해서 빨리 잡을수록 높아요 */
       egg: { w: [10, 7, 5], m: [20, 14, 10], wk: 3, mk: 5, wj: 2, mj: 3 },   /* 1·2·3등, 슬라임왕·회피왕, 참가 */
       subj: [
         { s: '수학', sk: 0, mon: [['분수 골렘', 'winter'], ['구구단 거미', 'hidden'], ['도형 로봇', 'icedragon']] },
@@ -294,17 +297,23 @@ var MR = (function () {
     var mm = +pid.slice(7, 9);
     return { n: kind === 'm' ? mm + '월 ' + sb.s + ' ' + mo[0] + ' 대왕' : sb.s + ' ' + mo[0], spr: mo[1], sub: sb.s, weak: sb.sk, big: kind === 'm' ? 1 : 0 };
   }
-  function soloEnergy(daily, P, day) { var e = energy(daily, P.from, day < P.to ? day : P.to); e.raw = e.en; if (e.en < C.solo.floor) e.en = C.solo.floor; return e; }
+  function dayN(a, b) { var n = 0; while (a < b && n < 40) { a = addDay(a, 1); n++; } return n; }
+  /* 공격력: 공부 포인트 ÷ (지금까지 목표). e.en = 달성률×100 (30~150), e.raw = 공부 포인트, e.tgt = 지금까지 목표, e.pct = 달성률 % */
+  function soloEnergy(daily, P, day) {
+    var S = C.solo, to = day < P.to ? day : P.to, e = energy(daily, P.from, to), len = dayN(P.from, P.to) + 1, el = dayN(P.from, to) + 1;
+    e.raw = e.en; e.tgt = Math.max(10, Math.round(S.tgt[P.kind] * el / len)); e.pct = Math.round(e.raw / e.tgt * 100);
+    e.en = Math.round(Math.max(S.rMin, Math.min(S.rMax, e.raw / e.tgt)) * 100); return e;
+  }
   /* 한 판 만들기 (앱에서 돌려요). me = {id,n,c,a,j,en,fav} */
   function soloCreate(kind, P, me, now) {
     var K = C.solo[kind], b = soloBoss(kind, P.pid), lb = now + 3500, be = lb + K.min * 60000;
     var R = create({ id: 'solo-' + P.pid + '-' + now, day: P.from, t0: now, lb: lb, be: be, close: be + 600000, test: false, boss: { n: b.n, spr: b.spr, title: '' } });
     R.v2 = 1; R.solo = { kind: kind, pid: P.pid, sub: b.sub, big: b.big }; R.weak = b.weak; R.fixHp = K.hp; R.rageMs = K.rageMs;
-    var V = {}; Object.keys(C.v2).forEach(function (k) { V[k] = C.v2[k]; }); V.fireEvery = K.fireEvery; V.slimeEvery = K.slimeEvery; V.hitMs = K.hitMs; R.V = V;
+    var V = {}; Object.keys(C.v2).forEach(function (k) { V[k] = C.v2[k]; }); V.fireEvery = K.fireEvery; V.slimeEvery = K.slimeEvery; V.hitMs = K.hitMs; if (K.slimeX) V.slimeX = K.slimeX; R.V = V;
     join(R, me, now); return R;
   }
   /* 서버가 받아 줄 수 있는 점수 한도 (공격력으로 낼 수 있는 넉넉한 최대치) */
-  function soloCap(kind, en) { var K = C.solo[kind], p = Math.min(Math.max(en, C.solo.floor), C.enCap) / 100; return Math.round(p * K.min * 3500 + 40 * C.solo.pts.sp + 30 * C.solo.pts.dg + C.hearts * C.solo.pts.h + K.min * 60 * C.solo.pts.sec); }
+  function soloCap(kind, en) { var K = C.solo[kind], P = C.solo.pts; return Math.round(K.hp + 600 + 80 * P.sp + 40 * P.dg + C.hearts * P.h + K.min * 60 * P.sec); }
 
   /* 보상(알 부화 가속 점수) */
   function reward(res, id) { if (!res) return 0; var g = res.win ? C.egg : Math.round(res.pct / 100 * C.egg);
