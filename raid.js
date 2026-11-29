@@ -50,6 +50,7 @@ function shell(v2,solo){const o=document.createElement('div');o.className='mr';o
   <div class="mrres" id="mrres" hidden></div></div>`;
   document.body.appendChild(o);
   o.querySelector('.mrx').onclick=closeMR;
+  {const f=o.querySelector('#mrf');f.innerHTML='<span class="mrhint">눌러서 크게 · 밀어서 지난 소식</span>';f.onclick=()=>{f.classList.toggle('big');setTimeout(()=>{f.scrollTop=f.scrollHeight},260)};f.onscroll=()=>{if(f.scrollHeight-f.scrollTop-f.clientHeight<24){const b=f.querySelector('.mrnew');if(b)b.remove();if(M)M.unread=0}}}
   o.querySelectorAll('[data-mv]').forEach(b=>{const d=+b.dataset.mv;const on=ev=>{ev.preventDefault();if(M)M.dir=d},off=()=>{if(M&&M.dir===d)M.dir=0};
     b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,off));b.oncontextmenu=e=>e.preventDefault()});
   o.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>useSkill(+b.dataset.sk));
@@ -135,7 +136,8 @@ function apply(v){if(!M)return;const first=!M.v;const prevPh=M.v&&M.v.ph;M.v=v;
     MR.C.skills.forEach((s,i)=>{const el=$m('#mrsd'+i);if(el)el.textContent='-'+Math.max(1,Math.round(s.d*Math.min(me.en0,MR.C.enCap)/100*(MR.C.favSkill[me.fav]===i?MR.C.favX:1)*(v.weak===i?MR.C.solo.weakX:1)))+(v.weak===i?' 약점':MR.C.favSkill[me.fav]===i?' 주력':'')})}
   if(v.ph==='end'&&prevPh!=='end')setTimeout(()=>result(v),first?0:1200);
   if(v.ph==='battle'&&prevPh==='lobby'){setBan('전투 시작!','big');snd('confirm');setTimeout(()=>setBan(''),1600)}}
-function onFeed(f,quiet){const box=$m('#mrf');const d=document.createElement('div');d.className='mrl k-'+f.k+(f.w===M.me||f.x===M.me?' mine':'');d.textContent=MR.line(f);box.appendChild(d);while(box.children.length>5)box.firstChild.remove();
+function onFeed(f,quiet){const box=$m('#mrf');const near=box.scrollHeight-box.scrollTop-box.clientHeight<24;const d=document.createElement('div');d.className='mrl k-'+f.k+(f.w===M.me||f.x===M.me?' mine':'');d.textContent=MR.line(f);const nb=box.querySelector('.mrnew');box.insertBefore(d,nb);while(box.querySelectorAll('.mrl').length>40)box.querySelector('.mrl').remove();
+  if(near||quiet){box.scrollTop=box.scrollHeight;M.unread=0}else{M.unread=(M.unread||0)+1;let b=nb;if(!b){b=document.createElement('button');b.type='button';b.className='mrnew';b.onclick=ev=>{ev.stopPropagation();box.scrollTop=box.scrollHeight};box.appendChild(b)}b.textContent='▼ 새 소식 '+M.unread}
   if(quiet)return;
   if(f.k==='atk'&&f.w!==M.me)fxAtk(f.w,f.s,f.d,f.c,false);
   if(f.k==='hit'||f.k==='block')fxHit(f.w,f.h,f.k==='block');
@@ -240,7 +242,7 @@ function soloModal(kind){const day=SK.dayKey(),P=MR.soloPeriod(kind,day),b=MR.so
   <p class="tiny muted" style="margin:0 0 6px">점수 = 데미지 + 슬라임 ${MR.C.solo.pts.sp} + 피한 불 ${MR.C.solo.pts.dg} + 남은 하트 ${MR.C.solo.pts.h} + 잡으면 남은 1초 ${MR.C.solo.pts.sec}</p>
   <h4 style="margin:6px 0 2px">반 랭킹 ${rk?'· 나 '+rk+'등':''}</h4><ol class="sbrank">${rows}</ol>
   ${mine.best?`<p class="tiny">내 최고 기록 <b>${mine.best.score.toLocaleString()}점</b></p>`:''}
-  <div style="display:flex;gap:6px;margin-top:8px"><button class="btn" type="button" data-go="1" ${used?'disabled':''}>${used?'오늘 정식 도전 끝':'정식 도전 (오늘 1번)'}</button><button class="btn ghost" type="button" data-go="0">연습하기</button></div>
+  <div class="sbgo" style="display:flex;gap:6px;margin-top:8px"><button class="btn" type="button" data-go="1" ${used?'disabled':''}>${used?'오늘 정식 도전 끝':'정식 도전 (오늘 1번)'}</button><button class="btn ghost" type="button" data-go="0">연습하기</button></div>
   <p class="tiny muted" style="margin:6px 0 0">${canRec?'정식 도전은 시작하면 오늘 기회를 써요. 그 주(달) 최고 기록만 랭킹에 올라가요.':'로그인하지 않은 화면이라 기록은 이 기기에만 남아요.'}</p><button class="btn ghost" type="button" data-x style="margin-top:6px;width:100%">닫기</button></div>`;
   (SKAPP.phone||document.body).appendChild(m);SK.hydrate(m);m.onclick=ev=>{if(ev.target===m)m.remove()};m.querySelector('[data-x]').onclick=()=>m.remove();
   m.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{m.remove();openSolo(kind,x.dataset.go!=='1')})}
