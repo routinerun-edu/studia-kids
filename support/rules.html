@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.29-0647">
-<script src="../game-data.js?v=2026.11.29-0647"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.29-0649">
+<script src="../game-data.js?v=2026.11.29-0649"></script>
 </head>
 <body data-page="rules">
 
@@ -132,6 +132,10 @@
         <tr><td>구역</td><td>지금 들어가 있는 구역 친구들끼리</td></tr>
         <tr><td>지난달 시상대</td><td>지난달 1~3등 + 성장왕(그 전달보다 가장 많이 오른 친구), 지난주 1~3등. 다음 달 레이스가 끝날 때까지 보여요</td></tr>
         <tr><td>펫 랭킹</td><td>다 키운 펫(4단계) 수 → 데리고 다니는 펫 레벨 → 단계 순</td></tr></tbody></table></section>
+    <section id="cheer"><h2>💬 주간 배지 · 보호자 주간 분석 (test 계정 미리보기)</h2>
+      <table><tbody>
+        <tr><td>이번 주 배지</td><td>7일 체크 개근 용사 → 수학 5일 수학 기사 → 영어 5일 영어 탐험가 → 올클리어 3번 올클리어 장인 → 저녁 7시 전 마지막 체크 3일 일찍이 → 독서 3번 책벌레 → 3일 꾸준 새싹 → 1일 첫걸음 용사 (위에서부터 먼저 맞는 것 하나)</td></tr>
+        <tr><td>늦은 밤 체크</td><td>그날 마지막 체크가 밤 10시~새벽 4시면 늦은 밤으로 세요 (보호자 주간 분석)</td></tr></tbody></table></section>
     <section id="petcare"><h2>🏠 펫 돌보기 (test 계정 미리보기, 11/29~)</h2>
       <table><tbody>
         <tr><td>성장 단계</td><td>공부 점수 30 → 250 → 550 → 900점 (4단계 = 전설, 도감 등록, 새 알 가능). 능력은 3단계 값 유지, 같이 공격 +3/+4/+5/+5</td></tr>
@@ -176,7 +180,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.11.29-0647"></script>
+<script src="site.js?v=2026.11.29-0649"></script>
 <script>
 (function(){const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.getElementById('kd').innerHTML='<div class="tbl"><table><thead><tr><th>권역</th><th>왕국</th><th>힘</th></tr></thead><tbody>'+Object.keys(SK.KINGDOMS).map(k=>{const K=SK.KINGDOMS[k];return '<tr><td>'+e(K.zn)+'</td><td><b style="color:'+K.c+'">'+e(K.n)+'</b></td><td>['+e(K.p)+'] '+e(K.d)+'</td></tr>'}).join('')+'</tbody></table></div>';
