@@ -102,6 +102,7 @@ async function sync(){if(!M||M.kind!=='live')return;clearTimeout(M.syncT);if(M.b
 function useSkill(i){if(!M||!M.v)return;const v=M.v,me=v.me,s=MR.C.skills[i],t=sNow();
   if(v.ph==='lobby'){toast2('전투가 시작되면 쓸 수 있어요');return}if(v.ph!=='battle')return;
   if(!me)return;if(me.ko>t){toast2('기절했어요! 친구의 💖 응원을 기다려요');snd('error');return}
+  if(M.dg&&M.dg.stun>t){toast2(M.dg.stunT||'움직일 수 없어요!');snd('error');return}
   if(me.en0<=0){toast2('이번 달 공부 에너지가 없어요. 오늘 공부 체크를 하면 바로 생겨요!');snd('error');return}
   if(Math.max(M.cd[s.k]||0,(me.cd||{})[s.k]||0)>t){snd('error');return}
   let r;if(M.kind==='bot'){r=MR.act(M.R,M.me,{k:s.k,t:Date.now()},Date.now());if(!r)return}
@@ -151,6 +152,7 @@ function onFeed(f,quiet){const box=$m('#mrf');const near=box.scrollHeight-box.sc
   if(f.k==='atk'&&f.b){starFx(f.n)}
   if(f.k==='charge'&&f.w===M.me){setBan('공부 에너지 충전! ⚡+'+f.d,'good');setTimeout(()=>setBan(''),1600)}
   if(f.k==='end'){snd(f.d?'kill':'error');if(f.d)buzz([60,40,140])}
+  if(f.k==='phase'&&M.dg){dgFloor(f.d);return}
   if(f.k==='phase'){try{window.SKSound&&SKSound.level(f.d>=4?2:f.d>=2?1:0)}catch(e){}setBan('⚠️ '+f.d+'단계: '+MR.C.v2.names[f.d-1]+'!','big');snd('crit');buzz([40,30,40]);setTimeout(()=>setBan(''),2600);const b=$m('#mrb');b.classList.add('morph');setTimeout(()=>b&&b.classList.remove('morph'),MR.C.v2.morph)}
   if((f.k==='burn'||f.k==='goo')&&f.w!==M.me){const c=M.chars[f.w];if(c){c.classList.remove('hurt');void c.offsetWidth;c.classList.add('hurt')}}}
 /* v0.2: 좌우 이동, 불 피하기, 슬라임 */
@@ -158,7 +160,9 @@ const side=x=>x<50?'L':'R';
 function doAct(a){if(M.kind==='bot'){const r=MR.act(M.R,M.me,Object.assign({t:Date.now()},a),Date.now());botTick();return r}M.acts.push(Object.assign({t:Date.now()},a));return {}}
 function pop(txt,x,y,cls){const n=document.createElement('div');n.className='mrn '+(cls||'');n.textContent=txt;n.style.left=x+'px';n.style.top=y+'px';$m('#mrfx').appendChild(n);setTimeout(()=>n.remove(),1000)}
 function moveTick(){if(!M||!M.v)return;const v=M.v,t=sNow(),me=v.me;const c=M.chars[M.me];
-  if(M.dir&&c&&!(me&&me.ko>t)&&v.ph!=='end'){M.x=Math.max(10,Math.min(90,M.x+M.dir*1.7));c.style.left=M.x+'%';c.classList.toggle('flip',M.dir<0)}
+  if(M.dg&&v.ph==='battle'&&c&&!(me&&me.ko>t))dgMove(t,c);
+  else if(M.dir&&c&&!(me&&me.ko>t)&&v.ph!=='end'){M.x=Math.max(10,Math.min(90,M.x+M.dir*1.7));c.style.left=M.x+'%';c.classList.toggle('flip',M.dir<0)}
+  if(M.dg&&v.ph==='battle')dgTick(t);
   if(!v.v2)return;
   const zL=$m('#mrzL'),zR=$m('#mrzR');let wL=0,wR=0,bL=0,bR=0;
   (v.fires||[]).forEach(f=>{if(t>=f.w&&t<f.b){if(f.s==='L')wL=1;else wR=1}
@@ -268,7 +272,7 @@ function openSolo(kind,practice){const now=Date.now(),day=SK.dayKey(),P=MR.soloP
   base('bot',{id:R.id,lb:R.lb,be:R.be,boss:R.boss},true,{kind,practice,pid:P.pid,en:E.en,raw:E.raw});M.R=R;M.me=me;
   toast2(practice?'연습 모드! 기록은 남지 않아요':'정식 도전! 3초 뒤 시작');
   M.bot=setInterval(botTick,250);botTick()}
-async function soloResult(v){const r=v.res||{},s=r.solo||{score:0,dm:0,sp:0,dg:0,h:0,sec:0},box=$m('#mrres'),Z=M.solo,pts=MR.C.solo.pts,me=M.me;
+async function soloResult(v){if(M.dg)return dgResult(v);const r=v.res||{},s=r.solo||{score:0,dm:0,sp:0,dg:0,h:0,sec:0},box=$m('#mrres'),Z=M.solo,pts=MR.C.solo.pts,me=M.me;
   let rec='';
   let badge='';if(!Z.practice&&r.win){const S=SKAPP.S,B=S.badges=S.badges||{};if(!B[Z.pid]){B[Z.pid]={k:Z.kind,d:SK.dayKey()};badge=Z.kind==='m'?'🏆 월간 보스 트로피를 받았어요!':'🏅 주간 보스 뱃지를 받았어요!'}}
   if(!Z.practice){const st=soloStore(),o=st[Z.pid]=st[Z.pid]||{best:null,days:{}};const nb=!o.best||s.score>o.best.score;if(nb)o.best=Object.assign({at:SK.dayKey()},s);try{SKAPP.save()}catch(e){}
@@ -280,4 +284,78 @@ async function soloResult(v){const r=v.res||{},s=r.solo||{score:0,dm:0,sp:0,dg:0
   if(!Z.practice&&SKAPP.MODE_DB){const el=()=>$m('#sbsend');try{const j=await SKAPP.api('bossSubmit',{kind:Z.kind,pid:Z.pid,score:s.score,dm:s.dm,sp:s.sp,dg:s.dg,h:s.h,sec:s.sec,win:r.win?1:0});
       if(j.sb){window.MR_BRIEF=window.MR_BRIEF||{};MR_BRIEF.sb=j.sb}const L=soloList(Z.kind,Z.pid),rk=soloRankOf(L,me);if(el())el().textContent=rk?`반 랭킹 ${rk}등 (${L.length}명 중)`:'랭킹에 올렸어요'}
     catch(e){if(el())el().textContent='랭킹에 못 올렸어요: '+(e.message||'인터넷을 확인해 주세요')}}}
+
+/* ---------- v1 충전 레이드 던전 (혼자, 하루 1번, 3층) ----------
+ * 층: 1층 졸개(체력 100~70%) → 2층 중간 보스(70~40%) → 3층 계절 보스. 2층부터 보스 대표 기술이 나와요.
+ * 대표 기술: zone(바닥 경고 칸) · rain(떨어지는 그림자 3개) · center(가운데 브레스) · push(회오리가 밀기) · slip(얼음 바닥) · tap(눌러서 막기) */
+const DG_SP={
+  spring:{n:'꽃가루 장판 · 진짜 마녀 찾기',seq:['zone','tap'],tap:{ic:'🧙‍♀️',t:'흔들리는 진짜 마녀를 눌러!',need:3,ms:4000,fail:'',good:'진짜 마녀 발견!'},zl:'🌸 독 꽃'},
+  summer:{n:'아이스크림 폭격',seq:['rain','rain'],zl:'🍦'},
+  sleepy:{n:'하품 공격',seq:['tap','zone'],tap:{ic:'⏰',t:'하품 공격! 알람을 눌러 깨워!',need:6,ms:4000,fail:'sleep',good:'번쩍! 잠이 깼다!'},zl:'💤 졸음 구름'},
+  autumn:{n:'낙엽 회오리',seq:['push','zone'],zl:'🍂 낙엽 더미'},
+  winter:{n:'얼음 바닥 · 눈덩이',seq:['slip','tap'],tap:{ic:'☃️',t:'눈덩이가 굴러와! 눌러서 깨!',need:4,ms:3500,fail:'hurt',good:'눈덩이 부쉈다!'},zl:'❄'},
+  icedragon:{n:'얼음 브레스 · 얼음 감옥',seq:['center','tap'],tap:{ic:'🧊',t:'얼음 감옥! 10번 눌러 탈출!',need:10,ms:5000,fail:'freeze',good:'탈출 성공!'},zl:'🐉 브레스'}
+};
+function dgMove(t,c){const D=M.dg;if(D.stun>t&&D.stunK==='freeze')return;
+  let dx=0;if(D.slip>t){D.vx=(D.vx||0)*0.94+M.dir*0.22;dx=D.vx}else{D.vx=0;dx=(D.stun>t?0:M.dir*1.7)}
+  if(D.push>t)dx+=D.pushDir*0.75;
+  if(dx){M.x=Math.max(10,Math.min(90,M.x+dx));c.style.left=M.x+'%';if(M.dir)c.classList.toggle('flip',M.dir<0)}
+  c.classList.toggle('dgstun',D.stun>t)}
+function dgZone(x0,w,warn,lab){const D=M.dg,t=sNow(),z={x0,w,b:t+warn,id:++D.zq};D.zones.push(z);
+  const e=document.createElement('div');e.className='dgz';e.style.left=x0+'%';e.style.width=w+'%';e.innerHTML=`<b>${lab}</b><i></i>`;$m('#mra').appendChild(e);z.el=e;snd(M.dg.rid==='summer'?'fall':'warn')}
+function dgTap(T){const D=M.dg,t=sNow();if(D.tap)return;const e=document.createElement('button');e.type='button';e.className='dgtap';
+  e.style.left=(22+Math.random()*50)+'%';e.style.top=(30+Math.random()*25)+'%';e.innerHTML=`<span>${T.ic}</span><b>${T.t}</b><i>0/${T.need}</i><s><u></u></s>`;
+  const o={T,n:0,until:t+T.ms,el:e};D.tap=o;
+  e.onpointerdown=ev=>{ev.preventDefault();if(!M||D.tap!==o)return;o.n++;e.querySelector('i').textContent=o.n+'/'+T.need;e.classList.remove('sq');void e.offsetWidth;e.classList.add('sq');snd('click');
+    if(o.n>=T.need){D.tap=null;e.remove();const r=doAct({k:'bonus'});const [x,y]=dgMe();pop(T.good+(r&&r.d?' 보스 -'+r.d:''),x,y-50,'crit');snd('kill');D.ok++}};
+  $m('#mra').appendChild(e);snd({sleepy:'alarm',winter:'roll',icedragon:'ice',spring:'magic'}[M.dg.rid]||'warn');buzz([30,30,30])}
+function dgMe(){const c=M.chars[M.me];return c?center(c):[100,100]}
+function dgTick(t){const D=M.dg,v=M.v,me=v.me,SP=DG_SP[D.rid]||DG_SP.winter;
+  /* 대표 기술 시작 */
+  if(D.floor>=2&&t>=D.next&&!(me&&me.ko>t)){const k=SP.seq[D.floor===2?0:(D.k++%2)];D.next=t+MR.C.dg.every*(D.floor===3?0.8:1);
+    if(k==='zone'){const x0=[8,38,66][Math.floor(Math.random()*3)];dgZone(x0,26,2600,SP.zl)}
+    else if(k==='rain'){[0,1,2].forEach(i=>dgZone(6+Math.random()*78,13,2000+i*500,SP.zl))}
+    else if(k==='center'){dgZone(36,28,2600,SP.zl)}
+    else if(k==='push'){D.push=t+4500;D.pushDir=M.x<50?-1:1;setBan(`🍂 낙엽 회오리! ${D.pushDir<0?'▶':'◀'} 쪽으로 버텨요`,'');setTimeout(()=>setBan(''),2500);snd('wind')}
+    else if(k==='slip'){D.slip=t+9000;setBan('❄ 얼음 바닥! 미끄러져요. 미리 멈춰요','');setTimeout(()=>setBan(''),2500);snd('ice')}
+    else if(k==='tap')dgTap(SP.tap)}
+  /* 바닥 칸 터짐 */
+  D.zones=D.zones.filter(z=>{const l=z.b-t;if(l>0){const n=Math.ceil(l/1000)+'';const i=z.el.querySelector('i');if(i.textContent!==n)i.textContent=n;return true}
+    z.el.classList.add('boom');setTimeout(()=>z.el.remove(),500);snd('boom');
+    if(me&&!(me.ko>t)){const [x,y]=dgMe();if(M.x>=z.x0-2&&M.x<=z.x0+z.w+2){const r=doAct({k:'burn',d:1});pop(r&&r.block?'🛡 막음!':SP.zl+' ❤️-1',x,y-34,'bad');if(!(r&&r.block)){M.el.classList.remove('shk');void M.el.offsetWidth;M.el.classList.add('shk');buzz([80])}}
+      else{doAct({k:'dodge'});pop('회피!',x,y-34,'good');snd('heal')}}
+    return false});
+  /* 누르기 기술 시간 끝 */
+  if(D.tap&&t>=D.tap.until){const o=D.tap;D.tap=null;o.el.remove();const [x,y]=dgMe();
+    if(o.T.fail==='sleep'){D.stun=t+3000;D.stunK='sleep';D.stunT='💤 잠들었어요! 3초 뒤 깨요';pop('💤 쿨쿨…',x,y-40,'bad')}
+    else if(o.T.fail==='freeze'){D.stun=t+3000;D.stunK='freeze';D.stunT='🧊 얼어서 움직일 수 없어요!';pop('🧊 꽁꽁!',x,y-40,'bad')}
+    else if(o.T.fail==='hurt'){const r=doAct({k:'burn',d:1});pop(r&&r.block?'🛡 막음!':'☃️ ❤️-1',x,y-40,'bad')}
+    else pop('놓쳤다!',x,y-40,'bad');snd('error')}}
+function dgFloor(d){const D=M.dg,f=d>=3?3:d;if(f===D.floor){if(d>=4){setBan('⚠️ 마지막 발악!','big');setTimeout(()=>setBan(''),2200);try{SKSound.level(2)}catch(e){}}return}
+  D.floor=f;D.next=sNow()+4200;const nm=D.names[f-1];$m('#mrbn').textContent=nm;
+  setBan(`🏰 ${f}층 · ${nm}`,'big');snd('crit');buzz([40,30,40]);setTimeout(()=>{if(!M)return;setBan(f>=2?'조심! '+(DG_SP[D.rid]||{}).n:'','');setTimeout(()=>setBan(''),1800)},2000);
+  try{SKSound.level(f-1)}catch(e){}
+  const b=$m('#mrb');b.classList.remove('dgf1','dgf2','dgf3');b.classList.add('dgf'+f);b.classList.add('morph');setTimeout(()=>b&&b.classList.remove('morph'),1500)}
+/* o = {rid, inst, name, spr, title, practice} */
+window.dgOpen=function(o){const S=SKAPP.S,c=S.char||{},day=SK.dayKey(),me=SKAPP.UID||'me';
+  const used=(S.dgn||[]).some(x=>x.inst===o.inst&&x.day===day);let practice=!!o.practice||used;if(used&&!o.practice)toast2('오늘 던전은 이미 다녀왔어요. 연습으로 들어가요');
+  const P=MR.soloPeriod('w',day),E=MR.soloEnergy(S.daily||(SKAPP.computeDaily?SKAPP.computeDaily(S):{}),P,day);
+  const names=[o.name+'의 졸개들',o.name+'의 부하 대장',o.name];const now=Date.now();
+  const R=MR.dgCreate(o.rid,names[0],o.spr,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:c.job,en:E.en,fav:E.fav},now);
+  base('bot',{id:R.id,lb:R.lb,be:R.be,boss:R.boss},true,{kind:'d',practice,pid:'dg-'+o.rid,en:E.en,raw:E.raw});M.R=R;M.me=me;
+  M.dg={rid:o.rid,inst:o.inst,o,names,floor:1,next:0,k:0,zones:[],zq:0,tap:null,stun:0,slip:0,push:0,ok:0,pct:E.pct};
+  try{SKSound.bgm('r:'+o.rid);SKSound.level(0)}catch(e){}
+  M.bot=setInterval(botTick,250);botTick();
+  setTimeout(()=>{if(M&&M.dg){$m('#mrtag').textContent='🏰 던전 · 혼자'+(practice?' 연습':' 오늘 1번')+' · 공부 달성률 '+E.pct+'%';setBan('🏰 1층: '+names[0]+'!','big');setTimeout(()=>setBan(''),2400)}},400)};
+function dgResult(v){const r=v.res||{},s=r.solo||{score:0,dm:0,sp:0,dg:0,h:0,sec:0},box=$m('#mrres'),D=M.dg,Z=M.solo,S=SKAPP.S,day=SK.dayKey(),K=MR.C.dg;
+  const floor=r.win?3:D.floor,toRaid=Math.round(s.dm*K.toRaid);let rec='';
+  if(!Z.practice){(S.dgn=S.dgn||[]).push({inst:D.inst,rid:D.rid,day,dmg:toRaid,floor,win:r.win?1:0});
+    if(r.win){S.dgWin=S.dgWin||{};S.dgWin[D.rid]=(S.dgWin[D.rid]||0)+1;S.eggPiece=(S.eggPiece||0)+1;S.dgT=S.dgT||{};if(!S.dgT[D.rid])S.dgT[D.rid]={t:D.o.name+' 던전 정복자',d:day}}
+    try{SKAPP.save()}catch(e){}
+    rec=`<p>⚡ ${e_(D.o.name)} 체력 <b>-${toRaid.toLocaleString()}</b> (던전 데미지의 ${Math.round(K.toRaid*100)}%)</p>${r.win?`<p class="sbbadge"><b>🧩 히든 알 조각 +1 (${S.eggPiece%K.piece||K.piece}/${K.piece})</b>${S.dgT[D.rid].d===day?`<br><span class="tiny">칭호 [${e_(S.dgT[D.rid].t)}] 획득!</span>`:''}</p>`:''}`}
+  else rec='<p class="tiny">연습이라 보스 체력은 그대로예요</p>';
+  box.innerHTML=`<div class="card"><h2>${r.win?'🏆 던전 클리어!':'🏰 '+floor+'층까지 갔어요!'}</h2>
+   <ul class="mrmvp"><li>🗡 던전 데미지 ${s.dm.toLocaleString()}</li><li>🏃 피한 공격 ${s.dg}번</li><li>✨ 대표 기술 막기 ${D.ok}번</li><li>❤️ 남은 하트 ${s.h}개</li></ul>${rec}
+   <p class="tiny muted">공부 달성률 ${D.pct}%로 싸웠어요. 공부를 더 하면 더 세져요. 던전은 하루 1번!</p><button class="btn" type="button">닫기</button></div>`;
+  box.hidden=false;box.querySelector('button').onclick=()=>{closeMR();try{SKAPP.rerender&&SKAPP.rerender()}catch(e){}}}
 })();

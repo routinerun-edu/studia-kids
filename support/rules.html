@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.29-0616">
-<script src="../game-data.js?v=2026.11.29-0616"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.29-0623">
+<script src="../game-data.js?v=2026.11.29-0623"></script>
 </head>
 <body data-page="rules">
 
@@ -118,6 +118,16 @@
       <p><b>뱃지</b>: 정식 도전으로 주간 보스를 잡으면 🏅, 월간 보스를 잡으면 🏆 (기간마다 1개). 달마다 쌓여서 [나] 칭호 선반과 랭킹 [주간·월간 보스] 탭에 보여요.</p>
       <p>상(기간이 끝난 뒤 앱을 열면 지급, 슬라임왕·회피왕은 한 판 최다 기록 기준): 주간 1·2·3등 +10·7·5, 슬라임왕·회피왕 +3, 참가 +2 / 월간 1·2·3등 +20·14·10과 칭호, 슬라임왕·회피왕 +5, 참가 +3.</p></section>
 
+    <section id="dungeon"><h2>🏰 충전 레이드 던전 (test 계정 미리보기)</h2>
+      <table><tbody>
+        <tr><td>열쇠</td><td>그 계절 보스 충전 게이지 100% (또는 열리는 달)</td></tr>
+        <tr><td>입장·시간</td><td>하루 1번(그다음은 연습) · 혼자 4분 · 체력 3,200</td></tr>
+        <tr><td>층</td><td>1층 졸개(체력 100~70%) → 2층 부하 대장(70~40%) → 3층 계절 보스(40% 이하)</td></tr>
+        <tr><td>공격력</td><td>이번 주 공부 달성률 (주간 보스와 같음, 30~150%)</td></tr>
+        <tr><td>대표 기술</td><td>2층부터 13초마다(3층은 10초쯤). 바닥 칸은 2~2.6초 예고 뒤 터져서 ❤️-1. 누르기 기술을 막으면 보너스 데미지 (달성률×60, 한 판 12번까지)</td></tr>
+        <tr><td>보스 체력에 반영</td><td>던전 데미지의 10%</td></tr>
+        <tr><td>3층 클리어</td><td>칭호 [보스 이름 던전 정복자] + 🧩 히든 알 조각 1개 (3개 = 히든 알)</td></tr></tbody></table></section>
+
     <section id="winter"><h2>❄ 겨울 이벤트 (2026년 첫 겨울)</h2>
       <p class="small muted">왕국이 처음 열린 기념으로, 크리스마스 전에 보스를 쓰러뜨리는 경험을 해 보자! 1월부터는 원래 규칙으로 새로 시작해요.</p>
       <div class="tbl"><table><thead><tr><th>보스</th><th>이벤트 규칙</th><th>보통 속도(하루 15~20점)면</th></tr></thead><tbody>
@@ -142,7 +152,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.11.29-0616"></script>
+<script src="site.js?v=2026.11.29-0623"></script>
 <script>
 (function(){const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.getElementById('kd').innerHTML='<div class="tbl"><table><thead><tr><th>권역</th><th>왕국</th><th>힘</th></tr></thead><tbody>'+Object.keys(SK.KINGDOMS).map(k=>{const K=SK.KINGDOMS[k];return '<tr><td>'+e(K.zn)+'</td><td><b style="color:'+K.c+'">'+e(K.n)+'</b></td><td>['+e(K.p)+'] '+e(K.d)+'</td></tr>'}).join('')+'</tbody></table></div>';
