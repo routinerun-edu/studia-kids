@@ -61,6 +61,7 @@ function base(kind,I,v2,solo){closeMR();M={kind,I,v2:!!v2,solo:solo||null,x:solo
   M.tick=setInterval(tick,200);if(v2){M.mv=setInterval(moveTick,50);M.kd=e=>{if(!M)return;const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')M.dir=-1;else if(k==='ArrowRight'||k==='d'||k==='D')M.dir=1;else return;e.preventDefault()};M.ku=e=>{if(!M)return;if(/^(ArrowLeft|ArrowRight|a|A|d|D)$/.test(e.key))M.dir=0};addEventListener('keydown',M.kd);addEventListener('keyup',M.ku)}M.wander=setInterval(wander,1700);try{window.SKSound&&SKSound.bgm('raid')}catch(e){}}
 function closeMR(){if(!M)return;clearInterval(M.tick);clearInterval(M.mv);if(M.kd){removeEventListener('keydown',M.kd);removeEventListener('keyup',M.ku)}clearInterval(M.wander);clearInterval(M.bot);clearTimeout(M.syncT);M.el.remove();M=null;try{SKAPP.syncBgm()}catch(e){}}
 window.mrClose=closeMR;
+if(BOT_TEST)window.MR_DEBUG=()=>M;   /* ?raidtest=1 에서만: 소개 영상·테스트용으로 판 상태 보기 */
 
 /* 혼자 테스트: 엔진을 이 폰에서 돌려요 */
 const BOTN=['토리','모모','하늘','콩이','루루','별이','다온','시우','하린','도담','유나','지호'];
