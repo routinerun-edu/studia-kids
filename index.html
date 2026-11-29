@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.29-0306"></script>
-<script src="game-data.js?v=2026.11.29-0306"></script>
-<script src="sound.js?v=2026.11.29-0306"></script>
-<script src="raid-engine.js?v=2026.11.29-0306"></script>
-<script src="raid.js?v=2026.11.29-0306"></script>
+<script src="config.js?v=2026.11.29-0315"></script>
+<script src="game-data.js?v=2026.11.29-0315"></script>
+<script src="sound.js?v=2026.11.29-0315"></script>
+<script src="raid-engine.js?v=2026.11.29-0315"></script>
+<script src="raid.js?v=2026.11.29-0315"></script>
 <script>
-window.RR_VERSION='2026.11.29-0306';
+window.RR_VERSION='2026.11.29-0315';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -453,12 +453,12 @@ details summary{cursor:pointer;padding:4px 0}
 .mrboss.morph>span:not(.mrclone){animation:mrMorph .5s 6}@keyframes mrMorph{50%{transform:scale(1.15);filter:brightness(2)}}
 .mrc.ctl{transition:left .06s linear}.mrc.ctl::after{content:'▲ 나';position:absolute;top:100%;font-size:10px;color:#FFE066;margin-top:12px}.mrc.flip>span{transform:scaleX(-1)}
 .mrsl{position:absolute;transform:translate(-50%,-50%);width:50px;height:58px;border:0;padding:0;background:none;z-index:150;cursor:pointer;transition:left 1s ease-in-out,top 1s ease-in-out;touch-action:none;-webkit-user-select:none;user-select:none}
-.mrsl i{position:absolute;left:2px;right:2px;bottom:8px;height:38px;border-radius:50% 50% 42% 42%;background:radial-gradient(circle at 35% 30%,#B9F5A0,#3FBF4F 55%,#1D7A2C);border:2px solid #0E3D16;box-shadow:inset -4px -4px 0 rgba(0,0,0,.2);animation:mrHop .55s ease-in-out infinite;transform-origin:bottom}
+.mrsl i{position:absolute;left:2px;right:2px;bottom:8px;height:38px;border-radius:50% 50% 42% 42%;background:radial-gradient(circle at 35% 30%,#B9F5A0,#3FBF4F 55%,#1D7A2C);border:2px solid #0E3D16;box-shadow:inset -4px -4px 0 rgba(0,0,0,.2);animation:mrHop .7s ease-in-out infinite;transform-origin:bottom}
 .mrsl i::before{content:'• •';position:absolute;left:0;right:0;top:11px;text-align:center;color:#0E3D16;font-weight:900;font-size:13px}
 .mrsl .tag{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;background:#fff;color:#1D7A2C;border:1.5px solid #1D7A2C;border-radius:8px;padding:0 5px;animation:skBlink .8s steps(2) infinite;font-weight:900}
 .mrsl s{position:absolute;left:4px;right:4px;bottom:0;height:5px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden;text-decoration:none}.mrsl u{display:block;height:100%;width:100%;background:#7CFF6B;text-decoration:none}
 .mrsl.gold i{background:radial-gradient(circle at 35% 30%,#FFF6B0,#F2C14E 55%,#B07F12);border-color:#5C3D00}.mrsl.gold .tag{color:#8A5A00;border-color:#8A5A00}
-@keyframes mrHop{0%,100%{transform:translateY(0) scale(1.12,.86)}20%{transform:translateY(-4px) scale(.92,1.1)}50%{transform:translateY(-18px) scale(.95,1.05)}80%{transform:translateY(-3px) scale(1,1)}}
+@keyframes mrHop{0%,100%{transform:translateY(0) scale(1.25,.75)}15%{transform:translateY(-6px) scale(.85,1.18)}50%{transform:translateY(-32px) scale(.95,1.05)}85%{transform:translateY(-4px) scale(1,1)}}
 .mrsl.sq i{animation:mrSq .18s}@keyframes mrSq{50%{transform:scale(1.3,.65)}}.mrsl.pop i{animation:mrPop .35s forwards}@keyframes mrPop{to{transform:scale(1.8);opacity:0}}
 .mrsl.lunge i{animation:mrLunge .6s}@keyframes mrLunge{40%{transform:translateY(-30px) scale(1.2);filter:brightness(1.4)}}
 .mrz{display:flex;align-items:center;justify-content:center;font-family:var(--f-pixel);font-size:80px;color:#fff;text-shadow:0 0 12px #FF3B3B,3px 3px 0 #2B1D16}

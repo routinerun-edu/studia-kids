@@ -169,13 +169,13 @@ function moveTick(){if(!M||!M.v)return;const v=M.v,t=sNow(),me=v.me;const c=M.ch
       const mx=td*V2.slimeTaps*(g?1.5:1);e._hp=mx;e._mx=mx;e._g=g;e._side=sl.side;
       const x=(sl.side==='L'?12:58)+Math.random()*30,y=58+Math.random()*24;e.style.left=x+'%';e.style.top=y+'%';
       e.innerHTML='<b class="tag">눌러서 처치!</b><i></i><s><u></u></s>';
-      e.onpointerdown=ev=>{ev.preventDefault();if(!M||e._dead)return;e._hp-=td;e.querySelector('u').style.width=Math.max(0,e._hp/e._mx*100)+'%';e.classList.remove('sq');void e.offsetWidth;e.classList.add('sq');snd('attack');
+      e.onpointerdown=ev=>{ev.preventDefault();if(!M||e._dead)return;e._hp-=td;e.querySelector('u').style.width=Math.max(0,e._hp/e._mx*100)+'%';e.classList.remove('sq');void e.offsetWidth;e.classList.add('sq');clearTimeout(e._sqT);e._sqT=setTimeout(()=>e.classList.remove('sq'),200);snd('attack');
         const [px,py]=center(e);pop('-'+td,px+(Math.random()*30-15),py-26,'mine');
         if(e._hp<=0){e._dead=1;const r=doAct({k:'slime',g:g?1:0});pop(r&&r.d?'처치! 보스 -'+r.d:'처치!',px,py-44,'crit');e.classList.add('pop');setTimeout(()=>e.remove(),350);M.sls=M.sls.filter(x=>x!==e)}};
       $m('#mra').appendChild(e);M.sls.push(e)}
     if(!M.slT)M.slT=t+V2.slimeHit}
-  if(M.sls.length&&!(M.slHop>t)){M.slHop=t+1100;M.sls.forEach(e=>{const L=e._side==='L';const x=Math.max(L?8:54,Math.min(L?44:92,parseFloat(e.style.left)+(Math.random()*16-8))),y=Math.max(56,Math.min(84,parseFloat(e.style.top)+(Math.random()*10-5)));e.style.left=x+'%';e.style.top=y+'%'})}
-  if(M.sls.length&&M.slT&&t>=M.slT){M.slT=t+V2.slimeHit;if(me&&!(me.ko>t)){const d=M.sls.length>=4?2:1;const r=doAct({k:'goo',d});const cc=M.chars[M.me];if(cc){const [x,y]=center(cc);pop(r&&r.block?'🛡 막음!':'🟢❤️-'+d,x,y-34,'bad');M.sls.forEach(e=>{e.classList.remove('lunge');void e.offsetWidth;e.classList.add('lunge')})}}}
+  if(M.sls.length&&!(M.slHop>t)){M.slHop=t+1100;M.sls.forEach(e=>{const L=e._side==='L';const x=Math.max(L?8:54,Math.min(L?44:92,parseFloat(e.style.left)+(Math.random()*24-12))),y=Math.max(56,Math.min(84,parseFloat(e.style.top)+(Math.random()*10-5)));e.style.left=x+'%';e.style.top=y+'%'})}
+  if(M.sls.length&&M.slT&&t>=M.slT){M.slT=t+V2.slimeHit;if(me&&!(me.ko>t)){const d=M.sls.length>=4?2:1;const r=doAct({k:'goo',d});const cc=M.chars[M.me];if(cc){const [x,y]=center(cc);pop(r&&r.block?'🛡 막음!':'🟢❤️-'+d,x,y-34,'bad');M.sls.forEach(e=>{e.classList.remove('lunge');void e.offsetWidth;e.classList.add('lunge');setTimeout(()=>e.classList.remove('lunge'),650)})}}}
   if(!M.sls.length)M.slT=0;
   /* 단계 모습 */
   const b=$m('#mrb');b.classList.toggle('pz2',v.pz>=2);b.classList.toggle('pz3',v.pz===3);b.classList.toggle('pz4',v.pz>=4)}
@@ -206,9 +206,9 @@ function result(v){if(!M)return;M.done=true;const r=v.res||{};const me=v.me||{dm
   const S=SKAPP.S;let reward='';if(!v.test&&M.kind==='live'&&S&&me.dm>0){const g=MR.reward(r,M.me),key=v.id+'#mr';S.coopWins=S.coopWins||{};S.mraid=S.mraid||{};
     if(!S.coopWins[key]){S.coopWins[key]=g;S.mraid[v.id]={win:r.win,pct:r.pct,dm:me.dm,title:r.win?v.boss.title:''};try{SKAPP.save()}catch(e){}}
     reward=`<p>🥚 알 부화 가속 <b>+${S.coopWins[key]}점</b>${r.win?` · 칭호 <b>[${e_(v.boss.title)}]</b>`:''}</p>`}
-  else if(v.test||M.kind==='bot')reward='<p class="tiny">테스트라서 보상은 없어요</p>';
-  const mv=(k,l)=>r[k]?`<li>${l} <b>${e_(r[k].n)}</b>${r[k].d?' ('+r[k].d.toLocaleString()+')':''}${r[k].id===M.me?' 🎉':''}</li>`:'';
+  else if(v.test||M.kind==='bot')reward=`<p class="tiny">테스트라서 실제로 받지는 않아요 (정식 레이드였다면 알 부화 +${MR.reward(r,M.me)}점)</p>`;
+  const mv=(k,l)=>r[k]?`<li>${l} <b>${e_(r[k].n)}</b>${r[k].d?' ('+r[k].d.toLocaleString()+(k==='slime'?'마리':k==='dodge'?'번':'')+')':''} +${MR.C.mvpEgg}${r[k].id===M.me?' 🎉':''}</li>`:'';
   box.innerHTML=`<div class="card"><h2>${r.win?'🏆 우리 반 대승리!':'💨 보스가 도망갔어요'}</h2><p>${r.win?'모두 힘을 합쳐 쓰러뜨렸어요!':'보스 체력을 <b>'+r.pct+'%</b> 깎았어요. 다음 달에 다시!'}</p>
-   <ul class="mrmvp">${mv('top','🗡 최다 딜러')}${mv('last','🎯 결정적 막타')}${mv('cheer','💖 응원왕')}${mv('dodge','🏃 회피왕')}</ul><p>참가 ${r.n}명 · 내 데미지 <b>${me.dm.toLocaleString()}</b></p>${reward}<button class="btn" type="button">닫기</button></div>`;
+   <ul class="mrmvp">${r.rank?r.rank.map((x,i)=>`<li>${['🥇','🥈','🥉'][i]} 데미지 ${i+1}등 <b>${e_(x.n)}</b> (${x.d.toLocaleString()}) +${MR.C.rankEgg[i]}${x.id===M.me?' 🎉':''}</li>`).join(''):mv('top','🗡 최다 딜러')}${mv('slime','🟢 슬라임왕')}${mv('dodge','🏃 회피왕')}${mv('last','🎯 결정적 막타')}${mv('cheer','💖 응원왕')}</ul><p>참가 ${r.n}명 · 내 데미지 <b>${me.dm.toLocaleString()}</b></p>${reward}<button class="btn" type="button">닫기</button></div>`;
   box.hidden=false;box.querySelector('button').onclick=closeMR}
 })();
