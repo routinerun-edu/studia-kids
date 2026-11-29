@@ -1,6 +1,6 @@
 /* 스터디아 사운드: 효과음과 보스 BGM을 Web Audio로 직접 만들어요 (외부 음원 없음, 저작권 걱정 없음)
  * SKSound.play('click'|'tab'|'confirm'|'attack'|'crit'|'kill'|'heal'|'item'|'error')
- * SKSound.bgm('boss'|'raid'|null)  SKSound.on / SKSound.toggle()
+ * SKSound.bgm('b:m'(과목 보스)|'r:winter'(충전 레이드)|'x:보스 이름'(매번 바뀌는 보스)|null) · SKSound.level(0~2)  SKSound.on / SKSound.toggle()
  * 진동: SKSound.buzz(패턴) — 안드로이드 크롬만 되고 아이폰은 브라우저가 막아요. 소리를 끄면 진동도 꺼져요. */
 (function(){
   const KEY='sk-sound';let on=true;try{on=localStorage.getItem(KEY)!=='off'}catch(e){}
@@ -33,37 +33,90 @@
   function play(name){if(!on||!SFX[name])return;if(!ac())return;try{SFX[name](ctx.currentTime+0.005)}catch(e){}}
   function buzz(p){if(!on)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
-  /* ---- 보스 BGM: 웅장한 단조 루프 (북 + 베이스 + 금관 화음 + 멜로디) ---- */
-  const SONGS={
-    boss:{bpm:132,root:45, // A단조
-      bass:[0,0,0,0,-4,-4,-4,-4,-2,-2,-2,-2,-5,-5,-7,-5],
-      chords:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]],
-      mel:[12,null,15,null,19,null,17,15,12,null,15,17,19,null,22,null, 20,null,19,17,15,null,12,null,14,null,15,null,14,null,10,null]},
-    raid:{bpm:112,root:43, // G단조, 조금 더 느리고 묵직하게
-      bass:[0,0,0,0,-2,-2,-2,-2,-4,-4,-4,-4,-5,-5,-5,-5],
-      chords:[[0,3,7],[-2,2,5],[-4,0,3],[-5,-1,2]],
-      mel:[19,null,null,17,15,null,14,null,15,null,null,12,10,null,null,null, 19,null,22,null,24,null,22,19,20,null,19,null,15,null,14,null]}
+  /* ---- 보스 BGM: 보스마다 곡이 달라요 ----
+   * 곡 = 템포·음계·북 패턴·베이스·화음·멜로디·악기. 정해 둔 곡(과목 보스 6, 충전 레이드 7)은 손으로 만들고,
+   * 주간·월간 보스와 월말 레이드처럼 매번 바뀌는 보스는 이름으로 곡을 만들어요(같은 보스는 늘 같은 곡).
+   * SKSound.level(0|1|2): 보스가 화나면 빨라지고 반짝이 아르페지오·북 연타가 붙어요. */
+  const SC={minor:[0,2,3,5,7,8,10],harm:[0,2,3,5,7,8,11],phry:[0,1,3,5,7,8,10],dor:[0,2,3,5,7,9,10],penta:[0,3,5,7,10,12,15]};
+  // 북: 8분음표 8칸 한 마디. k=쿵 s=착 h=칙 t=둥(탐)
+  const DR={
+    rock:{k:[0,5],s:[4],h:[1,3,5,7]},
+    gallop:{k:[0,2,3,6],s:[4],h:[0,1,2,3,4,5,6,7]},
+    march:{k:[0,4],s:[2,6,7],h:[1,3,5,7]},
+    half:{k:[0,3],s:[8],h:[0,2,4,6],t:[6,7]},
+    four:{k:[0,2,4,6],s:[2,6],h:[1,3,5,7]},
+    tribal:{k:[0,3,6],s:[],h:[2,6],t:[1,4,5,7]},
+    swing:{k:[0,3],s:[2,6],h:[0,2,3,4,6,7]}
   };
-  let cur=null,timer=null,step=0,nextT=0;
-  function sched(){const S=SONGS[cur];if(!S)return;const sp=60/S.bpm/2; // 8분음표
-    while(nextT<ctx.currentTime+0.25){const t=nextT,i=step%32,bar=Math.floor(step/8)%4;
-      // 북: 쿵(1,3박) 착(2,4박), 하이햇
-      if(i%8===0||i%8===5)tone(t,120,40,0.22,'sine',0.55,bgmBus);
-      if(i%8===4)noise(t,0.18,0.35,1600,0.6,bgmBus);
-      if(i%2===1)noise(t,0.04,0.08,8000,1,bgmBus);
-      // 베이스
-      const b=S.bass[step%16];tone(t,N(S.root+b),0,sp*0.9,'sawtooth',0.10,bgmBus);
-      // 금관 화음 (마디 첫 박)
-      if(i%8===0)S.chords[bar].forEach(c=>tone(t,N(S.root+24+c),0,sp*7.5,'triangle',0.035,bgmBus));
-      // 멜로디
-      const m=S.mel[step%32];if(m!=null)tone(t,N(S.root+12+m),0,sp*1.6,'square',0.045,bgmBus);
+  const SONGS={
+    boss:{bpm:132,root:45,dr:'rock',lead:'square',bass:[0,0,0,0,-4,-4,-4,-4,-2,-2,-2,-2,-5,-5,-7,-5],chords:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]],
+      mel:[12,null,15,null,19,null,17,15,12,null,15,17,19,null,22,null, 20,null,19,17,15,null,12,null,14,null,15,null,14,null,10,null]},
+    raid:{bpm:112,root:43,dr:'half',lead:'sawtooth',bass:[0,0,0,0,-2,-2,-2,-2,-4,-4,-4,-4,-5,-5,-5,-5],chords:[[0,3,7],[-2,2,5],[-4,0,3],[-5,-1,2]],
+      mel:[19,null,null,17,15,null,14,null,15,null,null,12,10,null,null,null, 19,null,22,null,24,null,22,19,20,null,19,null,15,null,14,null]},
+    // 과목 보스
+    'b:m':{bpm:138,root:45,dr:'rock',lead:'square',bass:[0,0,12,0,0,0,12,0,-4,-4,8,-4,-5,-5,7,-5],chords:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]],
+      mel:[12,null,15,null,19,null,17,15,12,null,15,17,19,null,22,null, 20,null,19,17,15,null,12,null,14,null,15,null,14,null,10,null]},
+    'b:e':{bpm:150,root:47,dr:'four',lead:'square',arp:1,bass:[0,12,0,12,-2,10,-2,10,-4,8,-4,8,-5,7,-5,7],chords:[[0,3,7],[-2,2,5],[-4,0,3],[-5,-1,2]],
+      mel:[7,7,null,10,null,12,null,10, 7,null,5,null,3,null,null,null, 7,7,null,10,null,12,null,15, 14,null,12,null,10,null,null,null]},
+    'b:k':{bpm:104,root:50,dr:'swing',lead:'triangle',bass:[0,null,7,null,3,null,7,null,-2,null,5,null,-4,null,3,null],chords:[[0,3,7,10],[-2,2,5,9],[-4,0,3,7],[-5,-1,2,5]],
+      mel:[15,null,14,12,null,10,12,null, 15,null,17,null,15,null,null,null, 12,null,10,8,null,7,8,null, 10,null,12,null,7,null,null,null]},
+    'b:b':{bpm:124,root:48,dr:'tribal',lead:'square',bass:[0,0,3,0,5,0,3,0,0,0,3,0,7,5,3,2],chords:[[0,3,7],[0,3,7],[-2,2,5],[1,5,8]],
+      mel:[12,15,17,null,15,12,null,null, 10,12,15,null,12,10,null,null, 12,15,17,19,20,19,17,15, 17,null,15,null,12,null,null,null]},
+    'b:r':{bpm:96,root:41,dr:'half',lead:'sawtooth',bass:[0,0,0,0,0,0,0,0,1,1,1,1,-2,-2,-2,-2],chords:[[0,3,7],[0,3,7],[1,5,8],[-2,1,5]],
+      mel:[12,null,null,null,13,null,12,null, 10,null,null,null,8,null,null,null, 12,null,13,null,15,null,17,null, 16,null,13,null,12,null,null,null]},
+    'b:w':{bpm:160,root:44,dr:'gallop',lead:'sawtooth',bass:[0,0,0,0,0,0,0,0,-4,-4,-4,-4,-2,-2,-1,-1],chords:[[0,3,7],[-4,0,3],[-2,2,5],[-1,3,6]],
+      mel:[12,null,12,15,null,12,11,null, 12,null,12,15,null,17,15,null, 19,null,17,15,null,14,12,null, 11,null,12,null,14,null,11,null]},
+    // 충전 레이드
+    'r:spring':{bpm:120,root:52,dr:'swing',lead:'triangle',bass:[0,7,12,7,-3,4,9,4,-7,0,5,0,-5,2,7,2],chords:[[0,4,7],[-3,0,4],[-7,-3,0],[-5,-1,2]],
+      mel:[16,null,14,12,14,null,16,16, 16,null,14,null,14,null,null,null, 16,null,19,null,19,null,17,16, 14,null,12,null,null,null,null,null]},
+    'r:summer':{bpm:144,root:46,dr:'four',lead:'square',arp:1,bass:[0,0,12,0,0,12,0,12,-2,-2,10,-2,-4,-4,8,-5],chords:[[0,4,7],[-2,2,5],[-4,0,3],[-5,-1,2]],
+      mel:[12,null,16,null,19,null,16,null, 21,null,19,16,null,14,null,null, 12,null,16,19,null,21,23,null, 24,null,null,21,19,null,null,null]},
+    'r:sleepy':{bpm:88,root:43,dr:'half',lead:'triangle',bass:[0,null,null,null,-5,null,null,null,-2,null,null,null,-7,null,-5,null],chords:[[0,3,7,10],[-5,-2,2,5],[-2,2,5,9],[-7,-4,0,3]],
+      mel:[15,null,null,14,12,null,null,null, 10,null,12,null,null,null,null,null, 15,null,null,17,19,null,17,null, 15,null,14,null,12,null,null,null]},
+    'r:autumn':{bpm:116,root:45,dr:'march',lead:'sawtooth',bass:[0,0,-5,-5,-2,-2,-7,-7,-4,-4,-9,-9,-5,-5,-1,-1],chords:[[0,3,7],[-2,2,5],[-4,0,3],[-5,-1,2]],
+      mel:[12,null,10,8,7,null,8,null, 10,null,8,7,5,null,null,null, 7,null,8,10,12,null,15,null, 14,null,11,null,12,null,null,null]},
+    'r:winter':{bpm:126,root:50,dr:'rock',lead:'triangle',arp:1,bass:[0,0,0,0,-4,-4,-4,-4,-7,-7,-7,-7,-5,-5,-5,-5],chords:[[0,3,7],[-4,0,3],[-7,-3,0],[-5,-1,2]],
+      mel:[19,null,17,15,null,14,15,null, 12,null,null,14,15,null,null,null, 19,null,20,22,null,20,19,null, 17,null,14,null,15,null,null,null]},
+    'r:icedragon':{bpm:152,root:40,dr:'gallop',lead:'sawtooth',bass:[0,0,0,0,1,1,1,1,0,0,0,0,-2,-2,-1,-1],chords:[[0,3,7],[1,5,8],[0,3,7],[-2,1,5]],
+      mel:[12,null,13,null,15,null,13,12, 11,null,12,null,null,null,null,null, 19,null,20,null,19,17,16,null, 17,null,13,null,12,null,null,null]},
+    'r:hidden':{bpm:100,root:42,dr:'tribal',lead:'sawtooth',bass:[0,0,0,1,0,0,0,1,-2,-2,-2,-1,-2,-2,1,1],chords:[[0,3,6],[1,4,8],[0,3,6],[-1,3,6]],
+      mel:[12,null,null,15,14,null,null,12, 11,null,null,null,12,null,null,null, 18,null,null,17,15,null,null,14, 15,null,12,null,null,null,null,null]}
+  };
+  // 이름으로 곡 만들기 (주간·월간 보스, 월말 레이드)
+  function hs(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+  function rnd(seed){let x=seed||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%10000)/10000}}
+  const PROG=[[0,5,3,4],[0,3,4,4],[0,5,6,4],[0,6,5,4],[0,3,0,4],[0,1,0,6]];
+  const BPAT=[[0,0,0,0],[0,12,0,12],[0,0,12,0],[0,null,0,7],[0,0,7,12],[0,0,0,-12]];
+  function makeSong(name){if(SONGS[name])return SONGS[name];const r=rnd(hs(name)),pick=a=>a[Math.floor(r()*a.length)];
+    const sk=pick(['minor','harm','phry','dor','minor','harm']),scl=SC[sk],deg=d=>{const o=Math.floor(d/7);return scl[((d%7)+7)%7]+12*o};
+    const tri=d=>[deg(d),deg(d+2),deg(d+4)];const prog=pick(PROG),bp=pick(BPAT);
+    const bass=[],chords=prog.map(tri);prog.forEach(d=>{const n=deg(d)-(deg(d)>7?12:0);bp.forEach(x=>bass.push(x==null?null:n+x))});
+    // 멜로디: 8칸 동기 A → A' → B → A''
+    const mot=()=>{const m=[];let d=7+Math.floor(r()*4);for(let i=0;i<8;i++){if(i>0&&r()<0.3){m.push(null);continue}d+=pick([-2,-1,-1,1,1,2,-3,3]);if(d>13)d-=4;if(d<5)d+=4;m.push(d)}return m};
+    const A=mot(),B=mot(),A2=A.map((x,i)=>i<5?x:(x==null?null:x+pick([-1,1,2]))),A3=A.map((x,i)=>i<4?x:(i===4||i===6?(x==null?prog[3]+7:x):null));
+    const mel=[...A,...A2,...B,...A3].map(d=>d==null?null:12+deg(d)-12);
+    const S={bpm:104+Math.floor(r()*56),root:40+Math.floor(r()*10),dr:pick(Object.keys(DR)),lead:pick(['square','sawtooth','square','triangle']),arp:r()<0.4?1:0,bass,chords,mel};
+    SONGS[name]=S;return S}
+  let cur=null,timer=null,step=0,nextT=0,lv=0;
+  function sched(){const S=SONGS[cur];if(!S)return;const sp=60/(S.bpm*(1+lv*0.07))/2; // 8분음표
+    const D=DR[S.dr]||DR.rock;
+    while(nextT<ctx.currentTime+0.25){const t=nextT,i=step%32,bar=Math.floor(step/8)%4,b8=i%8;
+      if(D.k.includes(b8))tone(t,120,40,0.22,'sine',0.55,bgmBus);
+      if(D.s.includes(b8)||(D.s.includes(8)&&b8===4&&bar%2===1)||(lv>=2&&bar===3&&b8>=6))noise(t,0.18,0.35,1600,0.6,bgmBus);
+      if(D.h.includes(b8))noise(t,0.04,0.08,8000,1,bgmBus);
+      if(D.t&&D.t.includes(b8))tone(t,200,90,0.2,'sine',0.3,bgmBus);
+      const b=S.bass[step%S.bass.length];if(b!=null)tone(t,N(S.root+b),0,sp*0.9,'sawtooth',0.10,bgmBus);
+      if(b8===0)S.chords[bar%S.chords.length].forEach(c=>tone(t,N(S.root+24+c),0,sp*7.5,'triangle',0.035,bgmBus));
+      const m=S.mel[step%S.mel.length];if(m!=null)tone(t,N(S.root+12+m+(lv>=2?12:0)),0,sp*1.6,S.lead||'square',S.lead==='sawtooth'?0.032:S.lead==='triangle'?0.07:0.045,bgmBus);
+      if(S.arp||lv>=1){const c=S.chords[bar%S.chords.length];tone(t+sp/2,N(S.root+36+c[(step)%c.length]),0,sp*0.4,'square',0.018,bgmBus)}
       nextT+=sp;step++}}
   function bgm(name){if(name===cur)return;if(!name||!on){stopBgm();return}if(!ac())return;
-    stopBgm(true);cur=name;step=0;nextT=ctx.currentTime+0.1;bgmBus.gain.cancelScheduledValues(ctx.currentTime);bgmBus.gain.setValueAtTime(0.0001,ctx.currentTime);bgmBus.gain.exponentialRampToValueAtTime(0.5,ctx.currentTime+1.2);
+    makeSong(name);stopBgm(true);cur=name;lv=0;step=0;nextT=ctx.currentTime+0.1;bgmBus.gain.cancelScheduledValues(ctx.currentTime);bgmBus.gain.setValueAtTime(0.0001,ctx.currentTime);bgmBus.gain.exponentialRampToValueAtTime(0.5,ctx.currentTime+1.2);
     timer=setInterval(sched,60);sched()}
+  function level(n){lv=Math.max(0,Math.min(2,n|0))}
   function stopBgm(quick){cur=null;if(timer){clearInterval(timer);timer=null}if(ctx&&bgmBus){bgmBus.gain.cancelScheduledValues(ctx.currentTime);bgmBus.gain.setValueAtTime(bgmBus.gain.value,ctx.currentTime);bgmBus.gain.linearRampToValueAtTime(0,ctx.currentTime+(quick?0.05:0.4))}}
   document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on)ctx.resume()});
 
   function set(v){on=!!v;try{localStorage.setItem(KEY,on?'on':'off')}catch(e){}if(!on){stopBgm()}else{ac()}}
-  window.SKSound={play,buzz,bgm,get on(){return on},set,toggle(){set(!on);return on},get bgmName(){return cur}};
+  window.SKSound={play,buzz,bgm,level,songOf:makeSong,get on(){return on},set,toggle(){set(!on);return on},get bgmName(){return cur}};
 })();
