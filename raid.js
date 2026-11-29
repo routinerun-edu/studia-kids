@@ -222,6 +222,15 @@ function result(v){if(!M)return;M.done=true;if(v.solo)return soloResult(v);const
 
 /* ===== v0.3 혼자 보스: 주간·월간 (반 랭킹) =====
  * 판은 이 폰에서 엔진(MR)을 돌려요. 정식 도전(하루 1번)이 끝나면 점수를 서버에 보내고, 서버가 그 주·그 달 최고 기록으로 반 랭킹을 만들어요. */
+/* 지난주·지난달 상: 1·2·3등, 슬라임왕(한 판 최다 슬라임), 회피왕(한 판 최다 회피), 참가. 기간이 끝난 뒤 앱이 열릴 때 한 번 */
+window.mrSoloAward=function(){const sb=window.MR_BRIEF&&MR_BRIEF.sb,A=window.SKAPP,S=A&&A.S;if(!sb||!S||!A.MODE_DB)return;const me=A.UID,E=MR.C.solo.egg;let msg=[];
+  ['w','m'].forEach(k=>{const B=sb['p'+k];if(!B||!B.list||!B.list.length)return;const key=MR.soloPeriod(k,k==='w'?B.pid.slice(2):B.pid.slice(2)+'-01').to+'#sb'+k;S.coopWins=S.coopWins||{};if(S.coopWins[key]!=null)return;
+    const L=B.list,i=L.findIndex(x=>x.id===me);if(i<0)return;let g=E[k+'j'],why=[];if(i<3){g+=E[k][i];why.push((i+1)+'등')}
+    const king=f=>L.slice().sort((a,b)=>(b[f]||0)-(a[f]||0))[0];const s=king('sp'),d=king('dg');
+    if(s&&s.sp>0&&s.id===me){g+=E[k+'k'];why.push('슬라임왕')}if(d&&d.dg>0&&d.id===me){g+=E[k+'k'];why.push('회피왕')}
+    S.coopWins[key]=g;if(k==='m'&&i<3){S.mraid=S.mraid||{};const b=MR.soloBoss('m',B.pid);S.mraid[B.pid]={win:1,title:(+B.pid.slice(7,9))+'월 '+b.sub+' 정복자'}}
+    msg.push(`${k==='m'?'지난달 월간':'지난주 주간'} 보스 ${why.length?why.join('·'):'참가'}! 알 부화 +${g}점`)});
+  if(msg.length){try{A.save()}catch(e){}toast2('🎉 '+msg.join(' / '))}};
 function soloOn(){const id=(window.SKAPP&&SKAPP.UID)||'';return BOSS_TEST||/^test/.test(id)||SK.dayKey()>=MR.C.solo.from}
 function soloStore(){const S=SKAPP.S;S.solo=S.solo||{};return S.solo}
 function soloList(kind,pid){const b=window.MR_BRIEF&&MR_BRIEF.sb;const L=b&&b[kind]&&b[kind].pid===pid?b[kind].list:null;return L||[]}

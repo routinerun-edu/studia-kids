@@ -50,7 +50,7 @@ var MR = (function () {
     },
     /* v0.3 혼자 보스: 주간(매주 월~일, 3분)·월간(1일~레이드 전날, 5분). 체력은 고정, 시간 안에 낸 점수로 반 랭킹 */
     solo: {
-      from: '2026-12-07',       /* 이날부터 모두에게 보여요 (그 전엔 ?bosstest=1 이나 test 계정만) */
+      from: '2026-11-30', mFrom: '2026-12',   /* 주간은 11/30(월)부터, 월간은 12월부터 모두에게 (그 전엔 ?bosstest=1 이나 test 계정만) */
       w: { n: '주간 보스', min: 3, hp: 9000, fireEvery: [20000, 17000, 14000, 10000], slimeEvery: 40000, hitMs: 25000, rageMs: 60000 },
       m: { n: '월간 보스', min: 5, hp: 30000, fireEvery: [18000, 15000, 12000, 9000], slimeEvery: 45000, hitMs: 22000, rageMs: 60000 },
       floor: 30,                /* 공부 에너지가 적어도 이만큼은 있는 걸로 쳐서 도전할 수 있어요 */
@@ -287,7 +287,7 @@ var MR = (function () {
     if (kind === 'w') { var f = weekFrom(day); return { kind: 'w', pid: 'w-' + f, from: f, to: addDay(f, 6), open: true }; }
     var mk = day.slice(0, 7), rd = dayOf(mk), y = +mk.slice(0, 4), m = +mk.slice(5, 7);
     var end = rd ? addDay(rd, -1) : kst(Date.UTC(y, m, 0, 3)).key;
-    return { kind: 'm', pid: 'm-' + mk, from: mk + '-01', to: end, open: day <= end };
+    return { kind: 'm', pid: 'm-' + mk, from: mk + '-01', to: end, open: day <= end && mk >= C.solo.mFrom };
   }
   function soloBoss(kind, pid) {
     var L = C.solo.subj, h = hs(pid + 'sb'), sb = L[h % L.length], mo = sb.mon[Math.floor(h / L.length) % sb.mon.length];
