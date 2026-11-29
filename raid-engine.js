@@ -1,0 +1,184 @@
+/* ===== 월말 보스 레이드 엔진 (MR) =====
+ * 학생 앱(index.html)과 서버(apps-script/Code.gs)가 똑같은 코드를 써요.
+ * 이 파일을 고치면 ./sync-raid.sh 를 실행해서 Code.gs 안의 사본도 같이 바꿔요.
+ * 옛 문법(ES5)으로 써요: 구글 Apps Script에서도 그대로 돌아가야 해서요.
+ *
+ * 일정: 매월 마지막 토요일 밤 10시(서울). 대기실 3분 → 전투 10분 → 결과(그날 밤 12시까지 보기)
+ * 에너지: 그 달 1일~레이드 날 과목 공부 데미지 ÷ 10 (= 공부 포인트, 크리 포함). 에너지가 곧 공격력이에요:
+ *   스킬 데미지 = 기본 데미지 × 에너지 ÷ 100 (최대 500까지 셈). 스킬은 다시 쓰기 시간만 지나면 계속 쓸 수 있어요.
+ * 보스 체력: 입장한 친구들 (에너지 ÷ 100) 합 × 5,000 (최소 1명분). 전투 중에 들어오면 남은 시간 비율만큼 더해져요. */
+var MR = (function () {
+  var C = {
+    from: '2026-12',            /* 첫 회가 있는 달 */
+    hour: 22, lobbyMin: 3, battleMin: 10,
+    skip: {},                   /* 예: {'2027-02':1} 이 달은 쉬어요 */
+    move: {},                   /* 예: {'2027-01':'2027-01-23'} 이 달은 이 날로 옮겨요 */
+    hpK: 5000, enCap: 500, hearts: 5,
+    hitMs: 15000, rageHitMs: 8000, hitN: 3, koMs: 20000, wake: 2,
+    rageMs: 120000, rageX: 1.5, buffMs: 10000, buffX: 1.2, favX: 1.2, critX: 1.5,
+    emoMs: 3000, emoShow: 3500, cheerMs: 30000, seenMs: 15000,
+    egg: 20, mvpEgg: 5, notice: 7,
+    skills: [
+      { k: 's1', ic: '➕', n: '수학 덧셈 펀치', sub: 'm', d: 4, cd: 1500, fx: '+1' },
+      { k: 's2', ic: '🏹', n: '영어 단어 화살', sub: 'e', d: 18, cd: 5000, crit: 1, fx: 'ABC' },
+      { k: 's3', ic: '🌪️', n: '국어 받아쓰기 회오리', sub: 'k', d: 50, cd: 15000, shield: 1, fx: '가나다' },
+      { k: 's4', ic: '⭐', n: '독서 별빛 필살기', sub: 'r', d: 160, cd: 60000, buff: 1, fx: '★' }
+    ],
+    favSkill: { m: 0, e: 1, k: 2, b: 2, r: 3, w: 1 },   /* 주력 과목 → 스킬 번호 (EBS는 회오리, 숙제는 화살) */
+    emos: ['👍', '💪', '😆', '😱', '🔥', '💖'],
+    hits: ['미루기 안개', '숙제 폭탄', '졸음 구름', '딴짓 번개', '핑계 회오리'],
+    bosses: {
+      '12': { n: '연말 눈보라 그림자 군주', spr: 'icedragon' }, '01': { n: '새해 게으름 눈사자', spr: 'winter' },
+      '02': { n: '꿈 도둑 그림자 대왕', spr: 'hidden' }, '03': { n: '새 학기 핑계 꽃마녀', spr: 'spring' },
+      '04': { n: '봄날 졸음 구름 거인', spr: 'sleepy' }, '05': { n: '딴짓 유령 왕', spr: 'autumn' },
+      '06': { n: '여름 미루기 대왕', spr: 'summer' }, '07': { n: '방학 블랙홀 드래곤', spr: 'icedragon' },
+      '08': { n: '늦잠 아이스크림 왕', spr: 'summer' }, '09': { n: '가을 핑계 허수아비', spr: 'autumn' },
+      '10': { n: '단풍 딴짓 유령 군주', spr: 'autumn' }, '11': { n: '그림자 졸개 대장', spr: 'hidden' }
+    },
+    lines: { start: '내 그림자 군단을 이길 수 있을까?', p70: '제법인데? 하지만 아직이야!', p40: '으윽… 공부한 힘이 이렇게 세다니!', p10: '안 돼… 조금만 더 버텨야 해!', rage: '화났다! 마지막 2분, 폭주한다!' }
+  };
+  var H = 3600000, D = 86400000;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function kst(ms) { var t = new Date(ms + 9 * H); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours(), mi: t.getUTCMinutes(), key: t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()) }; }
+  function msOf(day, hour) { var p = day.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2], hour - 9, 0, 0); }
+  function lastSat(y, m) { var t = new Date(Date.UTC(y, m, 0)); while (t.getUTCDay() !== 6) t = new Date(t.getTime() - D); return y + '-' + pad(m) + '-' + pad(t.getUTCDate()); }
+  /* 그 달(YYYY-MM)의 레이드 날. 쉬는 달이나 첫 회 전이면 null */
+  function dayOf(mk) { if (mk < C.from || C.skip[mk]) return null; return C.move[mk] || lastSat(+mk.slice(0, 4), +mk.slice(5, 7)); }
+  function boss(mk) { var b = C.bosses[mk.slice(5, 7)] || C.bosses['12']; return { n: b.n, spr: b.spr, title: (+mk.slice(5, 7)) + '월 그림자 사냥꾼' }; }
+  function info(day, t0, test) { var lb = t0 + C.lobbyMin * 60000; return { id: (test ? 'test-' : '') + day, day: day, mk: day.slice(0, 7), t0: t0, lb: lb, be: lb + C.battleMin * 60000, close: msOf(day, 24), test: !!test, boss: boss(day.slice(0, 7)) }; }
+  /* 지금 열려 있거나(밤 12시까지) 다음에 열릴 정기 레이드 */
+  function next(now) {
+    var k = kst(now), y = k.y, m = k.m;
+    for (var i = 0; i < 14; i++) {
+      var mk = y + '-' + pad(m), day = dayOf(mk);
+      if (day && msOf(day, 24) > now) return info(day, msOf(day, C.hour), false);
+      m++; if (m > 12) { m = 1; y++; }
+    }
+    return null;
+  }
+  function live(now) { var n = next(now); return n && now >= n.t0 && now < n.close ? n : null; }
+  /* 에너지: daily = {날짜:{bd:{과목:데미지}}} */
+  function energy(daily, from, to) {
+    var by = {}, t = 0, fav = '', best = 0;
+    Object.keys(daily || {}).forEach(function (k) { if (k < from || k > to) return; var bd = (daily[k] && daily[k].bd) || {}; Object.keys(bd).forEach(function (s) { var v = Math.max(0, +bd[s] || 0); by[s] = (by[s] || 0) + v; t += v; }); });
+    Object.keys(by).forEach(function (s) { if (by[s] > best) { best = by[s]; fav = s; } });
+    return { en: Math.floor(t / 10), fav: fav };
+  }
+  function hs(s) { var h = 0; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h; }
+  function create(I) { return { id: I.id, day: I.day, t0: I.t0, lb: I.lb, be: I.be, close: I.close, test: !!I.test, all: !!I.all, boss: I.boss, ph: 'lobby', hp: 0, max: 0, P: {}, F: [], q: 0, nh: 0, buff: 0, buffBy: '', said: {}, res: null }; }
+  function feed(R, f) { R.q++; f.q = R.q; R.F.push(f); if (R.F.length > 60) R.F.splice(0, R.F.length - 60); }
+  function join(R, u, now) {
+    var p = R.P[u.id];
+    if (!p) {
+      p = R.P[u.id] = { id: u.id, n: u.n, c: u.c || '', a: u.a || '', j: u.j || '', en0: u.en, sp: 0, fav: u.fav || '', h: C.hearts, ko: 0, sh: 0, cd: {}, dm: 0, ch: 0, uses: 0, emo: null, emoT: 0, cht: {}, seen: now, bot: u.bot ? 1 : 0 };
+      if (R.ph === 'battle') { var add = Math.round(pw(p) * C.hpK * Math.max(0, R.be - now) / (R.be - R.lb) / 10) * 10; R.max += add; R.hp += add; feed(R, { k: 'join', w: u.id, n: u.n, d: add }); }
+      else if (R.ph === 'lobby') feed(R, { k: 'join', w: u.id, n: u.n });
+    } else { p.n = u.n; if (u.en > p.en0) p.en0 = u.en; if (u.fav) p.fav = u.fav; p.seen = now; }
+    return p;
+  }
+  function recharge(R, id, en) { var p = R.P[id]; if (p && en > p.en0) { feed(R, { k: 'charge', w: id, n: p.n, d: en - p.en0 }); p.en0 = en; } }
+  function enOf(p) { return Math.max(0, p.en0); }
+  function pw(p) { return Math.min(p.en0, C.enCap) / 100; }
+  function rage(R, t) { return R.ph === 'battle' && t >= R.be - C.rageMs; }
+  function say(R, key) { if (!R.said[key]) { R.said[key] = 1; feed(R, { k: 'say', x: C.lines[key] }); } }
+  function finish(R, win, t, killer) {
+    R.ph = 'end'; R.endAt = t;
+    var L = Object.keys(R.P).map(function (k) { return R.P[k]; });
+    var top = L.slice().sort(function (a, b) { return b.dm - a.dm; })[0], ch = L.slice().sort(function (a, b) { return b.ch - a.ch; })[0], last = killer ? R.P[killer] : null;
+    R.res = { win: win ? 1 : 0, pct: R.max ? Math.min(100, Math.round((R.max - Math.max(0, R.hp)) / R.max * 100)) : 0, n: L.length,
+      top: top && top.dm > 0 ? { id: top.id, n: top.n, d: top.dm } : null, last: last ? { id: last.id, n: last.n } : null, cheer: ch && ch.ch > 0 ? { id: ch.id, n: ch.n, d: ch.ch } : null };
+    feed(R, { k: 'end', d: R.res.win, x: R.res.pct });
+  }
+  /* 시간이 흐르며 생기는 일: 전투 시작, 보스 반격, 기절에서 깨기, 시간 끝 */
+  function step(R, now, rnd) {
+    rnd = rnd || Math.random;
+    if (R.ph === 'lobby' && now >= R.lb) {
+      var tot = 0; Object.keys(R.P).forEach(function (k) { tot += pw(R.P[k]); });
+      R.max = R.hp = Math.round(Math.max(tot, 1) * C.hpK / 10) * 10; R.ph = 'battle'; R.nh = R.lb + C.hitMs;
+      feed(R, { k: 'start', d: R.max }); say(R, 'start');
+    }
+    if (R.ph !== 'battle') return;
+    Object.keys(R.P).forEach(function (k) { var p = R.P[k]; if (p.ko && now >= p.ko) { p.ko = 0; p.h = C.wake; feed(R, { k: 'up', w: p.id, n: p.n }); } });
+    var guard = 0;
+    while (R.ph === 'battle' && now >= R.nh && guard++ < 50) {
+      var t = R.nh;
+      if (t >= R.be) break;
+      var alive = Object.keys(R.P).map(function (k) { return R.P[k]; }).filter(function (p) { return !p.ko && (p.bot || t - p.seen < C.seenMs); });
+      for (var i = 0; i < C.hitN && alive.length; i++) {
+        var p = alive.splice(Math.floor(rnd() * alive.length), 1)[0], hk = Math.floor(rnd() * C.hits.length);
+        if (p.sh > 0) { p.sh--; feed(R, { k: 'block', w: p.id, n: p.n, h: hk }); continue; }
+        p.h--; feed(R, { k: 'hit', w: p.id, n: p.n, h: hk });
+        if (p.h <= 0) { p.h = 0; p.ko = t + C.koMs; feed(R, { k: 'ko', w: p.id, n: p.n }); }
+      }
+      R.nh += rage(R, t) ? C.rageHitMs : C.hitMs;
+    }
+    if (rage(R, now)) say(R, 'rage');
+    if (R.ph === 'battle' && now >= R.be) finish(R, false, now);
+  }
+  function dmgOf(R, p, i, t) {
+    var s = C.skills[i], x = pw(p), crit = s.crit && (hs(p.id) + p.uses) % 4 === 0;
+    if (C.favSkill[p.fav] === i) x *= C.favX;
+    if (t < R.buff) x *= C.buffX;
+    if (rage(R, t)) x *= C.rageX;
+    if (crit) x *= C.critX;
+    return { d: Math.round(s.d * x), c: crit ? 1 : 0 };
+  }
+  /* 한 사람의 행동. a = {k:'s1'~'s4'|'emo', e:이모티콘 번호, to:응원할 친구, t:시각}. 돌려주는 값: 결과 또는 null(못 함) */
+  function act(R, id, a, now) {
+    var p = R.P[id]; if (!p) return null; var t = Math.min(now, a.t || now);
+    p.seen = Math.max(p.seen, now);
+    if (a.k === 'emo') {
+      var e = +a.e; if (!(e >= 0 && e < C.emos.length) || t < p.emoT - 200) return null;
+      p.emoT = t + C.emoMs; p.emo = { e: e, u: t + C.emoShow };
+      if (e === 5 && a.to && a.to !== id && R.P[a.to] && R.ph === 'battle') {
+        var q = R.P[a.to];
+        if ((p.cht[a.to] || 0) > t) return { emo: e };
+        if (q.ko > t) { q.ko = 0; q.h = C.wake; p.ch++; p.cht[a.to] = t + C.cheerMs; feed(R, { k: 'save', w: id, n: p.n, x: q.id, xn: q.n }); }
+        else if (q.h < C.hearts) { q.h++; p.ch++; p.cht[a.to] = t + C.cheerMs; feed(R, { k: 'heal', w: id, n: p.n, x: q.id, xn: q.n }); }
+      }
+      return { emo: e };
+    }
+    if (R.ph !== 'battle') return null;
+    var i = +String(a.k).slice(1) - 1, s = C.skills[i];
+    if (!s || p.ko > t || p.en0 <= 0 || (p.cd[s.k] || 0) > t + 300) return null;
+    var r = dmgOf(R, p, i, t); if (r.d < 1) r.d = 1;
+    p.cd[s.k] = t + s.cd; p.uses++; p.dm += r.d; R.hp -= r.d;
+    if (s.shield) p.sh = 1;
+    if (s.buff) { R.buff = t + C.buffMs; R.buffBy = p.n; }
+    feed(R, { k: 'atk', w: id, n: p.n, s: i, d: r.d, c: r.c, b: s.buff ? 1 : 0 });
+    var pct = R.hp / R.max;
+    if (pct <= 0.7) say(R, 'p70'); if (pct <= 0.4) say(R, 'p40'); if (pct <= 0.1 && R.hp > 0) say(R, 'p10');
+    if (R.hp <= 0) { R.hp = 0; finish(R, true, t, id); }
+    return r;
+  }
+  /* 화면에 보낼 모습 (since 뒤 소식만) */
+  function view(R, id, since, now) {
+    var me = R.P[id] || null;
+    return { id: R.id, test: R.test, ph: R.ph, t0: R.t0, lb: R.lb, be: R.be, close: R.close, now: now, boss: R.boss, hp: R.hp, max: R.max, buff: R.buff, buffBy: R.buffBy, rage: rage(R, now) ? 1 : 0, res: R.res,
+      me: me ? { en: enOf(me), en0: me.en0, h: me.h, ko: me.ko > now ? me.ko : 0, sh: me.sh, cd: me.cd, dm: me.dm, uses: me.uses, fav: me.fav, emoT: me.emoT } : null,
+      P: Object.keys(R.P).map(function (k) { var p = R.P[k]; return { id: p.id, n: p.n, c: p.c, a: p.a, j: p.j, h: p.h, ko: p.ko > now ? 1 : 0, sh: p.sh, dm: p.dm, emo: p.emo && p.emo.u > now ? p.emo.e : -1, away: !p.bot && now - p.seen > C.seenMs ? 1 : 0 }; }),
+      F: R.F.filter(function (f) { return f.q > (since || 0); }).slice(-30), q: R.q };
+  }
+  function line(f) {
+    var S = C.skills, H2 = C.hits;
+    switch (f.k) {
+      case 'atk': return f.n + '의 ' + S[f.s].n + '! -' + f.d + (f.c ? ' 크리!' : '') + (f.b ? ' (10초 동안 모두 데미지 +20%)' : '');
+      case 'hit': return '보스의 ' + H2[f.h] + '! ' + f.n + ' ❤️-1';
+      case 'block': return f.n + '이(가) ' + H2[f.h] + '을(를) 방패로 막았어요!';
+      case 'ko': return f.n + '이(가) 기절했어요! 💖로 응원해 주세요';
+      case 'up': return f.n + '이(가) 다시 일어났어요';
+      case 'save': return f.n + '이(가) ' + f.xn + '을(를) 응원해서 다시 일으켰어요! 💖';
+      case 'heal': return f.n + '이(가) ' + f.xn + '을(를) 응원했어요 ❤️+1';
+      case 'join': return f.n + ' 입장!' + (f.d ? ' (보스 체력 +' + f.d + ')' : '');
+      case 'charge': return f.n + '이(가) 지금 공부해서 에너지 +' + f.d + ' 충전!';
+      case 'start': return '보스 등장! 체력 ' + f.d;
+      case 'say': return '보스: "' + f.x + '"';
+      case 'end': return f.d ? '보스를 쓰러뜨렸어요! 우리 반 대승리!' : '시간 끝! 보스가 도망갔어요 (' + f.x + '% 깎음)';
+    }
+    return '';
+  }
+  /* 보상(알 부화 가속 점수) */
+  function reward(res, id) { if (!res) return 0; var g = res.win ? C.egg : Math.round(res.pct / 100 * C.egg); ['top', 'last', 'cheer'].forEach(function (k) { if (res[k] && res[k].id === id) g += C.mvpEgg; }); return g; }
+  return { C: C, kst: kst, msOf: msOf, lastSat: lastSat, dayOf: dayOf, boss: boss, info: info, next: next, live: live, energy: energy, create: create, join: join, recharge: recharge, step: step, act: act, view: view, line: line, dmgOf: dmgOf, enOf: enOf, pw: pw, reward: reward };
+})();
+if (typeof window !== 'undefined') window.MR = MR;
