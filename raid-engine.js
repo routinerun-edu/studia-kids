@@ -17,7 +17,7 @@ var MR = (function () {
     hitMs: 15000, rageHitMs: 8000, hitN: 3, koMs: 20000, wake: 2,
     rageMs: 120000, rageX: 1.5, buffMs: 10000, buffX: 1.2, favX: 1.2, critX: 1.5,
     emoMs: 3000, emoShow: 3500, cheerMs: 30000, seenMs: 15000,
-    egg: 20, mvpEgg: 5, notice: 7,
+    egg: 20, mvpEgg: 5, rankEgg: [10, 7, 5], notice: 7,   /* 데미지 1·2·3등 알 부화 점수, 슬라임왕·회피왕·막타·응원왕 각 mvpEgg */
     skills: [
       { k: 's1', ic: '➕', n: '수학 덧셈 펀치', sub: 'm', d: 4, cd: 1500, fx: '+1' },
       { k: 's2', ic: '🏹', n: '영어 단어 화살', sub: 'e', d: 18, cd: 5000, crit: 1, fx: 'ABC' },
@@ -42,7 +42,7 @@ var MR = (function () {
       fireEvery: [30000, 25000, 20000, 15000],        /* 단계별 불뿜기 간격 */
       fireN: [1, 2, 3, 1], fireN2: 0.5,               /* 한 번에 불 개수(2단계는 50%만 2연속), 번갈아 왼·오 */
       fireDmg: [1, 1, 1, 2], warn: 3000, gap: 3500, burn: 700,   /* 3·2·1 예고 뒤 불 */
-      slimeEvery: 50000, slimeN: [2, 3, 3, 0], slimeLife: 8000, slimeTaps: 20, slimeX: 200, goldX: 2, clear: 2000,
+      slimeEvery: 50000, slimeN: [2, 3, 3, 0], slimeLife: 8000, slimeTaps: 40, slimeX: 200, goldX: 2, clear: 2000,
       slimeHit: 10000, slimeMax: 8,                   /* 못 잡은 슬라임은 남아서 쌓이고 10초마다 덤벼요(4마리 이상이면 ❤️-2), 최대 8마리 */
       morph: 3000, dodgeEgg: 5,
       names: ['', '분노', '그림자 분신', '마지막 발악'],
@@ -130,7 +130,9 @@ var MR = (function () {
     var top = L.slice().sort(function (a, b) { return b.dm - a.dm; })[0], ch = L.slice().sort(function (a, b) { return b.ch - a.ch; })[0], last = killer ? R.P[killer] : null;
     R.res = { win: win ? 1 : 0, pct: R.max ? Math.min(100, Math.round((R.max - Math.max(0, R.hp)) / R.max * 100)) : 0, n: L.length,
       top: top && top.dm > 0 ? { id: top.id, n: top.n, d: top.dm } : null, last: last ? { id: last.id, n: last.n } : null, cheer: ch && ch.ch > 0 ? { id: ch.id, n: ch.n, d: ch.ch } : null };
-    if (R.v2) { var dg = L.slice().sort(function (a, b) { return (b.dg || 0) - (a.dg || 0); })[0]; R.res.dodge = dg && dg.dg > 0 ? { id: dg.id, n: dg.n, d: dg.dg } : null; }
+    R.res.rank = L.slice().sort(function (a, b) { return b.dm - a.dm; }).filter(function (p) { return p.dm > 0; }).slice(0, 3).map(function (p) { return { id: p.id, n: p.n, d: p.dm }; });
+    if (R.v2) { var dg = L.slice().sort(function (a, b) { return (b.dg || 0) - (a.dg || 0); })[0]; R.res.dodge = dg && dg.dg > 0 ? { id: dg.id, n: dg.n, d: dg.dg } : null;
+      var sk = L.slice().sort(function (a, b) { return (b.sp || 0) - (a.sp || 0); })[0]; R.res.slime = sk && sk.sp > 0 ? { id: sk.id, n: sk.n, d: sk.sp } : null; }
     feed(R, { k: 'end', d: R.res.win, x: R.res.pct });
   }
   /* 시간이 흐르며 생기는 일: 전투 시작, 보스 반격, 기절에서 깨기, 시간 끝 */
@@ -248,7 +250,9 @@ var MR = (function () {
     return '';
   }
   /* 보상(알 부화 가속 점수) */
-  function reward(res, id) { if (!res) return 0; var g = res.win ? C.egg : Math.round(res.pct / 100 * C.egg); ['top', 'last', 'cheer', 'dodge'].forEach(function (k) { if (res[k] && res[k].id === id) g += C.mvpEgg; }); return g; }
+  function reward(res, id) { if (!res) return 0; var g = res.win ? C.egg : Math.round(res.pct / 100 * C.egg);
+    if (res.rank) res.rank.forEach(function (r, i) { if (r.id === id) g += C.rankEgg[i]; }); else if (res.top && res.top.id === id) g += C.mvpEgg;
+    ['last', 'cheer', 'dodge', 'slime'].forEach(function (k) { if (res[k] && res[k].id === id) g += C.mvpEgg; }); return g; }
   return { C: C, kst: kst, msOf: msOf, lastSat: lastSat, dayOf: dayOf, boss: boss, info: info, next: next, live: live, energy: energy, create: create, join: join, recharge: recharge, step: step, act: act, view: view, line: line, dmgOf: dmgOf, enOf: enOf, pw: pw, reward: reward };
 })();
 if (typeof window !== 'undefined') window.MR = MR;
