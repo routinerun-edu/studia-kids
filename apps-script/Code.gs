@@ -14,7 +14,7 @@
  *   레이드: 월말 보스 레이드 결과 (한 회 한 줄, 테스트 레이드 포함)
  */
 
-var SERVER_VERSION = '2026.11.29-k10';  // k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.11.29-k11';  // k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -23,7 +23,7 @@ var TOKEN_DAYS = 60;
 var ERROR_ROWS_MAX = 5000;
 
 var SHEETS = {
-  acc:  { name: '계정', head: ['아이디', '이름', '역할', 'salt', 'hash', '보호자코드', '사용', '만든날', '마지막접속', '토큰버전', '메모', '보호자동의일', 'EBS', 'M1'] },
+  acc:  { name: '계정', head: ['아이디', '이름', '역할', 'salt', 'hash', '보호자코드', '사용', '만든날', '마지막접속', '토큰버전', '메모', '보호자동의일', 'EBS', 'M1', '구역'] },
   st:   { name: '기록', head: ['아이디', 'rev', '저장시각', '요약', '비공개', '상태1'] },
   ap:   { name: '승인', head: ['아이디', '날짜', '승인시각', '승인자'] },
   adj:  { name: '조정', head: ['아이디', '날짜', '종류', '체크', '과목', '점수', '사유', '시각', '선생님', '번호'] },
@@ -31,9 +31,11 @@ var SHEETS = {
   raid: { name: '레이드', head: ['레이드', '끝난시각', '테스트', '결과', '깎은%', '참가', '최다딜러', '막타', '응원왕', '보스체력', '친구별(아이디:데미지:응원)'] },
   boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지'] }
 };
-var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13 };  // m1: 히든미션(미션1) '주 횟수x점수' 예: 2x3, 1x6 (빈칸 = 2x3, 예전 숫자 5·10 = 주 2회)  // ebs: on 매일 / wd 평일만 / off 안 보임 / 빈칸 = 앱 기본값
+var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13, zone: 14 };  // zone: 왕국 구역 1~4 (빈칸 = 1구역, 선생님이 [해금]으로 올림)
+  // m1: 히든미션(미션1) '주 횟수x점수' 예: 2x3, 1x6 (빈칸 = 2x3, 예전 숫자 5·10 = 주 2회)  // ebs: on 매일 / wd 평일만 / off 안 보임 / 빈칸 = 앱 기본값
 /* 초등판 점수표 (game-data.js 와 같게 유지) */
-var ACT = { math: { pt: 5, s: 'm' }, eng: { pt: 5, s: 'e' }, kor: { pt: 3, s: 'k' }, ebs: { pt: 3, s: 'b' }, m1: { pt: 3, s: 'w' }, m2: { pt: 1, s: 'w' }, school: { pt: 1, s: 'w' }, book: { pt: 1, s: 'r' }, clean: { pt: 1, s: '' }, bag: { pt: 1, s: '' } };
+var ACT = { math: { pt: 5, s: 'm' }, eng: { pt: 5, s: 'e' }, kor: { pt: 3, s: 'k' }, ebs: { pt: 3, s: 'b' }, m1: { pt: 3, s: 'w' }, m2: { pt: 1, s: 'w' }, school: { pt: 1, s: 'w' }, book: { pt: 1, s: 'r' }, clean: { pt: 1, s: '' }, bag: { pt: 1, s: '' },
+  z2a: { pt: 3, s: 'm' }, z2b: { pt: 3, s: 'e' }, z3a: { pt: 4, s: 'm' }, z3b: { pt: 4, s: 'b' }, z3c: { pt: 4, s: 'k' }, z4a: { pt: 5, s: 'm' }, z4b: { pt: 5, s: 'k' }, z4c: { pt: 5, s: 'b' }, z4d: { pt: 5, s: 'e' } };  // z*: 구역 퀘스트
 var SUBJ_KEYS = ['m', 'e', 'k', 'b', 'r', 'w'];
 
 /* ===================== 시트 메뉴 ===================== */
@@ -128,6 +130,7 @@ var ROUTES = {
   adminConsent: adminConsent_,
   adminSetEbs: adminSetEbs_,
   adminSetM1: adminSetM1_,
+  adminSetZone: adminSetZone_,
   raidJoin: raidJoin_,
   raidSync: raidSync_,
   adminRaid: adminRaid_,
@@ -159,7 +162,7 @@ function load_(b) {
   return {
     id: u.id, name: u.row[A.name], parentCode: u.row[A.code],
     state: rec ? rec.state : null, rev: rec ? rec.rev : 0,
-    priv: rec ? rec.priv : null, approved: approvedDates_(u.id), adj: adjList_(u.id), ebs: String(u.row[A.ebs] || ''), m1: m1Plan_(u.row[A.m1]).p, m1w: m1Plan_(u.row[A.m1]).n
+    priv: rec ? rec.priv : null, approved: approvedDates_(u.id), adj: adjList_(u.id), ebs: String(u.row[A.ebs] || ''), m1: m1Plan_(u.row[A.m1]).p, m1w: m1Plan_(u.row[A.m1]).n, zone: zoneOf_(u.row)
   };
 }
 
@@ -213,17 +216,17 @@ function roster_(b) {
   var myAdj = u.role === 'student' ? adjList_(u.id) : [];
   var myEbs = String(u.row[A.ebs] || ''), myM1 = m1Plan_(u.row[A.m1]);
   var hit = cache.get('roster');
-  if (hit) return { students: JSON.parse(hit), approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, mr: raidBrief_(), sb: soloBrief_(), cached: true };
+  if (hit) return { students: JSON.parse(hit), approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, zone: zoneOf_(u.row), mr: raidBrief_(), sb: soloBrief_(), cached: true };
   var since = dayKey_(-62);
   var out = {};
   eachState_(function (id, sum) {
     if (!sum || !sum.char) return;
     var daily = {};
-    Object.keys(sum.daily || {}).forEach(function (k) { if (k >= since) daily[k] = { r: sum.daily[k].r || 0, dm: sum.daily[k].dm || 0 }; });  // dm: 반 협동 레이드 합산용
-    out[id] = { char: { name: sum.char.name, color: sum.char.color, kingdom: sum.char.kingdom, job: sum.char.job, animal: sum.char.animal || '' }, daily: daily, board: sum.board || null, lobby: sum.lobby || null };  // lobby: 깜짝 협동 이벤트 대기실에 들어온 날
+    Object.keys(sum.daily || {}).forEach(function (k) { if (k >= since) { daily[k] = { r: sum.daily[k].r || 0, dm: sum.daily[k].dm || 0 }; if (sum.daily[k].sp) daily[k].sp = sum.daily[k].sp; } });  // dm: 반 협동 레이드 합산용, sp: 과목별 점수(과목 랭킹)
+    out[id] = { char: { name: sum.char.name, color: sum.char.color, kingdom: sum.char.kingdom, job: sum.char.job, animal: sum.char.animal || '' }, daily: daily, board: sum.board || null, lobby: sum.lobby || null, v1: sum.v1 || null };  // v1: 구역·펫 랭킹, lobby: 깜짝 협동 이벤트 대기실에 들어온 날
   });
   try { cache.put('roster', JSON.stringify(out), 30); } catch (x) {}
-  return { students: out, approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, mr: raidBrief_(), sb: soloBrief_() };
+  return { students: out, approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, zone: zoneOf_(u.row), mr: raidBrief_(), sb: soloBrief_() };
 }
 
 /* ===================== 월말 보스 레이드 =====================
@@ -406,7 +409,7 @@ function parent_(b) {
   for (var i = 0; i < accs.length; i++) {
     if (String(accs[i][A.code]) === code && accs[i][A.role] === 'student' && isActive_(accs[i])) {
       var rec = readState_(accs[i][A.id]);
-      return { state: rec ? rec.state : null, name: accs[i][A.name] };
+      return { state: rec ? rec.state : null, name: accs[i][A.name], id: String(accs[i][A.id]), zone: zoneOf_(accs[i]) };
     }
   }
   fail_('이 링크에 연결된 학생을 찾지 못했어요', 'no_student');
@@ -455,7 +458,8 @@ function adminOverview_(b) {
       id: r[A.id], name: r[A.name], role: r[A.role], active: isActive_(r), parentCode: r[A.code],
       created: iso_(r[A.created]), lastLogin: iso_(r[A.last]), savedAt: s.savedAt || '', memo: r[A.memo] || '',
       char: sum.char || null, daily: daily, bless: sum.bless || null, monthPts: sum.monthPts || 0, lobby: sum.lobby || null,
-      consent: iso_(r[A.consent]), ebs: String(r[A.ebs] || ''), m1: m1Plan_(r[A.m1]).p, m1w: m1Plan_(r[A.m1]).n, alerts: alerts
+      consent: iso_(r[A.consent]), ebs: String(r[A.ebs] || ''), m1: m1Plan_(r[A.m1]).p, m1w: m1Plan_(r[A.m1]).n, alerts: alerts,
+      zone: zoneOf_(r), zr: sum.v1 && sum.v1.ready && Number(sum.v1.area || 1) >= zoneOf_(r) && zoneOf_(r) < 4 ? 1 : 0
     });
   });
   var errSh = sheet_('err');
@@ -646,6 +650,28 @@ function m1Plan_(v) {
 }
 
 /** 히든미션(미션1): 학생마다 주 횟수 x 1회 점수 (예: 주 2회 3점, 주 1회 6점) */
+/** 왕국 구역: 계정 '구역' 칸 (1~4). 선생님이 [학생 계정]에서 골라 열어 줌 */
+function zoneOf_(row) { var z = Number(row && row[A.zone]); return z >= 1 && z <= 4 ? Math.floor(z) : 1; }
+function adminSetZone_(b) {
+  auth_(b, 'admin');
+  var f = findAccount_(normId_(b.id));
+  if (!f) fail_('계정을 찾지 못했어요', 'no_account');
+  var z = Number(b.zone);
+  if (!(z >= 1 && z <= 4)) fail_('구역은 1~4 중에서 골라 주세요', 'bad_zone');
+  var sh = sheet_('acc');
+  if (sh.getMaxColumns() < A.zone + 1) sh.insertColumnsAfter(sh.getMaxColumns(), A.zone + 1 - sh.getMaxColumns());
+  if (!sh.getRange(1, A.zone + 1).getValue()) sh.getRange(1, A.zone + 1).setValue(SHEETS.acc.head[A.zone]).setFontWeight('bold');
+  sh.getRange(f.rowNo, A.zone + 1).setValue(Math.floor(z));
+  try { CacheService.getScriptCache().remove('roster'); } catch (x) {}
+  return { zone: Math.floor(z) };
+}
+/** 충전 레이드 던전 이번 달 요약 (선생님 화면·랭킹용) */
+function dgSum_(st, mk) {
+  var n = 0, win = 0, dmg = 0;
+  (st.dgn || []).forEach(function (x) { if (x && String(x.day || '').slice(0, 7) === mk) { n++; if (x.win) win++; dmg += Number(x.dmg || 0); } });
+  return n ? { n: n, win: win, dmg: Math.round(dmg) } : null;
+}
+
 function adminSetM1_(b) {
   auth_(b, 'admin');
   var f = findAccount_(normId_(b.id));
@@ -765,7 +791,8 @@ function summary_(st) {
   return {
     char: c ? { name: c.name, color: c.color, kingdom: c.kingdom, job: c.job, animal: c.animal || '' } : null,
     daily: daily, bless: st.bless || null, monthPts: pts, hiddenReq: hiddenReq, miniReq: miniReq, lobby: st.lobby || null,
-    board: { mk: mk, boss: boss, season: season, items: (st.items || []).length, memOk: memOk }
+    board: { mk: mk, boss: boss, season: season, items: (st.items || []).length, memOk: memOk, dg: dgSum_(st, mk) },
+    v1: st.v1sum && typeof st.v1sum === 'object' ? { area: Number(st.v1sum.area) || 1, pet: st.v1sum.pet || null, full: Number(st.v1sum.full) || 0, ready: st.v1sum.ready ? 1 : 0 } : null
   };
 }
 
@@ -937,6 +964,7 @@ function iso_(d) { return d instanceof Date ? d.toISOString() : String(d || '');
 function cut_(s, n) { return String(s == null ? '' : s).slice(0, n); }
 function fail_(msg, code) { var e = new Error(msg); e.rrCode = code; throw e; }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
 
 
 
