@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.29-0357"></script>
-<script src="game-data.js?v=2026.11.29-0357"></script>
-<script src="sound.js?v=2026.11.29-0357"></script>
-<script src="raid-engine.js?v=2026.11.29-0357"></script>
-<script src="raid.js?v=2026.11.29-0357"></script>
+<script src="config.js?v=2026.11.29-0408"></script>
+<script src="game-data.js?v=2026.11.29-0408"></script>
+<script src="sound.js?v=2026.11.29-0408"></script>
+<script src="raid-engine.js?v=2026.11.29-0408"></script>
+<script src="raid.js?v=2026.11.29-0408"></script>
 <script>
-window.RR_VERSION='2026.11.29-0357';
+window.RR_VERSION='2026.11.29-0408';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -433,8 +433,8 @@ details summary{cursor:pointer;padding:4px 0}
 .mrban{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(0,0,0,.6);padding:8px 14px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:250;text-align:center}.mrban.on{opacity:1}.mrban.big{font-size:24px;color:#FFE066}.mrban.bad{color:#FF8A8A}.mrban.good{color:#9BF0B0}
 .mrstar{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,230,120,.55),transparent 70%);animation:mrStar 1.8s forwards;z-index:240;pointer-events:none}.mrstar b{font-size:20px;color:#fff;text-shadow:0 0 8px #F7A531}.mrstar span{font-size:12px}
 @keyframes mrStar{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.05)}80%{opacity:1}100%{opacity:0}}
-.mrfeed{height:94px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;font-size:12px;background:rgba(0,0,0,.3);border-radius:10px;padding:4px 8px}
-.mrl{animation:lpin .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}.mrl.mine{color:#FFE066}.mrl.k-hit,.mrl.k-ko{color:#FF9B9B}.mrl.k-save,.mrl.k-heal{color:#FFB3D1}.mrl.k-say{color:#C9B5FF}.mrl.k-end{color:#FFE066;font-weight:700}
+.mrfeed{position:relative;flex:0 1 94px;min-height:46px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;transition:flex-basis .25s;font-size:12px;background:rgba(0,0,0,.3);border-radius:10px;padding:4px 8px}
+.mrl{animation:lpin .25s;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}.mrl.mine{color:#FFE066}.mrl.k-hit,.mrl.k-ko{color:#FF9B9B}.mrl.k-save,.mrl.k-heal{color:#FFB3D1}.mrl.k-say{color:#C9B5FF}.mrl.k-end{color:#FFE066;font-weight:700}
 .mrme{display:flex;justify-content:space-between;gap:6px;font-size:12px;align-items:center;flex-wrap:wrap}
 .mrsk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .mrsk button{position:relative;overflow:hidden;border:2px solid #000;border-radius:12px;background:linear-gradient(180deg,#FFF3D6,#F2C14E);color:#2B1D16;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:74px}
@@ -477,8 +477,16 @@ details summary{cursor:pointer;padding:4px 0}
 .mrpos i{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:10px;background:#FFE066;color:#2B1D16;border-radius:8px;padding:0 6px;font-weight:900;transition:left .06s linear;left:50%}
 .mremo .mrmv{min-height:44px}.mremo.solo{align-items:stretch;gap:8px}.mremo.solo .mrmv{flex:1;min-height:56px;font-size:28px}
 .mrboss.big>span:not(.mrclone){display:inline-block;transform:scale(1.3);transform-origin:top center}
-.sbcard{display:flex!important;gap:10px;align-items:center;text-align:left}.sbcard .sbspr{flex:none}
+.sbcard{display:flex!important;flex-direction:row!important;gap:10px;align-items:center;text-align:left}.sbcard .sbspr{flex:none}
 .sbrank{list-style:none;padding:0;margin:0;font-size:13px}.sbrank li{display:flex;gap:6px;padding:3px 6px;border-radius:8px}.sbrank li span{margin-left:auto;font-weight:700}.sbrank li.me{background:#FFE9A8}
+/* 스크롤 유연하게: 소식창은 위로 밀어 지난 소식 보기·눌러서 크게, 작은 화면은 전투 화면 전체가 스크롤, 결과·보스 창도 스크롤 */
+.mr .mrwrap{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.mrarena{min-height:170px!important}
+.mrfeed.big{flex-basis:46%}.mrfeed.big .mrl{white-space:normal}.mrfeed .mrnew{position:sticky;bottom:0;display:block;margin:2px auto 0;border:0;border-radius:10px;background:#FFE066;color:#2B1D16;font-size:11px;font-weight:900;padding:1px 10px}
+.mrfeed .mrhint{position:sticky;top:0;float:right;font-size:9px;opacity:.55;background:rgba(0,0,0,.4);padding:0 5px;border-radius:6px}
+.mrres{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-items:flex-start!important}.mrres .card{margin:auto 0}
+.modal .card{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.sbmodal .sbgo{position:sticky;bottom:-16px;background:inherit;padding:8px 0 4px;margin-bottom:-4px}
+.sbrank{max-height:none}
+@media (max-height:640px){.mrsk button{min-height:56px;padding:3px 2px}.mrsk .ic{font-size:18px}.mrsk .nm{font-size:9px}.mrtop .mrx{width:30px;height:30px}.mremo .mrmv{min-height:40px}.mremo.solo .mrmv{min-height:46px}.mrfeed{flex-basis:70px}}
 .sbscore{font-size:15px;margin:4px 0}.sbscore b{font-size:34px;color:#C2272D}
 </style>
 
