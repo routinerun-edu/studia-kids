@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.29-0031">
-<script src="../game-data.js?v=2026.11.29-0031"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.29-0255">
+<script src="../game-data.js?v=2026.11.29-0255"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-11-29',title:'🔥 월말 레이드 새 패턴 테스트 중',
+  body:'<p>월말 보스 레이드에 <b>좌우로 불 피하기</b>, <b>슬라임 터뜨리기</b>, <b>체력에 따라 바뀌는 보스 패턴</b>을 시험하고 있어요. 지금은 테스트 화면에만 있고, 12월 26일 레이드 전에 확정해서 알려 줄게요.</p>'},
  {type:'event',date:'2026-11-29',start:'2026-12-19',end:'2026-12-26',title:'🌑 12/26(토) 밤 10시 첫 월말 보스 레이드: 연말 눈보라 그림자 군주',
   body:'<p>매월 마지막 토요일 밤 10시, 반 친구들이 한 화면에 모여 <b>10분 동안</b> 보스와 싸워요! 12월에 공부한 포인트가 <b>에너지(공격력)</b>가 돼요.</p><ul><li>스킬 4개: ➕ 수학 덧셈 펀치 · 🏹 영어 단어 화살 · 🌪️ 국어 받아쓰기 회오리 · ⭐ 독서 별빛 필살기</li><li>보스가 반격하면 💖 응원으로 친구를 일으켜요</li><li>처치하면 알 부화 +20점과 칭호 [12월 그림자 사냥꾼]</li></ul><p>12/19(토)부터 [오늘] 탭에 예고 카드가 떠요.</p>'},
  {type:'notice',date:'2026-11-29',title:'🧪 월말 보스 레이드 테스트 중',
@@ -82,6 +84,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.11.29-0031"></script>
+<script src="site.js?v=2026.11.29-0255"></script>
 </body>
 </html>

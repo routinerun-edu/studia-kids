@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.29-0031"></script>
-<script src="game-data.js?v=2026.11.29-0031"></script>
-<script src="sound.js?v=2026.11.29-0031"></script>
-<script src="raid-engine.js?v=2026.11.29-0031"></script>
-<script src="raid.js?v=2026.11.29-0031"></script>
+<script src="config.js?v=2026.11.29-0255"></script>
+<script src="game-data.js?v=2026.11.29-0255"></script>
+<script src="sound.js?v=2026.11.29-0255"></script>
+<script src="raid-engine.js?v=2026.11.29-0255"></script>
+<script src="raid.js?v=2026.11.29-0255"></script>
 <script>
-window.RR_VERSION='2026.11.29-0031';
+window.RR_VERSION='2026.11.29-0255';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -443,6 +443,22 @@ details summary{cursor:pointer;padding:4px 0}
 .mremo{display:flex;justify-content:space-between;gap:4px}.mremo button{flex:1;font-size:20px;border:0;border-radius:10px;background:rgba(255,255,255,.12);padding:4px 0}.mremo button.cool{opacity:.35}
 .mrres{position:absolute;inset:0;background:rgba(10,6,25,.82);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}.mrres .card{color:#2B1D16;text-align:center;max-width:360px;width:100%}.mrmvp{list-style:none;padding:0;margin:8px 0;text-align:left}
 .mr.shk .mrwrap{animation:shake .35s}
+.mrz{position:absolute;bottom:0;height:52%;width:50%;pointer-events:none;z-index:4;transition:background .15s}.mrz.L{left:0}.mrz.R{right:0}
+.mrz.warn{background:repeating-linear-gradient(45deg,rgba(255,60,60,.18) 0 10px,transparent 10px 20px);outline:3px dashed rgba(255,80,80,.8);outline-offset:-4px;animation:skBlink .4s steps(2) infinite}
+.mrz.burn{background:linear-gradient(0deg,rgba(255,200,60,.9),rgba(255,80,30,.75) 50%,rgba(255,40,20,.15));animation:mrBurn .7s ease-out}
+@keyframes mrBurn{0%{transform:scaleY(.2);transform-origin:bottom}40%{transform:scaleY(1.05)}100%{opacity:.2}}
+.mrboss.gL span{transform:rotate(-12deg) translateX(-10px);transition:transform .3s}.mrboss.gR span{transform:rotate(12deg) translateX(10px);transition:transform .3s}
+.mrboss.pz2>span:not(.mrclone){filter:drop-shadow(0 0 8px #FF3B3B) saturate(1.4)}.mrboss.pz4>span:not(.mrclone){filter:drop-shadow(0 0 12px #FF2020) hue-rotate(-20deg) saturate(1.8)}.mrboss.pz4{animation:shake .5s infinite}
+.mrclone{position:absolute;top:30%;opacity:0;filter:brightness(.35) drop-shadow(0 0 6px #9B4DFF);pointer-events:none;transition:opacity .5s}.mrclone.l{right:100%}.mrclone.r{left:100%}.mrboss.pz3 .mrclone{opacity:.65;animation:skBob 1.6s ease-in-out infinite}
+.mrboss.morph>span:not(.mrclone){animation:mrMorph .5s 6}@keyframes mrMorph{50%{transform:scale(1.15);filter:brightness(2)}}
+.mrc.ctl{transition:left .06s linear}.mrc.ctl::after{content:'▲ 나';position:absolute;top:100%;font-size:10px;color:#FFE066;margin-top:12px}.mrc.flip>span{transform:scaleX(-1)}
+.mrsl{position:absolute;transform:translate(-50%,-50%);width:46px;height:38px;border:0;padding:0;background:none;z-index:150;cursor:pointer;animation:lpin .3s}
+.mrsl i{display:block;width:100%;height:100%;border-radius:50% 50% 42% 42%;background:radial-gradient(circle at 35% 30%,#B9F5A0,#3FBF4F 55%,#1D7A2C);border:2px solid #0E3D16;box-shadow:inset -4px -4px 0 rgba(0,0,0,.2)}
+.mrsl i::before{content:'• •';position:absolute;left:0;right:0;top:12px;text-align:center;color:#0E3D16;font-weight:900;font-size:13px}
+.mrsl.gold i{background:radial-gradient(circle at 35% 30%,#FFF6B0,#F2C14E 55%,#B07F12);border-color:#5C3D00}
+.mrsl.sq i{animation:mrSq .2s}@keyframes mrSq{50%{transform:scale(1.25,.7)}}.mrsl.pop i{animation:mrPop .35s forwards}@keyframes mrPop{to{transform:scale(1.8);opacity:0}}
+.mrn.good{color:#9BF0B0}
+.mremo .mrmv{flex:1.6;font-size:22px;background:#F2C14E;color:#2B1D16;border:2px solid #000;touch-action:none;user-select:none;-webkit-user-select:none}.mremo .mrmv:active{transform:translateY(2px)}
 .mrcard{background:linear-gradient(180deg,#2A1F4D,#1A1233)!important;color:#F6E3B4!important;border-color:#1A1233!important}
 </style>
 
