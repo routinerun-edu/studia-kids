@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.29-0637">
-<script src="../game-data.js?v=2026.11.29-0637"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.29-0643">
+<script src="../game-data.js?v=2026.11.29-0643"></script>
 </head>
 <body data-page="rules">
 
@@ -118,13 +118,20 @@
       <p><b>뱃지</b>: 정식 도전으로 주간 보스를 잡으면 🏅, 월간 보스를 잡으면 🏆 (기간마다 1개). 달마다 쌓여서 [나] 칭호 선반과 랭킹 [주간·월간 보스] 탭에 보여요.</p>
       <p>상(기간이 끝난 뒤 앱을 열면 지급, 슬라임왕·회피왕은 한 판 최다 기록 기준): 주간 1·2·3등 +10·7·5, 슬라임왕·회피왕 +3, 참가 +2 / 월간 1·2·3등 +20·14·10과 칭호, 슬라임왕·회피왕 +5, 참가 +3.</p></section>
 
+    <section id="zone"><h2>🗺 왕국 4구역 (test 계정 미리보기)</h2>
+      <table><tbody>
+        <tr><td>2구역 심화의 숲</td><td>누적 공부 점수 600 + 체크한 날 30일 → 선생님 해금 · 퀘스트 3점 (심화 문제집 주 6, 영단어 테스트 주 6)</td></tr>
+        <tr><td>3구역 도전의 산</td><td>누적 1,500 + 2구역 퀘스트 20번 → 선생님 해금 · 퀘스트 4점 (선행 주 5, EBS 정주행 주 3, 요약노트 주 4)</td></tr>
+        <tr><td>4구역 중등 왕국</td><td>누적 3,000 + 3구역 퀘스트 30번 → 선생님 해금 · 퀘스트 5점 (중학 문제집 주 6, 요약 정리 주 4, EBS 중등 주 3, 중등 영단어 주 6)</td></tr>
+        <tr><td>해금 보상</td><td>칭호 [심화의 숲 탐험가]/[도전의 산 등반가]/[중등 왕국 기사] + 히든 알 조각 3개. 구역 히든 보스는 준비 중</td></tr>
+        <tr><td>규칙</td><td>선생님은 기준 전에도 열 수 있어요. 테스트 퀘스트는 보호자 확인 후 체크. 하루 랭킹 상한 30점 그대로. 구역 퀘스트는 올클리어와 상관없어요</td></tr></tbody></table></section>
     <section id="petcare"><h2>🏠 펫 돌보기 (test 계정 미리보기, 11/29~)</h2>
       <table><tbody>
         <tr><td>성장 단계</td><td>공부 점수 30 → 250 → 550 → 900점 (4단계 = 전설, 도감 등록, 새 알 가능). 능력은 3단계 값 유지, 같이 공격 +3/+4/+5/+5</td></tr>
         <tr><td>🍪 쿠키</td><td>출석 +3 · 공부 1점 +1 · 마음 체크 +2 · 주간/월간 보스 정식 도전·던전·월말 레이드 +5</td></tr>
         <tr><td>🍖 배부름</td><td>먹이 🍪3 = +25 · 하루 -30 (0~100)</td></tr>
         <tr><td>💖 기분</td><td>교감 무료 하루 5번 +8 · 공부한 날 +10 · 이틀 연속 공부 안 함 -20 (0~100)</td></tr>
-        <tr><td>💪 힘</td><td>운동 🍪5, 하루 2번. 5번 = 힘 1단계 = 같이 공격 +1 (최대 +5). 줄지 않아요</td></tr>
+        <tr><td>💪 힘</td><td>운동 🍪5, 하루 2번. 5번 = 힘 1단계 = 같이 공격 +1 (최대 +10). 줄지 않아요</td></tr>
         <tr><td>😞 시무룩</td><td>기분 30 미만 또는 배부름 10 미만 → 같이 공격 0. 죽지 않아요</td></tr>
         <tr><td>펫 레벨</td><td>친밀도 먹이 +2 · 교감 +1 · 운동 +3, 20마다 1레벨 (Lv.1~30)</td></tr>
         <tr><td>잠</td><td>밤 10시~아침 7시 (돌보기 버튼 쉬어요)</td></tr></tbody></table></section>
@@ -162,7 +169,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.11.29-0637"></script>
+<script src="site.js?v=2026.11.29-0643"></script>
 <script>
 (function(){const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.getElementById('kd').innerHTML='<div class="tbl"><table><thead><tr><th>권역</th><th>왕국</th><th>힘</th></tr></thead><tbody>'+Object.keys(SK.KINGDOMS).map(k=>{const K=SK.KINGDOMS[k];return '<tr><td>'+e(K.zn)+'</td><td><b style="color:'+K.c+'">'+e(K.n)+'</b></td><td>['+e(K.p)+'] '+e(K.d)+'</td></tr>'}).join('')+'</tbody></table></div>';
