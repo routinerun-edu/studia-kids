@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.29-0643"></script>
-<script src="game-data.js?v=2026.11.29-0643"></script>
-<script src="sound.js?v=2026.11.29-0643"></script>
-<script src="raid-engine.js?v=2026.11.29-0643"></script>
-<script src="raid.js?v=2026.11.29-0643"></script>
+<script src="config.js?v=2026.11.29-0644"></script>
+<script src="game-data.js?v=2026.11.29-0644"></script>
+<script src="sound.js?v=2026.11.29-0644"></script>
+<script src="raid-engine.js?v=2026.11.29-0644"></script>
+<script src="raid.js?v=2026.11.29-0644"></script>
 <script>
-window.RR_VERSION='2026.11.29-0643';
+window.RR_VERSION='2026.11.29-0644';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -791,7 +791,7 @@ async function flush(){
 /* 선생님이 승인한 미션1, 선생님이 넣은 체크·추가 포인트·감점을 내 기록에 합침 */
 function mergeServer(j){let ch=false,m1=false;
   if(typeof j.ebs==='string'&&j.ebs!==SRV_EBS){SRV_EBS=j.ebs;ch=true}
-  if(typeof j.zone==='number'&&j.zone>=1&&j.zone<=4&&S.char){const u=S.zoneU=S.zoneU||{};SK.ZONES.forEach(Z=>{if(Z.z<2)return;if(Z.z<=j.zone&&!u[Z.z]){u[Z.z]=TODAY();ch=true}else if(Z.z>j.zone&&u[Z.z]){delete u[Z.z];ch=true}})}
+  if(typeof j.zone==='number'&&j.zone>=1&&j.zone<=4&&S.char){const u=S.zoneU=S.zoneU||{};SK.AREAS.forEach(Z=>{if(Z.z<2)return;if(Z.z<=j.zone&&!u[Z.z]){u[Z.z]=TODAY();ch=true}else if(Z.z>j.zone&&u[Z.z]){delete u[Z.z];ch=true}})}
   if(typeof j.m1==='number'&&j.m1!==SRV_M1&&j.m1>=0&&j.m1<=10){SRV_M1=j.m1;ch=true}
   if(typeof j.m1w==='number'&&j.m1w!==SRV_M1W&&(j.m1w===1||j.m1w===2)){SRV_M1W=j.m1w;ch=true}
   (j.approved||[]).forEach(d=>{if(!S.char||d>TODAY()||d<addDays(TODAY(),-14))return;const L=log(d);const q=L.q.find(x=>x.a==='m1');
@@ -1112,7 +1112,7 @@ function titleBook(){const T={};const add=(t,mk,ic)=>{if(!t)return;const x=T[t]=
   Object.keys(S.mraid||{}).forEach(k=>{const x=S.mraid[k];if(x&&x.win&&x.title)add(x.title,String(x.day||k).slice(0,7),'🌑')});
   {const wh=winterHid();if(wh&&wh.dead)add(WIN.hidTitle,WIN.hidTo.slice(0,7),'❄')}
   Object.keys(S.dgT||{}).forEach(k=>add(S.dgT[k].t,String(S.dgT[k].d).slice(0,7),'🏰'));
-  Object.keys(S.zoneU||{}).forEach(z=>{const Z=SK.ZONES[z-1];if(Z&&Z.title)add(Z.title,String(S.zoneU[z]).slice(0,7),'🗺')});
+  Object.keys(S.zoneU||{}).forEach(z=>{const Z=SK.AREAS[z-1];if(Z&&Z.title)add(Z.title,String(S.zoneU[z]).slice(0,7),'🗺')});
   return Object.values(T).map(x=>({t:x.t,ic:x.ic,n:x.ms.size,last:[...x.ms].sort().pop()})).sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:b.n-a.n)}
 function titleShelfHTML(){const B=titleBook(),cm=monthKeyOf(TODAY());const nNew=B.filter(x=>x.last===cm).length;
   return `<div class="card"><div class="row between"><h3>🏆 칭호 선반</h3><span class="pill">${B.length}종${nNew?' · 이번 달 +'+nNew:''}</span></div>
@@ -1183,7 +1183,7 @@ function renderToday(){
   h+=`<div class="card" style="gap:8px"><div class="row between"><h3>공부 체크</h3><span class="num small"><b style="font-size:20px">${sc.rank}</b> / ${DAILY_CAP}점</span></div>`;
   L.q.forEach((q,i)=>{if(SK.STUDY.includes(q.a))h+=questRow(q,i,L,k)});
   h+=`<p class="tiny muted">${sc.ac?'올클리어 달성! +'+SK.ALLCLEAR+'점':'공부 체크를 다 하면 올클리어 +'+SK.ALLCLEAR+'점'}</p></div>`;
-  if(V1()){const zl=L.q.map((q,i)=>[q,i]).filter(([q])=>ACT[q.a]&&ACT[q.a].zone);if(zl.length){const p=zoneProg();h+=`<div class="card zq" style="gap:8px;--zc:${SK.ZONES[p.cur-1].c}"><div class="row between"><h3>${SK.ZONES[p.cur-1].ic} 구역 퀘스트</h3><span class="tiny muted">${p.cur}구역까지 열림</span></div>`+zl.map(([q,i])=>questRow(q,i,L,k)).join('')+`<p class="tiny muted">올클리어와 상관없어요. 하루 랭킹 상한 ${DAILY_CAP}점은 그대로예요.</p></div>`}h+=zoneMiniHTML()}
+  if(V1()){const zl=L.q.map((q,i)=>[q,i]).filter(([q])=>ACT[q.a]&&ACT[q.a].zone);if(zl.length){const p=zoneProg();h+=`<div class="card zq" style="gap:8px;--zc:${SK.AREAS[p.cur-1].c}"><div class="row between"><h3>${SK.AREAS[p.cur-1].ic} 구역 퀘스트</h3><span class="tiny muted">${p.cur}구역까지 열림</span></div>`+zl.map(([q,i])=>questRow(q,i,L,k)).join('')+`<p class="tiny muted">올클리어와 상관없어요. 하루 랭킹 상한 ${DAILY_CAP}점은 그대로예요.</p></div>`}h+=zoneMiniHTML()}
   h+=`<div class="card" style="gap:8px"><div class="row between"><h3>공부 지원 체크</h3><span class="tiny muted">올클리어와 상관없어요</span></div>`;
   SK.SUPPORT.forEach(a=>{const i=L.q.findIndex(q=>q.a===a);if(i>=0)h+=questRow(L.q[i],i,L,k)});
   h+=`<div class="quest ${L.life.clean?'done':''}"><span class="dot" style="background:var(--gold)"></span><div class="body"><div class="t">${ACT.clean.n}</div><div class="tiny muted">+1점 · 궁극기 게이지 +20%</div></div><button class="check" data-life="clean" ${closed?'disabled':''}>${L.life.clean?'✓':'완료'}</button></div>
@@ -1228,20 +1228,20 @@ function askQuest(i){const k=TODAY(),L=log(k),q=L.q[i];if(SK.closed()){toast('�
   if(ACT[q.a].test){parentSheet(ACT[q.a].n,()=>tagSheet(ACT[q.a].n,tag=>{q.ok=1;toggleQuest(i,tag)}));return}
   tagSheet(ACT[q.a].n,tag=>toggleQuest(i,tag))}
 /* ---------- v1 왕국 4구역 ---------- */
-function zoneOpen(st){st=st||S;const u=st.zoneU||{};let z=1;SK.ZONES.forEach(Z=>{if(Z.z>1&&u[Z.z])z=Math.max(z,Z.z)});return z}
+function zoneOpen(st){st=st||S;const u=st.zoneU||{};let z=1;SK.AREAS.forEach(Z=>{if(Z.z>1&&u[Z.z])z=Math.max(z,Z.z)});return z}
 function zoneProg(st){st=st||S;let pts=0,days=0;const cnt={};
   Object.keys(st.logs||{}).forEach(k=>{const L=st.logs[k];pts+=dayScoreOf(st,k).raw;if(hasStudy(L))days++;(L.q||[]).forEach(q=>{const A=ACT[q.a];if(q.done&&A&&A.zone)cnt[A.zone]=(cnt[A.zone]||0)+1})});
-  const cur=zoneOpen(st),N=SK.ZONES.find(Z=>Z.z===cur+1);let ready=false,left=null;
+  const cur=zoneOpen(st),N=SK.AREAS.find(Z=>Z.z===cur+1);let ready=false,left=null;
   if(N){const n=N.need,pc=n.cnt?(cnt[cur]||0):0;left={pts:Math.max(0,n.pts-pts),days:n.days?Math.max(0,n.days-days):0,cnt:n.cnt?Math.max(0,n.cnt-pc):0};ready=!left.pts&&!left.days&&!left.cnt}
   return {pts,days,cnt,cur,next:N,ready,left}}
 function zoneLeftTxt(p){if(!p.next)return '모든 구역을 열었어요!';const l=p.left,a=[];if(l.pts)a.push(`공부 ${fmtN(l.pts)}점`);if(l.days)a.push(`체크한 날 ${l.days}일`);if(l.cnt)a.push(`${p.cur}구역 퀘스트 ${l.cnt}번`);
   return a.length?`${p.next.z}구역 해금까지 ${a.join(' · ')}`:`${p.next.z}구역 해금 대기! 선생님이 열어 주면 들어가요`}
-function zoneActs(){if(!V1())return [];const z=zoneOpen();return SK.ZONES.filter(Z=>Z.z<=z).reduce((a,Z)=>a.concat(Z.acts),[])}
-function zoneMiniHTML(){const p=zoneProg(),Z=SK.ZONES[p.cur-1];return `<button class="card evcard zmini" id="zmini" type="button"><div class="row between"><b>${Z.ic} ${p.cur}구역 ${esc(Z.n)}</b><span class="tiny">🗺 지도 ›</span></div><div class="tiny ${p.ready?'zready':''}">${esc(zoneLeftTxt(p))}</div>${p.next&&!p.ready?`<div class="bar"><i style="width:${pctOf(p.pts,p.next.need.pts)}%"></i></div>`:''}</button>`}
-function zoneMapHTML(){const p=zoneProg();return `<div class="card zmap" id="zmap"><div class="row between"><h3>🗺 왕국 지도</h3><span class="pill">누적 ${fmtN(p.pts)}점 · ${p.days}일</span></div><div class="zgrid">${SK.ZONES.map(Z=>{const op=Z.z<=p.cur,nx=p.next&&Z.z===p.next.z;
+function zoneActs(){if(!V1())return [];const z=zoneOpen();return SK.AREAS.filter(Z=>Z.z<=z).reduce((a,Z)=>a.concat(Z.acts),[])}
+function zoneMiniHTML(){const p=zoneProg(),Z=SK.AREAS[p.cur-1];return `<button class="card evcard zmini" id="zmini" type="button"><div class="row between"><b>${Z.ic} ${p.cur}구역 ${esc(Z.n)}</b><span class="tiny">🗺 지도 ›</span></div><div class="tiny ${p.ready?'zready':''}">${esc(zoneLeftTxt(p))}</div>${p.next&&!p.ready?`<div class="bar"><i style="width:${pctOf(p.pts,p.next.need.pts)}%"></i></div>`:''}</button>`}
+function zoneMapHTML(){const p=zoneProg();return `<div class="card zmap" id="zmap"><div class="row between"><h3>🗺 왕국 지도</h3><span class="pill">누적 ${fmtN(p.pts)}점 · ${p.days}일</span></div><div class="zgrid">${SK.AREAS.map(Z=>{const op=Z.z<=p.cur,nx=p.next&&Z.z===p.next.z;
     return `<button class="ztile ${op?'open':'fog'} ${nx&&p.ready?'ready':''}" data-zone="${Z.z}" style="--zc:${Z.c}"><span class="zi">${op?Z.ic:'☁'}</span><b>${Z.z}구역 ${esc(Z.n)}</b><small>${op?(Z.z===p.cur?'지금 여기':'열림'):nx?(p.ready?'해금 대기':'잠김'):'안개 속'}</small></button>`}).join('')}</div>
     <p class="tiny muted">${esc(zoneLeftTxt(p))}. 구역이 열리면 [오늘]에 그 구역 공부 퀘스트가 더해지고, 칭호와 히든 알을 받아요. 잠긴 구역을 눌러 보세요.</p></div>`}
-function zoneModal(z){const Z=SK.ZONES[z-1],p=zoneProg(),op=z<=p.cur,nx=p.next&&p.next.z===z,m=document.createElement('div');m.className='modal';
+function zoneModal(z){const Z=SK.AREAS[z-1],p=zoneProg(),op=z<=p.cur,nx=p.next&&p.next.z===z,m=document.createElement('div');m.className='modal';
   const n=Z.need;m.innerHTML=`<div class="card zmodal" role="dialog" aria-label="${esc(Z.n)}" style="--zc:${Z.c}"><h2 style="text-align:center">${Z.ic} ${z}구역 ${esc(Z.n)}</h2>
    ${z>1?`<div class="row" style="justify-content:center;gap:18px"><div class="zsil ${op?'':'dark'}"><span data-spr="egg_star" data-sc="4"></span><small>히든 알</small></div><div class="zsil dark"><span data-spr="w" data-sc="3"></span><small>${op?esc(Z.boss):'히든 보스 ???'}</small></div></div>`:''}
    ${z>1?`<p class="small">해금 기준: 누적 공부 ${fmtN(n.pts)}점${n.days?` + 체크한 날 ${n.days}일`:''}${n.cnt?` + ${z-1}구역 퀘스트 ${n.cnt}번`:''} → 선생님 [해금]</p>`:'<p class="small">처음부터 열려 있는 구역이에요.</p>'}
@@ -1254,7 +1254,7 @@ function zoneModal(z){const Z=SK.ZONES[z-1],p=zoneProg(),op=z<=p.cur,nx=p.next&&
   const f=m.querySelector('#zfake');if(f)f.onclick=()=>{S.zoneU=S.zoneU||{};S.zoneU[z]=TODAY();save();m.remove();zoneCheck()}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.ztile[data-zone]');if(t)zoneModal(+t.dataset.zone)});
 /* 새로 열린 구역: 문 열리는 연출 + 보상 (선생님 해금은 서버에서 zoneU로 와요) */
-function zoneCheck(){if(!V1()||!S.char)return;const u=S.zoneU||{},seen=S.zoneSeen=S.zoneSeen||{};const z=SK.ZONES.find(Z=>Z.z>1&&u[Z.z]&&!seen[Z.z]);if(!z||document.querySelector('.modal'))return;
+function zoneCheck(){if(!V1()||!S.char)return;const u=S.zoneU||{},seen=S.zoneSeen=S.zoneSeen||{};const z=SK.AREAS.find(Z=>Z.z>1&&u[Z.z]&&!seen[Z.z]);if(!z||document.querySelector('.modal'))return;
   seen[z.z]=TODAY();S.eggPiece=(S.eggPiece||0)+((window.MR&&MR.C.dg&&MR.C.dg.piece)||3);save();
   const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card zmodal zdoor" style="--zc:${z.c}"><div class="door"><i></i><i></i><span>${z.ic}</span></div><h2 style="text-align:center">${z.z}구역 ${esc(z.n)} 해금!</h2>
    <p class="small" style="text-align:center">선생님이 문을 열어 줬어요! 칭호 [${esc(z.title)}] + 🧩 히든 알 조각 ${(window.MR&&MR.C.dg&&MR.C.dg.piece)||3}개<br>[오늘]에 새 공부 퀘스트가 생겼어요: ${z.acts.map(a=>esc(ACT[a].n)).join(', ')}</p><button class="btn" id="zok">들어가기!</button></div>`;
