@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.29-0708"></script>
-<script src="game-data.js?v=2026.11.29-0708"></script>
-<script src="sound.js?v=2026.11.29-0708"></script>
-<script src="raid-engine.js?v=2026.11.29-0708"></script>
-<script src="raid.js?v=2026.11.29-0708"></script>
+<script src="config.js?v=2026.11.29-1405"></script>
+<script src="game-data.js?v=2026.11.29-1405"></script>
+<script src="sound.js?v=2026.11.29-1405"></script>
+<script src="raid-engine.js?v=2026.11.29-1405"></script>
+<script src="raid.js?v=2026.11.29-1405"></script>
 <script>
-window.RR_VERSION='2026.11.29-0708';
+window.RR_VERSION='2026.11.29-1405';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -69,7 +69,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;RR_REPOR
 .dgi.dead{opacity:.6}.dgi b{font-size:12px;line-height:1.2;word-break:keep-all}
 .dgg{display:block;width:90%;height:6px;background:#2B2140;border-radius:4px;overflow:hidden}.dgg u{display:block;height:100%;background:#7FC8F8}
 @keyframes dgglow{50%{box-shadow:0 3px 0 #1A1328,0 0 14px #FFD76A}}
-.dgz{position:absolute;bottom:6%;height:26%;background:repeating-linear-gradient(45deg,rgba(255,80,80,.35) 0 10px,rgba(255,160,60,.25) 10px 20px);border:3px dashed #FF5A3C;border-radius:10px;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;animation:dgw .5s ease-in-out infinite alternate}
+.dgz{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,80,80,.35) 0 10px,rgba(255,160,60,.25) 10px 20px);border:3px dashed #FF5A3C;border-radius:10px;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;animation:dgw .5s ease-in-out infinite alternate}
 .dgz b{font-size:12px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}.dgz i{font-style:normal;font-weight:900;font-size:26px;color:#FFE066;text-shadow:0 2px 0 #2B1D16}
 .dgz.boom{background:rgba(255,90,40,.75);border-style:solid;animation:none}
 @keyframes dgw{to{opacity:.6}}
@@ -543,6 +543,11 @@ details summary{cursor:pointer;padding:4px 0}
 .sbrank{max-height:none}
 @media (max-height:640px){.mrsk button{min-height:56px;padding:3px 2px}.mrsk .ic{font-size:18px}.mrsk .nm{font-size:9px}.mrtop .mrx{width:30px;height:30px}.mremo .mrmv{min-height:40px}.mremo.solo .mrmv{min-height:46px}.mrfeed{flex-basis:70px}}
 .sbscore{font-size:15px;margin:4px 0}.sbscore b{font-size:34px;color:#C2272D}
+.mrud{display:flex;flex-direction:column;gap:4px;flex:3}.mrud .mrmv{min-height:30px!important;font-size:16px!important;flex:1}.mrud .mrpos{flex:none;height:16px}
+.mremo .mrmv.up,.mremo .mrmv.dn{flex:1.2}
+.mrc.me .metag{font-size:11px;padding:1px 6px;box-shadow:0 0 0 2px #fff}.mrc.me::after,.mrc.me.ctl::after{content:'';position:absolute;left:50%;top:46%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:3px solid #FFE066;box-shadow:0 0 10px #FFE066;animation:mrRing2 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes mrRing2{50%{transform:scale(1.15);opacity:.55}}
+.mrc.ctl{transition:left .06s linear,top .06s linear}
 </style>
 
 </head>
@@ -1097,7 +1102,7 @@ function renderSoloView(){const c=window.mrSoloHTML?mrSoloHTML():'';
 function renderMonthlyView(){let h=window.mrCardHTML?mrCardHTML({noSolo:true,always:true}):'';
   const N=window.MR&&MR.next(Date.now());
   h+=`<div class="card" style="gap:6px"><h3>🌑 월말 보스 레이드</h3><p class="small">매월 <b>마지막 토요일 밤 10시</b>, 반 친구들이 다 같이 10분 동안 보스 1마리를 쓰러뜨려요.</p>
-   <ul class="small" style="padding-left:18px;margin:0"><li>이번 달 공부 포인트가 내 공격력(⚡에너지)</li><li>불은 ◀ ▶로 피하고, 슬라임은 눌러서 처치</li><li>데미지 1·2·3등, 슬라임왕, 회피왕은 알 부화 점수와 칭호</li></ul>
+   <ul class="small" style="padding-left:18px;margin:0"><li>이번 달 공부 포인트가 내 공격력(⚡에너지)</li><li>▲ ▼ ◀ ▶로 움직여요. 불은 ◀ ▶로 피하고, 슬라임은 눌러서 처치</li><li>데미지 1·2·3등, 슬라임왕, 회피왕은 알 부화 점수와 칭호</li></ul>
    ${N?`<p class="tiny muted">다음 레이드: ${fmt(N.day)}(토) 밤 10시</p>`:''}<a class="btn ghost" href="support/student.html#mraid" style="text-align:center;text-decoration:none">🎬 30초 소개 영상 보기</a></div>`;
   h+=`<div class="card" style="gap:4px"><h3>⚡ 충전 레이드</h3><p class="small">계절마다 공부로 게이지를 채우는 레이드는 위의 <b>⚡ 충전 레이드</b> 칸에 있어요.</p></div>`;
   scr.innerHTML=h;if(window.mrBind)mrBind(scr);hydrate(scr)}
