@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.29-0708">
-<script src="../game-data.js?v=2026.11.29-0708"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.29-1405">
+<script src="../game-data.js?v=2026.11.29-1405"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -25,6 +25,8 @@
 </main>
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
+{type:'notice',date:'2026-11-29',title:'🕹 보스전 이동이 상하좌우 네 방향으로!',
+  body:'<p>월말 레이드, 주간·월간 보스, 던전 모두 ▲ ▼ ◀ ▶로 움직여요. 친구가 많아도 빈자리를 찾아 내 캐릭터를 잘 볼 수 있어요. 불은 여전히 왼쪽·오른쪽 절반이라 ◀ ▶로 피하고, 던전 바닥 칸은 위아래로도 피해요. 내 캐릭터에는 노란 동그라미가 생겼어요.</p>'},
 {type:'notice',date:'2026-11-29',title:'📊 보호자 주간 분석 · 격려 카드 테스트 (test 계정)',
   body:'<p>보호자 링크에 이번 주 한 줄 요약, 루틴 달력, 과목 균형, 마음 흐름, 다음 목표, 가정에서 한 마디가 생겨요. 학생 [나] 탭에는 펫이 해 주는 격려와 이번 주 배지가 보여요.</p>'},
 {type:'notice',date:'2026-11-29',title:'🏁 새 랭킹 테스트 시작 (test 계정)',
@@ -105,6 +107,6 @@
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.11.29-0708"></script>
+<script src="site.js?v=2026.11.29-1405"></script>
 </body>
 </html>
