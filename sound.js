@@ -28,7 +28,16 @@
     kill(t){[72,76,79,84].forEach((n,i)=>tone(t+i*0.09,N(n),0,0.16,'square',0.13));[60,64,67,72].forEach(n=>tone(t+0.4,N(n),0,0.7,'triangle',0.12));noise(t+0.4,0.5,0.12,6000,0.5)},
     heal(t){[76,72,69,64].forEach((n,i)=>tone(t+i*0.07,N(n),N(n)*0.97,0.12,'triangle',0.13))},
     item(t){[84,88,91].forEach((n,i)=>tone(t+i*0.06,N(n),0,0.1,'square',0.09))},
-    error(t){tone(t,220,180,0.16,'square',0.12)}
+    error(t){tone(t,220,180,0.16,'square',0.12)},
+    /* 던전 보스 대표 기술 효과음 */
+    warn(t){[0,0.16,0.32].forEach(d=>tone(t+d,1320,0,0.08,'square',0.09))},
+    boom(t){tone(t,140,35,0.45,'sine',0.5);noise(t,0.4,0.4,700,0.6)},
+    fall(t){tone(t,1800,300,0.55,'triangle',0.08)},
+    wind(t){noise(t,1.2,0.25,900,0.4);noise(t+0.3,0.9,0.18,1500,0.5)},
+    ice(t){[2637,3136,2349].forEach((f,i)=>tone(t+i*0.05,f,f*0.98,0.25,'triangle',0.07));noise(t,0.2,0.12,7000,2)},
+    alarm(t){for(let i=0;i<6;i++)tone(t+i*0.09,i%2?1760:1568,0,0.07,'square',0.08)},
+    magic(t){[72,79,84,88,91].forEach((n,i)=>tone(t+i*0.05,N(n),0,0.14,'triangle',0.08))},
+    roll(t){tone(t,90,60,0.7,'sawtooth',0.06);noise(t,0.7,0.15,400,0.8)}
   };
   function play(name){if(!on||!SFX[name])return;if(!ac())return;try{SFX[name](ctx.currentTime+0.005)}catch(e){}}
   function buzz(p){if(!on)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
