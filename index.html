@@ -1078,7 +1078,7 @@ function dungeonCards(){if(!window.dgOpen||!window.MR||!MR.C.dg)return;const k=T
        <b>${x.key?esc(r.n):'???'}</b><span class="tiny">${x.dead?'처치 완료':x.used?'오늘 다녀왔어요 · 연습 가능':x.key?'🗝 입장 가능!':'충전 '+g+'%'}</span>${x.key?'':`<i class="dgg"><u style="width:${g}%"></u></i>`}</button>`}).join('')}</div></div>`;
   scr.insertAdjacentHTML('afterbegin',h);hydrate(scr);
   scr.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{const r=RAIDS.find(x=>x.id===b.dataset.dg),x=st(r);
-    if(x.dead){toast('이미 쓰러뜨렸어요!');return}if(!x.key){toast('충전 게이지를 가득 채우면 열쇠가 생겨요');return}
+    if(x.dead){toast('이미 쓰러뜨렸어요!');return}if(!x.key){if(/^test/.test(UID||'')||V1QS.has('raidtest')){toast('🧪 테스트: 열쇠 없이 연습으로 들어가요');dgOpen({rid:r.id,inst:x.I.id,name:r.n,spr:r.id,title:r.title,practice:true});return}toast('충전 게이지를 가득 채우면 열쇠가 생겨요');return}
     dgOpen({rid:r.id,inst:x.I.id,name:r.n,spr:r.id,title:r.title,practice:x.used})})}
 /* 칭호 선반: 칭호마다 몇 번(몇 달) 받았는지 쌓아서 보여 줘요 */
 function titleBook(){const T={};const add=(t,mk,ic)=>{if(!t)return;const x=T[t]=T[t]||{t,ic:ic||'🏅',ms:new Set()};x.ms.add(mk)};
