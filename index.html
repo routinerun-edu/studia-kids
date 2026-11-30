@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.30-0149"></script>
-<script src="game-data.js?v=2026.11.30-0149"></script>
-<script src="sound.js?v=2026.11.30-0149"></script>
-<script src="raid-engine.js?v=2026.11.30-0149"></script>
-<script src="raid.js?v=2026.11.30-0149"></script>
+<script src="config.js?v=2026.11.30-0151"></script>
+<script src="game-data.js?v=2026.11.30-0151"></script>
+<script src="sound.js?v=2026.11.30-0151"></script>
+<script src="raid-engine.js?v=2026.11.30-0151"></script>
+<script src="raid.js?v=2026.11.30-0151"></script>
 <script>
-window.RR_VERSION='2026.11.30-0149';
+window.RR_VERSION='2026.11.30-0151';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -391,6 +391,9 @@ img.px,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:flex-start;z-index:4}
 .hud .nm{background:#FFF4D6;padding:5px 9px;box-shadow:var(--px);font-family:var(--f-title);font-size:17px;line-height:1.15;min-width:0;color:#2B1D16}
 .hud .nm small{display:block;font-family:var(--f-body);font-size:11px;color:#6E5844}
+.hud .hudres{display:flex;gap:4px;margin-top:4px;justify-content:flex-end}.hud .hudres span{background:#2B1D16;color:#FFE08A;padding:2px 5px;font-size:10px;display:inline-block}
+.hud .hudres span.bump{animation:hbump .45s}@keyframes hbump{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
+.attget{white-space:nowrap;position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:#F26B1D;color:#fff;border:0;box-shadow:0 0 0 2px #2B1D16;font-weight:700;font-size:13px;padding:4px 10px;z-index:3;animation:attglow 1s infinite alternate}@keyframes attglow{from{filter:brightness(1)}to{filter:brightness(1.25);transform:translateX(-50%) scale(1.06)}}
 .hud .tagr{margin-left:auto;background:#FFF4D6;padding:6px 8px;box-shadow:var(--px);font-family:var(--f-pixel);font-size:9px;white-space:nowrap;color:#2B1D16}
 .tags{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
 .tagb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border:3px solid #2B1D16;background:#FFF6DC;font:inherit;font-family:var(--f-display);font-size:16px;color:#2B1D16;box-shadow:0 4px 0 #2B1D16;cursor:pointer}
@@ -1182,7 +1185,7 @@ function renderToday(){
   const mk=monthKeyOf(k);const firstOpen=L.q.find(q=>!q.done&&!ACT[q.a].teacher&&!weekFull(q.a,k)&&(q.a!=='ebs'||ebsOK(k)));const bossS=firstOpen?ACT[firstOpen.a].s:SUBJ_KEYS.sort((a,b)=>bossLeft(b,mk)/bossHp(b,mk)-bossLeft(a,mk)/bossHp(a,mk))[0];
   const left=pctOf(bossLeft(bossS,mk),bossHp(bossS,mk));const ms=monthScoreRaw();const stg=SK.stage(ms);
   const done=L.q.filter(q=>q.done).length+(L.life.clean?1:0)+(L.life.bag?1:0);
-  let h=sceneHTML(`<div class="hud"><div class="nm">${esc(S.char.name)}<small>${esc(KINGDOMS[S.char.kingdom].n)} · ${esc(ANIMALS[S.char.animal]?ANIMALS[S.char.animal].n:'')} ${esc(S.char.job)}</small></div><div class="tagr">${Number(k.slice(5,7))}월 ${ms}/${BASE}<br>${esc(stg[1])}</div></div>${heroHTML()}<div class="boss sleep" style="right:20px;transform:scale(.8);transform-origin:bottom right"><span data-spr="${bossS}" data-sc="6"></span></div>`)+
+  let h=sceneHTML(`<div class="hud"><div class="nm">${esc(S.char.name)}<small>${esc(KINGDOMS[S.char.kingdom].n)} · ${esc(ANIMALS[S.char.animal]?ANIMALS[S.char.animal].n:'')} ${esc(S.char.job)}</small></div><div class="tagr">${Number(k.slice(5,7))}월 ${ms}/${BASE}<br>${esc(stg[1])}<div class="hudres"><span id="hudG" title="궁극기 게이지">⚡${S.gauge||0}%</span>${(()=>{const E=incubating();return E?`<span id="hudE" title="알 부화">🥚${E.xp}</span>`:'<span id="hudE">🥚-</span>'})()}</div></div></div>${heroHTML()}<div class="boss sleep" style="right:20px;transform:scale(.8);transform-origin:bottom right"><span data-spr="${bossS}" data-sc="6"></span></div>`)+
    `<div><p class="tiny muted">${fmt(k)} · 밤 ${SK.DEADLINE_HOUR-12}시 마감${(()=>{const G=SK.GOLDEN,h=SK.seoulHour();return G&&G.pct?(h>=G.from&&h<G.to?`<span class="goldb">골든타임 진행 중 +${G.pct}%</span>`:h<G.from?` · 골든타임 ${G.from-12}~${G.to-12}시`:''):''})()}</p><h1>오늘의 퀘스트</h1></div>
     <div class="bubble">${ended&&!SK.closed()?'"마음 체크까지 끝! 오늘 공부 체크는 마감됐어. 푹 쉬고 내일 또 만나!"':closed?'"밤 12시가 지나서 오늘 체크는 끝났어. 빠뜨린 게 있으면 내일 선생님께 말해 줘!"':`"${done}개 했어! ${esc(SUBJ[bossS].boss)} 체력 ${left}% 남았어"`}</div>`;
   let emoH='';  if(S.emo&&!(S.emo[k]&&!S.emo[k].demo))emoH=`<button class="card evcard" id="emoNudge" type="button" style="background:linear-gradient(180deg,#FFE3EC,#fff)"><div class="row" style="gap:10px"><span style="font-size:30px">💗</span><div style="flex:1"><b>오늘 마음 체크 아직이야!</b><div class="tiny">오늘 어땠는지 톡톡 골라 주면 1분이면 끝. 하면 <b>알 부화 +${SK.EMO_EGG||1}점</b>!</div></div><span class="pill">하러 가기</span></div></button>`;
@@ -1218,6 +1221,7 @@ function renderToday(){
   scr.innerHTML=h;
   if($('#evc'))$('#evc').onclick=()=>{UI.tab=k<=WIN.novEnd?'boss':'raid';if(UI.tab==='boss')UI.bm=WIN.nov;render()};
   if($('#gift'))$('#gift').onclick=giftModal;
+  scr.querySelectorAll('[data-attget]').forEach(b=>b.onclick=e=>attClaim(b.dataset.attget,e));
   {const zm=scr.querySelector('#zmini');if(zm)zm.onclick=()=>{UI.tab='me';render();setTimeout(()=>{const x=document.getElementById('zmap');if(x)x.scrollIntoView({block:'start'})},60)}}
   setTimeout(zoneCheck,400);
   scr.querySelectorAll('.check[data-i]').forEach(b=>b.onclick=()=>askQuest(+b.dataset.i));
@@ -1291,9 +1295,18 @@ function attMark(){if(!S.char||READONLY||!SK.newOn())return;const k=TODAY();S.at
 function attOK(L){const M=(SK.ATT&&SK.ATT.main)||[];return !!L&&((L.q||[]).some(q=>q.done&&M.includes(q.a))||adjOf(L,'check').some(x=>M.includes(x.a)))}
 function attWeek(k){const w=weekKey(k||TODAY());return [...Array(7)].map((_,i)=>addDays(w,i)).map(d=>({d,ok:d>=(SK.ATT.from||'')&&attOK(S.logs[d])}))}
 function attAfterCheck(k){if(k!==TODAY()||!S.char||!SK.newOn())return;const A=SK.ATT;if(!A)return;S.attBox=S.attBox||{};
-  if(attOK(S.logs[k])&&!S.attBox[k]){S.attBox[k]=1;S.gauge=Math.min(100,(S.gauge||0)+A.gauge);setTimeout(()=>toast(`🎁 출석 상자 열림! 궁극기 게이지 +${A.gauge}%`),1400)}
-  const ws=weekKey(k),key=ws+'#att';const n=attWeek(k).filter(x=>x.ok).length;
-  if(n>=A.week&&!(S.coopWins||{})[key]){(S.coopWins=S.coopWins||{})[key]=A.egg;setTimeout(()=>toast(`🏅 이번 주 도장 ${A.week}개! 주간 선물: 알 부화 +${A.egg}점`),2600)}}
+  /* 도장은 자동으로 찍히고, 상자·주간 선물은 아이가 눌러서 받아요 (attClaim) */
+  if(attOK(S.logs[k])&&!S.attBox[k]&&UI.attNag!==k){UI.attNag=k;setTimeout(()=>toast('📅 도장 쾅! [오늘] 화면 출석 상자를 눌러서 받아 가!'),1400)}}
+/* 출석 보상 받기: 누르면 이모티콘이 위쪽 HUD(⚡게이지·🥚알)로 날아가 쌓여요 */
+function attClaim(kind,ev){const A=SK.ATT,k=TODAY();if(!A)return;let emo,to,txt;
+  if(kind==='box'){if(!attOK(S.logs[k])||(S.attBox||{})[k])return;S.attBox=S.attBox||{};S.attBox[k]=1;S.gauge=Math.min(100,(S.gauge||0)+A.gauge);emo='⚡';to='#hudG';txt=`궁극기 게이지 +${A.gauge}%`}
+  else{const key=weekKey(k)+'#att';if(attWeek(k).filter(x=>x.ok).length<A.week||(S.coopWins||{})[key])return;(S.coopWins=S.coopWins||{})[key]=A.egg;emo='🥚';to='#hudE';txt=`알 부화 +${A.egg}점`}
+  save();const x0=ev&&ev.clientX||innerWidth/2,y0=ev&&ev.clientY||innerHeight/2;if(window.SKSound){try{SKSound.play('attack')}catch(e){}}
+  const go=()=>{const t=document.querySelector(to);const r=t?t.getBoundingClientRect():{left:innerWidth-60,top:20,width:20,height:10};
+    for(let i=0;i<5;i++){const f=document.createElement('span');f.textContent=emo;f.style.cssText=`position:fixed;left:${x0}px;top:${y0}px;font-size:24px;z-index:200;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.6,1),opacity .2s .65s;transition-delay:${i*70}ms`;document.body.appendChild(f);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${r.left+r.width/2-x0}px,${r.top+r.height/2-y0}px) scale(.6)`;f.style.opacity='0'}));setTimeout(()=>f.remove(),1200)}
+    setTimeout(()=>{const t2=document.querySelector(to);if(t2){t2.classList.remove('bump');void t2.offsetWidth;t2.classList.add('bump')}toast((kind==='box'?'🎁 출석 상자 획득! ':'🏅 주간 선물 획득! ')+txt)},800)};
+  render();setTimeout(go,30)}
 /* 출석 도장: 빨간 잉크 도장 (내 캐릭터 동물 귀 모양) */
 function stampSVG(an){const C='#D8342A';const ears={rabbit:`<path d="M37 30 C33 10 41 6 44 28 M63 30 C67 10 59 6 56 28" fill="none" stroke="${C}" stroke-width="3.2" stroke-linecap="round"/>`,
   cat:`<path d="M34 34 L36 18 L47 29 M66 34 L64 18 L53 29" fill="none" stroke="${C}" stroke-width="3.2" stroke-linejoin="round"/>`,
@@ -1307,10 +1320,10 @@ function stampSVG(an){const C='#D8342A';const ears={rabbit:`<path d="M37 30 C33 
    <path id="starc" d="M22 72 Q50 90 78 72" fill="none"/><text font-size="10" font-weight="700" fill="${C}" letter-spacing="1"><textPath href="#starc" startOffset="50%" text-anchor="middle">참 잘했어요</textPath></text>
    <path d="M18 30 l2 -5 l2 5 l5 1 l-4 3 l1 5 l-4 -3 l-4 3 l1 -5 l-4 -3z" fill="${C}" opacity=".8"/></svg>`}
 function attHTML(){const A=SK.ATT;if(!A||!S.char||!SK.newOn())return '';const k=TODAY(),W=attWeek(k),n=W.filter(x=>x.ok).length,today=attOK(S.logs[k]),opened=(S.attBox||{})[k],gift=(S.coopWins||{})[weekKey(k)+'#att'];const an=S.char.animal;
-  const cell=(x,i)=>`<div class="atc ${x.ok?'on':''} ${x.d===k?'td':''} ${x.d>k?'fut':''}"><div class="ath">${'월화수목금토일'[i]}요일</div><div class="atb"><span data-spr="chest" data-sc="3" style="${x.ok||x.d>=k?'':'filter:grayscale(1);opacity:.35'}"></span><i>게이지 +${A.gauge}%</i></div>${x.ok?stampSVG(an):''}</div>`;
+  const cell=(x,i)=>`<div class="atc ${x.ok?'on':''} ${x.d===k?'td':''} ${x.d>k?'fut':''}"><div class="ath">${'월화수목금토일'[i]}요일</div><div class="atb"><span data-spr="chest" data-sc="3" style="${x.ok||x.d>=k?'':'filter:grayscale(1);opacity:.35'}"></span><i>⚡ 게이지 +${A.gauge}%</i></div>${x.ok?stampSVG(an):''}${x.d===k&&x.ok&&!opened?'<button class="attget" data-attget="box" type="button">받기!</button>':''}</div>`;
   return `<div class="card attc" style="gap:6px"><div class="row between"><b>📅 출석 도장</b><span class="small">이번 주 <b>${n}</b>/${A.week}</span></div>
-   <div class="attgrid">${W.map(cell).join('')}<div class="atc gift ${gift?'on':''}"><div class="ath">주간 선물</div><div class="atb"><span data-spr="egg_fire" data-sc="3"></span><i>도장 ${A.week}개 · 알 +${A.egg}점</i></div>${gift?stampSVG(an):''}</div></div>
-   <p class="tiny muted">${today?(opened?`오늘 도장 쾅! 출석 상자에서 궁극기 게이지 +${A.gauge}%를 받았어요.`:'오늘 도장 쾅!'):`🔒 오늘 상자가 잠겨 있어요. 메인 과목(수학·영어·국어·EBS)을 1개 이상 체크하면 도장이 찍히고 상자가 열려요.`}</p></div>`}
+   <div class="attgrid">${W.map(cell).join('')}<div class="atc gift ${gift?'on':''}"><div class="ath">주간 선물</div><div class="atb"><span data-spr="egg_fire" data-sc="3"></span><i>도장 ${A.week}개 · 🥚 알 +${A.egg}점</i></div>${gift?stampSVG(an):''}${!gift&&n>=A.week?'<button class="attget" data-attget="gift" type="button">받기!</button>':''}</div></div>
+   <p class="tiny muted">${today?(opened?`오늘 도장 쾅! 출석 상자에서 ⚡ 궁극기 게이지 +${A.gauge}%를 받았어요.`:'오늘 도장 쾅! 반짝이는 [받기!]를 눌러 출석 상자를 열어요. ⚡는 위쪽 게이지로 들어가요.'):`🔒 오늘 상자가 잠겨 있어요. 메인 과목(수학·영어·국어·EBS)을 1개 이상 체크하면 도장이 찍히고 상자가 열려요.`}</p></div>`}
 function afterCheck(k){attAfterCheck(k);if(k===TODAY()&&S.char&&!(S.emo&&S.emo[k]&&!S.emo[k].demo)&&UI.emoNag!==k&&hasStudy(S.logs[k])){UI.emoNag=k;setTimeout(()=>toast(`💗 공부 끝나면 마음 체크도 잊지 마! 알 +${SK.EMO_EGG||1}점`),3800)}const L=log(k);const n=hasDone(L)?streak():0;L.sb=n===3?SK.STREAK3:(n>0&&n%7===0)?SK.STREAK7:0}
 function toggleQuest(i,tag){
   const k=TODAY(),L=log(k),q=L.q[i];
