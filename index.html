@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.30-1341"></script>
-<script src="game-data.js?v=2026.11.30-1341"></script>
-<script src="sound.js?v=2026.11.30-1341"></script>
-<script src="raid-engine.js?v=2026.11.30-1341"></script>
-<script src="raid.js?v=2026.11.30-1341"></script>
+<script src="config.js?v=2026.11.30-1349"></script>
+<script src="game-data.js?v=2026.11.30-1349"></script>
+<script src="sound.js?v=2026.11.30-1349"></script>
+<script src="raid-engine.js?v=2026.11.30-1349"></script>
+<script src="raid.js?v=2026.11.30-1349"></script>
 <script>
-window.RR_VERSION='2026.11.30-1341';
+window.RR_VERSION='2026.11.30-1349';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -90,6 +90,8 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;RR_REPOR
 .pbar.full i{background:#F28C38}.pbar.mood i{background:#EE7FAE}.pbar.pow i{background:#5B8DEF}.pbar.grow i{background:#F6C453}.pbar.lv i{background:#7FC8A9}
 .pbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.pbtns .btn{padding:8px 4px;font-size:15px;display:flex;flex-direction:column;align-items:center}.pbtns small{font-size:11px;opacity:.85}
 .pmini{display:grid;grid-template-columns:auto 1fr auto 1fr auto;gap:4px;align-items:center;font-size:11px;margin-top:3px}.pmini i{display:block;height:7px;background:#EADBC0;border-radius:4px;overflow:hidden}.pmini u{display:block;height:100%;background:#F28C38}.pmini i+span+i u{background:#EE7FAE}
+.pbtns .btn.poff{opacity:.5;filter:grayscale(.6)}.psleep{background:#1A1D3A;color:#FFE9A8;border-radius:10px;padding:6px 10px;margin:8px 0 0}
+.game .card.petroom.night,.card.petroom.night{background:linear-gradient(180deg,#2E3260,#4A4E86)}
 .petroom.night h3,.petroom.night .pstats,.petroom.night p{color:#F1ECFF}
 .petbuddy .pmood{position:absolute;top:-16px;right:-12px;font-size:14px}
 .zmini .bar{height:8px;margin-top:4px}.zready{color:#C2410C;font-weight:800}
@@ -1317,13 +1319,14 @@ function petRoomHTML(){const c=petCare();if(!c.P)return `<div class="card petroo
   return `<div class="card petroom ${c.sleep?'night':''}"><div class="row between"><h3>🏠 ${esc(petName(P))} <span class="tiny">Lv.${c.lv}</span></h3><span class="pill">🍪 ${c.cookies}</span></div>
    <div class="proom"><div class="pbub">${esc(petSay(c))}</div><div class="pbig ${c.sad?'sad':''} ${c.sleep?'zz':''}" id="pbig">${P.stage>=3?'<span class="pcrown" data-spr="crown" data-sc="4"></span>':''}<span data-spr="pet_${P.id}" data-sc="${P.stage>=4?7:P.stage>=2?6:5}"></span><b>${c.face}</b></div></div>
    <div class="pstats"><span>🍖 배부름</span>${bar(c.p.full,'full')}<span>💖 기분</span>${bar(c.p.mood,'mood')}<span>💪 힘 ${c.powLv}단계</span>${bar((c.p.pow%C.powStep)/C.powStep*100,'pow')}<span>⭐ 성장 ${P.stage}/4</span>${bar(nx?(P.xp-(T[T.indexOf(nx)-1]||0))/(nx-(T[T.indexOf(nx)-1]||0))*100:100,'grow')}<span>🎀 친밀도</span>${bar(c.lvIn/C.lvXp*100,'lv')}</div>
-   <div class="pbtns"><button class="btn" data-pc="feed" ${c.sleep?'disabled':''}>🍖 먹이<small>🍪${C.feed.cost}</small></button><button class="btn" data-pc="pat" ${c.sleep||c.p.day.pat>=C.pat.n?'disabled':''}>🤗 교감<small>${C.pat.n-c.p.day.pat}/${C.pat.n}</small></button><button class="btn" data-pc="ex" ${c.sleep||c.p.day.ex>=C.ex.n?'disabled':''}>🏃 운동<small>🍪${C.ex.cost} · ${C.ex.n-c.p.day.ex}/${C.ex.n}</small></button></div>
+   <div class="pbtns"><button data-pc="feed" class="btn ${c.sleep||c.cookies<C.feed.cost?'poff':''}">🍖 먹이<small>🍪${C.feed.cost}</small></button><button data-pc="pat" class="btn ${c.sleep||c.p.day.pat>=C.pat.n?'poff':''}">🤗 교감<small>${C.pat.n-c.p.day.pat}/${C.pat.n}</small></button><button data-pc="ex" class="btn ${c.sleep||c.p.day.ex>=C.ex.n||c.cookies<C.ex.cost?'poff':''}">🏃 운동<small>🍪${C.ex.cost} · ${C.ex.n-c.p.day.ex}/${C.ex.n}</small></button></div>
+   ${c.sleep?`<p class="small psleep">💤 지금은 자는 시간(밤 ${C.sleep[0]%12||12}시~아침 ${C.sleep[1]}시)이라 먹이·교감·운동을 쉬어요. 아침 ${C.sleep[1]}시에 깨요!</p>`:''}
    <p class="tiny muted">🍪 쿠키: 출석 +${C.cookie.att}, 공부 1점 +${C.cookie.pt}, 마음 체크 +${C.cookie.emo}, 보스·던전·레이드 도전 +${C.cookie.play}. 성장(⭐)은 공부로만 해요: ${T.join(' → ')}점이면 4단계. 공부를 쉬면 시무룩해져서 같이 공격을 안 해요(죽지는 않아요). 밤 10시~아침 7시는 자요.</p></div>`}
-function petBind(){scr.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{const c=petCare(),C=SK.PET,p=c.p,k=b.dataset.pc;if(!c.P||c.sleep)return;
+function petBind(){scr.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{const c=petCare(),C=SK.PET,p=c.p,k=b.dataset.pc;if(!c.P)return;const C0=SK.PET;if(c.sleep){dgWarn(`💤 쉿! 펫이 자는 시간이에요 (밤 ${C0.sleep[0]%12||12}시~아침 ${C0.sleep[1]}시). 아침에 다시 놀아 줘요`,b);return}
     let msg='',anim='hop';
-    if(k==='feed'){if(c.cookies<C.feed.cost){toast('🍪 쿠키가 모자라요. 공부하면 쿠키가 생겨요!');return}if(p.full>=98){toast('배불러! 나중에 줘~');return}p.spent+=C.feed.cost;p.full=Math.min(100,p.full+C.feed.full);p.xp[c.id]=(p.xp[c.id]||0)+C.feed.xp;msg='냠냠! 맛있다!';anim='eat'}
-    else if(k==='pat'){if(p.day.pat>=C.pat.n)return;p.day.pat++;p.mood=Math.min(100,p.mood+C.pat.mood);p.xp[c.id]=(p.xp[c.id]||0)+C.pat.xp;msg='헤헤, 좋아!';anim='love'}
-    else if(k==='ex'){if(p.day.ex>=C.ex.n)return;if(c.cookies<C.ex.cost){toast('🍪 쿠키가 모자라요');return}p.spent+=C.ex.cost;p.day.ex++;p.pow+=C.ex.pow;p.xp[c.id]=(p.xp[c.id]||0)+C.ex.xp;p.full=Math.max(0,p.full-5);msg='영차영차! 힘이 세졌어!';anim='ex'}
+    if(k==='feed'){if(c.cookies<C.feed.cost){dgWarn(`🍪 쿠키가 모자라요 (${C.feed.cost}개 필요). 공부하면 쿠키가 생겨요!`,b);return}if(p.full>=98){dgWarn('배불러! 나중에 줘~',b);return}p.spent+=C.feed.cost;p.full=Math.min(100,p.full+C.feed.full);p.xp[c.id]=(p.xp[c.id]||0)+C.feed.xp;msg='냠냠! 맛있다!';anim='eat'}
+    else if(k==='pat'){if(p.day.pat>=C.pat.n){dgWarn(`🤗 교감은 하루 ${C.pat.n}번까지예요. 내일 또 해 줘요!`,b);return}p.day.pat++;p.mood=Math.min(100,p.mood+C.pat.mood);p.xp[c.id]=(p.xp[c.id]||0)+C.pat.xp;msg='헤헤, 좋아!';anim='love'}
+    else if(k==='ex'){if(p.day.ex>=C.ex.n){dgWarn(`🏃 운동은 하루 ${C.ex.n}번까지예요. 내일 또 해요!`,b);return}if(c.cookies<C.ex.cost){dgWarn(`🍪 쿠키가 모자라요 (${C.ex.cost}개 필요)`,b);return}p.spent+=C.ex.cost;p.day.ex++;p.pow+=C.ex.pow;p.xp[c.id]=(p.xp[c.id]||0)+C.ex.xp;p.full=Math.max(0,p.full-5);msg='영차영차! 힘이 세졌어!';anim='ex'}
     const lv0=c.lv,c2=petCare();save();if(window.SKSound)SKSound.play(k==='feed'?'item':k==='pat'?'heal':'confirm');
     render();const pb=document.getElementById('pbig');if(pb){pb.classList.add(anim);const bu=document.querySelector('.pbub');if(bu)bu.textContent=msg}
     if(c2.lv>lv0)setTimeout(()=>toast(`🎉 ${petName(c2.P)} Lv.${c2.lv}!`),300)})}
