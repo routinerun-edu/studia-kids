@@ -420,3 +420,18 @@ SK.WEAR={
  h2:{k:'hat',n:'마스터의 깃털 모자',need:6,x:1,y:0,rows:["......Q...","..mmmmQm..",".mmMMMMmm.","mmmmmmmmmm"]},
  b3:{k:'arm',n:'황금 팔찌',need:8,c:'#FFD84A'},
  h3:{k:'hat',n:'후계자의 왕관',need:12,x:2,y:0,rows:["g.g..g.g","gggggggg","gMggggMg"]}};
+
+/* ===== 선생님 설정 (서버 Code.gs k13 'CFG') =====
+ * 선생님 화면 [사이트·새 기능]에서 바꾸고, 앱·랭킹·보호자 화면은 서버에서 받아 와요(받기 전엔 이 기기에 남은 값).
+ * v1: 새 기능(펫 탭·던전·구역·새 랭킹·마스터 의뢰·보호자 주간 분석) 공개 범위 mode 'test'(test로 시작하는 계정만) | 'pick'(고른 학생 + test) | 'all'(모두)
+ * coop: 깜짝 협동 이벤트 {day, from(시), lobby(분), off}  · mr: 월말 레이드 {move:{'YYYY-MM':'YYYY-MM-DD'}, skip:{'YYYY-MM':1}} */
+SK.CFG={};
+SK.COOP_DEF=SK.COOP.events.map(e=>Object.assign({},e));
+SK.v1For=function(id){id=String(id||'');if(!id)return false;if(id==='kidstest'||/^test/.test(id))return true;const v=(SK.CFG&&SK.CFG.v1)||{};return v.mode==='all'||(v.mode==='pick'&&(v.ids||[]).indexOf(id)>=0)};
+SK.applyCfg=function(c,noStore){if(!c||typeof c!=='object')return;SK.CFG=c;
+  const E=SK.COOP.events[0],D=SK.COOP_DEF[0];if(E&&D){Object.assign(E,D);const o=c.coop;
+    if(o&&o.off)E.day=E.since=E.showUntil='2000-01-01';
+    else if(o&&/^\d{4}-\d{2}-\d{2}$/.test(o.day||'')){E.day=o.day;E.since=SK.addDays(o.day,-2);E.showUntil=SK.addDays(o.day,2);if(o.from>=18&&o.from<=23)E.from=+o.from;if(o.lobby>=0&&o.lobby<=10)E.lobby=+o.lobby}}
+  if(typeof MR!=='undefined'&&MR.C){const m=c.mr||{};MR.C.move=Object.assign({},m.move||{});MR.C.skip=Object.assign({},m.skip||{})}
+  if(!noStore)try{localStorage.setItem('sk-cfg',JSON.stringify(c))}catch(e){}};
+try{const c=JSON.parse(localStorage.getItem('sk-cfg')||'null');if(c)SK.applyCfg(c,1)}catch(e){}

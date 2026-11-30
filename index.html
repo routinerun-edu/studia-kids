@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.30-0330"></script>
-<script src="game-data.js?v=2026.11.30-0330"></script>
-<script src="sound.js?v=2026.11.30-0330"></script>
-<script src="raid-engine.js?v=2026.11.30-0330"></script>
-<script src="raid.js?v=2026.11.30-0330"></script>
+<script src="config.js?v=2026.11.30-0350"></script>
+<script src="game-data.js?v=2026.11.30-0350"></script>
+<script src="sound.js?v=2026.11.30-0350"></script>
+<script src="raid-engine.js?v=2026.11.30-0350"></script>
+<script src="raid.js?v=2026.11.30-0350"></script>
 <script>
-window.RR_VERSION='2026.11.30-0330';
+window.RR_VERSION='2026.11.30-0350';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -616,6 +616,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',fit)})();</scr
 <script>
 (function(){
 /* ---------- 데이터 (game-data.js) ---------- */
+SK.applyCfg(SK.CFG,1);/* 선생님 설정(공개 범위·이벤트 날짜): 레이드 엔진이 읽힌 뒤 한 번 더 */
 const {KINGDOMS,KN,TEST,JOBS,PERS,FOODS,HOBBY,GOALS,COLORS,SUBJ,SUBJ_KEYS,ACT,ORDER,BASE,DAILY_CAP,RAIDS,HIDDEN,CELLMSG,ANIMALS,ANIMAL_KEYS,BLESS_PCT,ITEM_GEAR,ITEM_CHEST}=SK;
 const {addDays,parseDay,weekKey,fmt}=SK;
 const TODAY=()=>SK.dayKey();
@@ -666,7 +667,8 @@ function streak(st){return shieldState(st).n}
 function eggXp(e,st){st=st||S;const cw=Object.entries(st.coopWins||{}).filter(([w])=>SK.addDays(w.slice(0,10),6)>=e.start).reduce((a,[w,v])=>a+(v===1?((SK.COOP&&SK.COOP.egg)||0):(+v||0)),0);/* '알 부화 포함' 선생님 추가 포인트는 알을 나중에 골라도 첫 번째 알에 들어가요 */
   const f=(st.eggs||[])[0],gift=f&&f.id===e.id&&f.start===e.start?Object.keys(st.logs||{}).filter(k=>k<e.start).reduce((a,k)=>a+adjOf(st.logs[k],'bonus').filter(x=>/알 부화/.test(x.why||'')).reduce((b,x)=>b+(+x.pts||0),0),0):0;
   const emoP=(SK.EMO_EGG||0)*Object.keys(st.emo||{}).filter(d=>d>=e.start&&!st.emo[d].demo).length;
-  return cw+gift+emoP+Object.keys(st.logs||{}).filter(k=>k>=e.start).reduce((a,k)=>a+dayScoreOf(st,k).raw,0)}
+  const egA=Object.keys(st.logs||{}).reduce((a,k)=>a+adjOf(st.logs[k],'egg').filter(()=>k>=e.start||(f&&f.id===e.id&&f.start===e.start)).reduce((b,x)=>b+(+x.pts||0),0),0);/* 선생님 '🥚 알 부화 점수' (랭킹·점수엔 안 들어가요) */
+  return cw+gift+emoP+egA+Object.keys(st.logs||{}).filter(k=>k>=e.start).reduce((a,k)=>a+dayScoreOf(st,k).raw,0)}
 function eggStages(){return V1()&&SK.PET?SK.PET.stages:SK.EGG_STAGES}
 function eggStage(xp){let n=0;eggStages().forEach(t=>{if(xp>=t)n++});return n}
 function eggList(st){st=st||S;return (st.eggs||[]).map(e=>{const xp=eggXp(e,st);return {...e,xp,stage:eggStage(xp)}})}
@@ -826,7 +828,7 @@ async function flush(){
     retryTimer=setTimeout(flush,Math.min(60000,5000*failCount))}
   finally{flushing=false;if(flushAgain){flushAgain=false;flush()}}}
 /* 선생님이 승인한 미션1, 선생님이 넣은 체크·추가 포인트·감점을 내 기록에 합침 */
-function mergeServer(j){let ch=false,m1=false,mqNew=false;
+function mergeServer(j){let ch=false,m1=false,mqNew=false;if(j&&j.cfg)SK.applyCfg(j.cfg);
   if(Array.isArray(j.mq)&&JSON.stringify(j.mq)!==JSON.stringify(S.mqSrv||[])){const old=new Set((S.mqSrv||[]).map(x=>x.uid));mqNew=!!S.char&&j.mq.some(x=>!old.has(x.uid)&&x.to>=TODAY());S.mqSrv=j.mq;ch=true}
   if(typeof j.ebs==='string'&&j.ebs!==SRV_EBS){SRV_EBS=j.ebs;ch=true}
   if(typeof j.zone==='number'&&j.zone>=1&&j.zone<=4&&S.char){const u=S.zoneU=S.zoneU||{};SK.AREAS.forEach(Z=>{if(Z.z<2)return;if(Z.z<=j.zone&&!u[Z.z]){u[Z.z]=TODAY();ch=true}else if(Z.z>j.zone&&u[Z.z]){delete u[Z.z];ch=true}})}
@@ -1114,7 +1116,7 @@ function questRow(q,i,L,k){const A=ACT[q.a];if(q.a==='ebs'&&!q.done&&ebsMode()==
 /* ---------- v1.0 미리보기 (test로 시작하는 아이디, 또는 주소 뒤 ?v1=1) ---------- */
 const V1QS=new URLSearchParams(location.search);
 let PARENT_ID='';
-function V1(){return UID==='kidstest'||V1QS.has('v1')||V1QS.has('raidtest')||V1QS.has('bosstest')||/^test/.test(UID||'')||/^test/.test(PARENT_ID)}
+function V1(){return UID==='kidstest'||V1QS.has('v1')||V1QS.has('raidtest')||V1QS.has('bosstest')||SK.v1For(UID)||SK.v1For(PARENT_ID)}/* 공개 범위는 선생님 화면에서 (test만 / 고른 학생 / 모두) */
 /* 보스전·레이드 위의 두 칸 스위치 */
 function segBar(){const t=UI.tab;const it=t==='boss'?[['subj','📚 과목 보스'],['solo','⚔️ 주간·월간 보스']]:[['month','🌑 월말 레이드'],['charge','⚡ 충전 레이드']];
   const cur=t==='boss'?(UI.bv||'subj'):(UI.rv||'month');
@@ -1267,6 +1269,7 @@ function petCookies(){const C=SK.PET,f=C.from,c=C.cookie;let n=0;
   Object.values(S.solo||{}).forEach(x=>Object.keys((x&&x.days)||{}).forEach(d=>{if(d>=f)n+=c.play*(+x.days[d]||0)}));
   (S.dgn||[]).forEach(x=>{if(x.day>=f)n+=c.play});Object.keys(S.mraid||{}).forEach(k=>{const m=String(k).match(/\d{4}-\d{2}-\d{2}/);if(m&&m[0]>=f&&S.mraid[k].pct!=null)n+=c.play});
   Object.values(S.mqGot||{}).forEach(x=>{n+=+x.ck||0});/* 마스터 의뢰 완수 선물 */
+  Object.keys(S.logs||{}).forEach(k=>adjOf(S.logs[k],'cookie').forEach(x=>{n+=+x.pts||0}));/* 선생님 '🍪 쿠키 선물' */
   return Math.max(0,n-petSt().spent)}
 /* 하루가 지날 때마다 기분 계산 (공부한 날 +10, 이틀 연속 안 하면 -20) */
 function petTick(){const p=petSt(),C=SK.PET,t=TODAY();const now=Date.now();
@@ -1333,7 +1336,7 @@ function renderToday(){
      ${showMini?`<div class="quest ${mOn?'done':mWait?'wait':''}" style="margin-top:6px"><span class="dot" style="background:#7FC8A9"></span><div class="body"><div class="t">오늘 너무 힘들어? 문제 1개만!</div><div class="tiny muted">최소 시동 퀘스트 · 책상에 앉아 딱 1문제 · 선생님이 허가하면 ${SK.MINI.dmg} 데미지 + 출석 인정<br>${mOn?'선생님이 허가했어요!':mWait?'선생님 허가 기다리는 중':'1문제 풀면 [알리기]'}</div></div><button class="check" data-life="mini" ${closed||mOn||mWait?'disabled':''}>${mOn?'✓':mWait?'대기':'알리기'}</button></div>`:''}</div>`}
   h+=`<div class="card" style="gap:4px"><div class="row between"><b>보너스</b><span class="small">${sc.ac?'<span class="pill">올클리어 +2</span>':''} ${sc.sb?'<span class="pill">연속 +'+sc.sb+'</span>':''} ${sc.bonus?'<span class="pill purple">선생님 +'+sc.bonus+'</span>':''} ${sc.pen?'<span class="pill red">감점 -'+sc.pen+'</span>':''}</span></div>
     <p class="tiny muted">공부 체크(수학·영어·국어)를 다 하면 올클리어 +2점, 3일 연속 +2점, 7일 연속 +5점. 보너스는 레이드와 히든보스에 들어가요.</p>
-    ${adjOf(L,'penalty').concat(adjOf(L,'bonus'),adjOf(L,'check')).map(a=>`<p class="tiny">${a.t==='penalty'?'감점':a.t==='bonus'?'선생님 포인트':'선생님이 넣은 체크'} ${a.pts}점${a.why?' · '+esc(a.why):''}</p>`).join('')}</div>`;
+    ${adjOf(L,'penalty').concat(adjOf(L,'bonus'),adjOf(L,'check'),adjOf(L,'egg'),adjOf(L,'cookie')).map(a=>`<p class="tiny">${a.t==='penalty'?'감점':a.t==='bonus'?'선생님 포인트':a.t==='egg'?'🥚 선생님 알 부화 선물':a.t==='cookie'?'🍪 선생님 쿠키 선물':'선생님이 넣은 체크'} ${a.pts}${a.t==='cookie'?'개':'점'}${a.why?' · '+esc(a.why):''}</p>`).join('')}</div>`;
   if(sc.min>=SK.LOTS_MIN)h+=`<div class="bubble">"오늘은 정말 많이 했어. 이제 쉬어도 돼!"</div>`;
   const emoDone=S.emo[k]&&!S.emo[k].demo;
   h+=`<button class="btn green" id="finish">${emoDone?'마음 체크 다시 하기':'오늘 끝! 마음 체크하기'}</button><p class="tiny muted" style="text-align:center">체크는 하루 1번씩, 정말 한 것만 눌러 줘. 체크 취소는 오늘 밤 12시까지만. 마음 체크를 하면 그날 공부 체크는 끝나요.</p>`;
@@ -2019,7 +2022,7 @@ function canRerender(){return !document.querySelector('.sheet')&&!document.query
 function setFoot(){const f=document.getElementById('foot');if(!f)return;
   f.textContent=PARENT_CODE?'보호자 화면 · 읽기 전용':NEED_LOGIN?'':!API?'서버 주소(config.js)가 없어 이 기기에만 저장돼요.':
    ({ok:'기록은 자동으로 저장돼요 ✓',saving:'저장 중...',wait:'곧 저장돼요',fail:'저장 대기 중 · 인터넷이 되면 자동으로 올라가요',offline:'서버에 연결하지 못해 이 기기에 보관 중이에요',loading:'기록을 불러오는 중...'}[SYNC]||'')}
-async function loadParent(){try{const j=await api('parent',{code:PARENT_CODE});PARENT_ID=String(j.id||'');if(V1()&&UI.parentTab==='day')UI.parentTab='ana';S=j.state?JSON.parse(j.state):freshState();PARENT_ERR=''}catch(e){if(!S.char){S=freshState();PARENT_ERR=e.message}}LOADING=false;setFoot();render()}
+async function loadParent(){try{const j=await api('parent',{code:PARENT_CODE});PARENT_ID=String(j.id||'');if(j.cfg)SK.applyCfg(j.cfg);if(V1()&&UI.parentTab==='day')UI.parentTab='ana';S=j.state?JSON.parse(j.state):freshState();PARENT_ERR=''}catch(e){if(!S.char){S=freshState();PARENT_ERR=e.message}}LOADING=false;setFoot();render()}
 /* ---------- 시작 화면 (보호자 링크가 아닐 때, 브라우저를 열 때마다 한 번) ---------- */
 (function(){const sp=document.getElementById('splash');if(!sp)return;
   let seen=false;try{seen=sessionStorage.getItem('sk-splash')==='1'}catch(e){}

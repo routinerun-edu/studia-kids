@@ -15,7 +15,7 @@
  *   의뢰  : 마스터(선생님)가 코칭 때 주는 의뢰서 (학생·기간마다 한 줄, 내용은 JSON)
  */
 
-var SERVER_VERSION = '2026.11.30-k12';  // k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.11.30-k13';  // k13: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -96,6 +96,7 @@ function doPost(e) {
   try {
     body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var fn = ROUTES[body.action];
+    applyCfgMR_();
     if (!fn) return json_({ ok: false, error: '알 수 없는 요청이에요', code: 'bad_action' });
     var out = fn(body) || {};
     out.ok = true;
@@ -136,6 +137,7 @@ var ROUTES = {
   adminSetCoach: adminSetCoach_,
   adminQuest: adminQuest_,
   adminQuestDelete: adminQuestDelete_,
+  adminCfg: adminCfg_,
   raidJoin: raidJoin_,
   raidSync: raidSync_,
   adminRaid: adminRaid_,
@@ -167,7 +169,7 @@ function load_(b) {
   return {
     id: u.id, name: u.row[A.name], parentCode: u.row[A.code],
     state: rec ? rec.state : null, rev: rec ? rec.rev : 0,
-    priv: rec ? rec.priv : null, approved: approvedDates_(u.id), adj: adjList_(u.id), ebs: String(u.row[A.ebs] || ''), m1: m1Plan_(u.row[A.m1]).p, m1w: m1Plan_(u.row[A.m1]).n, zone: zoneOf_(u.row), mq: mqList_(u.id), coach: coachOf_(u.row)
+    priv: rec ? rec.priv : null, approved: approvedDates_(u.id), adj: adjList_(u.id), ebs: String(u.row[A.ebs] || ''), m1: m1Plan_(u.row[A.m1]).p, m1w: m1Plan_(u.row[A.m1]).n, zone: zoneOf_(u.row), mq: mqList_(u.id), coach: coachOf_(u.row), cfg: cfg_()
   };
 }
 
@@ -222,7 +224,7 @@ function roster_(b) {
   var myEbs = String(u.row[A.ebs] || ''), myM1 = m1Plan_(u.row[A.m1]);
   var myMq = u.role === 'student' ? mqList_(u.id) : [];
   var hit = cache.get('roster');
-  if (hit) return { students: JSON.parse(hit), approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, zone: zoneOf_(u.row), mq: myMq, coach: coachOf_(u.row), mr: raidBrief_(), sb: soloBrief_(), cached: true };
+  if (hit) return { students: JSON.parse(hit), approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, zone: zoneOf_(u.row), mq: myMq, coach: coachOf_(u.row), mr: raidBrief_(), sb: soloBrief_(), cfg: cfg_(), cached: true };
   var since = dayKey_(-62);
   var out = {};
   eachState_(function (id, sum) {
@@ -232,7 +234,7 @@ function roster_(b) {
     out[id] = { char: { name: sum.char.name, color: sum.char.color, kingdom: sum.char.kingdom, job: sum.char.job, animal: sum.char.animal || '', wear: sum.char.wear || null }, daily: daily, board: sum.board || null, lobby: sum.lobby || null, v1: sum.v1 || null };  // v1: 구역·펫 랭킹, lobby: 깜짝 협동 이벤트 대기실에 들어온 날
   });
   try { cache.put('roster', JSON.stringify(out), 30); } catch (x) {}
-  return { students: out, approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, zone: zoneOf_(u.row), mq: myMq, coach: coachOf_(u.row), mr: raidBrief_(), sb: soloBrief_() };
+  return { students: out, approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, zone: zoneOf_(u.row), mq: myMq, coach: coachOf_(u.row), mr: raidBrief_(), sb: soloBrief_(), cfg: cfg_() };
 }
 
 /* ===================== 월말 보스 레이드 =====================
@@ -415,7 +417,7 @@ function parent_(b) {
   for (var i = 0; i < accs.length; i++) {
     if (String(accs[i][A.code]) === code && accs[i][A.role] === 'student' && isActive_(accs[i])) {
       var rec = readState_(accs[i][A.id]);
-      return { state: rec ? rec.state : null, name: accs[i][A.name], id: String(accs[i][A.id]), zone: zoneOf_(accs[i]) };
+      return { state: rec ? rec.state : null, name: accs[i][A.name], id: String(accs[i][A.id]), zone: zoneOf_(accs[i]), cfg: cfg_() };
     }
   }
   fail_('이 링크에 연결된 학생을 찾지 못했어요', 'no_student');
@@ -466,6 +468,7 @@ function adminOverview_(b) {
       char: sum.char || null, daily: daily, bless: sum.bless || null, monthPts: sum.monthPts || 0, lobby: sum.lobby || null,
       consent: iso_(r[A.consent]), ebs: String(r[A.ebs] || ''), m1: m1Plan_(r[A.m1]).p, m1w: m1Plan_(r[A.m1]).n, alerts: alerts,
       coach: coachOf_(r), mq: sum.mq || null,
+      v1: sum.v1 || null, board: sum.board || null,
       zone: zoneOf_(r), zr: sum.v1 && sum.v1.ready && Number(sum.v1.area || 1) >= zoneOf_(r) && zoneOf_(r) < 4 ? 1 : 0
     });
   });
@@ -479,7 +482,7 @@ function adminOverview_(b) {
   }
   var adj = rows_('adj').filter(function (r) { return String(r[1]) >= dayKey_(-14); }).map(adjRow_).reverse();
   var quests = rows_('mq').filter(function (r) { return r[0] && dstr_(r[2]) >= dayKey_(-30); }).map(mqRow_).reverse();
-  return { today: today, students: students, pending: pending, adj: adj, quests: quests, errors: errors, errorCount: Math.max(0, last - 1), serverVersion: SERVER_VERSION };
+  return { today: today, students: students, pending: pending, adj: adj, quests: quests, errors: errors, errorCount: Math.max(0, last - 1), serverVersion: SERVER_VERSION, cfg: cfg_(), sb: soloBrief_() };
 }
 
 function adminCreate_(b) {
@@ -605,6 +608,11 @@ function adminAdjust_(b) {
   } else if (t === 'penalty') {
     pts = Math.round(Number(b.pts) || 0);
     if (pts < 1 || pts > 5) fail_('감점은 1~5점으로 넣어 주세요', 'bad_pts');
+  } else if (t === 'egg' || t === 'cookie') {
+    // 🥚 알 부화 점수(1~30, 랭킹·점수엔 안 들어감) · 🍪 펫 쿠키 선물(1~100)
+    pts = Math.round(Number(b.pts) || 0);
+    var mx = t === 'egg' ? 30 : 100;
+    if (pts < 1 || pts > mx) fail_((t === 'egg' ? '알 부화 점수는 1~30' : '쿠키는 1~100') + '으로 넣어 주세요', 'bad_pts');
   } else if (t === 'mini') {
     // 스트릭 방패 '문제 1개만' 허가: 점수 0, 그날 출석 인정 + 최소 시동 데미지
     if (d < dayKey_(-1)) fail_('문제 1개만 허가는 다음 날까지만 할 수 있어요', 'too_late');
@@ -727,6 +735,45 @@ function applyAdj_(st, list) {
     if (!st.logs[d]) st.logs[d] = { q: [], life: {}, hidden: 0 };
     st.logs[d].adj = by[d];
   });
+}
+
+/* ===================== 선생님 설정 (k13) =====================
+ * 스크립트 속성 'CFG'에 JSON 한 덩어리로 저장해요. 앱·랭킹·보호자 화면이 load·roster·parent 응답의 cfg로 받아요.
+ * { v1: { mode: 'test'|'pick'|'all', ids: [] }, coop: { day, from, lobby, off }, mr: { move: { 'YYYY-MM': 'YYYY-MM-DD' }, skip: { 'YYYY-MM': 1 } } } */
+function cfg_() {
+  try { var c = JSON.parse(PropertiesService.getScriptProperties().getProperty('CFG') || '{}'); return c && typeof c === 'object' ? c : {}; } catch (x) { return {}; }
+}
+function applyCfgMR_() {
+  try { var m = cfg_().mr || {}; MR.C.move = m.move || {}; MR.C.skip = m.skip || {}; } catch (x) {}
+}
+function adminCfg_(b) {
+  auth_(b, 'admin');
+  var c = cfg_(), n = b.cfg || {}, D = /^\d{4}-\d{2}-\d{2}$/, M = /^\d{4}-\d{2}$/;
+  if (n.v1) {
+    var mode = ['test', 'pick', 'all'].indexOf(n.v1.mode) >= 0 ? n.v1.mode : 'test';
+    var ids = (n.v1.ids || []).map(function (x) { return normId_(x); }).filter(function (x) { return x && findAccount_(x); }).slice(0, 200);
+    c.v1 = { mode: mode, ids: ids };
+  }
+  if (n.coop !== undefined) {
+    if (!n.coop) delete c.coop;
+    else if (n.coop.off) c.coop = { off: 1 };
+    else {
+      if (!D.test(String(n.coop.day || ''))) fail_('협동 이벤트 날짜가 올바르지 않아요', 'bad_date');
+      var from = Math.floor(Number(n.coop.from)), lobby = Math.floor(Number(n.coop.lobby));
+      if (!(from >= 18 && from <= 23)) fail_('협동 이벤트 시작은 저녁 6시~밤 11시로 골라 주세요', 'bad_time');
+      c.coop = { day: String(n.coop.day), from: from, lobby: lobby >= 0 && lobby <= 10 ? lobby : 5 };
+    }
+  }
+  if (n.mr) {
+    var move = {}, skip = {};
+    Object.keys(n.mr.move || {}).forEach(function (k) { var v = String(n.mr.move[k] || ''); if (M.test(k) && D.test(v) && v.slice(0, 7) === k) move[k] = v; });
+    Object.keys(n.mr.skip || {}).forEach(function (k) { if (M.test(k) && n.mr.skip[k]) { skip[k] = 1; delete move[k]; } });
+    c.mr = { move: move, skip: skip };
+  }
+  PropertiesService.getScriptProperties().setProperty('CFG', JSON.stringify(c));
+  try { CacheService.getScriptCache().remove('roster'); } catch (x) {}
+  applyCfgMR_();
+  return { cfg: c, mr: raidBrief_() };
 }
 
 /* ===================== 마스터의 의뢰 (k12) =====================

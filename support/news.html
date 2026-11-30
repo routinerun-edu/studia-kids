@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.30-0330">
-<script src="../game-data.js?v=2026.11.30-0330"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.30-0350">
+<script src="../game-data.js?v=2026.11.30-0350"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -25,6 +25,9 @@
 </main>
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
+var NEWS=[
+{type:'notice',date:'2026-11-30',title:'🎁 선생님이 🥚 알 부화 점수와 🍪 펫 쿠키를 선물할 수 있어요',
+  body:'<p>열심히 한 친구에게 선생님이 <b>🥚 알 부화 점수</b>(알과 펫만 자라요, 랭킹 점수는 그대로)나 <b>🍪 펫 쿠키</b>를 선물할 수 있게 됐어요. 받으면 [오늘] 보너스 칸에 보여요.</p><p>펫 탭·던전·왕국 지도 같은 새 기능은 선생님이 차례로 열어 줄 거예요. 레이드·협동 이벤트 날짜가 바뀌면 여기와 앱 [오늘]에 알려 줄게요.</p>'},
 {type:'notice',date:'2026-11-30',title:'🗺 왕국 지도가 스테이지 지도로! 구역 이름도 새로 (test 계정 먼저)',
   body:'<p>[나] 탭 왕국 지도가 진짜 게임 지도처럼 바뀌었어요. 구역마다 스테이지 3칸과 BOSS 관문이 있고, 공부할수록 별 ★★★이 채워져요. ▶ 화살표가 지금 내 위치예요. 구역 이름도 🏡 햇살 마을 · 🌲 속삭이는 숲 · ⛰ 천둥 봉우리 · 🏰 별빛 성채로 바뀌었어요. 해금 기준은 그대로예요.</p>'},
 {type:'notice',date:'2026-11-30',title:'🧙 별빛 마스터의 의뢰서가 도착해요 (test 계정 먼저)',
@@ -113,6 +116,6 @@
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.11.30-0330"></script>
+<script src="site.js?v=2026.11.30-0350"></script>
 </body>
 </html>
