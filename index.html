@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.30-0316"></script>
-<script src="game-data.js?v=2026.11.30-0316"></script>
-<script src="sound.js?v=2026.11.30-0316"></script>
-<script src="raid-engine.js?v=2026.11.30-0316"></script>
-<script src="raid.js?v=2026.11.30-0316"></script>
+<script src="config.js?v=2026.11.30-0330"></script>
+<script src="game-data.js?v=2026.11.30-0330"></script>
+<script src="sound.js?v=2026.11.30-0330"></script>
+<script src="raid-engine.js?v=2026.11.30-0330"></script>
+<script src="raid.js?v=2026.11.30-0330"></script>
 <script>
-window.RR_VERSION='2026.11.30-0316';
+window.RR_VERSION='2026.11.30-0330';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -95,6 +95,21 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;RR_REPOR
 .zmini .bar{height:8px;margin-top:4px}.zready{color:#C2410C;font-weight:800}
 .zgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ztile{border:2px solid #2B1D16;border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--zc);color:#fff;font:inherit;cursor:pointer}
 .ztile .zi{font-size:28px}.ztile small{font-size:11px;opacity:.9}.ztile.fog{background:linear-gradient(180deg,#B9B4C8,#8E89A0);filter:saturate(.4)}.ztile.ready{animation:zpulse 1s ease-in-out infinite;filter:none;background:linear-gradient(180deg,#FFD36B,#F2A33A);color:#2B1D16}
+.zworld{position:relative;aspect-ratio:10/9;margin:8px 0 6px;background:radial-gradient(circle at 50% 45%,#2E3D4A,#141B22);border:2px solid #2B1D16;border-radius:12px;overflow:hidden}
+.zworld svg{position:absolute;inset:0;width:100%;height:100%}.zworld polygon{fill:var(--zc);stroke:#141B22;stroke-width:.8;stroke-linejoin:round;filter:brightness(.72) saturate(.85)}
+.zworld polygon.cur{filter:none;stroke:#FFD36B;stroke-width:1.1}.zworld polygon.fog{fill:#56546A;filter:none}
+.zlbl text{font-size:3.3px;font-weight:800;fill:#fff;opacity:.85;paint-order:stroke;stroke:#141B22;stroke-width:.7px}
+.znode{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:0;padding:0;border:0;background:none;font:inherit;cursor:pointer;z-index:2}
+.znode b{display:block;min-width:38px;padding:2px 6px;background:#FFFDF6;color:#2B1D16;border:2px solid #2B1D16;border-radius:6px;font-size:12px;line-height:1.2;box-shadow:0 2px 0 #0006}
+.znode.now b{background:#F28C38;color:#fff}.znode.boss b{background:repeating-linear-gradient(135deg,#E5484D 0 6px,#C7343A 6px 12px);color:#fff;letter-spacing:.5px}
+.znode.boss.clear b{background:#7FC8A9}.znode.ready b{animation:zpulse 1s ease-in-out infinite;background:#FFD36B;color:#2B1D16}
+.znode.lock b{background:#6F6C80;color:#D9D6E6;min-width:30px}
+.zst{font-style:normal;font-size:11px;line-height:1;color:#FFC53D;text-shadow:0 1px 0 #2B1D16;letter-spacing:-1px}.zst u{text-decoration:none;color:#5E5B6B}
+.zcloud{position:absolute;transform:translate(-50%,-50%);width:34px;height:12px;border-radius:8px;background:#C9C6DA;opacity:.35;pointer-events:none}.zcloud::before{content:'';position:absolute;left:7px;top:-8px;width:16px;height:16px;border-radius:50%;background:inherit}
+.znode em{font-style:normal;font-size:10px;font-weight:800;background:#2B1D16;color:#FFD36B;padding:1px 5px;border-radius:6px;white-space:nowrap;margin-top:2px}
+.zhere{position:absolute;transform:translate(-50%,-50%);margin-left:-40px;color:#FFD36B;font-size:18px;line-height:1;text-align:center;pointer-events:none;z-index:3;animation:zbob .8s ease-in-out infinite;text-shadow:0 1px 0 #2B1D16;display:flex;flex-direction:column-reverse;align-items:center}
+.zhere small{font-size:10px;font-weight:800;background:#2B1D16;color:#FFD36B;padding:1px 5px;border-radius:6px;white-space:nowrap}
+.zhere.r{margin-left:40px;animation-name:zbobr}@keyframes zbob{50%{margin-left:-46px}}@keyframes zbobr{50%{margin-left:46px}}
 @keyframes zpulse{50%{transform:scale(1.04)}}.zq{border-left:6px solid var(--zc)}
 .zsil{display:flex;flex-direction:column;align-items:center;font-size:11px}.zsil.dark [data-spr]{filter:brightness(0) opacity(.55)}
 .zdoor .door{position:relative;height:110px;margin:0 auto 6px;width:150px;background:var(--zc);border:3px solid #2B1D16;border-radius:70px 70px 6px 6px;overflow:hidden;display:flex;align-items:center;justify-content:center}
@@ -1361,9 +1376,24 @@ function zoneLeftTxt(p){if(!p.next)return '모든 구역을 열었어요!';const
   return a.length?`${p.next.z}구역 해금까지 ${a.join(' · ')}`:`${p.next.z}구역 해금 대기! 선생님이 열어 주면 들어가요`}
 function zoneActs(){if(!V1())return [];const z=zoneOpen();return SK.AREAS.filter(Z=>Z.z<=z).reduce((a,Z)=>a.concat(Z.acts),[])}
 function zoneMiniHTML(){const p=zoneProg(),Z=SK.AREAS[p.cur-1];return `<button class="card evcard zmini" id="zmini" type="button"><div class="row between"><b>${Z.ic} ${p.cur}구역 ${esc(Z.n)}</b><span class="tiny">🗺 지도 ›</span></div><div class="tiny ${p.ready?'zready':''}">${esc(zoneLeftTxt(p))}</div>${p.next&&!p.ready?`<div class="bar"><i style="width:${pctOf(p.pts,p.next.need.pts)}%"></i></div>`:''}</button>`}
-function zoneMapHTML(){const p=zoneProg();return `<div class="card zmap" id="zmap"><div class="row between"><h3>🗺 왕국 지도</h3><span class="pill">누적 ${fmtN(p.pts)}점 · ${p.days}일</span></div><div class="zgrid">${SK.AREAS.map(Z=>{const op=Z.z<=p.cur,nx=p.next&&Z.z===p.next.z;
-    return `<button class="ztile ${op?'open':'fog'} ${nx&&p.ready?'ready':''}" data-zone="${Z.z}" style="--zc:${Z.c}"><span class="zi">${op?Z.ic:'☁'}</span><b>${Z.z}구역 ${esc(Z.n)}</b><small>${op?(Z.z===p.cur?'지금 여기':'열림'):nx?(p.ready?'해금 대기':'잠김'):'안개 속'}</small></button>`}).join('')}</div>
-    <p class="tiny muted">${esc(zoneLeftTxt(p))}. 구역이 열리면 [오늘]에 그 구역 공부 퀘스트가 더해지고, 칭호와 히든 알을 받아요. 잠긴 구역을 눌러 보세요.</p></div>`}
+/* 왕국 지도: 지형 4구역 + 구역마다 스테이지 3칸과 관문 BOSS. 지금 구역의 진행도(다음 구역 해금 기준 평균)로 별이 채워져요 */
+const ZMAP={poly:['0,90 0,52 14,48 26,54 40,50 50,62 46,76 54,90','54,90 46,76 50,62 62,56 76,58 100,50 100,90','40,50 50,36 44,22 48,2 70,0 100,4 100,50 76,58 62,56 50,62','0,52 14,48 26,54 40,50 50,36 44,22 48,2 30,0 12,4 0,14'],
+  nodes:[[[9,81],[22,68],[34,80],[44,64]],[[60,76],[75,68],[90,76],[89,61]],[[61,40],[85,37],[76,18],[57,12]],[[35,40],[17,38],[9,20],[29,13]]],
+  lbl:[[3,59,'start'],[97,87.6,'end'],[97,48.5,'end'],[3,46,'start']]};
+function zoneFrac(p){if(!p.next)return 1;const n=p.next.need,a=[Math.min(1,p.pts/n.pts)];if(n.days)a.push(Math.min(1,p.days/n.days));if(n.cnt)a.push(Math.min(1,(p.cnt[p.cur]||0)/n.cnt));return a.reduce((x,y)=>x+y,0)/a.length}
+function zoneMapHTML(){const p=zoneProg(),f=zoneFrac(p);let here=null;
+  const stars=n=>`<i class="zst">${'★'.repeat(n)}<u>${'★'.repeat(3-n)}</u></i>`;
+  const nodes=SK.AREAS.map((Z,zi)=>{const op=Z.z<=p.cur,nx=p.next&&Z.z===p.next.z;if(!op&&!nx)return '';
+    return ZMAP.nodes[zi].map(([x,y],i)=>{const boss=i===3,tgt=boss?Math.min(SK.AREAS.length,Z.z+1):Z.z;let cls='',st=0;
+      if(!op)cls='lock';else if(Z.z<p.cur)st=3;else if(boss){cls=p.ready?'ready':(p.next?'':'clear');if(!p.next)st=3}else{st=Math.max(0,Math.min(3,Math.floor((f*3-i)*3+1e-9)));if(st<3&&here===null){here=[x,y];cls='now'}}
+      if(op&&Z.z===p.cur&&boss&&here===null&&p.next)here=[x,y];
+      return `<button class="znode ${boss?'boss':''} ${cls}" type="button" data-zone="${tgt}" style="left:${x}%;top:${y/0.9}%" aria-label="${Z.z}구역 ${boss?'보스 관문':(i+1)+'번 스테이지'}">${op?stars(st):''}<b>${op?(boss?'BOSS':`${Z.z}-${i+1}`):'🔒'}</b></button>`}).join('')}).join('');
+  const regions=SK.AREAS.map((Z,zi)=>{const op=Z.z<=p.cur,cur=Z.z===p.cur;return `<polygon points="${ZMAP.poly[zi]}" class="${op?'':'fog'} ${cur?'cur':''}" style="--zc:${Z.c}" data-zone="${Z.z}"/>`}).join('');
+  const labels=SK.AREAS.map((Z,zi)=>{const op=Z.z<=p.cur,nx=p.next&&Z.z===p.next.z,[x,y,a]=ZMAP.lbl[zi];return `<text x="${x}" y="${y}" text-anchor="${a}">${op?Z.ic+' ':''}${Z.z}구역 ${esc(Z.n)}${Z.z===p.cur?' · 지금 여기':op?'':nx?' · 잠김':' · 안개 속'}</text>`}).join('');
+  const clouds=SK.AREAS.map((Z,zi)=>{if(Z.z<=p.cur||(p.next&&Z.z===p.next.z))return '';const c=ZMAP.nodes[zi];return c.map(([x,y])=>`<span class="zcloud" style="left:${x}%;top:${y/0.9}%"></span>`).join('')}).join('');
+  return `<div class="card zmap" id="zmap"><div class="row between"><h3>🗺 왕국 지도</h3><span class="pill">누적 ${fmtN(p.pts)}점 · ${p.days}일</span></div>
+    <div class="zworld"><svg viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidden="true">${regions}<g class="zlbl">${labels}</g></svg>${clouds}${nodes}${here?`<span class="zhere ${here[0]<25?'r':''}" style="left:${here[0]}%;top:${here[1]/0.9}%">${here[0]<25?'◀':'▶'}</span>`:''}</div>
+    <p class="tiny muted">${esc(zoneLeftTxt(p))}. 공부할수록 스테이지 별이 채워지고, BOSS 관문을 넘으면(선생님 해금) 다음 구역이 열려요. 구역이 열리면 [오늘]에 그 구역 공부 퀘스트가 더해지고, 칭호와 히든 알을 받아요.</p></div>`}
 function zoneModal(z){const Z=SK.AREAS[z-1],p=zoneProg(),op=z<=p.cur,nx=p.next&&p.next.z===z,m=document.createElement('div');m.className='modal';
   const n=Z.need;m.innerHTML=`<div class="card zmodal" role="dialog" aria-label="${esc(Z.n)}" style="--zc:${Z.c}"><h2 style="text-align:center">${Z.ic} ${z}구역 ${esc(Z.n)}</h2>
    ${z>1?`<div class="row" style="justify-content:center;gap:18px"><div class="zsil ${op?'':'dark'}"><span data-spr="egg_star" data-sc="4"></span><small>히든 알</small></div><div class="zsil dark"><span data-spr="w" data-sc="3"></span><small>${op?esc(Z.boss):'히든 보스 ???'}</small></div></div>`:''}
@@ -1375,7 +1405,7 @@ function zoneModal(z){const Z=SK.AREAS[z-1],p=zoneProg(),op=z<=p.cur,nx=p.next&&
    <button class="btn" id="zok">닫기</button></div>`;
   document.body.appendChild(m);hydrate(m);m.querySelector('#zok').onclick=()=>m.remove();
   const f=m.querySelector('#zfake');if(f)f.onclick=()=>{S.zoneU=S.zoneU||{};S.zoneU[z]=TODAY();save();m.remove();zoneCheck()}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.ztile[data-zone]');if(t)zoneModal(+t.dataset.zone)});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.ztile[data-zone],.znode[data-zone]');if(t)zoneModal(+t.dataset.zone)});
 /* 새로 열린 구역: 문 열리는 연출 + 보상 (선생님 해금은 서버에서 zoneU로 와요) */
 function zoneCheck(){if(!V1()||!S.char)return;const u=S.zoneU||{},seen=S.zoneSeen=S.zoneSeen||{};const z=SK.AREAS.find(Z=>Z.z>1&&u[Z.z]&&!seen[Z.z]);if(!z||document.querySelector('.modal'))return;
   seen[z.z]=TODAY();S.eggPiece=(S.eggPiece||0)+((window.MR&&MR.C.dg&&MR.C.dg.piece)||3);save();
