@@ -120,7 +120,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;RR_REPOR
 .pd.p0{padding-bottom:18px}.pd.p0::after,.pd.p1::after,.pd.p2::after{content:'';display:block;width:100%;border-radius:6px 6px 0 0;background:#F6C453;border:2px solid #2B1D16}.pd.p0::after{height:46px}.pd.p1::after{height:30px;background:#D8DDE6}.pd.p2::after{height:20px;background:#E0A878}
 .prk{padding:6px 0;border-bottom:1px dashed #E5D5B8}.prk .medal{font-size:22px}
 .rcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.rcal div{border:2px solid #2B1D16;border-radius:8px;padding:4px 0;display:flex;flex-direction:column;font-size:11px;background:#fff}.rcal div.ok{background:#DFF3E4}.rcal div.no{background:#F4EDE2;opacity:.8}.rcal div.fut{opacity:.35}.rcal b{font-size:16px}.rcal i{font-style:normal;font-size:10px;min-height:12px}
-.cheer{background:linear-gradient(180deg,#FFF3D6,#fff)}.game .card.mqcard,.card.mqcard{background:linear-gradient(180deg,#EFE6FF,#fff)}.card.mqcard .pbub2{font-size:13px}.mqit{display:flex;flex-direction:column;gap:4px}.mqrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:#fff;border:2px solid #2B1D16;border-radius:10px;padding:6px 8px;font-size:14px;font-weight:700}.mqrow .st{letter-spacing:1px;color:#5B3B8C;font-size:12px}.mqrow.ok{background:#E5F4E4}.mqmemo{background:#fff;border-left:4px solid #5B3B8C;border-radius:8px;padding:6px 10px;font-size:13px}.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.witem{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #2B1D16;border-radius:12px;padding:6px 4px;font-size:12px;text-align:center}.witem.on{background:#EFE6FF;border-color:#5B3B8C}.witem:disabled{opacity:.45;filter:grayscale(.8)}.witem b{font-size:12px;line-height:1.2}.pbub2{position:relative;background:#fff;border:2px solid #2B1D16;border-radius:14px;padding:8px 10px;font-weight:700;font-size:14px;flex:1}.ch3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px;text-align:center}.ch3 span{background:#fff;border:2px solid #E5D5B8;border-radius:10px;padding:4px 2px}
+.cheer{background:linear-gradient(180deg,#FFF3D6,#fff)}.game .card.mqcard,.card.mqcard{background:linear-gradient(180deg,#EFE6FF,#fff)}.card.mqcard .pbub2{font-size:13px}.mqit{display:flex;flex-direction:column;gap:4px}.mqrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:#fff;border:2px solid #2B1D16;border-radius:10px;padding:6px 8px;font-size:14px;font-weight:700}.mqrow .st{letter-spacing:1px;color:#5B3B8C;font-size:12px}.mqrow.ok{background:#E5F4E4}.mlenv{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:linear-gradient(180deg,#FFF0F5,#fff);border:3px solid #E26A9A;border-radius:14px;padding:10px 12px;animation:mlWob 2.4s ease-in-out infinite}@keyframes mlWob{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-2deg)}96%{transform:rotate(2deg)}}.mlenv .big{font-size:32px}.mlitem{background:#fff;border:2px solid #2B1D16;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:flex-start}.mlitem .stp{font-size:34px;line-height:1}.mlitem.new{background:#FFF0F5}.mqmid{background:#FFF8DC;border:2px dashed #C99A12;border-radius:10px;padding:8px 10px;font-size:13px;display:flex;gap:8px;align-items:center}.mlrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}.mqmemo{background:#fff;border-left:4px solid #5B3B8C;border-radius:8px;padding:6px 10px;font-size:13px}.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.witem{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #2B1D16;border-radius:12px;padding:6px 4px;font-size:12px;text-align:center}.witem.on{background:#EFE6FF;border-color:#5B3B8C}.witem:disabled{opacity:.45;filter:grayscale(.8)}.witem b{font-size:12px;line-height:1.2}.pbub2{position:relative;background:#fff;border:2px solid #2B1D16;border-radius:14px;padding:8px 10px;font-weight:700;font-size:14px;flex:1}.ch3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px;text-align:center}.ch3 span{background:#fff;border:2px solid #E5D5B8;border-radius:10px;padding:4px 2px}
 </style>
 <title>스터디아 왕국 키즈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -828,7 +828,8 @@ async function flush(){
     retryTimer=setTimeout(flush,Math.min(60000,5000*failCount))}
   finally{flushing=false;if(flushAgain){flushAgain=false;flush()}}}
 /* 선생님이 승인한 미션1, 선생님이 넣은 체크·추가 포인트·감점을 내 기록에 합침 */
-function mergeServer(j){let ch=false,m1=false,mqNew=false;if(j&&j.cfg)SK.applyCfg(j.cfg);
+function mergeServer(j){let ch=false,m1=false,mqNew=false,mlNew=false;if(j&&j.cfg)SK.applyCfg(j.cfg);
+  if(Array.isArray(j.ml)&&JSON.stringify(j.ml)!==JSON.stringify(S.mlSrv||[])){const old=new Set((S.mlSrv||[]).map(x=>x.uid+x.time));mlNew=!!S.char&&j.ml.some(x=>!old.has(x.uid+x.time));S.mlSrv=j.ml;ch=true}
   if(Array.isArray(j.mq)&&JSON.stringify(j.mq)!==JSON.stringify(S.mqSrv||[])){const old=new Set((S.mqSrv||[]).map(x=>x.uid));mqNew=!!S.char&&j.mq.some(x=>!old.has(x.uid)&&x.to>=TODAY());S.mqSrv=j.mq;ch=true}
   if(typeof j.ebs==='string'&&j.ebs!==SRV_EBS){SRV_EBS=j.ebs;ch=true}
   if(typeof j.zone==='number'&&j.zone>=1&&j.zone<=4&&S.char){const u=S.zoneU=S.zoneU||{};SK.AREAS.forEach(Z=>{if(Z.z<2)return;if(Z.z<=j.zone&&!u[Z.z]){u[Z.z]=TODAY();ch=true}else if(Z.z>j.zone&&u[Z.z]){delete u[Z.z];ch=true}})}
@@ -841,7 +842,7 @@ function mergeServer(j){let ch=false,m1=false,mqNew=false;if(j&&j.cfg)SK.applyCf
     const dates=new Set([...Object.keys(by),...Object.keys(S.logs||{}).filter(d=>S.logs[d].adj&&S.logs[d].adj.length)]);
     dates.forEach(d=>{const L=log(d);const nw=(by[d]||[]).map(a=>({t:a.t,a:a.a||'',s:a.s||'',pts:+a.pts||0,why:a.why||'',uid:a.uid,crit:a.t==='bonus'&&S.char&&S.char.kingdom==='hc'?2:1}));
       if(JSON.stringify(L.adj||[])!==JSON.stringify(nw)){L.adj=nw;ch=true}})}
-  if(ch){S.daily=computeDaily(S);cacheLocal();if(m1)toast(`숙제검사 확인 완료! 히든미션 ${qPts({a:'m1'})}점 + 마스터의 가호`);else if(mqNew&&V1()&&SK.MQ)toast(`📜 ${SK.MASTER.name}의 새 의뢰서가 도착했어!`);if(canRerender())render()}}
+  if(ch){S.daily=computeDaily(S);cacheLocal();if(m1)toast(`숙제검사 확인 완료! 히든미션 ${qPts({a:'m1'})}점 + 마스터의 가호`);else if(mqNew&&V1()&&SK.MQ)toast(`📜 ${SK.MASTER.name}의 새 의뢰서가 도착했어!`);else if(mlNew&&V1()&&SK.ML&&mlUnread().length)toast(`📮 ${SK.MASTER.name}의 편지가 도착했어!`);if(canRerender())render()}}
 function savePrivate(){try{localStorage.setItem(KEY()+':priv',JSON.stringify(PRIV))}catch(e){}
   if(!MODE_DB)return;api('savePrivate',{priv:PRIV}).catch(e=>{if(e.code==='auth')forceLogout(e.message)})}
 function newCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c}
@@ -1240,7 +1241,7 @@ function mqCardHTML(){if(!mqOn())return '';const p=mqCur(),nx=mqNext(),M=SK.MAST
     ${p.claim?'<button class="btn" id="mqclaim" type="button">🎁 마스터의 선물상자 열기</button>':''}`
     :`<p class="tiny muted">${nx?esc(fmt(nx.from))+'부터 새 의뢰가 시작돼요':'아직 받은 의뢰가 없어요. 코칭 때 마스터가 의뢰서를 줘요'}</p>`;
   return `<div class="card mqcard" id="mqc"><div class="row" style="gap:10px;align-items:flex-start"><span data-spr="${M.spr}" data-sc="3"></span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><div class="row between"><b>${esc(M.name)}의 의뢰</b>${rk?`<span class="pill purple">${rk[2]} ${esc(rk[1].replace('마스터의 ',''))}</span>`:''}</div><div class="pbub2">${esc(mqSay(p))}</div></div></div>
-    ${p&&p.Q.memo&&!p.got?`<div class="mqmemo">✍️ 마스터의 한마디: "${esc(p.Q.memo)}"</div>`:''}${body}</div>`}
+    ${p&&p.Q.memo&&!p.got?`<div class="mqmemo">✍️ 마스터의 한마디: "${esc(p.Q.memo)}"</div>`:''}${mqMidHTML(p)}${body}${mlBoxRow()}</div>`}
 function mqClaim(){const p=mqCur();if(!p||!p.claim)return;const R=SK.MQ,before=mqCount(),after=before+1;
   const newW=Object.entries(SK.WEAR).filter(([,w])=>w.need>before&&w.need<=after),newR=R.ranks.filter(r=>r[0]===after);
   const m=document.createElement('div');m.className='modal';
@@ -1254,6 +1255,23 @@ function mqClaim(){const p=mqCur();if(!p||!p.claim)return;const R=SK.MQ,before=m
   m.querySelector('#take').onclick=()=>{const t=TODAY();S.mqGot=S.mqGot||{};if(!S.mqGot[p.Q.uid]){S.mqGot[p.Q.uid]={at:t,pts:R.pts,ck:R.cookie};const L=log(t);L.mq=(+L.mq||0)+R.pts;
     if(newW.length){const w=S.char.wear=Object.assign({},S.char.wear||{});newW.forEach(([k,x])=>{w[x.k]=k})}save();if(window.SKSound)SKSound.play('kill')}
     m.remove();toast(`의뢰 완수! +${R.pts}점 · 🍪 +${R.cookie}`);render()}}
+/* 의뢰 중간 점검 쪽지: 기간 절반이 지나면 마스터 대신 앱이 한 번 보내요 (확인하면 사라짐) */
+function mqMidHTML(p){if(!p||p.done||p.over||!SK.ML)return '';const Q=p.Q,len=Math.round((parseDay(Q.to)-parseDay(Q.from))/864e5)+1;if(len<3)return '';const mid=addDays(Q.from,Math.floor(len/2));const t=TODAY();if(t<mid||(S.mqMid||{})[Q.uid])return '';
+  const half=p.have*2>=p.need,left=p.need-p.have;return `<div class="mqmid"><span style="font-size:22px">📝</span><div style="flex:1"><b>중간 점검 쪽지</b><br>${half?`절반 넘게 왔어! 남은 ${left}칸도 같이 하자. 마감 ${fmt(Q.to)}`:`아직 ${left}칸 남았어. 오늘 하나만 채워 볼까? 마감 ${fmt(Q.to)}`}</div><button class="btn sm" id="mqmidok" type="button" style="width:auto">알겠어!</button></div>`}
+/* ---------- 마스터의 편지 (v1) ----------
+ * 선생님이 [오늘의 순찰]에서 찍은 도장 + 한마디(S.mlSrv, 서버 '편지' 탭). 열어 보면 날짜마다 🍪 쿠키 (S.mlGot[date]) */
+function mlAll(){return (S.mlSrv||[]).filter(x=>x&&x.uid&&x.date).slice().sort((a,b)=>a.date<b.date?1:-1)}
+function mlUnread(){const seen=S.mlSeen||{};return mlAll().filter(x=>seen[x.uid]!==x.time)}
+function mlEnvHTML(){if(!V1()||!SK.ML||!S.char)return '';const U=mlUnread();if(!U.length)return '';
+  return `<button class="mlenv" id="mlenv" type="button"><span class="big">📮</span><div style="flex:1"><b>${esc(SK.MASTER.name)}의 편지가 ${U.length}통 도착했어!</b><div class="tiny">눌러서 열어 봐 · 🍪 쿠키가 들어 있어</div></div><span class="pill">열기</span></button>`}
+function mlBoxRow(){if(!SK.ML)return '';const A=mlAll();if(!A.length)return '';const L=A[0],S2=SK.ML.stamps[L.st]||{ic:'💌'};return `<div class="mlrow"><span>📮 최근 편지 ${fmt(L.date)} ${S2.ic} ${esc(L.msg||S2.n||'')}</span><button class="btn ghost sm" id="mlbox" type="button" style="width:auto">편지함</button></div>`}
+function mlOpen(all){const U=mlUnread(),L=all?mlAll():U;if(!L.length)return;const newIds=new Set(U.map(x=>x.uid)),gain=U.filter(x=>!(S.mlGot||{})[x.date]).length*SK.ML.cookie;
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card gift" role="dialog" aria-label="마스터의 편지"><div class="row" style="gap:10px;align-items:center"><span data-spr="${SK.MASTER.spr}" data-sc="4"></span><h2 style="flex:1">${all?'편지함':'마스터의 편지'}</h2></div>
+   <div style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto">${L.map(x=>{const T=SK.ML.stamps[x.st]||{ic:'💌',n:''};return `<div class="mlitem ${newIds.has(x.uid)?'new':''}"><span class="stp">${T.ic}</span><div style="flex:1"><div class="tiny muted">${fmt(x.date)} 공부를 보고${newIds.has(x.uid)?' · <b>NEW</b>':''}</div><b>${esc(T.n)}!</b>${x.msg?`<p class="small">"${esc(x.msg)}"</p>`:''}<div class="tiny muted" style="text-align:right">- ${esc(SK.MASTER.name)}</div></div></div>`}).join('')}</div>
+   ${gain?`<p class="small" style="text-align:center">🍪 펫 쿠키 +${gain}</p>`:''}<button class="btn" id="take">${U.length?'고마워요!':'닫기'}</button></div>`;
+  phone.appendChild(m);hydrate(m);if(U.length&&window.SKSound)SKSound.play('item');
+  m.querySelector('#take').onclick=()=>{if(U.length){S.mlSeen=S.mlSeen||{};S.mlGot=S.mlGot||{};U.forEach(x=>{S.mlSeen[x.uid]=x.time;S.mlGot[x.date]=1});save();if(gain)toast(`🍪 +${gain} · 마스터가 보고 있어!`)}m.remove();render()}}
 /* [나] 마스터의 선물 옷장: 의뢰 완수 횟수만큼 열린 장식을 입고 벗기 */
 function mqWearHTML(){if(!mqOn())return '';const n=mqCount(),w=S.char.wear||{},rk=mqRank(n),nr=SK.MQ.ranks.find(r=>r[0]>n);
   return `<div class="card" id="mqwear"><div class="row between"><h3>🧙 마스터의 선물 옷장</h3><span class="pill">의뢰 완수 ${n}번</span></div>
@@ -1269,6 +1287,7 @@ function petCookies(){const C=SK.PET,f=C.from,c=C.cookie;let n=0;
   Object.values(S.solo||{}).forEach(x=>Object.keys((x&&x.days)||{}).forEach(d=>{if(d>=f)n+=c.play*(+x.days[d]||0)}));
   (S.dgn||[]).forEach(x=>{if(x.day>=f)n+=c.play});Object.keys(S.mraid||{}).forEach(k=>{const m=String(k).match(/\d{4}-\d{2}-\d{2}/);if(m&&m[0]>=f&&S.mraid[k].pct!=null)n+=c.play});
   Object.values(S.mqGot||{}).forEach(x=>{n+=+x.ck||0});/* 마스터 의뢰 완수 선물 */
+  if(SK.ML)n+=Object.keys(S.mlGot||{}).length*SK.ML.cookie;/* 마스터의 편지: 날짜마다 1번 */
   Object.keys(S.logs||{}).forEach(k=>adjOf(S.logs[k],'cookie').forEach(x=>{n+=+x.pts||0}));/* 선생님 '🍪 쿠키 선물' */
   return Math.max(0,n-petSt().spent)}
 /* 하루가 지날 때마다 기분 계산 (공부한 날 +10, 이틀 연속 안 하면 -20) */
@@ -1310,7 +1329,7 @@ function renderToday(){
    `<div><p class="tiny muted">${fmt(k)} · 밤 ${SK.DEADLINE_HOUR-12}시 마감${(()=>{const G=SK.GOLDEN,h=SK.seoulHour();return G&&G.pct?(h>=G.from&&h<G.to?`<span class="goldb">골든타임 진행 중 +${G.pct}%</span>`:h<G.from?` · 골든타임 ${G.from-12}~${G.to-12}시`:''):''})()}</p><h1>오늘의 퀘스트</h1></div>
     <div class="bubble">${ended&&!SK.closed()?'"마음 체크까지 끝! 오늘 공부 체크는 마감됐어. 푹 쉬고 내일 또 만나!"':closed?'"밤 12시가 지나서 오늘 체크는 끝났어. 빠뜨린 게 있으면 내일 선생님께 말해 줘!"':`"${done}개 했어! ${esc(SUBJ[bossS].boss)} 체력 ${left}% 남았어"`}</div>`;
   let emoH='';  if(S.emo&&!(S.emo[k]&&!S.emo[k].demo))emoH=`<button class="card evcard" id="emoNudge" type="button" style="background:linear-gradient(180deg,#FFE3EC,#fff)"><div class="row" style="gap:10px"><span style="font-size:30px">💗</span><div style="flex:1"><b>오늘 마음 체크 아직이야!</b><div class="tiny">오늘 어땠는지 톡톡 골라 주면 1분이면 끝. 하면 <b>알 부화 +${SK.EMO_EGG||1}점</b>!</div></div><span class="pill">하러 가기</span></div></button>`;
-  h+=mqCardHTML();
+  h+=mlEnvHTML()+mqCardHTML();
   if(V1()){h+=(emoH||`<button class="card evcard" id="emoNudge" type="button" style="padding:10px 14px"><div class="row between"><b class="small">💗 오늘 마음 체크 완료!</b><span class="tiny muted">다시 하기 ›</span></div></button>`)+petTopHTML()}
   if(WIN&&k>=WIN.nov+'-26'&&k<=WIN.hidTo){const nl=SUBJ_KEYS.filter(x=>!bossLeft(x,WIN.nov)).length,WH=winterHid(),RI=raidInst(RAIDS.find(r=>r.id==='winter'));
     h+=`<button class="card evcard" id="evc" type="button"><div class="row between"><b>❄ 겨울 이벤트</b><span class="tiny">크리스마스까지</span></div>
@@ -1343,7 +1362,7 @@ function renderToday(){
   scr.innerHTML=h;
   if($('#evc'))$('#evc').onclick=()=>{UI.tab=k<=WIN.novEnd?'boss':'raid';if(UI.tab==='boss')UI.bm=WIN.nov;render()};
   if($('#gift'))$('#gift').onclick=giftModal;
-  {const mc=scr.querySelector('#mqclaim');if(mc)mc.onclick=mqClaim}
+  {const mc=scr.querySelector('#mqclaim');if(mc)mc.onclick=mqClaim;const me=scr.querySelector('#mlenv');if(me)me.onclick=()=>mlOpen();const mb=scr.querySelector('#mlbox');if(mb)mb.onclick=()=>mlOpen(true);const mm=scr.querySelector('#mqmidok');if(mm)mm.onclick=()=>{const p=mqCur();if(!p)return;S.mqMid=S.mqMid||{};S.mqMid[p.Q.uid]=TODAY();save();render()}}
   scr.querySelectorAll('[data-attget]').forEach(b=>b.onclick=e=>attClaim(b.dataset.attget,e));
   {const zm=scr.querySelector('#zmini');if(zm)zm.onclick=()=>{UI.tab='me';render();setTimeout(()=>{const x=document.getElementById('zmap');if(x)x.scrollIntoView({block:'start'})},60)}}
   setTimeout(zoneCheck,400);
