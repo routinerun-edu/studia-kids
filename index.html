@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.30-0250"></script>
-<script src="game-data.js?v=2026.11.30-0250"></script>
-<script src="sound.js?v=2026.11.30-0250"></script>
-<script src="raid-engine.js?v=2026.11.30-0250"></script>
-<script src="raid.js?v=2026.11.30-0250"></script>
+<script src="config.js?v=2026.11.30-0256"></script>
+<script src="game-data.js?v=2026.11.30-0256"></script>
+<script src="sound.js?v=2026.11.30-0256"></script>
+<script src="raid-engine.js?v=2026.11.30-0256"></script>
+<script src="raid.js?v=2026.11.30-0256"></script>
 <script>
-window.RR_VERSION='2026.11.30-0250';
+window.RR_VERSION='2026.11.30-0256';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -527,6 +527,8 @@ details summary{cursor:pointer;padding:4px 0}
 .mrz{display:flex;align-items:center;justify-content:center;font-family:var(--f-pixel);font-size:80px;color:#fff;text-shadow:0 0 12px #FF3B3B,3px 3px 0 #2B1D16}
 .mrn.good{color:#9BF0B0}
 .mremo .mrmv{flex:1.6;font-size:22px;background:#F2C14E;color:#2B1D16;border:2px solid #000;touch-action:none;user-select:none;-webkit-user-select:none}.mremo .mrmv:active{transform:translateY(2px)}
+.btn.off{filter:grayscale(1);opacity:.55}
+.mrinfo{cursor:default}.mrinfo .sbgo .btn{flex:1;font-size:14px;padding:8px 6px}.mrgo{display:inline-block;margin-top:6px;padding:4px 12px;background:#FFD34D;color:#2B1D16;border-radius:8px;font-weight:800;box-shadow:0 3px 0 #8A5A00}
 .mrcard{background:linear-gradient(180deg,#2A1F4D,#1A1233)!important;color:#F6E3B4!important;border-color:#1A1233!important}
 /* v0.3 화면: 내 캐릭터는 크고 밝게(빛 동그라미·▼ 나·머리 위 하트), 친구는 작고 흐리게 뒷줄에 */
 .mrc.me{transform:translate(-50%,-50%) scale(1.4);z-index:120!important}.mrc.me::before{content:'';position:absolute;bottom:10px;left:50%;width:56px;height:16px;margin-left:-28px;border-radius:50%;background:radial-gradient(rgba(255,224,102,.95),rgba(255,224,102,0) 72%);z-index:-1;animation:mrRing 1.2s ease-in-out infinite}@keyframes mrRing{50%{transform:scale(1.25);opacity:.7}}
@@ -1124,18 +1126,57 @@ function renderMonthlyView(){let h=window.mrCardHTML?mrCardHTML({noSolo:true,alw
    ${N?`<p class="tiny muted">다음 레이드: ${fmt(N.day)}(토) 밤 10시</p>`:''}<a class="btn ghost" href="support/student.html#mraid" style="text-align:center;text-decoration:none">🎬 30초 소개 영상 보기</a></div>`;
   h+=`<div class="card" style="gap:4px"><h3>⚡ 충전 레이드</h3><p class="small">계절마다 공부로 게이지를 채우는 레이드는 위의 <b>⚡ 충전 레이드</b> 칸에 있어요.</p></div>`;
   scr.innerHTML=h;if(window.mrBind)mrBind(scr);hydrate(scr)}
-/* v1 던전: 충전 게이지가 가득 차면 🗝 열쇠 → 하루 1번 3층 던전 (혼자) */
-function dungeonCards(){if(!window.dgOpen||!window.MR||!MR.C.dg)return;const k=TODAY(),L=RAIDS.filter(r=>r.id!=='hidden');
-  const st=r=>{const I=raidInst(r),key=I.open||I.charge>=I.cap,dead=I.open&&I.left===0,used=(S.dgn||[]).some(x=>x.inst===I.id&&x.day===k);return {I,key,dead,used}};
+/* v1 던전: 충전 게이지가 가득 차거나 문이 열리면 [입장하기]. 정식은 하루 1번·공부 달성률 75%부터(주간 보스와 같아요), 연습은 던전마다 일주일에 1번 */
+function dgState(r){const k=TODAY(),I=raidInst(r),key=I.open||I.charge>=I.cap,dead=I.open&&I.left===0,used=(S.dgn||[]).some(x=>x.inst===I.id&&x.day===k);
+  const P=MR.soloPeriod('w',k),E=MR.soloEnergy(S.daily||computeDaily(S),P,k),gate=MR.C.solo.gate||75,PW=(SK.DG&&SK.DG.prac)||1;
+  const pk=I.id+'|'+P.pid,pn=+((S.dgPrac||{})[pk])||0,test=/^test/.test(UID||'')||UID==='kidstest'||V1QS.has('raidtest');
+  const g=Math.min(100,Math.round(I.charge/I.cap*100)),can=key||test;
+  return {I,key,dead,used,E,gate,lock:E.pct<gate,pk,pid:P.pid,pn,PW,test,g,can,offA:dead||used||!can||E.pct<gate,offP:dead||!can||pn>=PW}}
+function dgLabA(x){return x.dead?'처치 완료':x.used?'오늘 입장 완료':!x.can?'🔒 입장하기 (충전 '+x.g+'%)':x.lock?'🔒 입장하기 ('+x.gate+'%부터)':'⚔️ 입장하기'}
+function dgLabP(x){return x.pn>=x.PW?'이번 주 연습 끝':'연습하기 (이번 주 '+(x.PW-x.pn)+'번)'}
+function dgWarn(m,el){try{SKSound.play('warn');SKSound.buzz&&SKSound.buzz([60,40,60])}catch(e){}toast(m);if(el&&el.animate)el.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240})}
+function dgTry(r,practice,el){const x=dgState(r);
+  if(x.dead){dgWarn('이미 쓰러뜨렸어요!',el);return false}
+  if(!x.can){dgWarn('🔒 아직 문이 안 열렸어요. 충전 게이지 '+x.g+'% → 가득 차면 열려요',el);return false}
+  if(practice){if(x.pn>=x.PW){dgWarn('이번 주 연습 '+x.PW+'번을 다 했어요. 다음 주 월요일에 또 해요!',el);return false}
+    const o={};Object.keys(S.dgPrac||{}).forEach(k=>{if(k.split('|')[1]===x.pid)o[k]=S.dgPrac[k]});o[x.pk]=x.pn+1;S.dgPrac=o;save()}
+  else{if(x.lock){dgWarn('⚠️ 아직은 입장할 수 없어요! 공부 달성률 '+x.E.pct+'% → '+x.gate+'%부터 열려요',el);return false}
+    if(x.used){dgWarn('오늘 던전은 이미 다녀왔어요. 내일 또 와요!',el);return false}
+    if(!x.key)toast('🧪 테스트: 열쇠 없이 들어가요')}
+  dgOpen({rid:r.id,inst:x.I.id,name:r.n,spr:r.id,title:r.title,practice});return true}
+/* 던전 반 랭킹: 이번 달 정식 입장으로 보스에게 준 데미지 합계 (서버 roster의 board.dg, 내 기록은 이 기기 최신값) */
+function dgMine(mk){let n=0,win=0,dmg=0;(S.dgn||[]).forEach(x=>{if(x&&String(x.day||'').slice(0,7)===mk){n++;if(x.win)win++;dmg+=+x.dmg||0}});return n?{n,win,dmg:Math.round(dmg)}:null}
+function dgRank(){const mk=TODAY().slice(0,7),me=UID||'me',L=[];
+  Object.keys(ALL||{}).forEach(id=>{if(id===me)return;const p=ALL[id],b=p&&p.board,d=b&&b.mk===mk&&b.dg;if(d&&p.char)L.push({id,n:p.char.name,dmg:+d.dmg||0,win:+d.win||0,cnt:+d.n||0})});
+  const m=dgMine(mk);if(m&&S.char)L.push({id:me,n:S.char.name,dmg:m.dmg,win:m.win,cnt:m.n});return L.sort((a,b)=>b.dmg-a.dmg||b.win-a.win)}
+function dgRankHTML(){const me=UID||'me',L=dgRank(),rk=L.findIndex(y=>y.id===me)+1;
+  return `<h4 style="margin:6px 0 2px">🏰 ${+TODAY().slice(5,7)}월 던전 반 랭킹${rk?' · 나 '+rk+'등':''}</h4><ol class="sbrank">${L.slice(0,10).map((y,i)=>`<li class="${y.id===me?'me':''}"><b>${i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'}</b> ${esc(y.n)}${y.win?' 🏆'+(y.win>1?'×'+y.win:''):''} <span>⚡${fmtN(y.dmg)}</span></li>`).join('')||'<li class="muted">아직 아무도 정식 입장하지 않았어요. 첫 1등이 되어 봐요!</li>'}</ol>${rk>10?`<p class="tiny">내 순위 ${rk}등</p>`:''}`}
+function dgModal(r){const x=dgState(r),I=x.I,bp=Math.min(150,x.E.pct);const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card sbmodal" style="max-width:380px"><div style="display:flex;gap:10px;align-items:center"><span data-spr="${r.id}" data-sc="5" style="${x.key?'':'filter:brightness(0);opacity:.45'}"></span><div><h3 style="margin:0">🏰 충전 레이드 던전</h3><b>${x.key?esc(r.n):'???'}</b>
+   <div class="tiny">${x.dead?'처치 완료!':I.open?'문 열림 · '+fmt(I.openStart)+'~'+fmt(I.openEnd):x.key?'🗝 충전 완료! 지금 들어갈 수 있어요':'충전 중 '+x.g+'% · '+fmt(I.openStart)+' 문 열림'} · 혼자 3층(약 ${MR.C.dg.min}분)</div></div></div>
+   ${x.key?'':`<div class="bar charge" style="margin-top:6px"><i style="width:${x.g}%"></i></div>`}
+   <p class="small" style="margin:8px 0 2px">공격력 = 이번 주 <b>공부 달성률 ${x.E.pct}%</b> (지금까지 목표 ${x.E.tgt}점 중 ${x.E.raw}점)</p>
+   <div class="sbmeter"><i style="width:${bp/1.5}%"></i><span style="left:50%">75%</span><span style="left:66.7%">100%</span></div>
+   <p class="tiny" style="margin:2px 0 4px">${x.E.pct>=100?'💪 100% 달성! 내가 <b>버프</b>를 받아서 공격력이 세져요. 던전을 더 쉽게 깰 수 있어요!':x.E.pct>=x.gate?'⚠️ 75% 넘어서 입장할 수 있어요. 하지만 아직 <b>보스가 강해요</b>. 100%가 되면 내가 버프를 받아 더 쉽게 이겨요!':'🔒 공부 달성률 75%부터 정식 입장할 수 있어요. 공부를 더 해서 공격력을 올려요!'}</p>
+   <p class="tiny muted" style="margin:0 0 6px">정식 입장은 하루 1번, 던전 데미지의 ${Math.round(MR.C.dg.toRaid*100)}%가 보스 체력을 진짜로 깎아요. 3층까지 깨면 칭호와 🧩 히든 알 조각. 연습은 일주일에 ${x.PW}번(기록 없음).</p>
+   ${dgRankHTML()}
+   <div class="sbgo" style="display:flex;gap:6px;margin-top:8px"><button class="btn ${x.offA?'off':''}" type="button" data-go="1">${dgLabA(x)}</button><button class="btn ghost ${x.offP?'off':''}" type="button" data-go="0">${dgLabP(x)}</button></div>
+   <button class="btn ghost" type="button" data-x style="margin-top:6px;width:100%">닫기</button></div>`;
+  phone.appendChild(m);hydrate(m);m.onclick=ev=>{if(ev.target===m)m.remove()};m.querySelector('[data-x]').onclick=()=>m.remove();
+  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(dgTry(r,b.dataset.go!=='1',b))m.remove()})}
+function dungeonCards(){if(!window.dgOpen||!window.MR||!MR.C.dg)return;const L=RAIDS.filter(r=>r.id!=='hidden');
   const h=`<div class="card dgcard"><div class="row between"><h3>🏰 던전</h3><span class="tiny">🧩 히든 알 조각 ${(S.eggPiece||0)%MR.C.dg.piece}/${MR.C.dg.piece}</span></div>
-   <p class="tiny muted">충전 게이지가 가득 차면 🗝 열쇠! 혼자 3층(약 4분), 하루 1번. 던전 데미지의 ${Math.round(MR.C.dg.toRaid*100)}%가 그 보스 체력을 진짜로 깎아요. 3층까지 깨면 칭호와 히든 알 조각.</p>
-   <div class="dgl">${L.map(r=>{const x=st(r);const g=Math.min(100,Math.round(x.I.charge/x.I.cap*100));
+   <p class="tiny muted">충전 게이지가 가득 차면 🗝 문이 열려요. 보스를 눌러 [입장하기]! 정식은 하루 1번·공부 달성률 75%부터, 연습은 일주일에 ${(SK.DG&&SK.DG.prac)||1}번. 던전 데미지의 ${Math.round(MR.C.dg.toRaid*100)}%가 그 보스 체력을 진짜로 깎아요.</p>
+   <div class="dgl">${L.map(r=>{const x=dgState(r);
      return `<button type="button" class="dgi ${x.key?'key':''} ${x.dead?'dead':''}" data-dg="${r.id}" ${x.key&&!x.dead?'':'aria-disabled="true"'}><span data-spr="${r.id}" data-sc="3" style="${x.key?'':'filter:brightness(0);opacity:.45'}"></span>
-       <b>${x.key?esc(r.n):'???'}</b><span class="tiny">${x.dead?'처치 완료':x.used?'오늘 다녀왔어요 · 연습 가능':x.key?'🗝 입장 가능!':'충전 '+g+'%'}</span>${x.key?'':`<i class="dgg"><u style="width:${g}%"></u></i>`}</button>`}).join('')}</div></div>`;
+       <b>${x.key?esc(r.n):'???'}</b><span class="tiny">${x.dead?'처치 완료':x.used?'오늘 입장 완료':x.key?'🗝 입장하기':'충전 '+x.g+'%'}</span>${x.key?'':`<i class="dgg"><u style="width:${x.g}%"></u></i>`}</button>`}).join('')}</div></div>`;
   scr.insertAdjacentHTML('afterbegin',h);hydrate(scr);
-  scr.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{const r=RAIDS.find(x=>x.id===b.dataset.dg),x=st(r);
-    if(x.dead){toast('이미 쓰러뜨렸어요!');return}if(!x.key){if(/^test/.test(UID||'')||V1QS.has('raidtest')){toast('🧪 테스트: 열쇠 없이 연습으로 들어가요');dgOpen({rid:r.id,inst:x.I.id,name:r.n,spr:r.id,title:r.title,practice:true});return}toast('충전 게이지를 가득 채우면 열쇠가 생겨요');return}
-    dgOpen({rid:r.id,inst:x.I.id,name:r.n,spr:r.id,title:r.title,practice:x.used})})}
+  scr.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>dgModal(RAIDS.find(x=>x.id===b.dataset.dg)))}
+/* 레이드 달력 아래: 고른 보스의 [입장하기]·[연습하기] (v1) */
+function dgEntryHTML(r){if(!V1()||!window.dgOpen||!window.MR||!MR.C.dg||r.id==='hidden')return '';const x=dgState(r);
+  return `<div class="card dgent" style="gap:6px"><div><b>🏰 ${x.key?esc(r.n):'???'} 던전</b><div class="tiny">${x.dead?'처치 완료':x.I.open?'🗝 문 열림':x.key?'🗝 충전 완료! 들어갈 수 있어요':'충전 '+x.g+'%'} · 이번 주 공부 달성률 ${x.E.pct}%</div></div>
+   <div class="sbgo" style="display:flex;gap:6px"><button class="btn ${x.offA?'off':''}" type="button" data-dgo="1">${dgLabA(x)}</button><button class="btn ghost ${x.offP?'off':''}" type="button" data-dgo="0">${dgLabP(x)}</button></div>
+   <button class="chip" type="button" data-dgm style="align-self:flex-start">📜 규칙·반 랭킹 보기</button></div>`}
 /* 칭호 선반: 칭호마다 몇 번(몇 달) 받았는지 쌓아서 보여 줘요 */
 function titleBook(){const T={};const add=(t,mk,ic)=>{if(!t)return;const x=T[t]=T[t]||{t,ic:ic||'🏅',ms:new Set()};x.ms.add(mk)};
   Object.keys(S.seasons||{}).forEach(mk=>(S.seasons[mk].killed||[]).forEach(x=>add(SUBJ[x].title,mk,'🗡')));
@@ -1448,6 +1489,7 @@ function renderRaid(){
     ${I.lateCharge?`<p class="tiny"><span class="pill purple">늦게 온 용사의 축복</span> 충전 게이지를 ${fmtN(I.lateCharge)} 미리 채워 줬어요.</p>`:''}
     <p class="tiny muted">${fmt(I.accStart)}부터 충전, ${fmt(I.openStart)}에 문이 열려요. 문이 열리면 모아 둔 게이지가 한 번에 터지고, 남은 체력은 그달 공부와 아이템으로 깎아요.</p>
     ${dead?`<p><b>처치 완료!</b> 칭호 [${esc(r.title)}]</p>`:''}</div>
+  ${dgEntryHTML(r)}
   ${I.open&&!dead?`<div class="card"><div class="row between"><h3>모아 둔 아이템</h3><span class="pill">${items.length}개</span></div>
      ${items.length?items.map((it,i)=>`<div class="item"><span data-spr="${it.kind==='chest'?'chest':it.s}" data-sc="${it.kind==='chest'?3:2}"></span><div style="flex:1;min-width:0"><b class="small">${esc(it.name)}</b><div class="tiny muted">${esc(it.from)} 획득 · ${it.dmg} 데미지</div></div><button class="chip" data-use="${i}">사용</button></div>`).join(''):'<p class="small muted">아직 아이템이 없어요. 한 달을 마치면 처치한 과목 보스마다 장비 카드, 300점을 채운 달엔 보물상자를 받아요.</p>'}</div>`
    :!I.open?`<div class="card"><p class="small">${esc(r.when)} 때 문이 열려요. 지금은 평소 공부가 게이지로 모이는 중이에요. (아이템 ${items.length}개 보관 중)</p></div>`:''}
@@ -1460,6 +1502,7 @@ function renderRaid(){
     <div class="bar hid"><i style="width:${pctOf(hs.left,HIDDEN.hp)}%"></i></div><p class="tiny" style="opacity:.85">${fmt(hs.start)}부터 1년 동안 모든 데미지가 쌓여요. HP ${fmtN(hs.left)} / ${fmtN(HIDDEN.hp)}.${hs.late?` 늦게 온 용사의 축복으로 ${fmtN(hs.late)} 미리 깎았어요.`:''} 쓰러뜨리면 꿈의 문이 열리고 내 꿈이 새겨진 엔딩 카드를 받아요.</p></div>`}`;
   scr.innerHTML=h;hydrate(scr);
   scr.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{UI.raid=b.dataset.r;render()});
+  scr.querySelectorAll('[data-dgo]').forEach(b=>b.onclick=()=>dgTry(r,b.dataset.dgo!=='1',b));{const dm=scr.querySelector('[data-dgm]');if(dm)dm.onclick=()=>dgModal(r)}
   scr.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const it=S.items.splice(+b.dataset.use,1)[0];(S.itemUse=S.itemUse||[]).push({inst:I.id,dmg:it.dmg,name:it.name,k});save();
     if(window.SKSound)SKSound.play('item');const sc=$('#scene');const bx=sc.clientWidth-110;const bs=$('#bossSpr');for(let i=0;i<3;i++)setTimeout(()=>{if(window.SKSound){SKSound.play('attack');SKSound.buzz(30)}burst(bx,140,i%2?FIRE:['#5BC0EB','#B9ECF8','#fff'],36);flashFx();if(bs){bs.classList.remove('hit');void bs.offsetWidth;bs.classList.add('hit')}},200+i*220);
     dmgText('-'+it.dmg,bx-30,80,true);sbanner(it.name);setTimeout(()=>render(),1700)});
