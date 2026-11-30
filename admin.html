@@ -7,11 +7,11 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.11.30-0529';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.11.30-0531';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.11.30-0529"></script>
-<script src="game-data.js?v=2026.11.30-0529"></script>
-<script src="raid-engine.js?v=2026.11.30-0529"></script>
+<script src="config.js?v=2026.11.30-0531"></script>
+<script src="game-data.js?v=2026.11.30-0531"></script>
+<script src="raid-engine.js?v=2026.11.30-0531"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -140,7 +140,7 @@ function lastStudy(s,today){for(let i=0;i<62;i++){const k=add(today,-i);if(studi
 function dayDiff(a,b){return Math.round((parse(b)-parse(a))/864e5)}
 function dayLine(e){if(!studied(e))return '';const sp=e.sp?Object.keys(e.sp).map(x=>SUBJN[x]||x).join('·'):'';return (sp||"체크")+" "+(e.raw||e.r||0)+"점"}
 function patrolOf(s,today){const yd=add(today,-1),eT=dayOf(s,today),eY=dayOf(s,yd);const last=lastStudy(s,today),absent=last?dayDiff(last,today):99;
-  const L=(D.letters||[]).filter(x=>x.id===s.id).sort((a,b)=>a.date<b.date?1:-1),target=studied(eT)?today:studied(eY)?yd:'',sent=target?L.find(x=>x.date===target):null;
+  const L=(D.letters||[]).filter(x=>x.id===s.id).sort((a,b)=>a.date<b.date?1:-1),target=studied(eT)?today:studied(eY)?yd:'',sent=L.find(x=>x.date===(target||today))||null;/* 공부 안 한 학생은 오늘 날짜로 응원 편지 */
   const lastL=L[0]?dayDiff(L[0].date,today):99;const why=[];let pr=0;
   const q=mqCurOf(s,today),P=q&&s.mq&&s.mq[q.uid];let behind=false;
   if(q&&P&&P.p&&!P.d&&q.to>=today){const len=dayDiff(q.from,q.to)+1,gone=dayDiff(q.from,today)+1,need=q.it.reduce((a,x)=>a+x.n,0),have=q.it.reduce((a,x,i)=>a+Math.min(P.p[i]||0,x.n),0);behind=need&&have/need<gone/len-0.34}
@@ -151,6 +151,8 @@ function patrolOf(s,today){const yd=add(today,-1),eT=dayOf(s,today),eY=dayOf(s,y
   if(target&&!sent){if(lastL>=SK.ML.noReplyDays){pr=Math.max(pr,50);why.push(['p',(lastL>=99?'편지 없음':lastL+'일째 답장 없음')])}else pr=Math.max(pr,40);why.push(['','도장 기다림'])}
   if(sent&&pr<60)pr=0;
   return {s,pr,why,eT,eY,target,sent,absent,last,q,P}}
+function stampRow(s,date){return `<div class="row" style="gap:4px"><input list="mltemps" data-mlmsg="${esc(s.id)}" maxlength="80" placeholder="한마디 (선택)" value="${esc(MLMSG[s.id]||'')}" style="padding:6px 8px;font-size:13px;min-width:140px">${Object.entries(SK.ML.stamps).map(([k,x])=>`<button class="btn sm" style="padding:5px 8px;font-size:16px" title="${esc(x.n)}" data-st="${k}" data-mlid="${esc(s.id)}" data-mld="${date}">${x.ic}</button>`).join('')}</div>`}
+function kkBtns(s){return `<div class="row" style="gap:4px;margin-top:4px"><button class="btn ghost sm" data-kk="student" data-kid="${esc(s.id)}">학생용 카톡 복사</button>${s.parentCode?`<button class="btn ghost sm" data-kk="parent" data-kid="${esc(s.id)}">보호자용 카톡 복사</button>`:''}</div>`}
 function kakaoText(s,kind,n){const q=mqCurOf(s,D.today),P=q&&s.mq&&s.mq[q.uid];let left='';if(q&&P&&P.p){const k=q.it.reduce((a,x,i)=>a+Math.max(0,x.n-(P.p[i]||0)),0);if(k)left=` 이번 의뢰는 ${k}칸 남았어요.`}
   return SK.mlKakao(kind,n,{name:s.name,char:s.char?s.char.name:s.name,master:SK.MASTER.name,link:BASE,plink:s.parentCode?parentLink(s):'',left})}
 /* 마스터의 의뢰: 코칭 요일(0=일…6=토 숫자 문자열)로 마감(다음 코칭 전날) 자동 계산 */
@@ -299,7 +301,7 @@ function render(){
     const wait=R.filter(r=>r.target&&!r.sent).length,done=R.filter(r=>r.sent).length,call=R.filter(r=>r.absent>=SK.ML.absentDays||!r.last).length;
     h+=`<div class="card"><div class="row" style="gap:14px;align-items:flex-start"><span data-spr="${SK.MASTER.spr}" data-sc="4"></span><div style="flex:1;min-width:240px"><h2>🔦 오늘의 순찰</h2>
       <p class="small">공부한 학생에게 <b>도장 하나</b>만 눌러 주세요(한마디는 선택). 학생이 다음에 앱을 열면 <b>${esc(SK.MASTER.name)}의 편지</b>로 도착하고 🍪 쿠키 ${SK.ML.cookie}개가 들어 있어요(점수·랭킹과 상관없음). 위에서부터 챙겨야 할 순서로 줄 서 있어요.</p>
-      <p class="small muted">편지는 지금 <b>test 계정 학생 앱에만</b> 보여요(🧪). <b>카톡 문구 복사</b>는 모든 학생에게 바로 쓸 수 있어요.${sv>=SERVER_NEED?'':' <span class="pill bad">새 Code.gs(k13)를 붙여 넣어야 도장이 저장돼요</span>'}</p></div></div></div>
+      <p class="small muted">편지는 <b>[사이트·새 기능] 공개 범위에 든 학생 앱</b>에 보여요(🧪). 공부를 안 한 학생에게도 💌 응원 편지를 보낼 수 있어요. <b>카톡 문구 복사</b>는 모든 학생에게 바로 쓸 수 있어요.${sv>=SERVER_NEED?'':' <span class="pill bad">새 Code.gs(k13)를 붙여 넣어야 도장이 저장돼요</span>'}</p></div></div></div>
     <div class="grid"><div class="stat ${wait?'alert':''}"><b>${wait}</b><span>도장 기다리는 학생</span></div><div class="stat"><b>${done}</b><span>오늘 도장 찍음</span></div><div class="stat ${call?'alert':''}"><b>${call}</b><span>연락 필요 (${SK.ML.absentDays}일 이상 공부 없음)</span></div></div>
     <datalist id="mltemps">${SK.ML.temps.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
     <div class="card"><div class="tscroll"><table><thead><tr><th>학생</th><th>챙길 것</th><th>오늘 · 어제</th><th>의뢰</th><th>도장 · 한마디</th></tr></thead><tbody>
@@ -308,10 +310,10 @@ function render(){
        <td>${r.why.map(([c,t])=>`<span class="pill ${c}">${esc(t)}</span>`).join(' ')||(r.sent?'<span class="pill">✓ 완료</span>':'-')}</td>
        <td class="small">${dayLine(r.eT)?'오늘 '+esc(dayLine(r.eT)):'<span class="muted">오늘 -</span>'}<br>${dayLine(r.eY)?'어제 '+esc(dayLine(r.eY)):'<span class="muted">어제 -</span>'}</td>
        <td class="wrapcell small">${q?T.items+'<br>'+T.st:'<span class="muted">-</span>'}</td>
-       <td style="min-width:240px">${r.sent?`<span class="small">✓ ${fmt(r.sent.date)} ${stp?stp.ic+' '+esc(stp.n):''} 보냄${r.sent.msg?' · "'+esc(r.sent.msg)+'"':''}</span> <button class="btn ghost sm" data-mldel="${esc(r.sent.uid)}">지우기</button>`
+       <td style="min-width:240px">${r.sent?`<span class="small">✓ ${fmt(r.sent.date)} ${stp?stp.ic+' '+esc(stp.n):''} ${r.target?'보냄':'응원 편지 보냄'}${r.sent.msg?' · "'+esc(r.sent.msg)+'"':''}</span> <button class="btn ghost sm" data-mldel="${esc(r.sent.uid)}">지우기</button>${r.target?'':kkBtns(s)}`
         :r.target?`<div class="row" style="gap:4px"><input list="mltemps" data-mlmsg="${esc(s.id)}" maxlength="80" placeholder="한마디 (선택)" value="${esc(MLMSG[s.id]||'')}" style="padding:6px 8px;font-size:13px;min-width:140px">${Object.entries(SK.ML.stamps).map(([k,x])=>`<button class="btn sm" style="padding:5px 8px;font-size:16px" title="${esc(x.n)}" data-st="${k}" data-mlid="${esc(s.id)}" data-mld="${r.target}">${x.ic}</button>`).join('')}</div><span class="tiny muted">${fmt(r.target)} 공부에 답장</span>`
-        :`<div class="row" style="gap:4px"><button class="btn ghost sm" data-kk="student" data-kid="${esc(s.id)}">학생용 카톡 복사</button>${s.parentCode?`<button class="btn ghost sm" data-kk="parent" data-kid="${esc(s.id)}">보호자용 카톡 복사</button>`:''}</div>`}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">학생이 없어요</td></tr>'}
-    </tbody></table></div><p class="tiny muted">도장은 학생이 공부한 날(오늘, 없으면 어제)에 붙어요. 같은 날 다시 누르면 바뀌어요. 카톡 문구는 공부 안 한 날 수에 따라 말투가 바뀌고 앱 입장 링크(보호자용은 보호자 링크도)가 들어가요. 순서: 마음 신호 → 오래 쉰 학생 → 의뢰 뒤처짐 → 답장 오래 못 받은 학생 → 도장 기다림 → 완료.</p></div>`;
+        :`${stampRow(s,today)}<span class="tiny muted">💌 응원 편지: 다음에 앱을 열면 도착해요</span>${kkBtns(s)}`}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">학생이 없어요</td></tr>'}
+    </tbody></table></div><p class="tiny muted">도장은 학생이 공부한 날(오늘, 없으면 어제)에 붙어요. 공부를 안 한 학생에게는 오늘 날짜로 💌 응원 편지를 보낼 수 있고, 다음에 앱을 열면 도착해요(카톡 문구와 같이 쓰면 좋아요). 같은 날 다시 누르면 바뀌어요. 카톡 문구는 공부 안 한 날 수에 따라 말투가 바뀌고 앱 입장 링크(보호자용은 보호자 링크도)가 들어가요. 순서: 마음 신호 → 오래 쉰 학생 → 의뢰 뒤처짐 → 답장 오래 못 받은 학생 → 도장 기다림 → 완료.</p></div>`;
   }
   if(TAB==='master'){
     const M=SK.MASTER,act=stu.filter(s=>s.active);const sv=D.serverVersion||'';
