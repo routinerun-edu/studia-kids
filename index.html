@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.30-0249"></script>
-<script src="game-data.js?v=2026.11.30-0249"></script>
-<script src="sound.js?v=2026.11.30-0249"></script>
-<script src="raid-engine.js?v=2026.11.30-0249"></script>
-<script src="raid.js?v=2026.11.30-0249"></script>
+<script src="config.js?v=2026.11.30-0250"></script>
+<script src="game-data.js?v=2026.11.30-0250"></script>
+<script src="sound.js?v=2026.11.30-0250"></script>
+<script src="raid-engine.js?v=2026.11.30-0250"></script>
+<script src="raid.js?v=2026.11.30-0250"></script>
 <script>
-window.RR_VERSION='2026.11.30-0249';
+window.RR_VERSION='2026.11.30-0250';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -398,6 +398,7 @@ img.px,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 .wbl .wbrow.now{background:#5B3B8C;box-shadow:0 0 0 3px #F7C531}.wbl .wbrow.lock{background:#6E6258;color:#E8DCC8}.wbl .wbrow.past{opacity:.75}
 .wbl .wbb{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;z-index:0}.wbl .wbb i{position:absolute;left:-4px;top:-3px;bottom:-3px;background:rgba(247,197,49,.35);z-index:-1}
 .hof .hofm{background:#FFF4D6;padding:8px 10px;box-shadow:0 0 0 2px #2B1D16;margin-top:4px}.hof ol{list-style:none;margin:4px 0 0;padding:0}.hof li{display:flex;gap:6px;align-items:center;padding:2px 0;font-size:14px}.hof li>span:first-child{width:34px}.hof li i{width:10px;height:10px;border-radius:50%;display:inline-block}.hof li em{margin-left:auto;font-style:normal;font-size:12px;opacity:.7}
+.petprev{background:linear-gradient(180deg,#EFE6FA,#fff);box-shadow:0 0 0 2px #C9B3E8;padding:8px;margin-top:6px}.petacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.petacts span{background:#fff;box-shadow:0 0 0 1px #C9B3E8;padding:2px 6px;font-size:12px}
 .hud .tagr{margin-left:auto;background:#FFF4D6;padding:6px 8px;box-shadow:var(--px);font-family:var(--f-pixel);font-size:9px;white-space:nowrap;color:#2B1D16}
 .tags{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
 .tagb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border:3px solid #2B1D16;background:#FFF6DC;font:inherit;font-family:var(--f-display);font-size:16px;color:#2B1D16;box-shadow:0 4px 0 #2B1D16;cursor:pointer}
@@ -1095,7 +1096,7 @@ function questRow(q,i,L,k){const A=ACT[q.a];if(q.a==='ebs'&&!q.done&&ebsMode()==
 /* ---------- v1.0 미리보기 (test로 시작하는 아이디, 또는 주소 뒤 ?v1=1) ---------- */
 const V1QS=new URLSearchParams(location.search);
 let PARENT_ID='';
-function V1(){return V1QS.has('v1')||V1QS.has('raidtest')||V1QS.has('bosstest')||/^test/.test(UID||'')||/^test/.test(PARENT_ID)}
+function V1(){return UID==='kidstest'||V1QS.has('v1')||V1QS.has('raidtest')||V1QS.has('bosstest')||/^test/.test(UID||'')||/^test/.test(PARENT_ID)}
 /* 보스전·레이드 위의 두 칸 스위치 */
 function segBar(){const t=UI.tab;const it=t==='boss'?[['subj','📚 과목 보스'],['solo','⚔️ 주간·월간 보스']]:[['month','🌑 월말 레이드'],['charge','⚡ 충전 레이드']];
   const cur=t==='boss'?(UI.bv||'subj'):(UI.rv||'month');
@@ -1176,7 +1177,7 @@ function petCare(){const P=partner(),C=SK.PET;if(!P||!C)return {face:'',sad:fals
   return {P,p,id,xp,lv:Math.min(C.lvMax,1+Math.floor(xp/C.lvXp)),lvIn:xp%C.lvXp,powLv:Math.min(C.powMax,Math.floor(p.pow/C.powStep)),sleep,sad,face,cookies:petCookies()}}
 function petSay(c){if(c.sleep)return '쿨쿨… 내일 또 같이 공부하자…';if(c.p.full<10)return '배고파… 먹이 줄래?';if(c.p.mood<30)return '오늘 같이 공부하자… 나 심심해…';
   if(c.p.full<40)return '꼬르륵… 간식 먹고 싶어!';if(c.p.mood>=80)return '오늘 최고야! 같이 보스 잡으러 가자!';return ['공부하면 나도 쑥쑥 커!','쓰다듬어 줘!','운동하면 같이 공격할 때 더 세져!'][new Date().getMinutes()%3]}
-function petRoomHTML(){const c=petCare();if(!c.P)return `<div class="card petroom"><h3>🏠 내 펫 방</h3><p class="small">알이 부화하면 여기서 펫을 돌볼 수 있어요. 공부 점수 30점이면 부화!</p></div>`;
+function petRoomHTML(){const c=petCare();if(!c.P)return `<div class="card petroom"><h3>🏠 내 펫 방</h3><p class="small">알이 부화하면 여기서 펫을 돌볼 수 있어요. 공부 점수 30점이면 부화!</p>${petPreviewHTML(incubating())}</div>`;
   const C=SK.PET,P=c.P,T=eggStages(),nx=T.find(t=>P.xp<t),bar=(v,cl)=>`<div class="bar pbar ${cl}"><i style="width:${Math.round(v)}%"></i></div>`;
   return `<div class="card petroom ${c.sleep?'night':''}"><div class="row between"><h3>🏠 ${esc(petName(P))} <span class="tiny">Lv.${c.lv}</span></h3><span class="pill">🍪 ${c.cookies}</span></div>
    <div class="proom"><div class="pbub">${esc(petSay(c))}</div><div class="pbig ${c.sad?'sad':''} ${c.sleep?'zz':''}" id="pbig">${P.stage>=3?'<span class="pcrown" data-spr="crown" data-sc="4"></span>':''}<span data-spr="pet_${P.id}" data-sc="${P.stage>=4?7:P.stage>=2?6:5}"></span><b>${c.face}</b></div></div>
@@ -1703,11 +1704,15 @@ function coopHTML(){const c=coopNow();if(!c||!c.R)return '';const R=c.R,mine=R.p
    <div class="tiny" style="line-height:1.8">🏆 최다 딜러: ${R.top?esc(R.top.name):'-'}<br>📅 매일 출석상: ${R.daily.length?R.daily.map(p=>esc(p.name)).join(', '):'-'}<br>⚔ 결정적 막타: ${R.lastHit?esc(R.lastHit.name):'-'}</div>
    <p class="tiny muted">매주 월요일 새 보스. 반 친구들 데미지를 모두 더해 일요일까지 쓰러뜨리면, 참여한 친구 모두 알 부화 가속 +${SK.COOP.egg}점!</p></div>`}
 /* ---------- 알·파트너 도감 ---------- */
+/* 부화 전 미리보기: 태어날 펫을 그림자로 보여 주고 할 수 있는 놀이를 알려 줘요 */
+function petPreviewHTML(E){if(!E||E.stage)return '';const T=eggStages(),need=Math.max(0,T[0]-E.xp);
+  return `<div class="petprev"><div class="row" style="gap:10px"><span data-spr="pet_${E.id}" data-sc="4" style="filter:brightness(0) opacity(.55)"></span><div style="flex:1;min-width:0"><b>부화하면 이런 친구가 나와요!</b><p class="tiny">${esc(SK.EGGS[E.id].n[0])} · ${need}점 더 모으면 만날 수 있어요</p></div></div>
+   <div class="petacts"><span>🍪 먹이 주기</span><span>🤲 쓰다듬기</span><span>🏃 운동하기</span><span>😊 표정 바뀜</span><span>😴 밤엔 잠</span><span>🐾 따라다니기</span></div></div>`}
 function eggCardHTML(){const E=incubating(),P=partner(),L=eggList(),T=eggStages();
   let h=`<div class="card" id="eggs"><div class="row between"><h3>알 부화 · 파트너</h3>${P?`<span class="pill">함께하는 중: ${esc(petName(P))}</span>`:''}</div>`;
   if(E){const nx=T.find(t=>E.xp<t);const pv=T[T.indexOf(nx)-1]||0;
     h+=`<div class="row" style="gap:12px"><span class="${E.stage?'':'eggwob'}" data-spr="${E.stage?'pet_'+E.id:'egg_'+E.id}" data-sc="4"></span><div style="flex:1;min-width:0"><b>${E.stage?esc(petName(E)):esc(SK.EGGS[E.id].egg)+' 품는 중'}</b>
-      <div class="bar gauge"><i style="width:${pctOf(E.xp-pv,nx-pv)}%"></i></div><p class="tiny muted">${E.xp}점 · ${nx-E.xp}점 더 하면 ${(T.length>3?['부화','2단계','3단계','4단계(전설)']:['1차 부화','2차 성장','최종 각성'])[T.indexOf(nx)]}! (알을 고른 날부터 공부 점수로 자라요)</p></div></div>`}
+      <div class="bar gauge"><i style="width:${pctOf(E.xp-pv,nx-pv)}%"></i></div><p class="tiny muted">${E.xp}점 · ${nx-E.xp}점 더 하면 ${(T.length>3?['부화','2단계','3단계','4단계(전설)']:['1차 부화','2차 성장','최종 각성'])[T.indexOf(nx)]}! (알을 고른 날부터 공부 점수로 자라요)</p></div></div>${petPreviewHTML(E)}`}
   else h+=`<p class="small">${L.length?'최종 각성 완료! 새 알을 골라 품어 볼까?':'알을 하나 골라서 품어 봐! 공부 점수 30점이면 부화해서 내 옆에 따라다녀요.'}</p><button class="btn" id="pickEgg">알 고르기</button>`;
   h+=`<h3 style="margin-top:10px">파트너 도감</h3><div class="dex">${SK.EGG_KEYS.map(id=>{const own=L.filter(e=>e.id===id&&e.stage>=1).sort((a,b)=>b.stage-a.stage)[0];const on=P&&P.id===id;
     return own?`<button class="dexc ${on?'on':''}" data-equip="${id}"><span data-spr="pet_${id}" data-sc="3"></span><b>${esc(petName(own))}</b><span class="tiny">${'★'.repeat(own.stage)} · ${esc(SK.EGGS[id].d(SK.EGGS[id].buf[own.stage-1]))}</span><span class="tiny">${on?'✓ 함께하는 중':'눌러서 데려가기'}</span></button>`
