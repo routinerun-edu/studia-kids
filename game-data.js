@@ -369,7 +369,7 @@ SK.COOP={start:'2099-01-01',/* 반 협동 주간 레이드는 11/30부터 혼자
   /* 깜짝 협동 이벤트: day 날 from시에 문이 열리고, since~day 반 전체 데미지(열리기 전에 한 체크 포함)로 to시(=마감)까지 처치 */
   /* lobby: from시 정각부터 lobby분 동안 대기실(들어온 친구가 보여요). 그 뒤 다 같이 입장해서 데미지가 한꺼번에 들어가요. 0이면 대기실 없음 */
   /* levels: 앞 단계를 쓰러뜨리면 다음 단계가 나와요. 넘친 데미지는 다음 단계로 이어져요. perKid = 학생 1명당 체력, egg = 그 단계 처치 보상(알 가속 점수) */
-  events:[{day:'2026-11-28',since:'2026-11-26',from:22,lobby:5,to:24,showUntil:'2026-11-30',levels:[
+  events:[{day:'2026-12-26',since:'2026-12-24',from:22,lobby:5,to:24,showUntil:'2026-12-28',/* 11/28에 한 번 하고 12/26(토)로 다시 */levels:[
     {n:'그림자 졸개 대장',spr:'autumn',perKid:150,egg:10},
     {n:'그림자 얼음 기사',spr:'icedragon',perKid:200,egg:15},
     {n:'개국 전야 그림자 대왕',spr:'hidden',perKid:260,egg:25}]}],

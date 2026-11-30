@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.29-1405"></script>
-<script src="game-data.js?v=2026.11.29-1405"></script>
-<script src="sound.js?v=2026.11.29-1405"></script>
-<script src="raid-engine.js?v=2026.11.29-1405"></script>
-<script src="raid.js?v=2026.11.29-1405"></script>
+<script src="config.js?v=2026.11.30-0149"></script>
+<script src="game-data.js?v=2026.11.30-0149"></script>
+<script src="sound.js?v=2026.11.30-0149"></script>
+<script src="raid-engine.js?v=2026.11.30-0149"></script>
+<script src="raid.js?v=2026.11.30-0149"></script>
 <script>
-window.RR_VERSION='2026.11.29-1405';
+window.RR_VERSION='2026.11.30-0149';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -1350,7 +1350,9 @@ function renderBoss(){
     <div><div class="row between small"><span>궁극기 게이지</span><span class="num px">${S.gauge}%</span></div><div class="bar gauge"><i style="width:${S.gauge}%"></i></div><p class="tiny muted">100%가 되면 다음 공격은 MEGA ×3 확정! 청소 +20%, 집중 타이머 +${S.char.kingdom==='ult'?40:20}%</p></div>
     <div class="row"><button class="btn ghost" id="pot" ${pot.n>=2||potOn?'disabled':''} style="font-size:15px">${potOn?`${esc(S.char.food)} 물약 효과 중`:`${esc(S.char.food)} 힘내기 물약 (${2-pot.n}/2)`}</button><button class="btn ghost" id="tm" style="font-size:15px">${SK.TIMER_MIN}분 집중 타이머</button></div>
     <p class="tiny muted">1점 = 10 데미지. 공격 한 번이 과목 보스, 레이드, 히든보스에 함께 들어가요. 랭킹과 보호자 리포트에는 원래 점수 그대로 나가요.</p></div>`;
-  scr.innerHTML=h;hydrate(scr);
+  /* 주간·월간 보스 카드도 보스전에 (test 계정은 위 [⚔️ 주간·월간 보스] 칸에 따로 있어요) */
+  if(!V1()&&window.mrSoloHTML){const sc=mrSoloHTML();if(sc)h=sc+h}
+  scr.innerHTML=h;if(window.mrBind)mrBind(scr);hydrate(scr);
   scr.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{UI.boss=b.dataset.b;render()});
   scr.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{UI.bm=b.dataset.bm;render()});
   if($('#atk'))$('#atk').onclick=()=>askQuest(openQ);
