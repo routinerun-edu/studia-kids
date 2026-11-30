@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.30-0352">
-<script src="../game-data.js?v=2026.11.30-0352"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.30-0448">
+<script src="../game-data.js?v=2026.11.30-0448"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-11-30',title:'🌙 12월 깜짝 협동 이벤트는 쉬어요',
+  body:'<p>12월에는 <b>12/26(토) 밤 10시 첫 월말 보스 레이드</b>에 집중하려고 깜짝 협동 이벤트(그림자 군단)를 쉬어요. 다음 협동 이벤트 날짜는 정해지면 여기와 앱 [오늘]에 알려 줄게요.</p>'},
 {type:'notice',date:'2026-11-30',title:'🎁 선생님이 🥚 알 부화 점수와 🍪 펫 쿠키를 선물할 수 있어요',
   body:'<p>열심히 한 친구에게 선생님이 <b>🥚 알 부화 점수</b>(알과 펫만 자라요, 랭킹 점수는 그대로)나 <b>🍪 펫 쿠키</b>를 선물할 수 있게 됐어요. 받으면 [오늘] 보너스 칸에 보여요.</p><p>펫 탭·던전·왕국 지도 같은 새 기능은 선생님이 차례로 열어 줄 거예요. 레이드·협동 이벤트 날짜가 바뀌면 여기와 앱 [오늘]에 알려 줄게요.</p>'},
 {type:'notice',date:'2026-11-30',title:'🗺 왕국 지도가 스테이지 지도로! 구역 이름도 새로 (test 계정 먼저)',
@@ -118,6 +120,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.11.30-0352"></script>
+<script src="site.js?v=2026.11.30-0448"></script>
 </body>
 </html>
