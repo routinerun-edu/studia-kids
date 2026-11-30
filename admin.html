@@ -7,11 +7,11 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.11.30-0531';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.11.30-1341';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.11.30-0531"></script>
-<script src="game-data.js?v=2026.11.30-0531"></script>
-<script src="raid-engine.js?v=2026.11.30-0531"></script>
+<script src="config.js?v=2026.11.30-1341"></script>
+<script src="game-data.js?v=2026.11.30-1341"></script>
+<script src="raid-engine.js?v=2026.11.30-1341"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -219,7 +219,7 @@ function render(){
     <details class="card"><summary><b>게임 규칙 한눈에 (아이들에게 설명할 때)</b></summary><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.8">
       <li>1점 = 10 데미지 (랭킹 점수는 그대로). 크리티컬 15% ×1.5, MEGA HIT 3% ×2, 하루 2·3·4번째 체크 콤보 +10·20·30%, 골든타임 저녁 7~9시 +20%</li>
       <li>🕹 보스전 이동: ▲ ▼ ◀ ▶ 네 방향(모든 보스). 불은 좌우 절반이라 ◀ ▶로 피하고, 위아래는 빈자리 잡기용</li>
-      <li>⚙️ [사이트·새 기능] 탭: 새 기능 공개 범위(test만·고른 학생·모두), 깜짝 협동 이벤트 넣기·빼기(기본은 빠짐, 12월 쉼)·날짜·시각, 월말 레이드 날짜 옮기기·쉬기 (서버 k14). [점수 조정]에 🥚 알 부화·🍪 쿠키 선물</li>
+      <li>⚙️ [사이트·새 기능] 탭: 새 기능 공개 범위(test만·고른 학생·모두, 카드 안 [저장] 버튼으로 저장 → ✓ 저장됨 표시), 깜짝 협동 이벤트 넣기·빼기(기본은 빠짐, 12월 쉼)·날짜·시각, 월말 레이드 날짜 옮기기·쉬기 (서버 k14). [점수 조정]에 🥚 알 부화·🍪 쿠키 선물</li>
       <li>🧙 (test 계정) 마스터의 의뢰: [🧙 마스터 의뢰] 탭에서 코칭 요일·의뢰서(1~3개, 횟수 = 체크한 날 수). 다 채우면 기본 5점(랭킹 제외)·🍪60·칭호·모자/팔찌</li>
       <li>🔦 오늘의 순찰: 공부한 학생에게 도장(👍🔥🌟🤗)+한마디 → (test 계정) 다음 접속 때 마스터의 편지, 날짜마다 🍪10. 오래 쉰 학생은 카톡 문구 복사(학생용·보호자용)</li>
       <li>📊 (test 계정) 보호자 링크 주간 분석, 학생 [나] 격려 카드·이번 주 배지</li>
@@ -388,7 +388,9 @@ function cfgCards(){const c=cfgEdit(),today=D.today,sv=D.serverVersion||'',can=s
   return `<div class="card" id="cfgv1"><h2>🧪 새 기능 공개 범위</h2><p class="small muted">펫 탭·충전 레이드 던전·왕국 구역(스테이지 지도)·새 랭킹·마스터 의뢰서·보호자 주간 분석이 누구에게 보일지 정해요. 아이디가 test로 시작하는 계정은 늘 보여요.</p>
     <div class="row" style="gap:6px">${[['test','test 계정만'],['pick','고른 학생 + test'],['all','모든 학생']].map(([k,l])=>`<button class="btn ${v.mode===k?'':'ghost'} sm" data-v1m="${k}" aria-pressed="${v.mode===k}">${l}</button>`).join('')}</div>
     ${v.mode==='pick'?`<div class="row" style="gap:6px;margin-top:8px">${act.map(s=>`<label class="tiny" style="display:inline-flex;flex-direction:row;gap:4px;align-items:center;white-space:nowrap;width:auto;border:1px solid var(--line);border-radius:10px;padding:4px 8px"><input type="checkbox" style="width:auto;margin:0" data-v1id="${esc(s.id)}" ${v.ids.includes(s.id)||/^test/.test(s.id)?'checked':''} ${/^test/.test(s.id)?'disabled':''}> ${esc(s.name)}</label>`).join('')}</div>`:''}
-    <p class="tiny muted">${v.mode==='all'?'모든 학생 앱이 새 화면(탭 6개)으로 바뀌어요. 바꾸기 전에 아이들에게 미리 알려 주세요.':v.mode==='pick'?'고른 학생 '+v.ids.length+'명 + test 계정':'지금 학생들 화면은 그대로예요.'} 학생 앱은 다음에 열거나 1분 안에 새로 고칠 때 바뀌어요.</p></div>
+    <p class="tiny muted">${v.mode==='all'?'모든 학생 앱이 새 화면(탭 6개)으로 바뀌어요. 바꾸기 전에 아이들에게 미리 알려 주세요.':v.mode==='pick'?'고른 학생 '+v.ids.length+'명 + test 계정':'지금 학생들 화면은 그대로예요.'} 학생 앱은 다음에 열거나 1분 안에 새로 고칠 때 바뀌어요.</p>
+    <div class="row" style="gap:8px;align-items:center"><button class="btn sm" data-cfgsave ${can?'':'disabled'}>저장</button>${(()=>{const sv0=((D.cfg||{}).v1)||{mode:'test',ids:[]},L={test:'test 계정만',pick:'고른 학생 + test',all:'모든 학생'};const dirty=sv0.mode!==v.mode||(v.mode==='pick'&&[...(sv0.ids||[])].sort().join()!==[...v.ids].sort().join());return dirty?`<span class="pill bad">아직 저장 안 됨</span><span class="tiny muted">지금 저장된 범위: ${L[sv0.mode]||L.test}. [저장]을 눌러야 바뀌어요.</span>`:`<span class="pill">✓ 저장됨: ${L[sv0.mode]||L.test}</span>`})()}</div>
+    ${can?'':'<p class="small"><span class="pill bad">새 Code.gs(k14)를 붙여 넣어야 저장돼요 (지금 서버 '+esc(sv||'알 수 없음')+')</span></p>'}</div>
    <div class="card" id="cfgev"><h2>📅 이벤트 날짜</h2>
     <h3 style="margin:4px 0">🌙 깜짝 협동 이벤트 <span class="pill ${co.off?'off':''}">${co.off?'빠짐':'넣음 '+fmt(co.day)}</span></h3>
     <div class="form"><label>날짜<input type="date" id="ceday" value="${esc(co.day)}" ${co.off?'disabled':''}></label><label>대기실 열림<select id="cefrom" ${co.off?'disabled':''}>${[18,19,20,21,22,23].map(H).join('')}</select></label><label>대기실 (분)<input type="number" id="celobby" min="0" max="10" value="${esc(co.lobby)}" ${co.off?'disabled':''}></label><label class="tiny" style="display:inline-flex;flex-direction:row;gap:6px;align-items:center;white-space:nowrap;width:auto"><input type="checkbox" id="ceoff" style="width:auto;margin:0" ${co.off?'':'checked'}> 이벤트 넣기 (체크하면 열려요)</label></div>
@@ -407,7 +409,8 @@ function cfgBind(){if(!$('#cfgev'))return;const c=cfgEdit();
   app.querySelectorAll('[data-mrm]').forEach(sel=>sel.onchange=()=>{const mk=sel.dataset.mrm;delete c.mr.skip[mk];delete c.mr.move[mk];if(sel.value==='skip')c.mr.skip[mk]=1;if(sel.value==='move')c.mr.move[mk]=mrMonths(D.today).find(x=>x.mk===mk).def;render()});
   app.querySelectorAll('[data-mrd]').forEach(el=>el.onchange=()=>{if(el.value&&el.value.slice(0,7)===el.dataset.mrd)c.mr.move[el.dataset.mrd]=el.value;render()});
   $('#cfgreset').onclick=()=>{CFGE=null;render()};
-  $('#cfgsave').onclick=async e=>{const b=e.target;if(c.v1.mode==='all'&&((D.cfg||{}).v1||{}).mode!=='all'&&!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더 누르면 모두에게 열려요';return}b.disabled=true;
+  app.querySelectorAll('#cfgsave,[data-cfgsave]').forEach(x=>x.onclick=cfgSave);
+  async function cfgSave(e){const b=e.currentTarget;if(c.v1.mode==='all'&&((D.cfg||{}).v1||{}).mode!=='all'&&!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더 누르면 모두에게 열려요';return}b.disabled=true;
     try{const j=await api('adminCfg',{cfg:{v1:c.v1,coop:c.coop===undefined?null:c.coop,mr:c.mr}});D.cfg=j.cfg;SK.applyCfg(j.cfg);CFGE=null;toast('설정을 저장했어요. 학생 앱은 1분 안에 바뀌어요');render()}catch(x){toast(x.code==='bad_action'?'새 Code.gs(k14)를 붙여 넣은 뒤에 저장할 수 있어요':x.message);b.disabled=false}}}
 function showOut(html){const o=$('#out');if(o){o.innerHTML=html;o.scrollIntoView({behavior:'smooth',block:'nearest'});o.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(decodeURIComponent(b.dataset.copy)))}}
 function bind(){
