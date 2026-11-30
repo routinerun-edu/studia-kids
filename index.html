@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.30-0151"></script>
-<script src="game-data.js?v=2026.11.30-0151"></script>
-<script src="sound.js?v=2026.11.30-0151"></script>
-<script src="raid-engine.js?v=2026.11.30-0151"></script>
-<script src="raid.js?v=2026.11.30-0151"></script>
+<script src="config.js?v=2026.11.30-0153"></script>
+<script src="game-data.js?v=2026.11.30-0153"></script>
+<script src="sound.js?v=2026.11.30-0153"></script>
+<script src="raid-engine.js?v=2026.11.30-0153"></script>
+<script src="raid.js?v=2026.11.30-0153"></script>
 <script>
-window.RR_VERSION='2026.11.30-0151';
+window.RR_VERSION='2026.11.30-0153';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -394,6 +394,9 @@ img.px,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 .hud .hudres{display:flex;gap:4px;margin-top:4px;justify-content:flex-end}.hud .hudres span{background:#2B1D16;color:#FFE08A;padding:2px 5px;font-size:10px;display:inline-block}
 .hud .hudres span.bump{animation:hbump .45s}@keyframes hbump{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
 .attget{white-space:nowrap;position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:#F26B1D;color:#fff;border:0;box-shadow:0 0 0 2px #2B1D16;font-weight:700;font-size:13px;padding:4px 10px;z-index:3;animation:attglow 1s infinite alternate}@keyframes attglow{from{filter:brightness(1)}to{filter:brightness(1.25);transform:translateX(-50%) scale(1.06)}}
+.wbl .wbrow{display:flex;gap:8px;align-items:center;border:0;background:#2B1D16;color:#FFF4D6;padding:6px 8px;text-align:left;box-shadow:0 0 0 2px #2B1D16;min-width:240px;max-width:100%}
+.wbl .wbrow.now{background:#5B3B8C;box-shadow:0 0 0 3px #F7C531}.wbl .wbrow.lock{background:#6E6258;color:#E8DCC8}.wbl .wbrow.past{opacity:.75}
+.wbl .wbb{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;z-index:0}.wbl .wbb i{position:absolute;left:-4px;top:-3px;bottom:-3px;background:rgba(247,197,49,.35);z-index:-1}
 .hud .tagr{margin-left:auto;background:#FFF4D6;padding:6px 8px;box-shadow:var(--px);font-family:var(--f-pixel);font-size:9px;white-space:nowrap;color:#2B1D16}
 .tags{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
 .tagb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border:3px solid #2B1D16;background:#FFF6DC;font:inherit;font-family:var(--f-display);font-size:16px;color:#2B1D16;box-shadow:0 4px 0 #2B1D16;cursor:pointer}
@@ -1097,10 +1100,20 @@ function segBar(){const t=UI.tab;const it=t==='boss'?[['subj','📚 과목 보�
   const cur=t==='boss'?(UI.bv||'subj'):(UI.rv||'month');
   scr.insertAdjacentHTML('afterbegin',`<div class="seg" role="tablist">${it.map(([id,n])=>`<button type="button" role="tab" data-seg="${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`);
   scr.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{if(t==='boss')UI.bv=b.dataset.seg;else UI.rv=b.dataset.seg;render();scr.scrollTop=0})}
+/* 주간 보스 목록: 지난 주·이번 주(열림)·다음 주들(잠김)을 아래로 쌓아 보여요. 막대 = 이번 주 내 공격력(공부 달성률) */
+function weekBossListHTML(){const M=window.MR;if(!M||!M.soloPeriod||!S.char)return '';const day=TODAY(),C=M.C.solo;if(!C)return '';
+  let w0=weekKey(monthKeyOf(day)+'-01');if(w0<weekKey(C.from))w0=weekKey(C.from);const cur=weekKey(day);
+  const rows=[];for(let i=0;i<5;i++){const w=addDays(w0,i*7);const P=M.soloPeriod('w',w),b=M.soloBoss('w',P.pid),mine=(S.solo||{})[P.pid]||{};
+    const st=w<cur?'past':w===cur?'now':'lock';let pct=0,txt='';
+    if(st==='now'){const E=M.soloEnergy(S.daily||computeDaily(S),P,day);pct=Math.min(100,E.pct||0);txt=`열림 · 내 공격력 ${E.pct||0}%${mine.best?' · 최고 '+fmtN(mine.best.score)+'점':''}`}
+    else if(st==='past'){pct=mine.best?100:0;txt=mine.best?`끝남 · 내 최고 ${fmtN(mine.best.score)}점`:'끝남 · 도전 안 함'}
+    else txt=`🔒 ${fmt(w)}에 열려요`;
+    rows.push(`<button type="button" class="wbrow ${st}" ${st==='now'?'data-mr="sw"':''} style="width:${76+i*6}%"><span data-spr="${b.spr}" data-sc="2" style="${st==='lock'?'filter:brightness(0);opacity:.35':''}"></span><div class="wbb"><b>${st==='lock'?'??? ':''}${st==='lock'?'':esc(b.n)}</b><span class="tiny">${fmt(w).replace(/\(.\)/,'')}~${fmt(P.to).replace(/\(.\)/,'')} · ${txt}</span><i style="width:${pct}%"></i></div></button>`)}
+  return `<div class="card wbl" style="gap:6px"><h3>⚔️ 주간 보스</h3>${rows.join('')}<p class="tiny muted">한 주(월~일)에 1마리씩 나와요. 아래로 갈수록 다음 주 보스(잠김)예요. 열린 보스를 누르면 도전! 노란 막대는 이번 주 내 공격력(공부 달성률)이에요.</p></div>`}
 function renderSoloView(){const c=window.mrSoloHTML?mrSoloHTML():'';
   let h=`<div class="card" style="gap:4px"><h3>⚔️ 혼자 도전하는 보스</h3><p class="small">주간 보스는 <b>월요일~일요일</b>, 월간 보스는 <b>그 달 한 달</b> 동안 열려요. 그동안 한 공부가 내 공격력(⚡에너지)이 돼요.</p>
    <p class="tiny muted">공격력은 공부 달성률(목표 주간 150점·월간 600점을 지난 날만큼 나눠 셈)이에요. 75%면 잘 피해야 겨우, 100%면 넉넉히 이겨요. 정식 도전은 하루 2번, 연습은 몇 번이든. 그 주(달) 최고 점수로 반 랭킹에 올라가요.</p></div>`;
-  h+=c||`<div class="card"><p class="small">${SK.dayKey()<MR.C.solo.from?fmt(MR.C.solo.from)+'부터 열려요!':'지금 열린 보스가 없어요.'}</p></div>`;
+  h+=weekBossListHTML();h+=c||`<div class="card"><p class="small">${SK.dayKey()<MR.C.solo.from?fmt(MR.C.solo.from)+'부터 열려요!':'지금 열린 보스가 없어요.'}</p></div>`;
   scr.innerHTML=h;if(window.mrBind)mrBind(scr);hydrate(scr)}
 function renderMonthlyView(){let h=window.mrCardHTML?mrCardHTML({noSolo:true,always:true}):'';
   const N=window.MR&&MR.next(Date.now());
@@ -1364,7 +1377,7 @@ function renderBoss(){
     <div class="row"><button class="btn ghost" id="pot" ${pot.n>=2||potOn?'disabled':''} style="font-size:15px">${potOn?`${esc(S.char.food)} 물약 효과 중`:`${esc(S.char.food)} 힘내기 물약 (${2-pot.n}/2)`}</button><button class="btn ghost" id="tm" style="font-size:15px">${SK.TIMER_MIN}분 집중 타이머</button></div>
     <p class="tiny muted">1점 = 10 데미지. 공격 한 번이 과목 보스, 레이드, 히든보스에 함께 들어가요. 랭킹과 보호자 리포트에는 원래 점수 그대로 나가요.</p></div>`;
   /* 주간·월간 보스 카드도 보스전에 (test 계정은 위 [⚔️ 주간·월간 보스] 칸에 따로 있어요) */
-  if(!V1()&&window.mrSoloHTML){const sc=mrSoloHTML();if(sc)h=sc+h}
+  if(!V1()&&window.mrSoloHTML){const sc=mrSoloHTML();if(sc)h=sc+weekBossListHTML()+h}
   scr.innerHTML=h;if(window.mrBind)mrBind(scr);hydrate(scr);
   scr.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{UI.boss=b.dataset.b;render()});
   scr.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{UI.bm=b.dataset.bm;render()});
