@@ -30,10 +30,11 @@ window.mrCardHTML=function(o){o=o||{};const S=window.SKAPP&&SKAPP.S;if(!window.M
   const N=MR.next(now);if(!N)return h;if(now<N.t0-MR.C.notice*864e5&&!o.always)return h;if(o.urgent&&N.day!==SK.dayKey()&&now<N.t0)return h;
   const dd=Math.ceil((MR.msOf(N.day,0)-MR.msOf(SK.dayKey(),0))/864e5),en=myEnergy(SK.dayKey()<N.day?SK.dayKey():N.day).en;
   const md=N.day.slice(5).replace('-','/');
-  if(now>=N.t0){h+=`<button class="card evcard mrcard" data-mr="live" type="button"><b>${now<N.lb?'🌑 월말 레이드 대기실 열림! 지금 입장하기':now<N.be?'🌑 월말 보스 레이드 진행 중! 지금 입장하기':'🌑 월말 보스 레이드 결과 보기'}</b><div class="tiny">${e_(N.boss.n)} · 내 에너지 ⚡${en}</div></button>`;return h}
+  if(now>=N.t0){h+=`<button class="card evcard mrcard" data-mr="live" type="button"><b>${now<N.lb?'🌑 월말 레이드 대기실 열림!':now<N.be?'🌑 월말 보스 레이드 진행 중!':'🌑 월말 보스 레이드 끝!'}</b><div class="tiny">${e_(N.boss.n)} · 내 에너지 ⚡${en}</div><span class="mrgo">${now<N.be?'⚔️ 입장하기 ▶':'결과 보기 ▶'}</span></button>`;return h}
   const hint=dd>=6?'정체를 알 수 없는 그림자가 다가와요…':dd>=4?`보스 이름: ${N.boss.n}`:dd>=2?`지금까지 모은 내 에너지 ⚡${en} (공부할수록 스킬이 세져요)`:'오늘 밤 10시! 대기실은 10시, 전투는 10시 3분부터';
-  h+=`<button class="card evcard mrcard" data-mr="info" type="button"><b>🌑 월말 보스 레이드 ${dd>0?'D-'+dd:'오늘'} · ${md}(토) 밤 10시</b><div class="tiny">${e_(hint)} · 눌러서 규칙 보기</div></button>`;return h};
-window.mrBind=function(root){root.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{const k=b.dataset.mr;if(k==='bot')openBot();else if(k==='sw'||k==='sm')soloModal(k.slice(1));else if(k==='test')openLive(testInfo());else if(k==='live')openLive(MR.live(Date.now()));else infoModal()})};
+  /* 아직 시간이 안 됐으면 [입장하기]는 회색: 누르면 경고음과 함께 언제 열리는지 알려 줘요 */
+  h+=`<div class="card evcard mrcard mrinfo"><b>🌑 월말 보스 레이드 ${dd>0?'D-'+dd:'오늘'} · ${md}(토) 밤 10시</b><div class="tiny">${e_(hint)}</div><div class="sbgo" style="display:flex;gap:6px;margin-top:8px"><button class="btn off" type="button" data-mr="soon" data-md="${md}" data-dd="${dd}">🔒 입장하기 · ${dd>0?'D-'+dd:'밤 10시'}</button><button class="btn ghost" type="button" data-mr="info">📜 규칙 보기</button></div></div>`;return h};
+window.mrBind=function(root){root.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{const k=b.dataset.mr;if(k==='bot')openBot();else if(k==='sw'||k==='sm')soloModal(k.slice(1));else if(k==='test')openLive(testInfo());else if(k==='live')openLive(MR.live(Date.now()));else if(k==='soon'){snd('warn');buzz([60,40,60]);toast2('🔒 아직 열리지 않았어요! '+b.dataset.md+'(토) 밤 10시에 대기실이 열려요'+(+b.dataset.dd>0?' (D-'+b.dataset.dd+')':''));b.animate&&b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240})}else infoModal()})};
 function infoModal(){const N=MR.next(Date.now());if(!N)return;const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" style="max-width:380px"><h3>🌑 월말 보스 레이드</h3><p class="small">${N.day.slice(5).replace('-','/')}(토) 밤 10시 대기실 → 10시 3분 전투 10분. 반 친구들과 같이 ${e_(N.boss.n)}을(를) 쓰러뜨려요.</p>
   <ul class="small" style="padding-left:18px;margin:6px 0"><li>이번 달 공부 포인트가 <b>에너지(공격력)</b>가 돼요. 지금 내 에너지 ⚡${myEnergy(SK.dayKey()<N.day?SK.dayKey():N.day).en}</li><li>스킬 4개: ${MR.C.skills.map(s=>s.ic+' '+s.n).join(', ')}</li><li>보스가 반격해서 하트가 줄면 기절해요. 친구가 💖로 응원하면 일어나요</li><li>레이드는 점수·랭킹을 깎지 않아요</li></ul><button class="btn" type="button">알겠어요</button></div>`;
@@ -366,6 +367,6 @@ function dgResult(v){const r=v.res||{},s=r.solo||{score:0,dm:0,sp:0,dg:0,h:0,sec
   else rec='<p class="tiny">연습이라 보스 체력은 그대로예요</p>';
   box.innerHTML=`<div class="card"><h2>${r.win?'🏆 던전 클리어!':'🏰 '+floor+'층까지 갔어요!'}</h2>
    <ul class="mrmvp"><li>🗡 던전 데미지 ${s.dm.toLocaleString()}</li><li>🏃 피한 공격 ${s.dg}번</li><li>✨ 대표 기술 막기 ${D.ok}번</li><li>❤️ 남은 하트 ${s.h}개</li></ul>${rec}
-   <p class="tiny muted">공부 달성률 ${D.pct}%로 싸웠어요. 공부를 더 하면 더 세져요. 던전은 하루 1번!</p><button class="btn" type="button">닫기</button></div>`;
+   <p class="tiny muted">공부 달성률 ${D.pct}%로 싸웠어요. 공부를 더 하면 더 세져요. 정식 입장은 하루 1번(75%부터), 연습은 일주일에 ${(SK.DG&&SK.DG.prac)||1}번!</p><button class="btn" type="button">닫기</button></div>`;
   box.hidden=false;box.querySelector('button').onclick=()=>{closeMR();try{SKAPP.rerender&&SKAPP.rerender()}catch(e){}}}
 })();
