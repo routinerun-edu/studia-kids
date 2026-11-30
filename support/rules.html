@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.30-0330">
-<script src="../game-data.js?v=2026.11.30-0330"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.30-0350">
+<script src="../game-data.js?v=2026.11.30-0350"></script>
 </head>
 <body data-page="rules">
 
@@ -27,6 +27,7 @@
     <a href="#flow">점수가 보스에게 가는 길</a>
     <a href="#partner">알·방패</a>
     <a href="#master">마스터의 의뢰</a>
+    <a href="#letter">마스터의 편지</a>
     <a href="#coop">협동 레이드</a>
     <a href="#mraid">월말 보스 레이드</a>
     <a href="#sboss">주간·월간 보스</a>
@@ -152,11 +153,21 @@
         <tr><td>칭호</td><td>완수 1번 마스터의 견습생 🧙 · 3번 제자 📜 · 6번 수제자 🔮 · 12번 후계자 👑</td></tr>
         <tr><td>착용 장식</td><td>완수 1 견습생 팔찌 · 2 별빛 견습 모자 · 4 은빛 팔찌 · 6 마스터의 깃털 모자 · 8 황금 팔찌 · 12 후계자의 왕관 (모자는 직업 모자 대신, 팔찌는 양 손목)</td></tr>
         <tr><td>마스터 말풍선</td><td>칸이 찬 정도에 따라 바뀌어요: 시작 → 칸 차는 중 → 절반 → 하나 남음 → 완수 → 선물 받음 · 기간이 끝나면 "다음 의뢰에서 다시"</td></tr>
+        <tr><td>중간 점검 쪽지</td><td>의뢰 기간이 3일 이상이고 절반(시작 + 기간÷2, 버림)이 지났을 때, 다 채우기 전이면 남은 칸 수와 마감일 · [알겠어!]로 그 의뢰는 접힘</td></tr>
+      </tbody></table></section>
+    <section id="letter"><h2>📮 마스터의 편지 (test 계정 미리보기, 11/30~)</h2>
+      <table><tbody>
+        <tr><td>도장</td><td>👍 잘했어 · 🔥 불타는 중 · 🌟 최고야 · 🤗 힘내 + 한마디(80자까지, 선택)</td></tr>
+        <tr><td>붙는 날</td><td>학생이 공부한 날: 오늘 공부했으면 오늘, 아니면 어제 · 날짜마다 편지 1통(다시 찍으면 바뀜)</td></tr>
+        <tr><td>도착</td><td>다음에 앱을 열 때(서버와 맞출 때) [오늘] 맨 위 봉투 · 최근 14일치</td></tr>
+        <tr><td>🍪 쿠키</td><td>편지 날짜마다 +10 (한 날짜는 한 번만) · 점수·랭킹·데미지 없음</td></tr>
+        <tr><td>순찰 순서</td><td>선생님 화면: 마음 신호 → 2일 이상 공부 없음 → 의뢰 뒤처짐 → 2일 이상 답장 없음 → 도장 기다림 → 완료</td></tr>
+        <tr><td>카톡 문구</td><td>공부 안 한 날 수(1일·3일·7일 이상)에 따라 말투가 바뀌고 입장 링크(보호자용은 보호자 링크도)가 들어가요</td></tr>
       </tbody></table></section>
     <section id="petcare"><h2>🏠 펫 돌보기 (test 계정 미리보기, 11/29~)</h2>
       <table><tbody>
         <tr><td>성장 단계</td><td>공부 점수 30 → 250 → 550 → 900점 (4단계 = 전설, 도감 등록, 새 알 가능). 능력은 3단계 값 유지, 같이 공격 +3/+4/+5/+5</td></tr>
-        <tr><td>🍪 쿠키</td><td>출석 +3 · 공부 1점 +1 · 마음 체크 +2 · 주간/월간 보스 정식 도전·던전·월말 레이드 +5 · 마스터 의뢰 완수 +60</td></tr>
+        <tr><td>🍪 쿠키</td><td>출석 +3 · 공부 1점 +1 · 마음 체크 +2 · 주간/월간 보스 정식 도전·던전·월말 레이드 +5 · 마스터 의뢰 완수 +60 · 마스터의 편지 +10</td></tr>
         <tr><td>🍖 배부름</td><td>먹이 🍪3 = +25 · 하루 -30 (0~100)</td></tr>
         <tr><td>💖 기분</td><td>교감 무료 하루 5번 +8 · 공부한 날 +10 · 이틀 연속 공부 안 함 -20 (0~100)</td></tr>
         <tr><td>💪 힘</td><td>운동 🍪5, 하루 2번. 5번 = 힘 1단계 = 같이 공격 +1 (최대 +10). 줄지 않아요</td></tr>
@@ -200,7 +211,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.11.30-0330"></script>
+<script src="site.js?v=2026.11.30-0350"></script>
 <script>
 (function(){const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.getElementById('kd').innerHTML='<div class="tbl"><table><thead><tr><th>권역</th><th>왕국</th><th>힘</th></tr></thead><tbody>'+Object.keys(SK.KINGDOMS).map(k=>{const K=SK.KINGDOMS[k];return '<tr><td>'+e(K.zn)+'</td><td><b style="color:'+K.c+'">'+e(K.n)+'</b></td><td>['+e(K.p)+'] '+e(K.d)+'</td></tr>'}).join('')+'</tbody></table></div>';

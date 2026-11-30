@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.30-0330">
-<script src="../game-data.js?v=2026.11.30-0330"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.30-0350">
+<script src="../game-data.js?v=2026.11.30-0350"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,6 +27,8 @@
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 {type:'notice',date:'2026-11-30',title:'🗺 왕국 지도가 스테이지 지도로! 구역 이름도 새로 (test 계정 먼저)',
   body:'<p>[나] 탭 왕국 지도가 진짜 게임 지도처럼 바뀌었어요. 구역마다 스테이지 3칸과 BOSS 관문이 있고, 공부할수록 별 ★★★이 채워져요. ▶ 화살표가 지금 내 위치예요. 구역 이름도 🏡 햇살 마을 · 🌲 속삭이는 숲 · ⛰ 천둥 봉우리 · 🏰 별빛 성채로 바뀌었어요. 해금 기준은 그대로예요.</p>'},
+{type:'notice',date:'2026-11-30',title:'📮 마스터의 편지와 오늘의 순찰 (test 계정 먼저)',
+  body:'<p>공부한 날에는 별빛 마스터가 순찰하며 도장(👍🔥🌟🤗)과 한마디를 남겨요. 다음에 앱을 열면 [오늘] 맨 위에 <b>편지 봉투</b>가 와 있고, 편지마다 🍪 펫 쿠키 10개! 의뢰 기간 절반이 지나면 <b>중간 점검 쪽지</b>도 와요.</p><p>지난 편지는 의뢰 카드 아래 편지함에서 다시 볼 수 있어요. 지금은 test 계정에서 먼저 시험해요.</p>'},
 {type:'notice',date:'2026-11-30',title:'🧙 별빛 마스터의 의뢰서가 도착해요 (test 계정 먼저)',
   body:'<p>코칭 때 정한 공부가 <b>별빛 마스터의 의뢰서</b>가 되어 [오늘] 맨 위에 와요. 그 과목을 체크한 날마다 한 칸씩 차고, 다음 코칭 전날까지 다 채우면 <b>🎁 마스터의 선물상자</b>: 기본 5점(랭킹 점수 제외) · 🍪 펫 쿠키 60 · 제자 칭호 · 캐릭터에 입는 모자와 팔찌!</p><p>[나] 탭 <b>마스터의 선물 옷장</b>에서 장식을 입고 벗을 수 있어요. 지금은 test 계정에서 먼저 시험해요.</p>'},
 {type:'notice',date:'2026-11-30',title:'🔘 레이드에 [입장하기] 버튼! (던전은 test 계정)',
@@ -113,6 +115,6 @@
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.11.30-0330"></script>
+<script src="site.js?v=2026.11.30-0350"></script>
 </body>
 </html>

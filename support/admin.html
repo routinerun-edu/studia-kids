@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.11.30-0330">
-<script src="../game-data.js?v=2026.11.30-0330"></script>
+<link rel="stylesheet" href="style.css?v=2026.11.30-0350">
+<script src="../game-data.js?v=2026.11.30-0350"></script>
 </head>
 <body data-page="admin">
 
@@ -28,6 +28,7 @@
     <a href="#adjust">점수 조정</a>
     <a href="#signals">마음 신호</a>
     <a href="#master">마스터 의뢰서</a>
+    <a href="#patrol">오늘의 순찰</a>
     <a href="#parents">보호자 링크·분석 리포트</a>
     <a href="#events">협동 레이드·이벤트</a>
     <a href="#update">고치거나 바꿀 때</a>
@@ -66,6 +67,12 @@
         <li><b>진행 보기</b>같은 탭에서 학생별 "수학 2/3" 칸, ✅ 완수, 🎁 선물 받음을 봐요. 아이가 앱을 열어 저장할 때 갱신돼요.</li>
         <li><b>고치기·지우기</b>보낸 의뢰는 <span class="kbd">고치기</span>로 기간·횟수를 바꿀 수 있어요(학생 앱 1분 안에 반영).</li></ol>
       <div class="tip"><b>보상</b> 다 채우면 기본 5점(이번 달 점수·알 부화, 랭킹 점수 제외) · 🍪 60 · 칭호(완수 1·3·6·12번) · 착용 장식(1·2·4·6·8·12번). 시트에는 '의뢰' 탭과 계정 '코칭' 칸이 생겨요(서버 k12).</div></section>
+    <section id="patrol"><h2>🔦 오늘의 순찰 (하루 3~5분, 도장·편지·카톡)</h2>
+      <p>코칭 사이 6일 동안 아이가 "마스터가 나를 보고 있다"고 느끼게 하는 매일 루틴이에요. [🔦 오늘의 순찰] 탭을 열면 챙길 순서대로 학생이 줄 서 있어요.</p>
+      <ol class="steps"><li><b>위에서부터 보기</b>순서: 마음 신호 → 2일 이상 공부 없음 → 의뢰 뒤처짐 → 2일 이상 답장 없음 → 도장 기다림 → 완료(흐리게).</li>
+        <li><b>도장 찍기</b>공부한 학생 줄에서 한마디(선택, 자주 쓰는 문장은 입력칸에서 고를 수 있어요)를 쓰고 <span class="kbd">👍</span><span class="kbd">🔥</span><span class="kbd">🌟</span><span class="kbd">🤗</span> 중 하나를 눌러요. 오늘 공부했으면 오늘, 아니면 어제 공부에 붙어요. 다시 누르면 바뀌고, <span class="kbd">지우기</span>(두 번)로 취소해요.</li>
+        <li><b>카톡 보내기</b>공부를 안 한 학생 줄의 <span class="kbd">학생용 카톡 복사</span> · <span class="kbd">보호자용 카톡 복사</span>를 눌러 카톡에 붙여 넣어요. 공부 안 한 날 수(1·3·7일)에 따라 말투가 바뀌고 입장 링크·보호자 링크·남은 의뢰 칸이 들어가요.</li></ol>
+      <div class="tip"><b>지금은</b> 편지가 test 계정 학생 앱(🧪 표시)에만 보여요. 카톡 복사는 모든 학생에게 쓸 수 있어요. 편지마다 학생에게 🍪 10(점수·랭킹 없음). 시트에는 '편지' 탭이 생겨요(서버 k13, Code.gs 다시 배포 필요).</div></section>
     <section id="parents"><h2>보호자 링크 · 분석 리포트</h2>
       <p>아이 앱에는 보호자 화면이 없고, 보호자는 <b>보호자 링크</b>로만 리포트를 봐요. 링크는 입장 안내문에 들어 있고, [학생 계정]의 <span class="kbd">보호자 링크</span>로 따로 복사할 수도 있어요.</p>
       <p>선생님은 [현황] 학생 현황의 <span class="kbd">분석 ↗</span>이나 [학생 계정]의 <span class="kbd">분석 리포트</span>를 누르면 그 아이의 분석 리포트(하루·주간·월간, 마음 칸, 공부시간)를 새 창으로 볼 수 있어요.</p></section>
@@ -92,7 +99,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.11.30-0330"></script>
+<script src="site.js?v=2026.11.30-0350"></script>
 
 </body>
 </html>

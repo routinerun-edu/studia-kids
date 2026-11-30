@@ -7,11 +7,11 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.11.30-0330';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.11.30-0350';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.11.30-0330"></script>
-<script src="game-data.js?v=2026.11.30-0330"></script>
-<script src="raid-engine.js?v=2026.11.30-0330"></script>
+<script src="config.js?v=2026.11.30-0350"></script>
+<script src="game-data.js?v=2026.11.30-0350"></script>
+<script src="raid-engine.js?v=2026.11.30-0350"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -74,7 +74,7 @@ const BASE=location.origin+location.pathname.replace(/admin\.html$/,'');
 const KEY='sk-admin-v1';
 const KINGDOM={};Object.keys(SK.KINGDOMS).forEach(k=>KINGDOM[k]=[SK.KINGDOMS[k].n,SK.KINGDOMS[k].c]);
 let ADJ={id:'',date:'',t:'check',a:'math',pts:'',s:'',why:''};
-let MQE=null;/* 마스터 의뢰서 쓰는 중: {id,uid,from,to,it:[{a,n,t}×3],memo} */
+let MQE=null,MLMSG={};/* MLMSG: 순찰 한마디 쓰는 중 (학생 아이디 → 글) *//* 마스터 의뢰서 쓰는 중: {id,uid,from,to,it:[{a,n,t}×3],memo} */
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 let D=null,TAB='home',PER={t:'today'},LAST_ERR_SEEN=+(localStorage.getItem(KEY+':errseen')||0),timer=null,busy=false;
 const app=document.getElementById('app');
@@ -131,7 +131,27 @@ function sumRange(daily,from,to,f){let s=0;Object.keys(daily||{}).forEach(k=>{if
 function studentLinkText(s,pw){return `[스터디아 왕국] 입장 안내\n\n접속 주소: ${BASE}\n이름: ${s.name||''}\n아이디: ${s.id}\n비밀번호: ${pw||'(선생님께 받은 비밀번호)'}\n사용 안내(지원센터): ${BASE}support/\n보호자 리포트(우리 아이 기록): ${s.parentCode?BASE+'#parent-'+s.parentCode:''}\n\n처음 들어가면 성향 테스트로 왕국을 정하고 동물 캐릭터를 만들어요. 홈 화면에 추가해 두면 앱처럼 쓸 수 있어요.\n공부 체크는 매일 밤 12시까지예요.`}
 /* 왕국 4구역 (지금은 test 계정만): 기준을 넘은 아이는 '해금 대기' → 골라서 열어 줘요. 기준을 못 넘어도 열 수 있어요 */
 function zoneCell(s){if(!/^test/.test(s.id)&&!(s.zone>1))return '<span class="tiny muted">곧</span>';const z=s.zone||1;return `${s.zr?'<span class="pill bad">해금 대기</span> ':''}<select data-zone="${esc(s.id)}" aria-label="${esc(s.name)} 구역" style="min-width:120px">${SK.AREAS.map(Z=>`<option value="${Z.z}" ${Z.z===z?'selected':''}>${Z.z}구역 ${esc(Z.n)}</option>`).join('')}</select>`}
-const SERVER_NEED='2026.11.30-k12';
+const SERVER_NEED='2026.11.30-k13';
+/* 오늘의 순찰: 학생마다 공부한 날·편지·연락 필요를 보고 우선순위로 정렬 */
+const SUBJN={m:'수학',e:'영어',k:'국어',b:'EBS',r:'독서',w:'숙제'};
+function studied(e){return !!e&&((e.raw||e.r||0)>0)}
+function lastStudy(s,today){for(let i=0;i<62;i++){const k=add(today,-i);if(studied(dayOf(s,k)))return k}return ''}
+function dayDiff(a,b){return Math.round((parse(b)-parse(a))/864e5)}
+function dayLine(e){if(!studied(e))return '';const sp=e.sp?Object.keys(e.sp).map(x=>SUBJN[x]||x).join('·'):'';return (sp||"체크")+" "+(e.raw||e.r||0)+"점"}
+function patrolOf(s,today){const yd=add(today,-1),eT=dayOf(s,today),eY=dayOf(s,yd);const last=lastStudy(s,today),absent=last?dayDiff(last,today):99;
+  const L=(D.letters||[]).filter(x=>x.id===s.id).sort((a,b)=>a.date<b.date?1:-1),target=studied(eT)?today:studied(eY)?yd:'',sent=target?L.find(x=>x.date===target):null;
+  const lastL=L[0]?dayDiff(L[0].date,today):99;const why=[];let pr=0;
+  const q=mqCurOf(s,today),P=q&&s.mq&&s.mq[q.uid];let behind=false;
+  if(q&&P&&P.p&&!P.d&&q.to>=today){const len=dayDiff(q.from,q.to)+1,gone=dayDiff(q.from,today)+1,need=q.it.reduce((a,x)=>a+x.n,0),have=q.it.reduce((a,x,i)=>a+Math.min(P.p[i]||0,x.n),0);behind=need&&have/need<gone/len-0.34}
+  if(s.alerts&&s.alerts.length){pr=Math.max(pr,100);why.push(['bad','마음 신호'])}
+  if(!last){pr=Math.max(pr,70);why.push(['bad','공부 기록 없음'])}
+  else if(absent>=SK.ML.absentDays){pr=Math.max(pr,80+Math.min(absent,20));why.push(['bad',absent+'일째 공부 없음'])}
+  if(behind){pr=Math.max(pr,60);why.push(['bad','의뢰 뒤처짐'])}
+  if(target&&!sent){if(lastL>=SK.ML.noReplyDays){pr=Math.max(pr,50);why.push(['p',(lastL>=99?'편지 없음':lastL+'일째 답장 없음')])}else pr=Math.max(pr,40);why.push(['','도장 기다림'])}
+  if(sent&&pr<60)pr=0;
+  return {s,pr,why,eT,eY,target,sent,absent,last,q,P}}
+function kakaoText(s,kind,n){const q=mqCurOf(s,D.today),P=q&&s.mq&&s.mq[q.uid];let left='';if(q&&P&&P.p){const k=q.it.reduce((a,x,i)=>a+Math.max(0,x.n-(P.p[i]||0)),0);if(k)left=` 이번 의뢰는 ${k}칸 남았어요.`}
+  return SK.mlKakao(kind,n,{name:s.name,char:s.char?s.char.name:s.name,master:SK.MASTER.name,link:BASE,plink:s.parentCode?parentLink(s):'',left})}
 /* 마스터의 의뢰: 코칭 요일(0=일…6=토 숫자 문자열)로 마감(다음 코칭 전날) 자동 계산 */
 const WD='일월화수목금토';
 function mqAutoTo(from,coach){const c=String(coach||'');if(!c)return add(from,6);for(let i=1;i<=7;i++){const k=add(from,i);if(c.includes(String(parse(k).getDay())))return add(k,-1)}return add(from,6)}
@@ -158,7 +178,7 @@ function render(){
   const newErr=D.errors.filter(e=>new Date(e.time).getTime()>LAST_ERR_SEEN).length;
   let h=`<div class="top"><h1>스터디아 선생님</h1><span class="pill">${fmt(today)}</span><span class="sp"></span>
     <span class="tiny muted" id="upd">방금 새로 고침</span><a class="btn ghost sm" href="support/" target="_blank" rel="noopener" style="text-decoration:none">지원센터</a><a class="btn ghost sm" href="rank.html" target="_blank" rel="noopener" style="text-decoration:none">랭킹 사이트</a><button class="btn ghost sm" id="rf">새로 고침</button><button class="btn ghost sm" id="lo">로그아웃</button></div>
-  <div class="tabs">${[['home','현황'],['sites','사이트·새 기능'],['adjust','점수 조정'],['master','🧙 마스터 의뢰'],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
+  <div class="tabs">${[['home','현황'],['sites','사이트·새 기능'],['adjust','점수 조정'],['patrol','🔦 오늘의 순찰'],['master','🧙 마스터 의뢰'],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
   if(TAB==='home'){
     const PR=perRange(today);const act=stu.filter(s=>s.active);
     const cells={};stu.forEach(s=>PR.days.forEach(k=>{const e=dayOf(s,k);if(e&&e.cell)cells[e.cell]=(cells[e.cell]||0)+1}));
@@ -196,6 +216,7 @@ function render(){
       <li>1점 = 10 데미지 (랭킹 점수는 그대로). 크리티컬 15% ×1.5, MEGA HIT 3% ×2, 하루 2·3·4번째 체크 콤보 +10·20·30%, 골든타임 저녁 7~9시 +20%</li>
       <li>🕹 보스전 이동: ▲ ▼ ◀ ▶ 네 방향(모든 보스). 불은 좌우 절반이라 ◀ ▶로 피하고, 위아래는 빈자리 잡기용</li>
       <li>🧙 (test 계정) 마스터의 의뢰: [🧙 마스터 의뢰] 탭에서 코칭 요일·의뢰서(1~3개, 횟수 = 체크한 날 수). 다 채우면 기본 5점(랭킹 제외)·🍪60·칭호·모자/팔찌</li>
+      <li>🔦 오늘의 순찰: 공부한 학생에게 도장(👍🔥🌟🤗)+한마디 → (test 계정) 다음 접속 때 마스터의 편지, 날짜마다 🍪10. 오래 쉰 학생은 카톡 문구 복사(학생용·보호자용)</li>
       <li>📊 (test 계정) 보호자 링크 주간 분석, 학생 [나] 격려 카드·이번 주 배지</li>
       <li>🏁 (test 계정) 랭킹: 기간×과목×구역 고르기, 지난달 시상대, 펫 랭킹 (rank.html?v1=1)</li>
       <li>🗺 (test 계정) 왕국 4구역: 누적 600/1,500/3,000점 넘으면 해금 대기 → [학생 계정] 구역 칸에서 열어 주기</li>
@@ -226,7 +247,7 @@ function render(){
   if(TAB==='sites'){
     const sv=D.serverVersion||'',ok=sv>=SERVER_NEED,tst=stu.filter(x=>/^test/.test(x.id));
     const L=(href,t,d)=>`<a class="slink" href="${href}" target="_blank" rel="noopener"><b>${t}</b><span class="tiny muted">${d}</span></a>`;
-    h+=`<div class="card"><h2>서버(Code.gs)</h2><p class="small">지금 버전 <b>${esc(sv||'알 수 없음')}</b> ${ok?'<span class="pill">✓ 최신 (k12)</span>':`<span class="pill bad">새 Code.gs 배포 필요 (${SERVER_NEED})</span>`}</p><p class="tiny muted">k12: 마스터 의뢰서('의뢰' 탭, 계정 '코칭' 칸, 착용 장식이 랭킹에 보임). k11: 구역 해금 칸, 과목별·펫 랭킹 데이터, 보호자 링크 주간 분석, 던전 요약. 붙여 넣을 사본은 프로젝트 파일 studia-elementary/Code.gs예요.</p></div>
+    h+=`<div class="card"><h2>서버(Code.gs)</h2><p class="small">지금 버전 <b>${esc(sv||'알 수 없음')}</b> ${ok?'<span class="pill">✓ 최신 (k13)</span>':`<span class="pill bad">새 Code.gs 배포 필요 (${SERVER_NEED})</span>`}</p><p class="tiny muted">k13: 순찰 도장·편지('편지' 탭). k12: 마스터 의뢰서('의뢰' 탭, 계정 '코칭' 칸, 착용 장식이 랭킹에 보임). k11: 구역 해금 칸, 과목별·펫 랭킹 데이터, 보호자 링크 주간 분석, 던전 요약. 붙여 넣을 사본은 프로젝트 파일 studia-elementary/Code.gs예요.</p></div>
     <div class="card"><h2>모든 사이트</h2><div class="sgrid">
       ${L('./','🎮 학생 앱','아이들이 매일 체크하는 화면')}
       ${L('./?v1=1','🧪 학생 앱 새 화면 미리보기','탭 6개·펫·던전·구역·새 랭킹 (이 기기 기록으로 체험)')}
@@ -251,6 +272,7 @@ function render(){
       <tr><td>5</td><td>🏁 랭킹 기간×과목×구역 · 지난달 시상대 · 🐾 펫 랭킹</td><td>[랭킹], 랭킹 크게 보기 ?v1=1</td><td><a href="support/rules.html#rank2" target="_blank" rel="noopener">규칙 ↗</a></td></tr>
       <tr><td>6</td><td>📊 보호자 주간 분석 · [나] 격려 카드와 이번 주 배지</td><td>test 학생 보호자 링크 첫 칸, [나] 맨 위</td><td><a href="support/parent.html#ana" target="_blank" rel="noopener">보호자 안내 ↗</a></td></tr>
       <tr><td>M1</td><td>🧙 마스터의 의뢰서 · 선물상자(기본 5점·🍪60·칭호·장식) · 선물 옷장 (서버 k12)</td><td>여기 [🧙 마스터 의뢰] 탭, 학생 [오늘] 맨 위·[나] 옷장</td><td><a href="support/rules.html#master" target="_blank" rel="noopener">규칙</a> · <a href="support/admin.html#master" target="_blank" rel="noopener">선생님 안내 ↗</a></td></tr>
+      <tr><td>M2</td><td>🔦 오늘의 순찰 · 도장 4종 + 한마디 → 다음 접속 때 📮 마스터의 편지(🍪10) · 의뢰 중간 점검 · 카톡 문구 복사 (서버 k13)</td><td>여기 [🔦 오늘의 순찰] 탭, 학생 [오늘] 맨 위 편지 봉투·의뢰 카드 편지함</td><td><a href="support/rules.html#letter" target="_blank" rel="noopener">규칙</a> · <a href="support/admin.html#patrol" target="_blank" rel="noopener">선생님 안내 ↗</a></td></tr>
     </tbody></table></div><p class="tiny muted">모두에게 열 때는 test 전용 표시만 없애면 돼요. 그 전까지 지금 학생들 화면은 그대로예요.</p></div>
     <div class="card"><h2>test 계정 바로 보기</h2>${tst.length?`<div class="tscroll"><table><thead><tr><th>학생</th><th>구역</th><th>보호자 주간 분석</th></tr></thead><tbody>${tst.map(x=>`<tr><td>${esc(x.name)} (${esc(x.id)})</td><td>${x.zone||1}구역${x.zr?' <span class="pill bad">해금 대기</span>':''}</td><td><a href="${esc(parentLink(x))}" target="_blank" rel="noopener">보호자 링크 열기 ↗</a></td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">아이디가 test로 시작하는 계정이 없어요. [계정 만들기]에서 test1 같은 아이디로 만들면 새 기능을 먼저 볼 수 있어요.</p>'}
       <p class="tiny muted">학생 앱에서 test 계정으로 로그인하면 새 화면이 보여요. 구역은 [학생 계정] 탭 구역 칸에서 열어요.</p></div>`;
@@ -266,6 +288,25 @@ function render(){
       <label>사유<input id="awhy" maxlength="60" placeholder="${ADJ.t==='bonus'?'예: 어려운 숙제 끝까지 함':ADJ.t==='penalty'?'예: 하지 않은 수학 체크':'예: 전화로 알려 줌'}" value="${esc(ADJ.why)}"></label>
       <button class="btn" id="ago">넣기</button></form></div>
     <div class="card"><h2>최근 2주 조정 내역</h2>${(D.adj||[]).length?`<div class="tscroll"><table><thead><tr><th>학생</th><th>날짜</th><th>종류</th><th class="r">점수</th><th>사유</th><th></th></tr></thead><tbody>${D.adj.map(a=>{const s=D.students.find(x=>x.id===a.id);return `<tr><td>${esc(s?s.name:a.id)}</td><td>${fmt(a.date)}</td><td>${a.t==='check'?'늦은 체크 · '+esc(SK.ACT[a.a]?SK.ACT[a.a].n:a.a):a.t==='bonus'?'추가 포인트'+(a.s?' · '+esc(SK.SUBJ[a.s].n):''):a.t==='mini'?'🛡 문제 1개만 허가':'<span class="pill bad">감점</span>'}</td><td class="r">${a.t==='mini'?'-':(a.t==='penalty'?'-':'+')+a.pts}</td><td class="tiny">${esc(a.why)}</td><td><button class="btn ghost sm" data-adel="${esc(a.uid)}">지우기</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="small muted">아직 없어요.</p>'}</div>`;
+  }
+  if(TAB==='patrol'){
+    const act=stu.filter(s=>s.active),R=act.map(s=>patrolOf(s,today)).sort((a,b)=>b.pr-a.pr||a.s.name.localeCompare(b.s.name));const sv=D.serverVersion||'';
+    const wait=R.filter(r=>r.target&&!r.sent).length,done=R.filter(r=>r.sent).length,call=R.filter(r=>r.absent>=SK.ML.absentDays||!r.last).length;
+    h+=`<div class="card"><div class="row" style="gap:14px;align-items:flex-start"><span data-spr="${SK.MASTER.spr}" data-sc="4"></span><div style="flex:1;min-width:240px"><h2>🔦 오늘의 순찰</h2>
+      <p class="small">공부한 학생에게 <b>도장 하나</b>만 눌러 주세요(한마디는 선택). 학생이 다음에 앱을 열면 <b>${esc(SK.MASTER.name)}의 편지</b>로 도착하고 🍪 쿠키 ${SK.ML.cookie}개가 들어 있어요(점수·랭킹과 상관없음). 위에서부터 챙겨야 할 순서로 줄 서 있어요.</p>
+      <p class="small muted">편지는 지금 <b>test 계정 학생 앱에만</b> 보여요(🧪). <b>카톡 문구 복사</b>는 모든 학생에게 바로 쓸 수 있어요.${sv>=SERVER_NEED?'':' <span class="pill bad">새 Code.gs(k13)를 붙여 넣어야 도장이 저장돼요</span>'}</p></div></div></div>
+    <div class="grid"><div class="stat ${wait?'alert':''}"><b>${wait}</b><span>도장 기다리는 학생</span></div><div class="stat"><b>${done}</b><span>오늘 도장 찍음</span></div><div class="stat ${call?'alert':''}"><b>${call}</b><span>연락 필요 (${SK.ML.absentDays}일 이상 공부 없음)</span></div></div>
+    <datalist id="mltemps">${SK.ML.temps.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+    <div class="card"><div class="tscroll"><table><thead><tr><th>학생</th><th>챙길 것</th><th>오늘 · 어제</th><th>의뢰</th><th>도장 · 한마디</th></tr></thead><tbody>
+    ${R.map(r=>{const s=r.s,q=r.q,T=q?mqStat(s,q,today):null;const stp=r.sent?SK.ML.stamps[r.sent.st]:null;
+      return `<tr${r.sent&&r.pr<60?' style="opacity:.6"':''}><td>${esc(s.name)} <span class="tiny muted">${esc(s.id)}</span>${/^test|^kidstest$/.test(s.id)?' <span class="pill p">🧪</span>':''}<br><span class="tiny muted">${s.char?esc(s.char.name):'캐릭터 전'} · ${r.last?'마지막 공부 '+fmt(r.last):'공부 기록 없음'}</span></td>
+       <td>${r.why.map(([c,t])=>`<span class="pill ${c}">${esc(t)}</span>`).join(' ')||(r.sent?'<span class="pill">✓ 완료</span>':'-')}</td>
+       <td class="small">${dayLine(r.eT)?'오늘 '+esc(dayLine(r.eT)):'<span class="muted">오늘 -</span>'}<br>${dayLine(r.eY)?'어제 '+esc(dayLine(r.eY)):'<span class="muted">어제 -</span>'}</td>
+       <td class="wrapcell small">${q?T.items+'<br>'+T.st:'<span class="muted">-</span>'}</td>
+       <td style="min-width:240px">${r.sent?`<span class="small">✓ ${fmt(r.sent.date)} ${stp?stp.ic+' '+esc(stp.n):''} 보냄${r.sent.msg?' · "'+esc(r.sent.msg)+'"':''}</span> <button class="btn ghost sm" data-mldel="${esc(r.sent.uid)}">지우기</button>`
+        :r.target?`<div class="row" style="gap:4px"><input list="mltemps" data-mlmsg="${esc(s.id)}" maxlength="80" placeholder="한마디 (선택)" value="${esc(MLMSG[s.id]||'')}" style="padding:6px 8px;font-size:13px;min-width:140px">${Object.entries(SK.ML.stamps).map(([k,x])=>`<button class="btn sm" style="padding:5px 8px;font-size:16px" title="${esc(x.n)}" data-st="${k}" data-mlid="${esc(s.id)}" data-mld="${r.target}">${x.ic}</button>`).join('')}</div><span class="tiny muted">${fmt(r.target)} 공부에 답장</span>`
+        :`<div class="row" style="gap:4px"><button class="btn ghost sm" data-kk="student" data-kid="${esc(s.id)}">학생용 카톡 복사</button>${s.parentCode?`<button class="btn ghost sm" data-kk="parent" data-kid="${esc(s.id)}">보호자용 카톡 복사</button>`:''}</div>`}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">학생이 없어요</td></tr>'}
+    </tbody></table></div><p class="tiny muted">도장은 학생이 공부한 날(오늘, 없으면 어제)에 붙어요. 같은 날 다시 누르면 바뀌어요. 카톡 문구는 공부 안 한 날 수에 따라 말투가 바뀌고 앱 입장 링크(보호자용은 보호자 링크도)가 들어가요. 순서: 마음 신호 → 오래 쉰 학생 → 의뢰 뒤처짐 → 답장 오래 못 받은 학생 → 도장 기다림 → 완료.</p></div>`;
   }
   if(TAB==='master'){
     const M=SK.MASTER,act=stu.filter(s=>s.active);const sv=D.serverVersion||'';
@@ -337,6 +378,12 @@ function bind(){
   app.querySelectorAll('[data-cs]').forEach(b=>b.onclick=async()=>{const s=D.students.find(x=>x.id===b.dataset.cs);const v=prompt(s.name+' 보호자 동의일 (예: 2026-11-26, 비우면 지움)',s.consent?String(s.consent).slice(0,10):today);if(v==null)return;
     try{await api('adminConsent',{id:s.id,consent:v.trim()});toast('바꿨어요');refresh(true)}catch(x){toast(x.message)}});
   const find=id=>D.students.find(s=>s.id===id);
+  /* 오늘의 순찰 */
+  app.querySelectorAll('[data-mlmsg]').forEach(el=>el.oninput=()=>{MLMSG[el.dataset.mlmsg]=el.value});
+  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{const id=b.dataset.mlid,s=find(id);b.disabled=true;
+    try{await api('adminStamp',{id,date:b.dataset.mld,st:b.dataset.st,msg:MLMSG[id]||''});delete MLMSG[id];toast(`${s.name}에게 ${SK.ML.stamps[b.dataset.st].ic} 도장을 보냈어요`);refresh(true)}catch(x){toast(x.code==='bad_action'?'새 Code.gs(k13)를 붙여 넣은 뒤에 쓸 수 있어요':x.message);b.disabled=false}});
+  app.querySelectorAll('[data-mldel]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더';return}b.disabled=true;try{await api('adminStampDelete',{uid:b.dataset.mldel});toast('지웠어요');refresh(true)}catch(x){toast(x.message);b.disabled=false}});
+  app.querySelectorAll('[data-kk]').forEach(b=>b.onclick=()=>{const s=find(b.dataset.kid),r=patrolOf(s,D.today);copy(kakaoText(s,b.dataset.kk,r.last?r.absent:7))});
   /* 마스터 의뢰 */
   const mqSync=()=>{if(!MQE)return;const v=id=>{const el=$(id);return el?el.value:''};MQE.from=v('#mqfrom')||MQE.from;MQE.to=v('#mqto')||MQE.to;MQE.memo=v('#mqmemo');
     MQE.it=MQE.it.map((x,i)=>({a:(app.querySelector(`[data-mqa="${i}"]`)||{}).value||'',n:+((app.querySelector(`[data-mqn="${i}"]`)||{}).value)||x.n,t:(app.querySelector(`[data-mqt="${i}"]`)||{}).value||''}))};
