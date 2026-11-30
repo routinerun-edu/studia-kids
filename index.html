@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.30-0256"></script>
-<script src="game-data.js?v=2026.11.30-0256"></script>
-<script src="sound.js?v=2026.11.30-0256"></script>
-<script src="raid-engine.js?v=2026.11.30-0256"></script>
-<script src="raid.js?v=2026.11.30-0256"></script>
+<script src="config.js?v=2026.11.30-0316"></script>
+<script src="game-data.js?v=2026.11.30-0316"></script>
+<script src="sound.js?v=2026.11.30-0316"></script>
+<script src="raid-engine.js?v=2026.11.30-0316"></script>
+<script src="raid.js?v=2026.11.30-0316"></script>
 <script>
-window.RR_VERSION='2026.11.30-0256';
+window.RR_VERSION='2026.11.30-0316';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -105,7 +105,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;RR_REPOR
 .pd.p0{padding-bottom:18px}.pd.p0::after,.pd.p1::after,.pd.p2::after{content:'';display:block;width:100%;border-radius:6px 6px 0 0;background:#F6C453;border:2px solid #2B1D16}.pd.p0::after{height:46px}.pd.p1::after{height:30px;background:#D8DDE6}.pd.p2::after{height:20px;background:#E0A878}
 .prk{padding:6px 0;border-bottom:1px dashed #E5D5B8}.prk .medal{font-size:22px}
 .rcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.rcal div{border:2px solid #2B1D16;border-radius:8px;padding:4px 0;display:flex;flex-direction:column;font-size:11px;background:#fff}.rcal div.ok{background:#DFF3E4}.rcal div.no{background:#F4EDE2;opacity:.8}.rcal div.fut{opacity:.35}.rcal b{font-size:16px}.rcal i{font-style:normal;font-size:10px;min-height:12px}
-.cheer{background:linear-gradient(180deg,#FFF3D6,#fff)}.pbub2{position:relative;background:#fff;border:2px solid #2B1D16;border-radius:14px;padding:8px 10px;font-weight:700;font-size:14px;flex:1}.ch3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px;text-align:center}.ch3 span{background:#fff;border:2px solid #E5D5B8;border-radius:10px;padding:4px 2px}
+.cheer{background:linear-gradient(180deg,#FFF3D6,#fff)}.game .card.mqcard,.card.mqcard{background:linear-gradient(180deg,#EFE6FF,#fff)}.card.mqcard .pbub2{font-size:13px}.mqit{display:flex;flex-direction:column;gap:4px}.mqrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:#fff;border:2px solid #2B1D16;border-radius:10px;padding:6px 8px;font-size:14px;font-weight:700}.mqrow .st{letter-spacing:1px;color:#5B3B8C;font-size:12px}.mqrow.ok{background:#E5F4E4}.mqmemo{background:#fff;border-left:4px solid #5B3B8C;border-radius:8px;padding:6px 10px;font-size:13px}.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.witem{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #2B1D16;border-radius:12px;padding:6px 4px;font-size:12px;text-align:center}.witem.on{background:#EFE6FF;border-color:#5B3B8C}.witem:disabled{opacity:.45;filter:grayscale(.8)}.witem b{font-size:12px;line-height:1.2}.pbub2{position:relative;background:#fff;border:2px solid #2B1D16;border-radius:14px;padding:8px 10px;font-weight:700;font-size:14px;flex:1}.ch3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px;text-align:center}.ch3 span{background:#fff;border:2px solid #E5D5B8;border-radius:10px;padding:4px 2px}
 </style>
 <title>스터디아 왕국 키즈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -635,8 +635,8 @@ function dayScoreOf(st,k){const L=(st.logs||{})[k];if(!L)return {raw:0,rank:0,mi
   adjOf(L,'check').forEach(x=>{chk+=+x.pts||0;min+=(ACT[x.a]&&ACT[x.a].min)||0;if(ACT[x.a]&&ACT[x.a].s)subs.add(ACT[x.a].s)});
   const ac=allClear(st,k)?SK.ALLCLEAR:0;const sb=L.sb||0;
   const bonus=adjOf(L,'bonus').reduce((a,x)=>a+(+x.pts||0),0),pen=adjOf(L,'penalty').reduce((a,x)=>a+(+x.pts||0),0);
-  const capped=Math.min(chk+ac,DAILY_CAP);
-  return {raw:Math.max(0,chk+ac+sb+bonus-pen),rank:Math.max(0,capped+sb+bonus-pen),min,subjects:subs.size,chk,ac,sb,bonus,pen}}
+  const capped=Math.min(chk+ac,DAILY_CAP),mq=+L.mq||0;/* mq: 마스터 의뢰 완수 기본 점수 (랭킹 점수 rank에는 안 들어감) */
+  return {raw:Math.max(0,chk+ac+sb+bonus-pen+mq),rank:Math.max(0,capped+sb+bonus-pen),min,subjects:subs.size,chk,ac,sb,bonus,pen,mq}}
 function dayScore(k){return dayScoreOf(S,k)}
 function hasDone(L){return !!L&&(L.q.some(q=>q.done)||(L.life&&(L.life.clean||L.life.bag))||miniOn(L)||adjOf(L,'check').length>0)}
 function hasStudy(L){return !!L&&(L.q.some(q=>q.done)||(L.life&&(L.life.clean||L.life.bag))||adjOf(L,'check').length>0)}
@@ -796,7 +796,7 @@ function isDirty(){try{return localStorage.getItem(KEY()+':dirty')==='1'}catch(e
 function setDirty(v){try{v?localStorage.setItem(KEY()+':dirty','1'):localStorage.removeItem(KEY()+':dirty')}catch(e){}}
 function cacheLocal(){try{localStorage.setItem(KEY(),JSON.stringify(S))}catch(e){}}
 function save(){
-  if(READONLY)return;S.rev=(S.rev||0)+1;S.daily=computeDaily(S);try{S.v1sum=v1Sum()}catch(e){}cacheLocal();
+  if(READONLY)return;S.rev=(S.rev||0)+1;S.daily=computeDaily(S);try{S.v1sum=v1Sum()}catch(e){}try{S.mqSum=mqSum()}catch(e){}cacheLocal();
   if(MODE_DB){setDirty(true);setSync('wait');clearTimeout(writeTimer);writeTimer=setTimeout(flush,1200)}}
 async function flush(){
   if(!MODE_DB||READONLY)return;clearTimeout(writeTimer);clearTimeout(retryTimer);
@@ -811,7 +811,8 @@ async function flush(){
     retryTimer=setTimeout(flush,Math.min(60000,5000*failCount))}
   finally{flushing=false;if(flushAgain){flushAgain=false;flush()}}}
 /* 선생님이 승인한 미션1, 선생님이 넣은 체크·추가 포인트·감점을 내 기록에 합침 */
-function mergeServer(j){let ch=false,m1=false;
+function mergeServer(j){let ch=false,m1=false,mqNew=false;
+  if(Array.isArray(j.mq)&&JSON.stringify(j.mq)!==JSON.stringify(S.mqSrv||[])){const old=new Set((S.mqSrv||[]).map(x=>x.uid));mqNew=!!S.char&&j.mq.some(x=>!old.has(x.uid)&&x.to>=TODAY());S.mqSrv=j.mq;ch=true}
   if(typeof j.ebs==='string'&&j.ebs!==SRV_EBS){SRV_EBS=j.ebs;ch=true}
   if(typeof j.zone==='number'&&j.zone>=1&&j.zone<=4&&S.char){const u=S.zoneU=S.zoneU||{};SK.AREAS.forEach(Z=>{if(Z.z<2)return;if(Z.z<=j.zone&&!u[Z.z]){u[Z.z]=TODAY();ch=true}else if(Z.z>j.zone&&u[Z.z]){delete u[Z.z];ch=true}})}
   if(typeof j.m1==='number'&&j.m1!==SRV_M1&&j.m1>=0&&j.m1<=10){SRV_M1=j.m1;ch=true}
@@ -823,7 +824,7 @@ function mergeServer(j){let ch=false,m1=false;
     const dates=new Set([...Object.keys(by),...Object.keys(S.logs||{}).filter(d=>S.logs[d].adj&&S.logs[d].adj.length)]);
     dates.forEach(d=>{const L=log(d);const nw=(by[d]||[]).map(a=>({t:a.t,a:a.a||'',s:a.s||'',pts:+a.pts||0,why:a.why||'',uid:a.uid,crit:a.t==='bonus'&&S.char&&S.char.kingdom==='hc'?2:1}));
       if(JSON.stringify(L.adj||[])!==JSON.stringify(nw)){L.adj=nw;ch=true}})}
-  if(ch){S.daily=computeDaily(S);cacheLocal();if(m1)toast(`숙제검사 확인 완료! 히든미션 ${qPts({a:'m1'})}점 + 마스터의 가호`);if(canRerender())render()}}
+  if(ch){S.daily=computeDaily(S);cacheLocal();if(m1)toast(`숙제검사 확인 완료! 히든미션 ${qPts({a:'m1'})}점 + 마스터의 가호`);else if(mqNew&&V1()&&SK.MQ)toast(`📜 ${SK.MASTER.name}의 새 의뢰서가 도착했어!`);if(canRerender())render()}}
 function savePrivate(){try{localStorage.setItem(KEY()+':priv',JSON.stringify(PRIV))}catch(e){}
   if(!MODE_DB)return;api('savePrivate',{priv:PRIV}).catch(e=>{if(e.code==='auth')forceLogout(e.message)})}
 function newCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c}
@@ -1186,6 +1187,7 @@ function titleBook(){const T={};const add=(t,mk,ic)=>{if(!t)return;const x=T[t]=
   {const wh=winterHid();if(wh&&wh.dead)add(WIN.hidTitle,WIN.hidTo.slice(0,7),'❄')}
   Object.keys(S.dgT||{}).forEach(k=>add(S.dgT[k].t,String(S.dgT[k].d).slice(0,7),'🏰'));
   Object.keys(S.zoneU||{}).forEach(z=>{const Z=SK.AREAS[z-1];if(Z&&Z.title)add(Z.title,String(S.zoneU[z]).slice(0,7),'🗺')});
+  if(SK.MQ){const G=Object.values(S.mqGot||{}).map(x=>String(x.at||'')).sort();SK.MQ.ranks.forEach(([n,t,ic])=>{if(G.length>=n)add(t,G[n-1].slice(0,7),ic)})}
   return Object.values(T).map(x=>({t:x.t,ic:x.ic,n:x.ms.size,last:[...x.ms].sort().pop()})).sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:b.n-a.n)}
 function titleShelfHTML(){const B=titleBook(),cm=monthKeyOf(TODAY());const nNew=B.filter(x=>x.last===cm).length;
   return `<div class="card"><div class="row between"><h3>🏆 칭호 선반</h3><span class="pill">${B.length}종${nNew?' · 이번 달 +'+nNew:''}</span></div>
@@ -1198,6 +1200,50 @@ function badgeRowHTML(){const B=S.badges||{},by={};Object.keys(B).forEach(pid=>{
 function petFriendsHTML(){const st=streak();return `<div class="card"><h3>출석 친구</h3><div class="row" style="gap:12px;flex-wrap:wrap"><span data-spr="owl" data-sc="3" style="${st>=7||(S.pets||{}).owl?'':'opacity:.25;filter:grayscale(1)'}"></span><span class="small">알람 부엉이 ${st>=7?'(함께하는 중)':'· 7일 연속'}</span>
    <span data-spr="fish" data-sc="3" style="${st>=30?'':'opacity:.25;filter:grayscale(1)'}"></span><span class="small">황금 붕어빵 펫 ${st>=30?'(함께하는 중)':'· 30일 연속'}</span></div><p class="tiny muted">연속 출석 <b>${st}</b>일 (체크 1개 이상 한 날)</p></div>`}
 function petTopHTML(){const E=incubating(),P=partner();if(V1()&&SK.PET&&P){const c=petCare();return `<button class="card evcard" id="eggc" type="button" style="background:linear-gradient(180deg,#FFF3D6,#fff)"><div class="row" style="gap:10px"><span data-spr="pet_${P.id}" data-sc="3"></span><div style="flex:1;min-width:0"><b>${c.face} ${esc(petName(P))} <span class="tiny">Lv.${c.lv}</span></b><div class="tiny">${esc(petSay(c))}</div><div class="pmini"><span>🍖</span><i><u style="width:${Math.round(c.p.full)}%"></u></i><span>💖</span><i><u style="width:${Math.round(c.p.mood)}%"></u></i><span>🍪${c.cookies}</span></div></div></div></button>`}return `<button class="card evcard" id="eggc" type="button" style="background:linear-gradient(180deg,#FFF3D6,#fff)"><div class="row" style="gap:10px">${E?`<span class="${E.stage?'':'eggwob'}" data-spr="${E.stage?'pet_'+E.id:'egg_'+E.id}" data-sc="3"></span><div style="flex:1"><b>${E.stage?esc(petName(E))+' 키우는 중':esc(SK.EGGS[E.id].egg)+' 품는 중'}</b><div class="tiny">${E.xp}점 · ${SK.EGG_STAGES.find(t=>E.xp<t)-E.xp}점 더 하면 ${['부화','2차 성장','최종 각성'][E.stage]}!</div></div>`:`<span data-spr="egg_fire" data-sc="3"></span><div style="flex:1"><b>${P?'새 알을 품어 볼까?':'알을 골라 품어 봐!'}</b><div class="tiny">공부 점수 30점이면 부화해서 내 옆에 따라다녀요</div></div>`}</div></button>`}
+/* ---------- 마스터의 의뢰 (v1 · test 계정 먼저) ----------
+ * 선생님(마스터)이 코칭 때 쓴 의뢰서(S.mqSrv, 서버 '의뢰' 탭)를 공부 체크로 채워요. 한 날 한 칸.
+ * 다 채우면 선물상자: 기본 점수(L.mq, 랭킹 제외) + 쿠키(S.mqGot[uid].ck) + 칭호 + 착용 장식(S.char.wear) */
+function mqOn(){return V1()&&!!SK.MQ&&!!S.char}
+function mqAll(){return (S.mqSrv||[]).filter(Q=>Q&&Q.uid&&Q.from&&Q.to).slice().sort((a,b)=>a.from<b.from?1:a.from>b.from?-1:0)}
+function mqHit(L,a){if(!L)return false;if(a==='any')return hasStudy(L);return L.q.some(q=>q.a===a&&q.done)||adjOf(L,'check').some(x=>x.a===a)}
+function mqProg(Q,st){st=st||S;const t=TODAY(),end=Q.to<t?Q.to:t;const it=(Q.it||[]).map(x=>{let got=0;for(let d=Q.from;d<=end;d=addDays(d,1))if(mqHit((st.logs||{})[d],x.a))got++;return {...x,got:Math.min(got,x.n)}});
+  const need=it.reduce((a,x)=>a+x.n,0),have=it.reduce((a,x)=>a+x.got,0),done=it.length>0&&have>=need,got=!!(st.mqGot||{})[Q.uid];
+  return {Q,it,need,have,done,got,over:t>Q.to,claim:done&&!got&&t<=addDays(Q.to,SK.MQ.claimDays),left:Math.max(0,Math.round((parseDay(Q.to)-parseDay(t))/864e5))}}
+function mqCur(){const t=TODAY(),L=mqAll().filter(Q=>Q.from<=t).map(Q=>mqProg(Q));return L.find(p=>p.claim)||L.find(p=>!p.over)||L.find(p=>p.over&&!p.got&&!p.done&&t<=addDays(p.Q.to,2))||null}
+function mqNext(){const t=TODAY();return mqAll().filter(Q=>Q.from>t).pop()||null}
+function mqCount(st){return Object.keys((st||S).mqGot||{}).length}
+function mqRank(n){n=n==null?mqCount():n;let r=null;SK.MQ.ranks.forEach(x=>{if(n>=x[0])r=x});return r}
+function mqActN(a){const x=SK.MQ.acts.find(y=>y[0]===a);return x?x[1]:a}
+function mqSay(p){const M=SK.MQ.say;if(!p)return M.none;if(p.got)return M.got;if(p.done)return M.done;if(p.over)return M.late;if(!p.have)return M.start;if(p.need-p.have===1)return M.almost;if(p.have*2>=p.need)return M.half;return M.some}
+/* 선생님 화면용 요약: 최근 의뢰마다 칸 수·완수·선물 받음 */
+function mqSum(){if(!SK.MQ)return null;const t=TODAY(),o={};mqAll().filter(Q=>Q.to>=addDays(t,-14)).forEach(Q=>{const p=mqProg(Q);o[Q.uid]={p:p.it.map(x=>x.got),d:p.done?1:0,g:p.got?1:0}});return Object.keys(o).length?o:null}
+function mqCardHTML(){if(!mqOn())return '';const p=mqCur(),nx=mqNext(),M=SK.MASTER,rk=mqRank();
+  const body=p?`<div class="mqit">${p.it.map(x=>`<div class="mqrow ${x.got>=x.n?'ok':''}"><span>${x.got>=x.n?'✅':'📜'} ${esc(x.t||mqActN(x.a))}</span><span class="st">${'●'.repeat(x.got)}${'○'.repeat(Math.max(0,x.n-x.got))}</span><span class="tiny">${x.got}/${x.n}</span></div>`).join('')}</div>
+    <p class="tiny muted">${fmt(p.Q.from)}~${fmt(p.Q.to)} · ${p.got?'선물 받음':p.over?'기간 끝':p.left?'마감까지 '+p.left+'일':'오늘 마감'} · 공부 체크를 하면 칸이 저절로 차요 (하루 한 칸)</p>
+    ${p.claim?'<button class="btn" id="mqclaim" type="button">🎁 마스터의 선물상자 열기</button>':''}`
+    :`<p class="tiny muted">${nx?esc(fmt(nx.from))+'부터 새 의뢰가 시작돼요':'아직 받은 의뢰가 없어요. 코칭 때 마스터가 의뢰서를 줘요'}</p>`;
+  return `<div class="card mqcard" id="mqc"><div class="row" style="gap:10px;align-items:flex-start"><span data-spr="${M.spr}" data-sc="3"></span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><div class="row between"><b>${esc(M.name)}의 의뢰</b>${rk?`<span class="pill purple">${rk[2]} ${esc(rk[1].replace('마스터의 ',''))}</span>`:''}</div><div class="pbub2">${esc(mqSay(p))}</div></div></div>
+    ${p&&p.Q.memo&&!p.got?`<div class="mqmemo">✍️ 마스터의 한마디: "${esc(p.Q.memo)}"</div>`:''}${body}</div>`}
+function mqClaim(){const p=mqCur();if(!p||!p.claim)return;const R=SK.MQ,before=mqCount(),after=before+1;
+  const newW=Object.entries(SK.WEAR).filter(([,w])=>w.need>before&&w.need<=after),newR=R.ranks.filter(r=>r[0]===after);
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card gift" role="dialog" aria-label="마스터의 선물상자"><h2 style="text-align:center">의뢰 완수!</h2>
+   <div class="row" style="justify-content:center;gap:14px;align-items:flex-end"><span data-spr="${SK.MASTER.spr}" data-sc="5"></span><span class="giftbox" data-spr="chest" data-sc="7"></span></div>
+   <p class="small" style="text-align:center">"${esc(R.say.got)}"<br><b>${esc(SK.MASTER.name)}</b></p>
+   <div class="giftlist"><div class="gi"><b>⭐ 기본 점수 +${R.pts}점</b><div class="tiny">이번 달 점수와 알 부화에 들어가요. 랭킹 점수는 그대로예요</div></div><div class="gi"><b>🍪 펫 쿠키 +${R.cookie}</b><div class="tiny">펫에게 먹이·운동을 줄 수 있어요</div></div>
+   ${newR.map(r=>`<div class="gi"><b>${r[2]} 새 칭호 [${esc(r[1])}]</b></div>`).join('')}${newW.map(([,w])=>`<div class="gi"><b>🎽 새 장식: ${esc(w.n)}</b><div class="tiny">바로 입혀 줄게! [나]에서 바꿔 입을 수 있어요</div></div>`).join('')}</div>
+   <p class="tiny muted" style="text-align:center">의뢰 완수 ${after}번째</p><button class="btn" id="take">받기!</button></div>`;
+  phone.appendChild(m);hydrate(m);if(window.SKSound)SKSound.play('item');
+  m.querySelector('#take').onclick=()=>{const t=TODAY();S.mqGot=S.mqGot||{};if(!S.mqGot[p.Q.uid]){S.mqGot[p.Q.uid]={at:t,pts:R.pts,ck:R.cookie};const L=log(t);L.mq=(+L.mq||0)+R.pts;
+    if(newW.length){const w=S.char.wear=Object.assign({},S.char.wear||{});newW.forEach(([k,x])=>{w[x.k]=k})}save();if(window.SKSound)SKSound.play('kill')}
+    m.remove();toast(`의뢰 완수! +${R.pts}점 · 🍪 +${R.cookie}`);render()}}
+/* [나] 마스터의 선물 옷장: 의뢰 완수 횟수만큼 열린 장식을 입고 벗기 */
+function mqWearHTML(){if(!mqOn())return '';const n=mqCount(),w=S.char.wear||{},rk=mqRank(n),nr=SK.MQ.ranks.find(r=>r[0]>n);
+  return `<div class="card" id="mqwear"><div class="row between"><h3>🧙 마스터의 선물 옷장</h3><span class="pill">의뢰 완수 ${n}번</span></div>
+   <p class="small">${rk?rk[2]+' <b>'+esc(rk[1])+'</b>':'첫 의뢰를 다 채우면 [마스터의 견습생]이 돼요'}${nr&&rk?' · '+(nr[0]-n)+'번 더 하면 ['+esc(nr[1])+']':''}</p>
+   <div class="wgrid">${Object.entries(SK.WEAR).map(([k,x])=>{const own=n>=x.need,on=w[x.k]===k;return `<button type="button" class="witem ${on?'on':''}" data-wear="${k}" ${own?'':'disabled'}>${SK.heroTag(Object.assign({},S.char,{wear:{[x.k]:k}}),3)}<b>${esc(x.n)}</b><span class="tiny">${own?(on?'입는 중 ✓':'입어 보기'):'의뢰 완수 '+x.need+'번'}</span></button>`}).join('')}</div>
+   <p class="tiny muted">마스터의 의뢰를 다 채우면 장식이 하나씩 열려요. 모자는 직업 모자 대신 쓰고, 팔찌는 양 손목에 차요. 랭킹에서도 친구들에게 보여요.</p></div>`}
+function mqWearBind(root){root.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const k=b.dataset.wear,x=SK.WEAR[k];if(!x||mqCount()<x.need)return;const w=Object.assign({},S.char.wear||{});if(w[x.k]===k)delete w[x.k];else w[x.k]=k;S.char.wear=w;save();if(window.SKSound)SKSound.play('confirm');render()})}
 /* ---------- v1 펫 돌보기 (다마고치) ---------- */
 function petSt(){const p=S.pet=S.pet||{};p.spent=p.spent||0;p.xp=p.xp||{};p.pow=p.pow||0;if(p.full==null){p.full=70;p.fullT=Date.now()}if(p.mood==null){p.mood=70;p.moodD=TODAY()}p.day=p.day||{};return p}
 function petCookies(){const C=SK.PET,f=C.from,c=C.cookie;let n=0;
@@ -1205,6 +1251,7 @@ function petCookies(){const C=SK.PET,f=C.from,c=C.cookie;let n=0;
   Object.keys(S.emo||{}).forEach(k=>{if(k>=f&&!S.emo[k].demo)n+=c.emo});
   Object.values(S.solo||{}).forEach(x=>Object.keys((x&&x.days)||{}).forEach(d=>{if(d>=f)n+=c.play*(+x.days[d]||0)}));
   (S.dgn||[]).forEach(x=>{if(x.day>=f)n+=c.play});Object.keys(S.mraid||{}).forEach(k=>{const m=String(k).match(/\d{4}-\d{2}-\d{2}/);if(m&&m[0]>=f&&S.mraid[k].pct!=null)n+=c.play});
+  Object.values(S.mqGot||{}).forEach(x=>{n+=+x.ck||0});/* 마스터 의뢰 완수 선물 */
   return Math.max(0,n-petSt().spent)}
 /* 하루가 지날 때마다 기분 계산 (공부한 날 +10, 이틀 연속 안 하면 -20) */
 function petTick(){const p=petSt(),C=SK.PET,t=TODAY();const now=Date.now();
@@ -1245,6 +1292,7 @@ function renderToday(){
    `<div><p class="tiny muted">${fmt(k)} · 밤 ${SK.DEADLINE_HOUR-12}시 마감${(()=>{const G=SK.GOLDEN,h=SK.seoulHour();return G&&G.pct?(h>=G.from&&h<G.to?`<span class="goldb">골든타임 진행 중 +${G.pct}%</span>`:h<G.from?` · 골든타임 ${G.from-12}~${G.to-12}시`:''):''})()}</p><h1>오늘의 퀘스트</h1></div>
     <div class="bubble">${ended&&!SK.closed()?'"마음 체크까지 끝! 오늘 공부 체크는 마감됐어. 푹 쉬고 내일 또 만나!"':closed?'"밤 12시가 지나서 오늘 체크는 끝났어. 빠뜨린 게 있으면 내일 선생님께 말해 줘!"':`"${done}개 했어! ${esc(SUBJ[bossS].boss)} 체력 ${left}% 남았어"`}</div>`;
   let emoH='';  if(S.emo&&!(S.emo[k]&&!S.emo[k].demo))emoH=`<button class="card evcard" id="emoNudge" type="button" style="background:linear-gradient(180deg,#FFE3EC,#fff)"><div class="row" style="gap:10px"><span style="font-size:30px">💗</span><div style="flex:1"><b>오늘 마음 체크 아직이야!</b><div class="tiny">오늘 어땠는지 톡톡 골라 주면 1분이면 끝. 하면 <b>알 부화 +${SK.EMO_EGG||1}점</b>!</div></div><span class="pill">하러 가기</span></div></button>`;
+  h+=mqCardHTML();
   if(V1()){h+=(emoH||`<button class="card evcard" id="emoNudge" type="button" style="padding:10px 14px"><div class="row between"><b class="small">💗 오늘 마음 체크 완료!</b><span class="tiny muted">다시 하기 ›</span></div></button>`)+petTopHTML()}
   if(WIN&&k>=WIN.nov+'-26'&&k<=WIN.hidTo){const nl=SUBJ_KEYS.filter(x=>!bossLeft(x,WIN.nov)).length,WH=winterHid(),RI=raidInst(RAIDS.find(r=>r.id==='winter'));
     h+=`<button class="card evcard" id="evc" type="button"><div class="row between"><b>❄ 겨울 이벤트</b><span class="tiny">크리스마스까지</span></div>
@@ -1277,6 +1325,7 @@ function renderToday(){
   scr.innerHTML=h;
   if($('#evc'))$('#evc').onclick=()=>{UI.tab=k<=WIN.novEnd?'boss':'raid';if(UI.tab==='boss')UI.bm=WIN.nov;render()};
   if($('#gift'))$('#gift').onclick=giftModal;
+  {const mc=scr.querySelector('#mqclaim');if(mc)mc.onclick=mqClaim}
   scr.querySelectorAll('[data-attget]').forEach(b=>b.onclick=e=>attClaim(b.dataset.attget,e));
   {const zm=scr.querySelector('#zmini');if(zm)zm.onclick=()=>{UI.tab='me';render();setTimeout(()=>{const x=document.getElementById('zmap');if(x)x.scrollIntoView({block:'start'})},60)}}
   setTimeout(zoneCheck,400);
@@ -1802,6 +1851,7 @@ function renderMe(){
     <div class="dream"><span class="tiny" style="opacity:.8">나의 꿈</span><br>${esc(c.dream)}</div>
     <p class="tiny" style="opacity:.85">모험의 목표: ${esc(c.goal)} · 오라 ${esc(c.colorName||'')}</p></div>
   ${V1()?zoneMapHTML():eggCardHTML()}
+  ${mqWearHTML()}
   ${hofHTML()}
   <div class="card"><div class="row between"><h3>${Number(TODAY().slice(5,7))}월 성장 단계</h3><span class="pill">${esc(stg[1])}${stg[2]?' · '+esc(stg[2]):''}</span></div><div class="bar gauge"><i style="width:${pctOf(ms,BASE)}%"></i></div>
     <p class="tiny muted">${ms}점 · ${nextStg?`${nextStg[0]-ms}점 더 하면 '${nextStg[1]}' (${nextStg[2]})`:'최고 단계!'} · 기준치 ${BASE}점을 채우면 보스 6마리를 모두 잡을 수 있어요. 매달 1일 새로 시작.</p>
@@ -1824,7 +1874,7 @@ function renderMe(){
   <a class="btn ghost" href="support/news.html" style="text-align:center;text-decoration:none">📢 공지 · 이벤트</a>
   <a class="btn ghost" href="support/student.html" style="text-align:center;text-decoration:none">사용 가이드 · 규칙 도감</a>
   <p class="tiny muted" style="text-align:center">버전 ${esc(APP_VERSION)}</p>`;
-  scr.innerHTML=h;UI.justMade=false;
+  scr.innerHTML=h;UI.justMade=false;mqWearBind(scr);
   $('#pcopy2').onclick=()=>{const v=$('#plink').value;navigator.clipboard.writeText(v).then(()=>toast('복사했어요')).catch(()=>{$('#plink').select();toast('선택된 링크를 복사해 주세요')})};
   scr.querySelectorAll('[data-party]').forEach(b=>b.onclick=()=>{S.party=S.party===b.dataset.party?null:b.dataset.party;save();render()});
   if(!MODE_DB)return;
