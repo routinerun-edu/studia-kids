@@ -12,9 +12,10 @@
  *   조정  : 선생님이 넣은 늦은 체크·추가 포인트·감점
  *   오류  : 학생 폰에서 난 오류가 실시간으로 쌓이는 곳
  *   레이드: 월말 보스 레이드 결과 (한 회 한 줄, 테스트 레이드 포함)
+ *   의뢰  : 마스터(선생님)가 코칭 때 주는 의뢰서 (학생·기간마다 한 줄, 내용은 JSON)
  */
 
-var SERVER_VERSION = '2026.11.29-k11';  // k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.11.30-k12';  // k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -23,15 +24,16 @@ var TOKEN_DAYS = 60;
 var ERROR_ROWS_MAX = 5000;
 
 var SHEETS = {
-  acc:  { name: '계정', head: ['아이디', '이름', '역할', 'salt', 'hash', '보호자코드', '사용', '만든날', '마지막접속', '토큰버전', '메모', '보호자동의일', 'EBS', 'M1', '구역'] },
+  acc:  { name: '계정', head: ['아이디', '이름', '역할', 'salt', 'hash', '보호자코드', '사용', '만든날', '마지막접속', '토큰버전', '메모', '보호자동의일', 'EBS', 'M1', '구역', '코칭'] },
   st:   { name: '기록', head: ['아이디', 'rev', '저장시각', '요약', '비공개', '상태1'] },
   ap:   { name: '승인', head: ['아이디', '날짜', '승인시각', '승인자'] },
   adj:  { name: '조정', head: ['아이디', '날짜', '종류', '체크', '과목', '점수', '사유', '시각', '선생님', '번호'] },
   err:  { name: '오류', head: ['시각', '아이디', '버전', '화면', '탭', '내용', '스택', '기기'] },
   raid: { name: '레이드', head: ['레이드', '끝난시각', '테스트', '결과', '깎은%', '참가', '최다딜러', '막타', '응원왕', '보스체력', '친구별(아이디:데미지:응원)'] },
+  mq:   { name: '의뢰', head: ['아이디', '시작', '마감', '내용', '만든시각', '선생님', '번호'] },
   boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지'] }
 };
-var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13, zone: 14 };  // zone: 왕국 구역 1~4 (빈칸 = 1구역, 선생님이 [해금]으로 올림)
+var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13, zone: 14, coach: 15 };  // coach: 코칭 요일 숫자 (0=일 1=월 … 6=토, 예: '14' = 월·목)  // zone: 왕국 구역 1~4 (빈칸 = 1구역, 선생님이 [해금]으로 올림)
   // m1: 히든미션(미션1) '주 횟수x점수' 예: 2x3, 1x6 (빈칸 = 2x3, 예전 숫자 5·10 = 주 2회)  // ebs: on 매일 / wd 평일만 / off 안 보임 / 빈칸 = 앱 기본값
 /* 초등판 점수표 (game-data.js 와 같게 유지) */
 var ACT = { math: { pt: 5, s: 'm' }, eng: { pt: 5, s: 'e' }, kor: { pt: 3, s: 'k' }, ebs: { pt: 3, s: 'b' }, m1: { pt: 3, s: 'w' }, m2: { pt: 1, s: 'w' }, school: { pt: 1, s: 'w' }, book: { pt: 1, s: 'r' }, clean: { pt: 1, s: '' }, bag: { pt: 1, s: '' },
@@ -131,6 +133,9 @@ var ROUTES = {
   adminSetEbs: adminSetEbs_,
   adminSetM1: adminSetM1_,
   adminSetZone: adminSetZone_,
+  adminSetCoach: adminSetCoach_,
+  adminQuest: adminQuest_,
+  adminQuestDelete: adminQuestDelete_,
   raidJoin: raidJoin_,
   raidSync: raidSync_,
   adminRaid: adminRaid_,
@@ -162,7 +167,7 @@ function load_(b) {
   return {
     id: u.id, name: u.row[A.name], parentCode: u.row[A.code],
     state: rec ? rec.state : null, rev: rec ? rec.rev : 0,
-    priv: rec ? rec.priv : null, approved: approvedDates_(u.id), adj: adjList_(u.id), ebs: String(u.row[A.ebs] || ''), m1: m1Plan_(u.row[A.m1]).p, m1w: m1Plan_(u.row[A.m1]).n, zone: zoneOf_(u.row)
+    priv: rec ? rec.priv : null, approved: approvedDates_(u.id), adj: adjList_(u.id), ebs: String(u.row[A.ebs] || ''), m1: m1Plan_(u.row[A.m1]).p, m1w: m1Plan_(u.row[A.m1]).n, zone: zoneOf_(u.row), mq: mqList_(u.id), coach: coachOf_(u.row)
   };
 }
 
@@ -215,18 +220,19 @@ function roster_(b) {
   var mine = u.role === 'student' ? approvedDates_(u.id) : [];
   var myAdj = u.role === 'student' ? adjList_(u.id) : [];
   var myEbs = String(u.row[A.ebs] || ''), myM1 = m1Plan_(u.row[A.m1]);
+  var myMq = u.role === 'student' ? mqList_(u.id) : [];
   var hit = cache.get('roster');
-  if (hit) return { students: JSON.parse(hit), approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, zone: zoneOf_(u.row), mr: raidBrief_(), sb: soloBrief_(), cached: true };
+  if (hit) return { students: JSON.parse(hit), approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, zone: zoneOf_(u.row), mq: myMq, coach: coachOf_(u.row), mr: raidBrief_(), sb: soloBrief_(), cached: true };
   var since = dayKey_(-62);
   var out = {};
   eachState_(function (id, sum) {
     if (!sum || !sum.char) return;
     var daily = {};
     Object.keys(sum.daily || {}).forEach(function (k) { if (k >= since) { daily[k] = { r: sum.daily[k].r || 0, dm: sum.daily[k].dm || 0 }; if (sum.daily[k].sp) daily[k].sp = sum.daily[k].sp; } });  // dm: 반 협동 레이드 합산용, sp: 과목별 점수(과목 랭킹)
-    out[id] = { char: { name: sum.char.name, color: sum.char.color, kingdom: sum.char.kingdom, job: sum.char.job, animal: sum.char.animal || '' }, daily: daily, board: sum.board || null, lobby: sum.lobby || null, v1: sum.v1 || null };  // v1: 구역·펫 랭킹, lobby: 깜짝 협동 이벤트 대기실에 들어온 날
+    out[id] = { char: { name: sum.char.name, color: sum.char.color, kingdom: sum.char.kingdom, job: sum.char.job, animal: sum.char.animal || '', wear: sum.char.wear || null }, daily: daily, board: sum.board || null, lobby: sum.lobby || null, v1: sum.v1 || null };  // v1: 구역·펫 랭킹, lobby: 깜짝 협동 이벤트 대기실에 들어온 날
   });
   try { cache.put('roster', JSON.stringify(out), 30); } catch (x) {}
-  return { students: out, approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, zone: zoneOf_(u.row), mr: raidBrief_(), sb: soloBrief_() };
+  return { students: out, approved: mine, adj: myAdj, ebs: myEbs, m1: myM1.p, m1w: myM1.n, zone: zoneOf_(u.row), mq: myMq, coach: coachOf_(u.row), mr: raidBrief_(), sb: soloBrief_() };
 }
 
 /* ===================== 월말 보스 레이드 =====================
@@ -459,6 +465,7 @@ function adminOverview_(b) {
       created: iso_(r[A.created]), lastLogin: iso_(r[A.last]), savedAt: s.savedAt || '', memo: r[A.memo] || '',
       char: sum.char || null, daily: daily, bless: sum.bless || null, monthPts: sum.monthPts || 0, lobby: sum.lobby || null,
       consent: iso_(r[A.consent]), ebs: String(r[A.ebs] || ''), m1: m1Plan_(r[A.m1]).p, m1w: m1Plan_(r[A.m1]).n, alerts: alerts,
+      coach: coachOf_(r), mq: sum.mq || null,
       zone: zoneOf_(r), zr: sum.v1 && sum.v1.ready && Number(sum.v1.area || 1) >= zoneOf_(r) && zoneOf_(r) < 4 ? 1 : 0
     });
   });
@@ -471,7 +478,8 @@ function adminOverview_(b) {
     });
   }
   var adj = rows_('adj').filter(function (r) { return String(r[1]) >= dayKey_(-14); }).map(adjRow_).reverse();
-  return { today: today, students: students, pending: pending, adj: adj, errors: errors, errorCount: Math.max(0, last - 1), serverVersion: SERVER_VERSION };
+  var quests = rows_('mq').filter(function (r) { return r[0] && dstr_(r[2]) >= dayKey_(-30); }).map(mqRow_).reverse();
+  return { today: today, students: students, pending: pending, adj: adj, quests: quests, errors: errors, errorCount: Math.max(0, last - 1), serverVersion: SERVER_VERSION };
 }
 
 function adminCreate_(b) {
@@ -526,7 +534,7 @@ function adminDelete_(b) {
     if (!f) fail_('계정을 찾지 못했어요', 'no_account');
     if (f.row[A.role] !== 'student') fail_('학생 계정만 지울 수 있어요', 'not_student');
     var removed = {};
-    ['adj', 'ap', 'st', 'acc'].forEach(function (k) {
+    ['adj', 'ap', 'mq', 'st', 'acc'].forEach(function (k) {
       var sh = sheet_(k), rs = rows_(k), n = 0;
       for (var i = rs.length - 1; i >= 0; i--) {
         if (String(rs[i][0]) === id) { sh.deleteRow(i + 2); n++; }
@@ -721,6 +729,71 @@ function applyAdj_(st, list) {
   });
 }
 
+/* ===================== 마스터의 의뢰 (k12) =====================
+ * 선생님(마스터)이 코칭 때 학생마다 의뢰서를 써요. 한 줄 = 한 학생의 한 기간(시작~마감).
+ * 내용 JSON: { it: [{ a: 'math', n: 4, t: '원리셈 4장' }, …최대 3개], memo: '마스터 한마디' }
+ * 진행(몇 칸 찼는지)·선물 받기는 학생 앱이 공부 체크로 계산하고, 요약(mqSum)으로 선생님 화면에 보여요. */
+var MQ_ACTS = ['math', 'eng', 'kor', 'ebs', 'book', 'school', 'm2', 'any'];
+function dstr_(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : String(v || ''); }
+function mqRow_(r) {
+  var c = {}; try { c = JSON.parse(String(r[3] || '{}')); } catch (x) {}
+  return { id: String(r[0]), from: dstr_(r[1]), to: dstr_(r[2]), it: c.it || [], memo: c.memo || '', time: iso_(r[4]), uid: String(r[6] || '') };
+}
+function mqList_(id) {
+  var since = dayKey_(-30);
+  return rows_('mq').filter(function (r) { return String(r[0]) === id && dstr_(r[2]) >= since; }).map(mqRow_);
+}
+function coachOf_(row) { return String(row && row[A.coach] != null ? row[A.coach] : '').replace(/[^0-6]/g, ''); }
+function wearOf_(w) {
+  if (!w || typeof w !== 'object') return null;
+  var o = {}; ['hat', 'arm'].forEach(function (k) { if (/^[a-z0-9]{1,8}$/.test(String(w[k] || ''))) o[k] = String(w[k]); });
+  return Object.keys(o).length ? o : null;
+}
+function adminSetCoach_(b) {
+  auth_(b, 'admin');
+  var f = findAccount_(normId_(b.id));
+  if (!f) fail_('계정을 찾지 못했어요', 'no_account');
+  var v = String(b.coach || '').replace(/[^0-6]/g, '').split('').filter(function (x, i, a) { return a.indexOf(x) === i; }).sort().join('');
+  var sh = sheet_('acc');
+  if (sh.getMaxColumns() < A.coach + 1) sh.insertColumnsAfter(sh.getMaxColumns(), A.coach + 1 - sh.getMaxColumns());
+  if (!sh.getRange(1, A.coach + 1).getValue()) sh.getRange(1, A.coach + 1).setValue(SHEETS.acc.head[A.coach]).setFontWeight('bold');
+  sh.getRange(f.rowNo, A.coach + 1).setNumberFormat('@').setValue(v);
+  return { coach: v };
+}
+function adminQuest_(b) {
+  var me = auth_(b, 'admin');
+  var id = normId_(b.id), from = String(b.from || ''), to = String(b.to || '');
+  if (!findAccount_(id)) fail_('계정을 찾지 못했어요', 'no_account');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from) fail_('기간이 올바르지 않아요', 'bad_date');
+  if (to > dayKey_(31)) fail_('마감은 한 달 안으로 정해 주세요', 'bad_date');
+  var it = (b.it || []).slice(0, 3).map(function (x) {
+    var a = String(x && x.a || ''), n = Math.round(Number(x && x.n) || 0);
+    if (MQ_ACTS.indexOf(a) < 0) fail_('의뢰 과목을 골라 주세요', 'bad_act');
+    if (n < 1 || n > 14) fail_('횟수는 1~14번으로 해 주세요', 'bad_n');
+    return { a: a, n: n, t: cut_(x.t, 30) };
+  });
+  if (!it.length) fail_('의뢰를 1개 이상 넣어 주세요', 'no_item');
+  var body = JSON.stringify({ it: it, memo: cut_(b.memo, 80) });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = sheet_('mq'), rs = rows_('mq'), uid = String(b.uid || '');
+    for (var i = 0; uid && i < rs.length; i++) if (String(rs[i][6]) === uid && String(rs[i][0]) === id) {
+      sh.getRange(i + 2, 2, 1, 4).setValues([[from, to, body, new Date()]]);
+      return { uid: uid };
+    }
+    uid = Utilities.getUuid().slice(0, 8);
+    sh.appendRow([id, from, to, body, new Date(), me.id, uid]);
+    return { uid: uid };
+  } finally { lock.releaseLock(); }
+}
+function adminQuestDelete_(b) {
+  auth_(b, 'admin');
+  var uid = String(b.uid || ''), sh = sheet_('mq'), rs = rows_('mq');
+  for (var i = rs.length - 1; i >= 0; i--) if (String(rs[i][6]) === uid) { sh.deleteRow(i + 2); return {}; }
+  fail_('그 의뢰를 찾지 못했어요', 'no_mq');
+}
+
 /* ===================== 기록 저장 ===================== */
 function readState_(id, withRow) {
   var sh = sheet_('st');
@@ -789,8 +862,8 @@ function summary_(st) {
   });
   Object.keys(st.logs || {}).forEach(function (k) { var L = st.logs[k]; if (L && k.slice(0, 7) === mk && L.hidden) memOk++; });
   return {
-    char: c ? { name: c.name, color: c.color, kingdom: c.kingdom, job: c.job, animal: c.animal || '' } : null,
-    daily: daily, bless: st.bless || null, monthPts: pts, hiddenReq: hiddenReq, miniReq: miniReq, lobby: st.lobby || null,
+    char: c ? { name: c.name, color: c.color, kingdom: c.kingdom, job: c.job, animal: c.animal || '', wear: wearOf_(c.wear) } : null,
+    daily: daily, mq: st.mqSum && typeof st.mqSum === 'object' ? st.mqSum : null, bless: st.bless || null, monthPts: pts, hiddenReq: hiddenReq, miniReq: miniReq, lobby: st.lobby || null,
     board: { mk: mk, boss: boss, season: season, items: (st.items || []).length, memOk: memOk, dg: dgSum_(st, mk) },
     v1: st.v1sum && typeof st.v1sum === 'object' ? { area: Number(st.v1sum.area) || 1, pet: st.v1sum.pet || null, full: Number(st.v1sum.full) || 0, ready: st.v1sum.ready ? 1 : 0 } : null
   };
@@ -907,6 +980,7 @@ function ensureSheets_() {
       var textCols = { acc: 'A:G', st: 'A:A', ap: 'A:B', adj: 'A:G', err: 'B:B', boss: 'B:F' }[k];
       if (textCols) sh.getRange(textCols).setNumberFormat('@');
       if (k === 'acc') sh.getRange('L:L').setNumberFormat('@');
+      if (k === 'mq') sh.getRange('A:C').setNumberFormat('@');
     }
   });
   var first = ss.getSheetByName('시트1') || ss.getSheetByName('Sheet1');

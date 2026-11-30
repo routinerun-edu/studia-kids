@@ -269,12 +269,14 @@ function grid(w,h){return Array.from({length:h},()=>Array(w).fill('.'))}
 function stamp(g,rows,x,y){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const c=r[i];if(c!=='.'&&g[y+j]&&x+i<g[0].length)g[y+j][x+i]=c}})}
 function toCanvas(g,pal,scale){const h=g.length,w=g[0].length;const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;const x=c.getContext('2d');
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const ch=g[j][i];if(ch==='.'||ch===' ')continue;x.fillStyle=pal[ch]||'#f0f';x.fillRect(i*scale,j*scale,scale,scale)}c.className='px';return c}
-SK.heroCanvas=function(animal,aura,job,scale){const A=SK.ANIMALS[animal]||SK.ANIMALS.rabbit;aura=aura||'#EE7FAE';const g=grid(15,16);
+SK.heroCanvas=function(animal,aura,job,scale,wear){const A=SK.ANIMALS[animal]||SK.ANIMALS.rabbit;aura=aura||'#EE7FAE';const g=grid(15,16);
   if(A.extra)stamp(g,A.extra.rows,A.extra.x,A.extra.y);
   stamp(g,A.head,0,0);stamp(g,BODY,0,9);
-  const jk=JOB_HAT[job]||null;const hat=jk&&HATS[jk];if(hat)stamp(g,hat.rows,hat.x,hat.y);
+  const W=String(wear||'').split(',').map(x=>SK.WEAR&&SK.WEAR[x]).filter(Boolean),wh=W.find(x=>x.k==='hat'),wa=W.find(x=>x.k==='arm');
+  const jk=JOB_HAT[job]||null;const hat=wh||(jk&&HATS[jk]);if(hat)stamp(g,hat.rows,hat.x,hat.y);
+  if(wa){stamp(g,['aa'],0,12);stamp(g,['aa'],10,12)}
   if(jk==='sword'||job==='기사')stamp(g,SWORD.rows,SWORD.x,SWORD.y);
-  const pal={f:A.f,h:A.f,F:A.F,w:A.w,e:'#2B1D16',k:'#2B1D16',p:'#F59AB5',b:'#6B4329',y:'#FFD84A',r:'#E2453C',l:'#4A3426',L:'#2B1D16',o:aura,O:shade(aura,.72),W:'#FFFFFF',G:'#B9C2CF'};
+  const pal={f:A.f,h:A.f,F:A.F,w:A.w,e:'#2B1D16',k:'#2B1D16',p:'#F59AB5',b:'#6B4329',y:'#FFD84A',r:'#E2453C',l:'#4A3426',L:'#2B1D16',o:aura,O:shade(aura,.72),W:'#FFFFFF',G:'#B9C2CF',m:'#5B3B8C',M:'#8D6BD1',g:'#F7C531',Q:'#E26A9A',a:wa?wa.c:'#000'};
   return toCanvas(g,pal,scale||4)};
 
 /* 보스 그림: 과목 보스 6 + 레이드 6 + 히든보스 + 소품 */
@@ -304,6 +306,7 @@ SK.SPR={
  star:{pal:{y:'#F7C531'},rows:["..y..",".yyy.","yyyyy",".yyy.",".y.y."]},
  coin:{pal:{y:'#C9901A',Y:'#FFD84A'},rows:[".yyy.","yYyYy","yYYYy","yYyYy",".yyy."]},
  logo:{pal:{k:'#2B1D16',s:'#D9D2E6',S:'#A79FC0',p:'#7B3FE0',P:'#C9A2FF',w:'#FFFFFF',y:'#FFD23F',Y:'#FFF0A8',g:'#6CCB5F',G:'#2E9E6B',d:'#B9783F',D:'#7A4B2A',t:'#7A4B2A',m:'#E8484A',c:'#F4E7D0'},rows:["................yy................","..............YyyyyY..............","......Y.........yy................",".............kkkkkkkk.........Y...","...........kksssyyssskk...........","..Y.......kSsssppppsssSk..........","..........kSssppppppssSk..........","..........kSSpppPPpppSSk..........","..........kSsppPppPppsSk........Y.",".....GG...kSsppPwwPppsSk..........","....GgGG..kSSpppPPpppSSk..........","...GgGgGG.kSsppppPpppsSk..........","...GGgGGG.kSspppPppppsSk...mwmm...","....GGGG..kSSppPppPppSSk..mwmmwm..",".....tt...kSsppppppppsSk....cc....",".....tt...kSsppppppppsSk....cc....","..GggGggGggGggGggGggGggGggGggGgg..",".GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.","..DddddddddddddddddddddddddddddD..","...DdDdddDdddDdddDdddDdddDddddD...",".....DddddddddddddddddddddddD.....",".......DdDdddDdddDdddDddddD.......",".........DddddddddddddddD.........","...........DdDdddDddddD...........",".............DddddddD.............","...............DddD...............","................DD................"]},
+ master:{pal:{m:'#5B3B8C',M:'#8D6BD1',g:'#F7C531',s:'#F6D3B0',w:'#FFFFFF',W:'#D8D2E6',k:'#2B1D16',t:'#7A4A2B',b:'#5BC0F8',p:'#F59AB5'},rows:[".......m........","......mMm.....b.",".....mMgMm...bbb","....mMMMMMm...t.","..mmmmmmmmmmm.t.","....ssssss....t.","....skssks....t.","...psssssp....t.","...wwwssswww..t.","...wwwwwwwww.st.","..mmwwwwwwwmmst.",".mMmmwwwwwmmMmt.",".mMmmmwwwmmmMmt.",".mMmmmmgmmmmMmt.","..mmmmmgmmmmm.t.","..mmmmmmmmmmm.t.","...kk.....kk..t."]},
  chest:{pal:{t:'#7A4A2B',y:'#F7C531',Y:'#FFD84A',k:'#2B1D16'},rows:[".tttttt.","tyyyyyyt","tttyyttt","tYYkkYYt","tYYYYYYt","tttttttt"]},
  block:{pal:{b:'#7A4B2A',Y:'#FFE999',y:'#FFC83D',w:'#FFFFFF'},rows:["bbbbbbbbbbbb","bYYYYYYYYYyb","bYyyyyyyyyyb","bYyyyywyyyyb","bYyyywwwyyyb","bYwwwwwwwwyb","bYywwwwwwyyb","bYyywwwwyyyb","bYywwyywwyyb","bYyyyyyyyyyb","byyyyyyyyyyb","bbbbbbbbbbbb"]},
  owl:{pal:{b:'#8A6A4A',B:'#D9C2A0',w:'#FFFFFF',k:'#2B1D16',y:'#FFB020'},rows:[".b....b.","bbbbbbbb","bwwbbwwb","bwkbbkwb","bbbyybbb",".bBBBBb.",".bBBBBb.","..y..y.."]},
@@ -317,9 +320,10 @@ SK.SPR={
 SK.sprCanvas=function(key,scale){const S=SK.SPR[key];if(!S)return document.createElement('span');const w=Math.max(...S.rows.map(r=>r.length));const g=grid(w,S.rows.length);stamp(g,S.rows,0,0);return toCanvas(g,S.pal,scale||3)};
 /* <span data-spr="m" data-sc="3"> 또는 <span data-hero data-a="rabbit" data-c="#EE7FAE" data-j="마법사" data-sc="4"> 를 그림으로 바꿈 */
 SK.hydrate=function(root){(root||document).querySelectorAll('[data-spr],[data-hero]').forEach(el=>{if(el.firstChild)return;const sc=+el.dataset.sc||3;
-  el.appendChild(el.hasAttribute('data-hero')?SK.heroCanvas(el.dataset.a,el.dataset.c,el.dataset.j,sc):SK.sprCanvas(el.dataset.spr,sc))})};
+  el.appendChild(el.hasAttribute('data-hero')?SK.heroCanvas(el.dataset.a,el.dataset.c,el.dataset.j,sc,el.dataset.w):SK.sprCanvas(el.dataset.spr,sc))})};
 SK.heroTag=function(c,sc,extra){c=c||{};const e=s=>String(s??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
-  return `<span data-hero data-a="${e(c.animal||'rabbit')}" data-c="${e(c.color||'#EE7FAE')}" data-j="${e(c.job||'')}" data-sc="${sc||3}" ${extra||''}></span>`};
+  const w=c.wear&&typeof c.wear==='object'?[c.wear.hat,c.wear.arm].filter(x=>x&&SK.WEAR&&SK.WEAR[x]).join(','):'';
+  return `<span data-hero data-a="${e(c.animal||'rabbit')}" data-c="${e(c.color||'#EE7FAE')}" data-j="${e(c.job||'')}"${w?` data-w="${e(w)}"`:''} data-sc="${sc||3}" ${extra||''}></span>`};
 
 /* ---------- 레이스: 길을 따라 스터디아 성으로 ----------
  * list: [{c:캐릭터, n:이름, v:점수, me:true?}] (점수 높은 순). opt: {h:높이px, medal:['🥇',...]}
@@ -398,3 +402,21 @@ SK.coopEvent=function(students,today,hour,min){const C=SK.COOP;if(!C||!C.events)
   const cleared=L.filter(l=>dmg>=l.start+l.hp).length;const cur=L[Math.min(cleared,L.length-1)];const all=cleared>=L.length;
   const left=all?0:Math.max(0,cur.start+cur.hp-dmg);
   return {ev:E,levels:L,cleared,cur,all,boss:{n:cur.n,spr:cur.spr},ws:E.day,from:E.day,to:E.day,hp:cur.hp,dmg,left,dead:all,per,top:per[0]&&per[0].dm>0?per[0]:null,lastHit:null,daily:[],kids:kids.length,over:today>E.day,live:today===E.day}};
+
+/* ---------- 마스터의 의뢰 (v1 · test 계정 먼저, 2026-11-30) ----------
+ * 선생님 = 게임 속 마스터. 코칭 때 학생마다 의뢰서(최대 3개)를 주고, 공부 체크를 하면 의뢰 칸이 저절로 차요.
+ * 다 채우면 마스터의 선물상자: 기본 점수(랭킹 점수에는 안 들어가요) + 펫 쿠키 + 칭호 + 착용 장식 */
+SK.MASTER={name:'별빛 마스터',spr:'master'};
+SK.MQ={pts:5,cookie:60,claimDays:7,
+  acts:[['math','수학'],['eng','영어'],['kor','국어'],['ebs','EBS'],['book','책 읽기'],['school','학교 숙제'],['m2','미션2 (다시 풀기)'],['any','아무 공부 체크']],
+  /* 의뢰를 다 채운 횟수로 올라가는 제자 칭호 (나중에 유대 등급과 이어져요) */
+  ranks:[[1,'마스터의 견습생','🧙'],[3,'마스터의 제자','📜'],[6,'마스터의 수제자','🔮'],[12,'마스터의 후계자','👑']],
+  say:{none:'다음 작전 회의에서 의뢰서를 줄게. 그동안 하던 공부 꾸준히!',start:'새 의뢰야! 하나씩 해 보자. 기다리고 있을게.',some:'좋아, 벌써 칸이 차고 있어! 이 기세로!',half:'절반 왔다! 마스터가 보고 있어.',almost:'딱 하나 남았어! 거의 다 왔어!',done:'의뢰 완수! 선물상자를 준비해 뒀어.',got:'역시 내 제자야. 다음 의뢰도 기대할게!',late:'이번 의뢰는 기간이 끝났어. 괜찮아, 다음 의뢰에서 다시 해 보자!'}};
+/* 착용 장식: 의뢰를 다 채운 횟수(need)만큼 열려요. hat = 직업 모자 대신 씀, arm = 양 손목 팔찌 */
+SK.WEAR={
+ b1:{k:'arm',n:'견습생 팔찌',need:1,c:'#B07A48'},
+ h1:{k:'hat',n:'별빛 견습 모자',need:2,x:2,y:0,rows:["....m...","...mMm..","..mmgmm.","mmmmmmmm"]},
+ b2:{k:'arm',n:'은빛 팔찌',need:4,c:'#C9D3E0'},
+ h2:{k:'hat',n:'마스터의 깃털 모자',need:6,x:1,y:0,rows:["......Q...","..mmmmQm..",".mmMMMMmm.","mmmmmmmmmm"]},
+ b3:{k:'arm',n:'황금 팔찌',need:8,c:'#FFD84A'},
+ h3:{k:'hat',n:'후계자의 왕관',need:12,x:2,y:0,rows:["g.g..g.g","gggggggg","gMggggMg"]}};
