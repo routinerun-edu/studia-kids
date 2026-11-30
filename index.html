@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.30-0244"></script>
-<script src="game-data.js?v=2026.11.30-0244"></script>
-<script src="sound.js?v=2026.11.30-0244"></script>
-<script src="raid-engine.js?v=2026.11.30-0244"></script>
-<script src="raid.js?v=2026.11.30-0244"></script>
+<script src="config.js?v=2026.11.30-0249"></script>
+<script src="game-data.js?v=2026.11.30-0249"></script>
+<script src="sound.js?v=2026.11.30-0249"></script>
+<script src="raid-engine.js?v=2026.11.30-0249"></script>
+<script src="raid.js?v=2026.11.30-0249"></script>
 <script>
-window.RR_VERSION='2026.11.30-0244';
+window.RR_VERSION='2026.11.30-0249';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -397,6 +397,7 @@ img.px,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 .wbl .wbrow{display:flex;gap:8px;align-items:center;border:0;background:#2B1D16;color:#FFF4D6;padding:6px 8px;text-align:left;box-shadow:0 0 0 2px #2B1D16;min-width:240px;max-width:100%}
 .wbl .wbrow.now{background:#5B3B8C;box-shadow:0 0 0 3px #F7C531}.wbl .wbrow.lock{background:#6E6258;color:#E8DCC8}.wbl .wbrow.past{opacity:.75}
 .wbl .wbb{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;z-index:0}.wbl .wbb i{position:absolute;left:-4px;top:-3px;bottom:-3px;background:rgba(247,197,49,.35);z-index:-1}
+.hof .hofm{background:#FFF4D6;padding:8px 10px;box-shadow:0 0 0 2px #2B1D16;margin-top:4px}.hof ol{list-style:none;margin:4px 0 0;padding:0}.hof li{display:flex;gap:6px;align-items:center;padding:2px 0;font-size:14px}.hof li>span:first-child{width:34px}.hof li i{width:10px;height:10px;border-radius:50%;display:inline-block}.hof li em{margin-left:auto;font-style:normal;font-size:12px;opacity:.7}
 .hud .tagr{margin-left:auto;background:#FFF4D6;padding:6px 8px;box-shadow:var(--px);font-family:var(--f-pixel);font-size:9px;white-space:nowrap;color:#2B1D16}
 .tags{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
 .tagb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border:3px solid #2B1D16;background:#FFF6DC;font:inherit;font-family:var(--f-display);font-size:16px;color:#2B1D16;box-shadow:0 4px 0 #2B1D16;cursor:pointer}
@@ -1559,6 +1560,8 @@ function periodKeys(t){const k=TODAY();
   if(t==='today')return [k];
   if(t==='week'){const w=weekKey(k);return [...Array(7)].map((_,i)=>addDays(w,i))}
   if(t==='lastweek'){const w=addDays(weekKey(k),-7);return [...Array(7)].map((_,i)=>addDays(w,i))}
+  if(t==='yday')return [addDays(k,-1)];
+  if(t==='lastmonth')return monthKeysOf(monthKeyOf(addDays(k.slice(0,7)+'-01',-1)));
   const pre=k.slice(0,7);const out=[];let d=pre+'-01';while(d.slice(0,7)===pre){out.push(d);d=addDays(d,1)}return out}
 const MEDAL=['🥇','🥈','🥉'];
 function trackHTML(list,me){if(!document.getElementById('roadcss'))document.head.insertAdjacentHTML('beforeend','<style id="roadcss">'+SK.ROAD_CSS+'</style>');return SK.raceRoad(list,{h:240,medal:MEDAL})}
@@ -1609,7 +1612,7 @@ function renderRankV1(){const me=MODE_DB?UID:'me';const t=UI.rankTab==='zone'||U
 function renderRank(){if(V1()&&UI.rankTab!=='zone')return renderRankV1();
   const t=UI.rankTab;const me=MODE_DB?UID:'me';const mkeys=periodKeys('month');
   const people=roster().filter(p=>p.id===me||sumDays(p.d,mkeys)>0);
-  let h=`<h1>랭킹</h1>${MODE_DB?'<a class="btn ghost" href="rank.html" style="text-align:center;text-decoration:none">랭킹 크게 보기</a>':''}<div class="tabs">${(V1()?[['race','🏁 레이스'],['pet','🐾 펫'],['zone','권역 대항전']]:[['today','오늘'],['week','이번 주'],['month','이번 달'],['zone','권역 대항전']]).map(([id,l])=>`<button data-t="${id}" aria-pressed="${t===id}">${l}</button>`).join('')}</div>`;
+  let h=`<h1>랭킹</h1>${MODE_DB?'<a class="btn ghost" href="rank.html" style="text-align:center;text-decoration:none">랭킹 크게 보기</a>':''}<div class="tabs">${(V1()?[['race','🏁 레이스'],['pet','🐾 펫'],['zone','권역 대항전']]:[['today','오늘'],['yday','어제'],['week','이번주'],['lastweek','지난주'],['month','이번달'],['lastmonth','지난달'],['zone','권역']]).map(([id,l])=>`<button data-t="${id}" aria-pressed="${t===id}">${l}</button>`).join('')}</div>`;
   if(t==='zone'){
     const keys=periodKeys('month');
     const rows=SK.ZONES.map(([z,zn])=>{const mem=people.filter(p=>KINGDOMS[p.d.char.kingdom]&&KINGDOMS[p.d.char.kingdom].zone===z);const tot=mem.reduce((a,p)=>a+sumDays(p.d,keys),0);return {z,zn,n:mem.length,avg:mem.length?tot/mem.length:0}}).sort((a,b)=>b.avg-a.avg);
@@ -1620,7 +1623,7 @@ function renderRank(){if(V1()&&UI.rankTab!=='zone')return renderRankV1();
   } else {
     const keys=periodKeys(t);const list=people.map(p=>({id:p.id,n:p.d.char.name,c:p.d.char,v:sumDays(p.d,keys),me:p.id===me})).sort((a,b)=>b.v-a.v);
     const prev=t==='week'?periodKeys('lastweek'):null;
-    h+=`<div class="card" style="gap:6px"><span class="small muted">${t==='today'?fmt(TODAY())+' · 오늘 레이스 (밤 12시까지)':t==='week'?'월~일 · 이번 주 레이스':'1일~말일 · 이번 달 레이스'}</span>${trackHTML(list,me)}
+    h+=`<div class="card" style="gap:6px"><span class="small muted">${t==='today'?fmt(TODAY())+' · 오늘 레이스 (밤 12시까지)':t==='yday'?fmt(addDays(TODAY(),-1))+' · 어제 최종 순위':t==='lastweek'?fmt(keys[0])+'~'+fmt(keys[6])+' · 지난주 최종 순위':t==='lastmonth'?Number(keys[0].slice(5,7))+'월 · 지난달 최종 순위':t==='week'?'월~일 · 이번 주 레이스':'1일~말일 · 이번 달 레이스'}</span>${trackHTML(list,me)}
       <div class="chips">${list.slice(0,3).filter(x=>x.v>0).map((x,i)=>`<span class="pill">${MEDAL[i]} ${esc(x.n)}</span>`).join('')}</div>
       ${list.length<2?'<p class="small muted">같은 반 친구가 캐릭터를 만들면 여기에 함께 달려요.</p>':''}</div>`;
     const mine=list.find(x=>x.me);
@@ -1729,6 +1732,15 @@ function checkHatch(){if(READONLY||!S.char||UI.mode!=='student'||document.queryS
    <p class="tiny muted" style="text-align:center">"오늘 같이 공부해서 힘이 났어! 최고야!"</p><button class="btn gold" id="hok">좋아!</button></div>`;
   phone.appendChild(m);hydrate(m);if(window.SKSound){SKSound.play('kill');SKSound.buzz([60,40,140])}m.querySelector('#hok').onclick=()=>{m.remove();render()}}
 /* ---------- 나 ---------- */
+/* 명예의 전당: 지난 달마다 랭킹 1~5등. 끝난 달은 S.hof에 저장해 두어서 두 달이 지나도 남아요 */
+function hofHTML(){const cm=monthKeyOf(TODAY());S.hof=S.hof||{};const R=roster();let ch=false;
+  for(let i=1;i<=2;i++){let mk=cm;for(let j=0;j<i;j++)mk=monthKeyOf(addDays(mk+'-01',-1));if(S.hof[mk])continue;const keys=monthKeysOf(mk);
+    const top=R.map(p=>({n:p.d.char?p.d.char.name:p.id,c:p.d.char||{},v:sumDays(p.d,keys)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,5);
+    if(top.length&&MODE_DB&&Object.keys(ALL).length){S.hof[mk]=top.map(x=>({n:x.n,c:x.c.color||'',a:x.c.animal||'',v:x.v}));ch=true}}
+  if(ch)setTimeout(save,0);const ms=Object.keys(S.hof).filter(m=>m<cm).sort().reverse();
+  if(!ms.length){const keys=monthKeysOf(monthKeyOf(addDays(cm+'-01',-1)));const top=R.map(p=>({n:p.d.char?p.d.char.name:p.id,c:p.d.char&&p.d.char.color,v:sumDays(p.d,keys)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,5);
+    if(!top.length)return `<div class="card hof"><h3>🏛️ 명예의 전당</h3><p class="small muted">한 달이 끝나면 그 달 랭킹 1~5등이 여기에 영원히 남아요!</p></div>`;S.hof[monthKeyOf(addDays(cm+'-01',-1))]=top;ms.push(monthKeyOf(addDays(cm+'-01',-1)))}
+  return `<div class="card hof"><h3>🏛️ 명예의 전당</h3><p class="tiny muted">달마다 랭킹 1~5등 용사들이 여기에 남아요.</p>${ms.map(mk=>`<div class="hofm"><b>${mk.slice(0,4)}년 ${Number(mk.slice(5))}월</b><ol>${S.hof[mk].map((x,i)=>`<li><span>${['🥇','🥈','🥉','4등','5등'][i]}</span><i style="background:${esc(x.c||'#ccc')}"></i>${esc(x.n)}${S.char&&x.n===S.char.name?' <span class="pill">나</span>':''}<em>${x.v}점</em></li>`).join('')}</ol></div>`).join('')}</div>`}
 function renderMe(){
   const c=S.char,K=KINGDOMS[c.kingdom];const total=Object.keys(S.logs).reduce((a,k)=>a+dayScore(k).raw,0);const lv=Math.floor(total/300)+1;
   const ms=monthScoreRaw();const stg=SK.stage(ms);const nextStg=SK.STAGES.find(x=>x[0]>ms);const st=streak();
@@ -1742,6 +1754,7 @@ function renderMe(){
     <div class="dream"><span class="tiny" style="opacity:.8">나의 꿈</span><br>${esc(c.dream)}</div>
     <p class="tiny" style="opacity:.85">모험의 목표: ${esc(c.goal)} · 오라 ${esc(c.colorName||'')}</p></div>
   ${V1()?zoneMapHTML():eggCardHTML()}
+  ${hofHTML()}
   <div class="card"><div class="row between"><h3>${Number(TODAY().slice(5,7))}월 성장 단계</h3><span class="pill">${esc(stg[1])}${stg[2]?' · '+esc(stg[2]):''}</span></div><div class="bar gauge"><i style="width:${pctOf(ms,BASE)}%"></i></div>
     <p class="tiny muted">${ms}점 · ${nextStg?`${nextStg[0]-ms}점 더 하면 '${nextStg[1]}' (${nextStg[2]})`:'최고 단계!'} · 기준치 ${BASE}점을 채우면 보스 6마리를 모두 잡을 수 있어요. 매달 1일 새로 시작.</p>
     <div class="bossgrid">${SUBJ_KEYS.map(x=>`<div class="bcell ${bossLeft(x)?'':'kill'}"><span data-spr="${x}" data-sc="2"></span><span class="nm">${SUBJ[x].n}</span><div class="bar"><i style="width:${pctOf(bossLeft(x),bossHp(x,monthKeyOf(TODAY())))}%"></i></div></div>`).join('')}</div></div>
