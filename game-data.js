@@ -217,6 +217,23 @@ SK.EGGS={
   star:{egg:'성운알',n:['별 고양이','은하 고양이','코스모 링스'],buf:[15,25,30],d:v=>`골든타임(저녁 7~9시) 데미지 +${v}% 추가`,who:'저녁에 집중이 잘 되는 용사'}
 };
 SK.EGG_KEYS=['fire','leaf','sea','star'];
+/* 히든 알 (12/2~, 레어): 🧩 히든 알 조각 3개(던전 3층 클리어 1개 · 구역 해금 3개 · 기본 알 4종 수집 1개)마다 아직 없는 히든 알 1개가 무작위로 나와요.
+ * 하나씩만 받고, 4종을 다 받은 뒤 조각 3개는 🍪 extraCookie로 바뀌어요. 능력은 기본 4종(크리·방패/콤보·약점 과목·골든타임)과 겹치지 않아요 */
+Object.assign(SK.EGGS,{
+  moon:{egg:'달빛알',rare:true,n:['아기 달토끼','보름달 토끼','월광 토끼'],buf:[3,2,2],d:v=>`데리고 공부한 날 ${v}일마다 품고 있는 알이 하루 더 자라요`,who:'알을 빨리 모으고 싶은 용사',hint:'달빛처럼 조용히 알을 키워 줘요'},
+  bolt:{egg:'번개알',rare:true,n:['번개 페럿','썬더 페럿','번개왕 페럿'],buf:[20,30,40],d:v=>`궁극기 게이지 충전 +${v}% (출석·마무리 상자·집중 타이머)`,who:'궁극기를 자주 쓰고 싶은 용사',hint:'찌릿찌릿! 궁극기를 좋아해요'},
+  gem:{egg:'보물알',rare:true,n:['보물 두더지','반짝 두더지','황금삽 두더지'],buf:[8,10,12],d:v=>`체크할 때 ${v}% 확률로 작은 보물 (🍪3 · ⚡5% · 🥚+5점, 하루 3번까지)`,who:'깜짝 선물을 좋아하는 용사',hint:'땅속 보물 냄새를 맡아요'},
+  gold:{egg:'황금알',rare:true,n:['황금 거북','햇살 거북','태양 거북'],buf:[30,40,50],d:v=>`그날 첫 체크 데미지 +${v}%`,who:'하루를 힘차게 시작하는 용사',hint:'하루의 첫걸음을 응원해요'},
+  /* 전설 알 (1월~): 기본 알 4종을 모두 부화시키면 품을 수 있어요 */
+  rainbow:{egg:'무지개알',legend:true,from:'2027-01-01',n:['아기 무지개 용','무지개 용','칠색 무지개 용'],buf:[1,1,1],d:()=>'도감 펫 1마리마다 같이 공격 +1 (최대 +8)',who:'도감을 꽉 채우고 싶은 용사',hint:'기본 알 4종을 모두 깨우면 1월부터 나타나요'}
+});
+SK.HID_KEYS=['moon','bolt','gem','gold'];SK.LEGEND_KEY='rainbow';SK.HID={per:3,extraCookie:30};
+/* 알 성장 (12/2~): 알을 고른 날부터 '공부한 날' 수로 자라요. 기본 알 부화 2일 → 다 자람 7일, 히든·전설(레어) 알 부화 4일 → 다 자람 10일.
+ * 🥚 알 부화 점수(선생님 선물·출석/마음 주간 선물·레이드 상·보물)는 bonusPer점마다 하루 더 자란 걸로 쳐요.
+ * basic/rare = 새 펫 4단계(부화·2·3·전설), basic3/rare3 = 예전 3단계 화면 */
+SK.EGG_GROW={bonusPer:10,basic:[2,4,6,7],rare:[4,6,8,10],basic3:[2,4,7],rare3:[4,7,10]};
+/* 도감 수집 보상: b2 기본 2종 🍪+cookie · b4 기본 4종 칭호+🧩1 · h1 히든 첫 부화 칭호 · h4 히든 4종 칭호 · lg 무지개 용 칭호 */
+SK.DEX={b2:{cookie:20},b4:{t:'알 수집가',ic:'🥚',piece:1},h1:{t:'비밀을 찾은 용사',ic:'🧩'},h4:{t:'히든 알 마스터',ic:'🌟'},lg:{t:'전설의 사육사',ic:'🌈'}};
 SK.CRIT={pct:15,mult:1.5,megaPct:3,megaMult:2};
 SK.COMBO=[0,0,10,20,30];
 SK.GOLDEN={from:19,to:21,pct:20};
@@ -304,6 +321,16 @@ SK.SPR={
  pet_leaf:{"pal": {"g": "#3E9B5B", "l": "#BDE8B0", "w": "#FFFFFF", "k": "#2B1D16", "y": "#FFB020"}, "rows": [".g........g.", ".gg......gg.", ".gggggggggg.", "gglllgglllgg", "glwklgglwklg", "gglllyylllgg", ".ggggyygggg.", ".gllllllllg.", ".gllllllllg.", "..gggggggg..", "...y....y..."]},
  pet_sea:{"pal": {"b": "#3A8FD8", "B": "#CFF1FF", "w": "#FFFFFF", "k": "#2B1D16"}, "rows": ["b..........b", "bb........bb", "bBb......bBb", "bbbbbbbbbbbb", "bbwkbbbbwkbb", "bbbbbBBbbbbb", ".bbbBkkBbbb.", "..bbBBBBbb..", "..bBBBBBBb..", "..bb.bb.bb.B", "..........BB"]},
  pet_star:{"pal": {"p": "#7A4FD0", "P": "#D9C9FF", "w": "#FFFFFF", "k": "#2B1D16", "y": "#FFE066"}, "rows": ["p..........p", "pp...y....pp", "pppppppppppp", "ppwkppppwkpp", "pPpppkkpppPp", ".pppppppppp.", "..pPPPPPPp..", "..pPPyPPPp..", "..pPPPPPPp.y", "..pp.pp.ppyy"]},
+ egg_moon:{"pal": {"o": "#2B1D16", "x": "#C9B8F0", "s": "#FFFFFF"}, "rows": ["...oooo...", "..oxxxxo..", ".oxxxxxxo.", ".oxxsxxxo.", "oxxxxxxxxo", "oxsxxxxsxo", "oxxxxxxxxo", "oxxxsxxxxo", ".oxxxxxxo.", ".oxxxxxxo.", "..oooooo.."]},
+ egg_bolt:{"pal": {"o": "#2B1D16", "x": "#F7C531", "s": "#3A8FD8"}, "rows": ["...oooo...", "..oxxxxo..", ".oxxxsxxo.", ".oxxssxxo.", "oxxxsxxxxo", "oxxsssxxxo", "oxxxxsxxxo", "oxxxsxxxxo", ".oxxsxxxo.", ".oxxxxxxo.", "..oooooo.."]},
+ egg_gem:{"pal": {"o": "#2B1D16", "x": "#9A6B45", "s": "#4FD1E8"}, "rows": ["...oooo...", "..oxxxxo..", ".oxxxxxxo.", ".oxxsxxxo.", "oxxxxxxxxo", "oxsxxxxsxo", "oxxxxxxxxo", "oxxxsxxxxo", ".oxxxxxxo.", ".oxxxxxxo.", "..oooooo.."]},
+ egg_gold:{"pal": {"o": "#2B1D16", "x": "#F2B807", "s": "#FFF6B0"}, "rows": ["...oooo...", "..oxxxxo..", ".oxsxxxxo.", ".oxssxxxo.", "oxxxxxxxxo", "oxxxxxxsxo", "oxxxxxxxxo", "oxxxxxxxxo", ".oxxxxxxo.", ".oxxxxxxo.", "..oooooo.."]},
+ egg_rainbow:{"pal": {"k": "#2B1D16", "r": "#E2453C", "o": "#F7A531", "y": "#FFE066", "g": "#5FBF7A", "b": "#3A8FD8", "p": "#7A4FD0"}, "rows": ["...kkkk...", "..krrrrk..", ".krrrrrrk.", ".kooooook.", "kyyyyyyyyk", "kyyyyyyyyk", "kggggggggk", "kbbbbbbbbk", ".kbbbbbbk.", ".kppppppk.", "..kkkkkk.."]},
+ pet_moon:{"pal": {"w": "#F4F1FF", "p": "#C9B8F0", "k": "#2B1D16", "y": "#FFE066", "r": "#FF9DB8"}, "rows": ["..w......w..", "..wp....pw..", "..wp....pw..", "..ww....ww..", ".wwwwwwwwww.", ".wwkwwwwkww.", ".wwwwrrwwww.", "..wwwwwwww.y", "..wppppppw.y", "..ww....ww.."]},
+ pet_bolt:{"pal": {"y": "#F7C531", "o": "#E08A1E", "k": "#2B1D16", "w": "#FFFFFF", "b": "#3A8FD8"}, "rows": [".o........o.", ".oo......oo.", ".oyyyyyyyyo.", "oyywkyywkyyo", "oyyyyyyyyyyo", ".oyyykkyyyo.", "..oyyyyyyo.b", "..oywwwwyobb", "..oywwwwyob.", "..oo....oo.."]},
+ pet_gem:{"pal": {"n": "#7A5236", "l": "#C9A27A", "k": "#2B1D16", "p": "#FF8FB0", "g": "#4FD1E8"}, "rows": ["....nnnn....", "..nnnnnnnn..", ".nnknnnnknn.", ".nnnnppnnnn.", "nnnllllllnnn", "nnllllllllnn", ".nllllllln.g", ".nnnnnnnnngg", "ll.nn..nn.ll"]},
+ pet_gold:{"pal": {"y": "#F7C531", "o": "#C98A12", "g": "#7CC242", "k": "#2B1D16"}, "rows": ["...oooo.....", "..oyyyyo....", ".oyoyyoyo.gg", "oyyyyoyyyogk", "oyoyyyyoyogg", "oooooooooog.", ".gg.gg.gg.g."]},
+ pet_rainbow:{"pal": {"r": "#E2453C", "o": "#F7A531", "y": "#FFE066", "g": "#5FBF7A", "b": "#3A8FD8", "p": "#7A4FD0", "w": "#FFFFFF", "k": "#2B1D16"}, "rows": ["..p......p..", "..pb....bp..", ".bbbbbbbbbb.", ".gwkggggwkg.", ".gggggkkggg.", "yyyyyyyyyyyy", "o.oooooooo.o", "..rrrrrrrr..", "..rr....rr.."]},
  crown:{"pal": {"y": "#FFD84A", "k": "#2B1D16", "r": "#E2453C"}, "rows": ["y.y.y", "yyyyy", "yrkry"]},
  star:{pal:{y:'#F7C531'},rows:["..y..",".yyy.","yyyyy",".yyy.",".y.y."]},
  coin:{pal:{y:'#C9901A',Y:'#FFD84A'},rows:[".yyy.","yYyYy","yYYYy","yYyYy",".yyy."]},
