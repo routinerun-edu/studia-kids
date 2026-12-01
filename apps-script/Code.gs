@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.11.30-k14';  // k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.01-k15';  // k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -364,7 +364,7 @@ function soloBrief_() {
   /* 이번 달 뱃지: 정식 도전으로 잡은 주간 보스 🏅·월간 보스 🏆 (기간마다 1개) */
   var bg = {}, seen = {}, mk = day.slice(0, 7);
   rows.forEach(function (r) {
-    if (String(r[12]) !== 'Y' || String(r[5]).slice(0, 7) !== mk) return;
+    if (String(r[12]) !== 'Y' || dstr_(r[5]).slice(0, 7) !== mk) return;
     var id = String(r[1]), k = String(r[3]), key = id + '|' + r[4]; if (seen[key]) return; seen[key] = 1;
     var g = bg[id] = bg[id] || { n: String(r[2]), w: 0, m: 0 }; g[k === 'm' ? 'm' : 'w']++;
   });
@@ -385,7 +385,7 @@ function bossSubmit_(b) {
   if (s.score > cap) fail_('점수가 이상해서 받지 않았어요', 'sb_cap');
   var lock = raidLock_();
   try {
-    var dup = soloRows_().filter(function (r) { return String(r[1]) === u.id && String(r[3]) === kind && String(r[4]) === P.pid && String(r[5]) === day; }).length;
+    var dup = soloRows_().filter(function (r) { return String(r[1]) === u.id && String(r[3]) === kind && String(r[4]) === P.pid && dstr_(r[5]) === day; }).length;
     if (dup >= (MR.C.solo.tries || 1)) fail_('오늘 정식 도전 ' + (MR.C.solo.tries || 1) + '번을 이미 올렸어요', 'sb_done');
     sheet_('boss').appendRow([new Date(), u.id, c.name || u.id, kind, P.pid, day, s.score, s.dm, s.sp, s.dg, s.h, s.sec, b.win ? 'Y' : '', E.raw]);
     CacheService.getScriptCache().remove('sb');
@@ -447,7 +447,7 @@ function adminOverview_(b) {
   var states = {};
   eachState_(function (id, sum, rev, savedAt, rowNo) { states[id] = { sum: sum, rev: rev, savedAt: savedAt }; });
   var approved = {};
-  rows_('ap').forEach(function (r) { approved[r[0] + '|' + r[1]] = true; });
+  rows_('ap').forEach(function (r) { approved[r[0] + '|' + dstr_(r[1])] = true; });
   var students = [], pending = [];
   rows_('acc').forEach(function (r) {
     if (!r[A.id]) return;
@@ -484,7 +484,10 @@ function adminOverview_(b) {
       return { time: iso_(r[0]), id: r[1], ver: r[2], page: r[3], tab: r[4], msg: r[5], stack: r[6], ua: r[7] };
     });
   }
-  var adj = rows_('adj').filter(function (r) { return String(r[1]) >= dayKey_(-14); }).map(adjRow_).reverse();
+  var since14 = dayKey_(-14);
+  var adj = rows_('adj').map(function (r, i) { var a = adjRow_(r); a.ts = ts_(r[7]) || i; return a; }).filter(function (a) { return a.id && a.date >= since14; });
+  rows_('ap').forEach(function (r, i) { var d = dstr_(r[1]); if (r[0] && d >= since14) adj.push({ id: String(r[0]), date: d, t: 'bless', a: '', s: '', pts: 0, why: '히든미션 가호 (숙제검사)', time: iso_(r[2]), by: String(r[3] || ''), uid: '', ts: ts_(r[2]) || i }); });
+  adj.sort(function (a, b) { return b.ts - a.ts; });
   var quests = rows_('mq').filter(function (r) { return r[0] && dstr_(r[2]) >= dayKey_(-30); }).map(mqRow_).reverse();
   var letters = rows_('ml').filter(function (r) { return r[0] && dstr_(r[1]) >= dayKey_(-14); }).map(mlRow_);
   return { today: today, students: students, pending: pending, adj: adj, quests: quests, letters: letters, errors: errors, errorCount: Math.max(0, last - 1), serverVersion: SERVER_VERSION, cfg: cfg_(), sb: soloBrief_() };
@@ -714,7 +717,7 @@ function adminConsent_(b) {
 }
 
 function adjRow_(r) {
-  return { id: String(r[0]), date: String(r[1]), t: String(r[2]), a: String(r[3] || ''), s: String(r[4] || ''), pts: Number(r[5]) || 0, why: String(r[6] || ''), time: iso_(r[7]), by: String(r[8] || ''), uid: String(r[9] || '') };
+  return { id: String(r[0]), date: dstr_(r[1]), t: String(r[2]), a: String(r[3] || ''), s: String(r[4] || ''), pts: Number(r[5]) || 0, why: String(r[6] || ''), time: iso_(r[7]), by: String(r[8] || ''), uid: String(r[9] || '') };
 }
 
 function adjList_(id) {
@@ -963,7 +966,7 @@ function applyApprovals_(st, dates, m1pts) {
   st.logs = st.logs || {};
   dates.forEach(function (d) {
     var L = st.logs[d];
-    if (!L) return;
+    if (!L) L = st.logs[d] = { q: [{ a: 'm1', done: false }], life: {}, hidden: 0 };  // 그날 아직 앱을 안 열었어도 가호·히든미션이 들어가요
     L.hidden = 1;
     (L.q || []).forEach(function (q) { if (q.a === 'm1' && !q.done) { var p = d < M1_FROM ? M1_OLD : (m1pts || ACT.m1.pt); q.done = true; q.at = Date.now(); q.dmg = p * 10; if (d < M1_FROM) q.pts = p; } });
     (L.q || []).forEach(function (q) { if (q.a === 'm1' && q.done && !q.pts && d < M1_FROM) q.pts = M1_OLD; });
@@ -978,7 +981,8 @@ function addDayKey_(k, n) {
 }
 
 function approvedDates_(id) {
-  return rows_('ap').filter(function (r) { return String(r[0]) === id; }).map(function (r) { return String(r[1]); });
+  var seen = {};
+  return rows_('ap').filter(function (r) { return String(r[0]) === id; }).map(function (r) { return dstr_(r[1]); }).filter(function (d) { if (seen[d]) return false; seen[d] = 1; return /^\d{4}-\d{2}-\d{2}$/.test(d); });
 }
 
 /* ===================== 계정·비밀번호·토큰 ===================== */
@@ -1122,6 +1126,16 @@ function hex_(bytes) {
   return bytes.map(function (b) { var v = (b < 0 ? b + 256 : b).toString(16); return v.length === 1 ? '0' + v : v; }).join('');
 }
 
+/* 정렬용 시각(ms): 날짜 칸, ISO, '2026. 11. 30 오후 2:13:42', '2026-11-30 22:45' 모두 읽어요 */
+function ts_(v) {
+  if (v instanceof Date) return v.getTime();
+  var t = String(v || '');
+  if (/T\d{2}:\d{2}/.test(t)) { var z = Date.parse(t); if (!isNaN(z)) return z; }
+  var m = t.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*?(오전|오후)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) { var x = Date.parse(t); return isNaN(x) ? 0 : x; }
+  var h = Number(m[5]); if (m[4] === '오후' && h < 12) h += 12; if (m[4] === '오전' && h === 12) h = 0;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), h, Number(m[6]), Number(m[7] || 0)).getTime();
+}
 function iso_(d) { return d instanceof Date ? d.toISOString() : String(d || ''); }
 function cut_(s, n) { return String(s == null ? '' : s).slice(0, n); }
 function fail_(msg, code) { var e = new Error(msg); e.rrCode = code; throw e; }

@@ -7,11 +7,11 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.11.30-1349';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.01-0813';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.11.30-1349"></script>
-<script src="game-data.js?v=2026.11.30-1349"></script>
-<script src="raid-engine.js?v=2026.11.30-1349"></script>
+<script src="config.js?v=2026.12.01-0813"></script>
+<script src="game-data.js?v=2026.12.01-0813"></script>
+<script src="raid-engine.js?v=2026.12.01-0813"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -132,7 +132,7 @@ function studentLinkText(s,pw){return `[스터디아 왕국] 입장 안내\n\n�
 /* 왕국 4구역 (지금은 test 계정만): 기준을 넘은 아이는 '해금 대기' → 골라서 열어 줘요. 기준을 못 넘어도 열 수 있어요 */
 function petCell(s){const P=s.v1&&s.v1.pet,E=P&&SK.EGGS[P.id];if(!E)return '<span class="muted">-</span>';const st=Math.max(1,Math.min(4,+P.st||1));return `${esc(st>=4?'전설의 '+E.n[2]:E.n[Math.min(3,st)-1])} <span class="muted">${st}단계${P.lv?' · Lv.'+P.lv:''}${s.v1.full?' · 다 자란 펫 '+s.v1.full:''}</span>`}
 function zoneCell(s){if(!SK.v1For(s.id)&&!(s.zone>1))return '<span class="tiny muted">곧</span>';const z=s.zone||1;return `${s.zr?'<span class="pill bad">해금 대기</span> ':''}<select data-zone="${esc(s.id)}" aria-label="${esc(s.name)} 구역" style="min-width:120px">${SK.AREAS.map(Z=>`<option value="${Z.z}" ${Z.z===z?'selected':''}>${Z.z}구역 ${esc(Z.n)}</option>`).join('')}</select>`}
-const SERVER_NEED='2026.11.30-k14';
+const SERVER_NEED='2026.12.01-k15',CFG_NEED='2026.11.30-k14';let ADJ_NEW=null;/* 방금 넣은 조정 줄 (내역에서 반짝) */
 /* 오늘의 순찰: 학생마다 공부한 날·편지·연락 필요를 보고 우선순위로 정렬 */
 const SUBJN={m:'수학',e:'영어',k:'국어',b:'EBS',r:'독서',w:'숙제'};
 function studied(e){return !!e&&((e.raw||e.r||0)>0)}
@@ -235,7 +235,7 @@ function render(){
       <li>히든미션(마스터의 가호 · 숙제검사, 선생님만): 기본 3점, 한 주 2번까지(2번 6점). [학생 계정] 히든미션 칸에서 학생마다 '주 2회 × 3점', '주 1회 × 6점' 처럼 횟수와 점수를 같이 정해요. 11/27까지 받은 건 5점 그대로. 마음 체크: 한 날마다 알 부화 +1점.</li>
       <li>오늘 탭: <b>공부 체크</b>(수학·영어·국어)와 <b>공부 지원 체크</b>(히든미션·EBS·미션2·학교숙제·책읽기·청소·가방 정리). 올클리어 +2는 공부 체크만 다 하면 돼요.</li>
       <li>스트릭 방패 '문제 1개만': 학생은 [알리기]만, 선생님이 [현황]에서 허가해야 출석 인정.</li>
-      <li>히든미션 가호: [점수 조정] → 종류 '히든미션 가호'로 선생님이 바로 넣을 수 있어요(학생별 점수 + 7일 가호 +10%).</li>
+      <li>히든미션 가호: [점수 조정] → 종류 '히든미션 가호'로 선생님이 바로 넣을 수 있어요(학생별 점수 + 7일 가호 +10%). 넣으면 아래 조정 내역 맨 위(최신순)에 바로 떠요.</li>
       <li>습관: 청소(+1, 게이지 +20%) · 가방 정리(+1, 올클리어 조건 아님)</li>
       <li>EBS: 공부 지원 체크(히든미션 아래)에 있어요. [학생 계정] EBS 칸에서 아이마다 닫힘·평일만·매일로 켜고 꺼요. 올클리어에는 안 들어가요.</li>
       <li>출석 도장: 메인 과목(수학·영어·국어·EBS) 1개 이상 체크한 날 도장 (상자·주간 선물은 아이가 [받기!]를 눌러야 들어가요, ⚡·🥚가 위쪽 칸으로 날아감) + 출석 상자(궁극기 게이지 +20%), 한 주 도장 5개면 알 부화 +5점. 앱만 열면 도장 없음.</li>
@@ -252,7 +252,7 @@ function render(){
   if(TAB==='sites'){
     const sv=D.serverVersion||'',ok=sv>=SERVER_NEED,tst=stu.filter(x=>/^test/.test(x.id)||x.id==='kidstest');
     const L=(href,t,d)=>`<a class="slink" href="${href}" target="_blank" rel="noopener"><b>${t}</b><span class="tiny muted">${d}</span></a>`;
-    h+=`<div class="card"><h2>서버(Code.gs)</h2><p class="small">지금 버전 <b>${esc(sv||'알 수 없음')}</b> ${ok?'<span class="pill">✓ 최신 (k14)</span>':`<span class="pill bad">새 Code.gs 배포 필요 (${SERVER_NEED})</span>`}</p><p class="tiny muted">k14: 아래 공개 범위·이벤트 날짜 저장, 조정 🥚 알 부화·🍪 쿠키, [현황] 보스·던전 표와 [학생 계정] 펫 칸. k13: 순찰 도장·편지('편지' 탭). k12: 마스터 의뢰서('의뢰' 탭, 계정 '코칭' 칸, 착용 장식이 랭킹에 보임). k11: 구역 해금 칸, 과목별·펫 랭킹 데이터, 보호자 링크 주간 분석, 던전 요약. 붙여 넣을 사본은 프로젝트 파일 studia-elementary/Code.gs예요.</p></div>
+    h+=`<div class="card"><h2>서버(Code.gs)</h2><p class="small">지금 버전 <b>${esc(sv||'알 수 없음')}</b> ${ok?'<span class="pill">✓ 최신 (k15)</span>':`<span class="pill bad">새 Code.gs 배포 필요 (${SERVER_NEED})</span>`}</p><p class="tiny muted">k14: 아래 공개 범위·이벤트 날짜 저장, 조정 🥚 알 부화·🍪 쿠키, [현황] 보스·던전 표와 [학생 계정] 펫 칸. k13: 순찰 도장·편지('편지' 탭). k12: 마스터 의뢰서('의뢰' 탭, 계정 '코칭' 칸, 착용 장식이 랭킹에 보임). k11: 구역 해금 칸, 과목별·펫 랭킹 데이터, 보호자 링크 주간 분석, 던전 요약. 붙여 넣을 사본은 프로젝트 파일 studia-elementary/Code.gs예요.</p></div>
     ${cfgCards()}
     <div class="card"><h2>모든 사이트</h2><div class="sgrid">
       ${L('./','🎮 학생 앱','아이들이 매일 체크하는 화면')}
@@ -294,7 +294,7 @@ function render(){
         `<label>${ADJ.t==='cookie'?'쿠키 개수 (1~100)':'점수 ('+(ADJ.t==='bonus'||ADJ.t==='egg'?'1~30':'1~5')+')'}<input id="apts" type="number" min="1" max="${ADJ.t==='cookie'?100:ADJ.t==='bonus'||ADJ.t==='egg'?30:5}" value="${esc(ADJ.pts)}"></label>${ADJ.t==='bonus'?`<label>과목 (선택)<select id="as"><option value="">과목 없음 (레이드·히든보스)</option>${SK.SUBJ_KEYS.map(x=>`<option value="${x}" ${ADJ.s===x?'selected':''}>${SK.SUBJ[x].n}</option>`).join('')}</select></label>`:''}`}
       <label>사유<input id="awhy" maxlength="60" placeholder="${ADJ.t==='bonus'?'예: 어려운 숙제 끝까지 함':ADJ.t==='penalty'?'예: 하지 않은 수학 체크':'예: 전화로 알려 줌'}" value="${esc(ADJ.why)}"></label>
       <button class="btn" id="ago">넣기</button></form></div>
-    <div class="card"><h2>최근 2주 조정 내역</h2>${(D.adj||[]).length?`<div class="tscroll"><table><thead><tr><th>학생</th><th>날짜</th><th>종류</th><th class="r">점수</th><th>사유</th><th></th></tr></thead><tbody>${D.adj.map(a=>{const s=D.students.find(x=>x.id===a.id);return `<tr><td>${esc(s?s.name:a.id)}</td><td>${fmt(a.date)}</td><td>${a.t==='check'?'늦은 체크 · '+esc(SK.ACT[a.a]?SK.ACT[a.a].n:a.a):a.t==='bonus'?'추가 포인트'+(a.s?' · '+esc(SK.SUBJ[a.s].n):''):a.t==='mini'?'🛡 문제 1개만 허가':a.t==='egg'?'🥚 알 부화':a.t==='cookie'?'🍪 쿠키':'<span class="pill bad">감점</span>'}</td><td class="r">${a.t==='mini'?'-':(a.t==='penalty'?'-':'+')+a.pts}${a.t==='cookie'?'개':''}</td><td class="tiny">${esc(a.why)}</td><td><button class="btn ghost sm" data-adel="${esc(a.uid)}">지우기</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="small muted">아직 없어요.</p>'}</div>`;
+    <div class="card" id="adjlist"><h2>최근 2주 조정 내역 <span class="tiny muted">(최신순)</span></h2>${(()=>{const L=(D.adj||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));const T=a=>{const x=new Date(a.ts&&a.ts>1e11?a.ts:Date.parse(a.time));return isNaN(x)?'':(x.getMonth()+1)+'/'+x.getDate()+' '+String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')};const isNew=a=>ADJ_NEW&&(ADJ_NEW.uid?a.uid===ADJ_NEW.uid:(a.t==='bless'&&a.id===ADJ_NEW.id&&a.date===ADJ_NEW.date));let hit=false;return L.length?`<div class="tscroll"><table><thead><tr><th>넣은 때</th><th>학생</th><th>날짜</th><th>종류</th><th class="r">점수</th><th>사유</th><th></th></tr></thead><tbody>${L.map(a=>{const s=D.students.find(x=>x.id===a.id);const nw=!hit&&isNew(a);if(nw)hit=true;return `<tr${nw?' style="background:#FFF3C4"':''}><td class="tiny">${nw?'<span class="pill">방금</span> ':''}${T(a)}</td><td>${esc(s?s.name:a.id)}</td><td>${fmt(a.date)}</td><td>${a.t==='bless'?'✨ 히든미션 가호 (7일 +10%)':a.t==='check'?'늦은 체크 · '+esc(SK.ACT[a.a]?SK.ACT[a.a].n:a.a):a.t==='bonus'?'추가 포인트'+(a.s?' · '+esc(SK.SUBJ[a.s].n):''):a.t==='mini'?'🛡 문제 1개만 허가':a.t==='egg'?'🥚 알 부화':a.t==='cookie'?'🍪 쿠키':'<span class="pill bad">감점</span>'}</td><td class="r">${a.t==='bless'?'+'+((s&&s.m1)||SK.ACT.m1.pt):a.t==='mini'?'-':(a.t==='penalty'?'-':'+')+a.pts}${a.t==='cookie'?'개':''}</td><td class="tiny">${esc(a.why)}</td><td>${a.uid?`<button class="btn ghost sm" data-adel="${esc(a.uid)}">지우기</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="small muted">아직 없어요.</p>'})()}</div>`;
   }
   if(TAB==='patrol'){
     const act=stu.filter(s=>s.active),R=act.map(s=>patrolOf(s,today)).sort((a,b)=>b.pr-a.pr||a.s.name.localeCompare(b.s.name));const sv=D.serverVersion||'';
@@ -381,7 +381,7 @@ function cfgEdit(){if(!CFGE){const c=JSON.parse(JSON.stringify((D&&D.cfg)||{}));
 function mrMonths(today){const out=[];let y=+today.slice(0,4),m=+today.slice(5,7);for(let i=0;i<3;i++){const mk=y+'-'+String(m).padStart(2,'0');if(mk>=MR.C.from)out.push({mk,def:MR.lastSat(y,m)});m++;if(m>12){m=1;y++}}return out}
 function coopOf(c){const D0=SK.COOP_DEF[0]||{};const o=c.coop||{};const on=!!(o.day&&!o.off);let sug=add(D.today,7);while(parse(sug).getDay()!==6)sug=add(sug,1);/* 기본은 꺼짐: 넣을 때 다음다음 토요일을 먼저 보여 줘요 */
   return {off:!on,day:on?o.day:(o.day||sug),from:o.from!=null?o.from:D0.from,lobby:o.lobby!=null?o.lobby:D0.lobby,custom:on}}
-function cfgCards(){const c=cfgEdit(),today=D.today,sv=D.serverVersion||'',can=sv>=SERVER_NEED;const v=c.v1,act=D.students.filter(s=>s.role==='student'&&s.active);
+function cfgCards(){const c=cfgEdit(),today=D.today,sv=D.serverVersion||'',can=sv>=CFG_NEED;const v=c.v1,act=D.students.filter(s=>s.role==='student'&&s.active);
   const co=coopOf(c),M=mrMonths(today);const raidDay=mk=>c.mr.skip[mk]?null:(c.mr.move[mk]||M.find(x=>x.mk===mk).def);
   const clash=!co.off&&M.some(x=>raidDay(x.mk)===co.day);
   const H=n=>`<option value="${n}" ${co.from===n?'selected':''}>${n<21?'저녁 ':'밤 '}${n-12}시</option>`;
@@ -412,6 +412,8 @@ function cfgBind(){if(!$('#cfgev'))return;const c=cfgEdit();
   app.querySelectorAll('#cfgsave,[data-cfgsave]').forEach(x=>x.onclick=cfgSave);
   async function cfgSave(e){const b=e.currentTarget;if(c.v1.mode==='all'&&((D.cfg||{}).v1||{}).mode!=='all'&&!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더 누르면 모두에게 열려요';return}b.disabled=true;
     try{const j=await api('adminCfg',{cfg:{v1:c.v1,coop:c.coop===undefined?null:c.coop,mr:c.mr}});D.cfg=j.cfg;SK.applyCfg(j.cfg);CFGE=null;toast('설정을 저장했어요. 학생 앱은 1분 안에 바뀌어요');render()}catch(x){toast(x.code==='bad_action'?'새 Code.gs(k14)를 붙여 넣은 뒤에 저장할 수 있어요':x.message);b.disabled=false}}}
+function admD(d){d=String(d||'');if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;const t=Date.parse(d.replace(/\s*\(.*\)\s*$/,''));return isNaN(t)?d:new Date(t+9*3600e3).toISOString().slice(0,10)}
+function adjShow(){const c=$('#adjlist');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}
 function showOut(html){const o=$('#out');if(o){o.innerHTML=html;o.scrollIntoView({behavior:'smooth',block:'nearest'});o.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(decodeURIComponent(b.dataset.copy)))}}
 function bind(){
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render()});
@@ -426,9 +428,9 @@ function bind(){
   if($('#at'))$('#at').onchange=()=>{syncAdj();render()};
   if($('#aid'))$('#aid').onchange=()=>{syncAdj();if(ADJ.t==='bless')render()};
   if($('#af'))$('#af').onsubmit=async e=>{e.preventDefault();syncAdj();if(!ADJ.id){toast('학생을 골라 주세요');return}const b=$('#ago');b.disabled=true;
-    if(ADJ.t==='bless'){try{await api('adminApprove',{id:ADJ.id,date:ADJ.date});toast('히든미션 가호를 넣었어요');refresh(true)}catch(x){toast(x.message);b.disabled=false}return}
+    if(ADJ.t==='bless'){try{await api('adminApprove',{id:ADJ.id,date:ADJ.date});ADJ_NEW={id:ADJ.id,date:ADJ.date};toast('히든미션 가호를 넣었어요. 아래 내역 맨 위에 보여요');await refresh(true);adjShow()}catch(x){toast(x.message);b.disabled=false}return}
     const body={id:ADJ.id,date:ADJ.date,t:ADJ.t,why:ADJ.why};if(ADJ.t==='check'){body.a=ADJ.a==='m1x6'?'m1':ADJ.a;if(ADJ.a==='m1x6')body.pts=6}else{body.pts=+ADJ.pts;body.s=ADJ.s}
-    try{await api('adminAdjust',body);toast('넣었어요');ADJ.pts='';ADJ.why='';refresh(true)}catch(x){toast(x.message);b.disabled=false}};
+    try{const j=await api('adminAdjust',body);ADJ_NEW={uid:j.uid,id:ADJ.id,date:ADJ.date};toast('넣었어요. 아래 내역 맨 위에 보여요');ADJ.pts='';ADJ.why='';await refresh(true);adjShow()}catch(x){toast(x.message);b.disabled=false}};
   app.querySelectorAll('[data-adel]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더';return}b.disabled=true;try{await api('adminAdjustDelete',{uid:b.dataset.adel});toast('지웠어요');refresh(true)}catch(x){toast(x.message);b.disabled=false}});
   app.querySelectorAll('[data-cs]').forEach(b=>b.onclick=async()=>{const s=D.students.find(x=>x.id===b.dataset.cs);const v=prompt(s.name+' 보호자 동의일 (예: 2026-11-26, 비우면 지움)',s.consent?String(s.consent).slice(0,10):today);if(v==null)return;
     try{await api('adminConsent',{id:s.id,consent:v.trim()});toast('바꿨어요');refresh(true)}catch(x){toast(x.message)}});
@@ -475,7 +477,7 @@ function bind(){
 }
 let lastAt=0;
 async function refresh(show){if(busy)return;busy=true;if(show&&!D)render();
-  try{D=await api('adminOverview');if(D.cfg)SK.applyCfg(D.cfg);try{const R=await api('roster');D.roster=R.students||{}}catch(x){}lastAt=Date.now();const keep=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);const out=$('#out');const outHtml=out?out.innerHTML:'';
+  try{D=await api('adminOverview');(D.adj||[]).forEach(a=>{a.date=admD(a.date)});if(D.cfg)SK.applyCfg(D.cfg);try{const R=await api('roster');D.roster=R.students||{}}catch(x){}lastAt=Date.now();const keep=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);const out=$('#out');const outHtml=out?out.innerHTML:'';
     if(!keep){render();if(outHtml&&$('#out')){showOut(outHtml)}}}
   catch(e){if(AUTH)toast(e.message)}busy=false;
   clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)refresh()},30000)}

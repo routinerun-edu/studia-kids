@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.11.30-1349"></script>
-<script src="game-data.js?v=2026.11.30-1349"></script>
-<script src="sound.js?v=2026.11.30-1349"></script>
-<script src="raid-engine.js?v=2026.11.30-1349"></script>
-<script src="raid.js?v=2026.11.30-1349"></script>
+<script src="config.js?v=2026.12.01-0813"></script>
+<script src="game-data.js?v=2026.12.01-0813"></script>
+<script src="sound.js?v=2026.12.01-0813"></script>
+<script src="raid-engine.js?v=2026.12.01-0813"></script>
+<script src="raid.js?v=2026.12.01-0813"></script>
 <script>
-window.RR_VERSION='2026.11.30-1349';
+window.RR_VERSION='2026.12.01-0813';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -839,7 +839,12 @@ async function flush(){
     retryTimer=setTimeout(flush,Math.min(60000,5000*failCount))}
   finally{flushing=false;if(flushAgain){flushAgain=false;flush()}}}
 /* 선생님이 승인한 미션1, 선생님이 넣은 체크·추가 포인트·감점을 내 기록에 합침 */
+/* 날짜 바로잡기: 옛 서버(k14 이하)는 시트 날짜 칸을 'Tue Dec 01 2026 00:00:00 GMT+0900 (…)'로 보냈어요 → 2026-12-01 */
+function normD(d){d=String(d||'');if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;const t=Date.parse(d.replace(/\s*\(.*\)\s*$/,''));return isNaN(t)?null:new Date(t+9*3600e3).toISOString().slice(0,10)}
 function mergeServer(j){let ch=false,m1=false,mqNew=false,mlNew=false;if(j&&j.cfg)SK.applyCfg(j.cfg);
+  if(S.logs)Object.keys(S.logs).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k)){delete S.logs[k];ch=true}});/* 잘못 생긴 날짜 칸 정리 */
+  if(Array.isArray(j.approved))j.approved=j.approved.map(normD).filter(Boolean);
+  if(Array.isArray(j.adj))j.adj=j.adj.map(a=>Object.assign({},a,{date:normD(a.date)})).filter(a=>a.date);
   if(Array.isArray(j.ml)&&JSON.stringify(j.ml)!==JSON.stringify(S.mlSrv||[])){const old=new Set((S.mlSrv||[]).map(x=>x.uid+x.time));mlNew=!!S.char&&j.ml.some(x=>!old.has(x.uid+x.time));S.mlSrv=j.ml;ch=true}
   if(Array.isArray(j.mq)&&JSON.stringify(j.mq)!==JSON.stringify(S.mqSrv||[])){const old=new Set((S.mqSrv||[]).map(x=>x.uid));mqNew=!!S.char&&j.mq.some(x=>!old.has(x.uid)&&x.to>=TODAY());S.mqSrv=j.mq;ch=true}
   if(typeof j.ebs==='string'&&j.ebs!==SRV_EBS){SRV_EBS=j.ebs;ch=true}
@@ -848,7 +853,7 @@ function mergeServer(j){let ch=false,m1=false,mqNew=false,mlNew=false;if(j&&j.cf
   if(typeof j.m1w==='number'&&j.m1w!==SRV_M1W&&(j.m1w===1||j.m1w===2)){SRV_M1W=j.m1w;ch=true}
   (j.approved||[]).forEach(d=>{if(!S.char||d>TODAY()||d<addDays(TODAY(),-14))return;const L=log(d);const q=L.q.find(x=>x.a==='m1');
     if(!L.hidden||(q&&!q.done)){L.hidden=1;if(q&&!q.done){q.done=true;q.at=Date.now();let mult=1+(blessActive()?BLESS_PCT/100:0);if(S.char&&S.char.kingdom==='hc')mult*=2;q.dmg=Math.round(qPts(q)*10*mult)}
-      S.bless={from:d,until:addDays(d,6)};ch=true;m1=true}});
+      if(!S.bless||S.bless.from<d)S.bless={from:d,until:addDays(d,6)};ch=true;m1=true}});
   if(j.adj){const by={};j.adj.forEach(a=>{(by[a.date]=by[a.date]||[]).push(a)});
     const dates=new Set([...Object.keys(by),...Object.keys(S.logs||{}).filter(d=>S.logs[d].adj&&S.logs[d].adj.length)]);
     dates.forEach(d=>{const L=log(d);const nw=(by[d]||[]).map(a=>({t:a.t,a:a.a||'',s:a.s||'',pts:+a.pts||0,why:a.why||'',uid:a.uid,crit:a.t==='bonus'&&S.char&&S.char.kingdom==='hc'?2:1}));
@@ -2120,7 +2125,7 @@ function canRerender(){return !document.querySelector('.sheet')&&!document.query
 function setFoot(){const f=document.getElementById('foot');if(!f)return;
   f.textContent=PARENT_CODE?'보호자 화면 · 읽기 전용':NEED_LOGIN?'':!API?'서버 주소(config.js)가 없어 이 기기에만 저장돼요.':
    ({ok:'기록은 자동으로 저장돼요 ✓',saving:'저장 중...',wait:'곧 저장돼요',fail:'저장 대기 중 · 인터넷이 되면 자동으로 올라가요',offline:'서버에 연결하지 못해 이 기기에 보관 중이에요',loading:'기록을 불러오는 중...'}[SYNC]||'')}
-async function loadParent(){try{const j=await api('parent',{code:PARENT_CODE});PARENT_ID=String(j.id||'');if(j.cfg)SK.applyCfg(j.cfg);S=j.state?JSON.parse(j.state):freshState();PARENT_ERR=''}catch(e){if(!S.char){S=freshState();PARENT_ERR=e.message}}LOADING=false;setFoot();render()}
+async function loadParent(){try{const j=await api('parent',{code:PARENT_CODE});PARENT_ID=String(j.id||'');if(j.cfg)SK.applyCfg(j.cfg);S=j.state?JSON.parse(j.state):freshState();if(S.logs)Object.keys(S.logs).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))delete S.logs[k]});PARENT_ERR=''}catch(e){if(!S.char){S=freshState();PARENT_ERR=e.message}}LOADING=false;setFoot();render()}
 /* ---------- 시작 화면 (보호자 링크가 아닐 때, 브라우저를 열 때마다 한 번) ---------- */
 (function(){const sp=document.getElementById('splash');if(!sp)return;
   let seen=false;try{seen=sessionStorage.getItem('sk-splash')==='1'}catch(e){}
