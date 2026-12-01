@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.01-1551"></script>
-<script src="game-data.js?v=2026.12.01-1551"></script>
-<script src="sound.js?v=2026.12.01-1551"></script>
-<script src="raid-engine.js?v=2026.12.01-1551"></script>
-<script src="raid.js?v=2026.12.01-1551"></script>
+<script src="config.js?v=2026.12.01-2253"></script>
+<script src="game-data.js?v=2026.12.01-2253"></script>
+<script src="sound.js?v=2026.12.01-2253"></script>
+<script src="raid-engine.js?v=2026.12.01-2253"></script>
+<script src="raid.js?v=2026.12.01-2253"></script>
 <script>
-window.RR_VERSION='2026.12.01-1551';
+window.RR_VERSION='2026.12.01-2253';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -870,6 +870,7 @@ async function flush(){
 function normD(d){d=String(d||'');if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;const t=Date.parse(d.replace(/\s*\(.*\)\s*$/,''));return isNaN(t)?null:new Date(t+9*3600e3).toISOString().slice(0,10)}
 function mergeServer(j){let ch=false,m1=false,mqNew=false,mlNew=false;if(j&&j.cfg)SK.applyCfg(j.cfg);
   if(S.logs)Object.keys(S.logs).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k)){delete S.logs[k];ch=true}});/* 잘못 생긴 날짜 칸 정리 */
+  if(j&&j.cname&&S.char&&S.char.name!==j.cname){S.char.name=String(j.cname).slice(0,8);ch=true;setTimeout(()=>toast(`✏️ 마스터가 이름을 '${S.char.name}'(으)로 바꿔 줬어요`),300)}/* 선생님이 바꾼 캐릭터 이름 */
   if(Array.isArray(j.approved))j.approved=j.approved.map(normD).filter(Boolean);
   if(Array.isArray(j.adj))j.adj=j.adj.map(a=>Object.assign({},a,{date:normD(a.date)})).filter(a=>a.date);
   if(Array.isArray(j.ml)&&JSON.stringify(j.ml)!==JSON.stringify(S.mlSrv||[])){const old=new Set((S.mlSrv||[]).map(x=>x.uid+x.time));mlNew=!!S.char&&j.ml.some(x=>!old.has(x.uid+x.time));S.mlSrv=j.ml;ch=true}
