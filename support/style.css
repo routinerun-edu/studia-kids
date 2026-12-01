@@ -189,3 +189,81 @@ input,select,textarea{font-size:16px}
 .card.news{margin-bottom:12px}.card.news summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center;list-style:none}.card.news summary::-webkit-details-marker{display:none}
 .ndate{font-size:12px;opacity:.7}.nbadge{font-size:12px;padding:1px 8px;border:2px solid #2B1D16}.nbadge.on{background:#7FD36B}.nbadge.soon{background:#BFE6FF}.nbadge.end{background:#ddd;opacity:.8}
 .nbody{margin-top:10px}.nbody ul{padding-left:20px;line-height:1.8}
+
+/* 규칙 도감: 아이콘 카드로 한눈에 */
+.rdoc section{background:var(--surface);border:3px solid var(--edge);border-radius:14px;box-shadow:var(--px);padding:18px 18px 8px;margin:0 0 26px}
+.rdoc h2{gap:12px;margin-bottom:12px;align-items:center}
+.rdoc h2::before{display:none}
+.rdoc .hic{flex:none;width:48px;height:48px;display:grid;place-items:center;font-size:26px;background:var(--gold-soft);border:3px solid var(--edge);border-radius:12px;box-shadow:0 3px 0 var(--edge)}
+.rdoc section:nth-of-type(4n+2) .hic{background:var(--purple-soft)}
+.rdoc section:nth-of-type(4n+3) .hic{background:var(--green-soft)}
+.rdoc section:nth-of-type(4n+4) .hic{background:var(--blue-soft)}
+.rdoc .ht{min-width:0}
+.rdoc .htag{display:inline-block;vertical-align:4px;font-family:var(--f-body);font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--purple-soft);color:var(--ink);line-height:1.5;white-space:normal}
+.rdoc section>h3{display:flex;align-items:center;gap:8px;margin:22px 0 8px;padding-top:16px;border-top:2px dashed var(--line);font-size:20px}
+.rdoc section>h3:first-of-type{border-top:0;padding-top:0}
+.rdoc .tbl{box-shadow:none;border-width:2px}
+.rdoc .tip,.rdoc .warn,.rdoc .note{box-shadow:none;border-width:2px}
+.ice{font-size:22px;line-height:1;flex:none;width:30px;text-align:center}
+.ics{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px}
+.ics canvas{max-width:30px;max-height:30px;width:auto;height:auto}
+/* 키-값 카드 */
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:0 0 14px}
+.kvi{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 13px;min-width:0}
+.kvk{display:flex;align-items:center;gap:8px;font-family:var(--f-title);font-size:18px;line-height:1.3;margin-bottom:4px}
+.kvv{font-size:15px;line-height:1.65}
+/* 규칙 문단 카드 */
+p.rp{display:block;background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--orange);border-radius:12px;padding:11px 14px;margin:0 0 10px}
+.rdoc section:nth-of-type(even) p.rp{border-left-color:var(--purple)}
+.rph{display:flex;align-items:center;gap:8px;font-family:var(--f-title);font-size:18px;line-height:1.3;margin-bottom:4px}
+.rpb{display:block;font-size:15.5px;line-height:1.7}
+/* 왕국·보스·점수 카드 */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:0 0 14px}
+.ccard{background:var(--bg);border:2px solid var(--line);border-top:6px solid var(--kc,var(--orange));border-radius:12px;padding:12px 14px;min-width:0}
+.ccard h3{font-size:19px;margin:4px 0 2px}
+.ccard p{margin:4px 0 0}
+.ztag{display:inline-block;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--surface);border:2px solid var(--line);color:var(--muted)}
+.pw{display:inline-block;font-weight:700;font-size:14px;background:var(--gold-soft);border-radius:8px;padding:1px 8px}
+.ccard.boss{border-top-color:var(--purple)}
+.bhead{display:flex;gap:12px;align-items:center}
+.bspr{flex:none;width:64px;height:64px;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);border-radius:10px}
+.bspr canvas{max-width:56px;max-height:56px;width:auto;height:auto}
+.facts{list-style:none;padding:0!important;margin:10px 0 0;font-size:14.5px;line-height:1.55}
+.facts li{display:flex;gap:8px;margin:0 0 6px}
+.facts i{font-style:normal;flex:none}
+.chk{display:flex;gap:12px;border-top-color:var(--grass-dk)}
+.cki{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:24px;background:var(--surface);border:2px solid var(--line);border-radius:10px}
+.chk h3{font-size:17px;line-height:1.35}
+.ckm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;margin-top:4px}
+.ckm .pt{font-weight:700;color:#fff;background:var(--orange);border:2px solid var(--edge);border-radius:8px;padding:0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chips span{font-size:14px;font-weight:700;background:var(--gold-soft);border:2px solid var(--line);border-radius:999px;padding:4px 12px}
+/* 목차: 아이콘 목록 */
+body[data-page="rules"] .toc{max-height:calc(100vh - 100px);overflow-y:auto}
+body[data-page="rules"] .toc a{display:flex;align-items:center;gap:8px;padding:5px 8px;line-height:1.35}
+body[data-page="rules"] .toc a::before{display:none}
+body[data-page="rules"] .toc a span{flex:none;width:24px;text-align:center;font-size:17px}
+.stack td:first-child{font-weight:700}
+.stack td:first-child .ice,.stack td:first-child .ics{display:inline-flex;vertical-align:middle;margin-right:4px}
+@media (max-width:900px){
+  body[data-page="rules"] .toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;overflow:visible;max-height:none;padding:8px}
+  body[data-page="rules"] .toc a{flex-direction:column;justify-content:center;text-align:center;gap:2px;font-size:12.5px;font-weight:700;padding:8px 4px;margin:0;border:2px solid var(--line);border-radius:10px;background:var(--bg);white-space:normal}
+  body[data-page="rules"] .toc a span{font-size:22px;width:auto}
+}
+@media (max-width:640px){
+  .rdoc section{padding:14px 12px 4px;border-radius:12px}
+  .rdoc .hic{width:42px;height:42px;font-size:22px}
+  .rdoc h2{font-size:22px}
+  .rdoc .tbl{border:0;background:none;overflow:visible}
+  table.stack{min-width:0;font-size:14.5px}
+  table.stack thead{display:none}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack tr{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+  table.stack tbody tr:nth-child(even) td{background:none}
+  table.stack td{border:0;padding:3px 0}
+  table.stack td:first-child{font-family:var(--f-title);font-weight:400;font-size:18px;line-height:1.35;padding-bottom:6px;margin-bottom:4px;border-bottom:2px dashed var(--line)}
+  table.stack td:not(:first-child)::before{content:attr(data-label);display:inline-block;font-size:12px;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-right:6px}
+  table.stack td[data-label=""]::before{display:none}
+  .kv,.cgrid{grid-template-columns:minmax(0,1fr)}
+  .rdoc .grid.g3{gap:10px}
+}
