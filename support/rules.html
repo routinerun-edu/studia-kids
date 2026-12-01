@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.01-1543">
-<script src="../game-data.js?v=2026.12.01-1543"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.01-1551">
+<script src="../game-data.js?v=2026.12.01-1551"></script>
 </head>
 <body data-page="rules">
 
@@ -24,7 +24,7 @@
   <nav class="toc" aria-label="이 페이지 목차" id="toc"><b>목차</b></nav>
   <div class="doc">
 
-    <section id="kingdoms"><h2>9대 왕국</h2><p class="small muted">왕국마다 특별한 힘(패시브)이 있어요. 왕국 이사는 한 달이 끝날 때 할 수 있어요.</p><div id="kd"></div></section>
+    <section id="kingdoms"><h2>9대 왕국</h2><p class="small muted">왕국마다 특별한 힘(패시브)이 있어요. 왕국 이사는 한 달이 끝날 때(새 달 첫 화면) 할 수 있어요. 이때 <b>캐릭터 이름은 그대로</b>이고 왕국만 바꿀 수 있어요. 이름을 바꾸고 싶으면 마스터(선생님)에게 이야기해요.</p><div id="kd"></div></section>
     <section id="flow"><h2>점수는 어떻게 보스에게 들어가나요</h2>
       <p>체크 한 번은 <b>세 보스에게 동시에</b> 들어가요. 기본은 <b>1점 = 데미지 10</b>이고, 힘내기 물약·마스터의 가호 같은 버프가 있으면 더 세져요.</p>
       <div class="grid g3" style="margin:4px 0 18px">
@@ -70,7 +70,7 @@
       <p>올클리어·연속 보너스와 과목을 고르지 않은 선생님 추가 포인트는 레이드와 히든보스에만 들어가요. 거짓 체크 감점은 레이드와 히든보스 데미지에서 빠져요.</p>
       <h3>🏁 랭킹 레이스</h3>
       <p>랭킹 레이스는 <b>오늘</b>(그날 0시~12시) · <b>이번 주</b>(월~일) · <b>이번 달</b>(1일~말일) 세 가지로 볼 수 있어요. 하루 랭킹 점수는 30점까지(연속 보너스·선생님 포인트는 따로).</p>
-      <div class="tip"><b>랭킹 점수와는 따로예요</b> 랭킹의 월간 점수는 매달 1일 0점부터 다시 시작하지만, 누적 레벨·도감·칭호 같은 기록은 그대로 남아요.</div>
+      <div class="tip"><b>랭킹 점수와는 따로예요</b> 랭킹의 월간 점수는 매달 1일 0점부터 다시 시작하지만(지난달 최종 순위는 [랭킹]에서 계속 볼 수 있어요), 누적 레벨·도감·칭호 같은 기록은 그대로 남아요.</div>
     </section>
     <section id="partner"><h2>알 부화 · 파트너 · 방패</h2>
       <p><b>알 부화 · 파트너</b> (12/2부터) 알은 고른 날부터 <b>공부한 날</b>(체크 1개 이상)로 자라요. 기본 알: 2일 부화 → 4일 2단계 → 6일 3단계 → 7일 전설(다 자람). 히든·전설(레어) 알: 4 → 6 → 8 → 10일. 예전 3단계 화면은 2 → 4 → 7일(레어 4 → 7 → 10일). 🥚 알 부화 점수는 10점마다 하루 더 자란 걸로 셈. 12/1까지 점수로 이미 오른 단계는 내려가지 않아요. 다 자라면 바로 새 알을 품을 수 있어요. 파트너는 1마리만 장착하고, 장착한 파트너의 능력만 켜져요(왕국 능력과 같이 적용). 불꽃 크리 +5/8/10%, 비취 방패 4일마다(2차부터 콤보 +5%), 심해 약점 과목 +20/30/40%, 성운 골든타임 +15/25/30%. 보스를 공격하면 장착한 파트너도 함께 뛰어들어 공격해요. <b>12월 1일부터</b>는 체크할 때마다 파트너 추가 데미지 +3/+4/+5(1차/2차/최종)가 더해져요(배율과 별개로 마지막에 더함).</p>
@@ -131,10 +131,11 @@
         <tr><td>규칙</td><td>선생님은 기준 전에도 열 수 있어요. 테스트 퀘스트는 보호자 확인 후 체크. 하루 랭킹 상한 30점 그대로. 구역 퀘스트는 올클리어와 상관없어요</td></tr></tbody></table></section>
     <section id="rank2"><h2>🏁 새 랭킹 (✨ 새 기능)</h2>
       <table><tbody>
-        <tr><td>기간</td><td>일간 · 주간(월~일) · 월간</td></tr>
+        <tr><td>기간</td><td>일간 · 주간(월~일) · 월간 · 지난달(최종 순위)</td></tr>
         <tr><td>과목</td><td>전체 = 하루 랭킹 점수(30점 상한). 과목을 고르면 그 과목 체크 점수만 더해요(수학 m · 영어 e · 국어 k · EBS b, 구역 퀘스트 포함)</td></tr>
         <tr><td>구역</td><td>지금 들어가 있는 구역 친구들끼리</td></tr>
-        <tr><td>지난달 시상대</td><td>지난달 1~3등 + 성장왕(그 전달보다 가장 많이 오른 친구), 지난주 1~3등. 다음 달 레이스가 끝날 때까지 보여요</td></tr>
+        <tr><td>지난달 시상대</td><td>지난달 1~3등 + 성장왕(그 전달보다 가장 많이 오른 친구), 지난주 1~3등. 다음 달 레이스가 끝날 때까지 보여요. 📜 나의 지난달 최종 순위(○등 · 몇 명 중 · 점수)도 함께</td></tr>
+        <tr><td>지난달 순위 알림</td><td>새 달 1~10일에 앱을 열면 "N월 최종 순위" 창이 한 번 떠요(지난달 랭킹 점수가 있는 아이만). 같은 점수면 같은 등수</td></tr>
         <tr><td>펫 랭킹</td><td>다 키운 펫(4단계) 수 → 데리고 다니는 펫 레벨 → 단계 순</td></tr></tbody></table></section>
     <section id="emobox"><h2>🎁 마음 체크 마무리 상자 (12/1~)</h2><table><tbody>
         <tr><td>마무리 상자</td><td>그날 첫 마음 체크(다시 하기는 제외): ⚡ 궁극기 게이지 +10%(최대 100) · 🍪 쿠키 +5(기본 +2와 별도) · 🥚 알 부화 +1</td></tr>
@@ -216,7 +217,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.12.01-1543"></script>
+<script src="site.js?v=2026.12.01-1551"></script>
 <script>
 (function(){const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
@@ -232,6 +233,6 @@ $('ck').innerHTML='<div class="cgrid ck">'+SK.ORDER.map(a=>{const A=SK.ACT[a];re
 
 SK.hydrate(document)})();
 </script>
-<script src="doc-ui.js?v=2026.12.01-1543"></script>
+<script src="doc-ui.js?v=2026.12.01-1551"></script>
 </body>
 </html>

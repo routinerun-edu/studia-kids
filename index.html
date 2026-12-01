@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.01-1543"></script>
-<script src="game-data.js?v=2026.12.01-1543"></script>
-<script src="sound.js?v=2026.12.01-1543"></script>
-<script src="raid-engine.js?v=2026.12.01-1543"></script>
-<script src="raid.js?v=2026.12.01-1543"></script>
+<script src="config.js?v=2026.12.01-1551"></script>
+<script src="game-data.js?v=2026.12.01-1551"></script>
+<script src="sound.js?v=2026.12.01-1551"></script>
+<script src="raid-engine.js?v=2026.12.01-1551"></script>
+<script src="raid.js?v=2026.12.01-1551"></script>
 <script>
-window.RR_VERSION='2026.12.01-1543';
+window.RR_VERSION='2026.12.01-1551';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -129,7 +129,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;RR_REPOR
 .zdoor .door span{font-size:46px}.zdoor .door i{position:absolute;top:0;bottom:0;width:50%;background:#6B4A2E;border:2px solid #2B1D16;animation:dopen 1.2s .3s ease-in forwards}.zdoor .door i:first-child{left:0;transform-origin:left}.zdoor .door i+i{right:0;transform-origin:right}
 @keyframes dopen{to{transform:scaleX(0)}}
 .rfilt{gap:6px}.rsel{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.rsel button{flex:0 0 auto;border:2px solid #2B1D16;border-radius:999px;background:#fff;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.rsel button[aria-pressed="true"]{background:#2B1D16;color:#fff}
-.podium .pdm{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:6px;text-align:center}.pd{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}.pd b{font-size:12px}.pd i{font-style:normal;font-size:11px;opacity:.8}
+.lmme{background:#FFF6D6;border-radius:10px;padding:6px 10px;color:#5a4300}.podium .pdm{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:6px;text-align:center}.pd{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}.pd b{font-size:12px}.pd i{font-style:normal;font-size:11px;opacity:.8}
 .pd.p0{padding-bottom:18px}.pd.p0::after,.pd.p1::after,.pd.p2::after{content:'';display:block;width:100%;border-radius:6px 6px 0 0;background:#F6C453;border:2px solid #2B1D16}.pd.p0::after{height:46px}.pd.p1::after{height:30px;background:#D8DDE6}.pd.p2::after{height:20px;background:#E0A878}
 .prk{padding:6px 0;border-bottom:1px dashed #E5D5B8}.prk .medal{font-size:22px}
 .rcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.rcal div{border:2px solid #2B1D16;border-radius:8px;padding:4px 0;display:flex;flex-direction:column;font-size:11px;background:#fff}.rcal div.ok{background:#DFF3E4}.rcal div.no{background:#F4EDE2;opacity:.8}.rcal div.fut{opacity:.35}.rcal b{font-size:16px}.rcal i{font-style:normal;font-size:10px;min-height:12px}
@@ -900,7 +900,7 @@ async function api(action,data,opt){
 function setSync(s){SYNC=s;setFoot()}
 function forceLogout(msg){AUTH=null;try{localStorage.removeItem(AUTH_KEY)}catch(e){}MODE_DB=false;NEED_LOGIN=true;LOADING=false;S=freshState();ALL={};setFoot();render();if(msg)toast(msg)}
 let rosterTimer=null;
-function loadRoster(){if(!MODE_DB)return;api('roster').then(j=>{ALL=j.students||{};mergeServer(j);{const was=JSON.stringify(window.MR_BRIEF&&MR_BRIEF.test||null);window.MR_BRIEF=j.mr||j.sb?Object.assign({},j.mr||{},{sb:j.sb||null}):null;if(window.mrSoloAward)mrSoloAward();if(JSON.stringify(j.mr&&j.mr.test||null)!==was&&UI.mode==='student'&&UI.tab==='today'&&canRerender())render()}if(UI.mode==='student'&&(UI.tab==='rank'||UI.tab==='me')&&canRerender())render()}).catch(e=>{if(e.code==='auth')forceLogout(e.message)})}
+function loadRoster(){if(!MODE_DB)return;api('roster').then(j=>{ALL=j.students||{};mergeServer(j);{const was=JSON.stringify(window.MR_BRIEF&&MR_BRIEF.test||null);window.MR_BRIEF=j.mr||j.sb?Object.assign({},j.mr||{},{sb:j.sb||null}):null;if(window.mrSoloAward)mrSoloAward();if(JSON.stringify(j.mr&&j.mr.test||null)!==was&&UI.mode==='student'&&UI.tab==='today'&&canRerender())render()}if(UI.mode==='student'&&(UI.tab==='rank'||UI.tab==='me')&&canRerender())render();if(UI.mode==='student'&&!LOADING)checkLastRank()}).catch(e=>{if(e.code==='auth')forceLogout(e.message)})}
 async function startSession(){
   MODE_DB=true;NEED_LOGIN=false;const cached=load();
   try{PRIV={text:{},...JSON.parse(localStorage.getItem(KEY()+':priv')||'{}')}}catch(e){}
@@ -1005,7 +1005,7 @@ function render(){setTimeout(syncBgm,0);setTimeout(enhanceScroll,30);
   if(V1()&&UI.tab==='raid'&&UI.rv==='charge')dungeonCards();
   if(V1()&&(UI.tab==='boss'||UI.tab==='raid'))segBar();
   {const pe=scr.querySelector('#pickEgg');if(pe)pe.onclick=eggPicker;scr.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{S.partner=b.dataset.equip;save();toast(petName(partner())+'(이)랑 함께 가자!');render()})}
-  hydrate(scr);checkSeason();checkWelcome();checkHatch();if(S.char&&!READONLY&&UI.mode==='student'){checkDex();checkHidEgg()}
+  hydrate(scr);checkSeason();checkLastRank();checkWelcome();checkHatch();if(S.char&&!READONLY&&UI.mode==='student'){checkDex();checkHidEgg()}
 }
 
 /* ---------- 스크롤 표시: 아래에 더 있으면 알려 주고, 옆으로 밀 수 있는 곳에는 화살표 ---------- */
@@ -1703,18 +1703,37 @@ function checkSeason(){if(READONLY||!S.char||UI.mode!=='student'||document.query
   m.innerHTML=`<div class="card" role="dialog" aria-label="새 시즌"><h1 style="text-align:center">${Number(cur.slice(5))}월 시즌 시작!</h1>
    <p class="small"><b>${Number(prev.slice(5))}월 결과</b> ${r.pts}점 · ${esc(r.stage)} 단계 · 과목 보스 ${r.killed.length}/6 처치</p>
    <p class="small">받은 아이템 ${r.items}개. 이번 달 점수는 0점부터, 과목 보스 6마리도 새로 나타났어요. 레이드 게이지와 히든보스는 그대로 이어져요.${novPrac(prev)&&novOpen()?` <b>11월 연습 보스는 ${fmt(WIN.novEnd)}까지 계속 싸울 수 있어요!</b>`:''}</p>
-   <h3>이번 달 나는?</h3>
-   <button class="btn gold" data-c="keep">${esc(S.char.name)} · ${esc(KINGDOMS[S.char.kingdom].n)} 그대로</button>
-   <button class="btn ghost" data-c="kingdom">왕국만 이사하기</button>
-   <button class="btn ghost" data-c="new">새 캐릭터로 시작하기</button>
-   <p class="tiny muted">캐릭터를 바꿔도 공부 기록, 아이템, 누적 데미지는 그대로 남아요.</p></div>`;
+   <h3>이번 달 왕국은?</h3>
+   <p class="small" style="text-align:center">이름은 <b>${esc(S.char.name)}</b> 그대로예요. 왕국만 바꿀 수 있어요.</p>
+   <button class="btn gold" data-c="keep">${esc(KINGDOMS[S.char.kingdom].n)} 그대로</button>
+   <button class="btn ghost" data-c="kingdom">다른 왕국 고르기</button>
+   <p class="tiny muted">✏️ 이름을 바꾸고 싶으면 마스터에게 이야기해요. 공부 기록, 아이템, 누적 데미지는 그대로 남아요.</p></div>`;
   phone.appendChild(m);
   m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;
-    if(c==='keep'){m.remove();return}
-    if(c==='new'){S.prevChars=(S.prevChars||[]).concat([S.char]);S.char=null;UI.ob={step:0,q:0,ans:[],draft:{}};save();m.remove();render();return}
-    m.querySelector('.card').innerHTML=`<h2>어느 왕국으로 갈까?</h2>${Object.keys(KINGDOMS).map(x=>`<button class="opt" data-k="${x}" aria-pressed="${x===S.char.kingdom}"><span style="flex:1"><b style="color:${KINGDOMS[x].c}">${KINGDOMS[x].n}</b><br><span class="tiny muted">[${KINGDOMS[x].p}] ${KINGDOMS[x].d}</span></span></button>`).join('')}`;
+    if(c==='keep'){m.remove();render();return}
+    m.querySelector('.card').innerHTML=`<h2>어느 왕국으로 갈까?</h2><p class="tiny muted">이름 ${esc(S.char.name)}은(는) 그대로예요.</p>${Object.keys(KINGDOMS).map(x=>`<button class="opt" data-k="${x}" aria-pressed="${x===S.char.kingdom}"><span style="flex:1"><b style="color:${KINGDOMS[x].c}">${KINGDOMS[x].n}</b><br><span class="tiny muted">[${KINGDOMS[x].p}] ${KINGDOMS[x].d}</span></span></button>`).join('')}`;
     m.querySelectorAll('[data-k]').forEach(o=>o.onclick=()=>{S.char.kingdom=o.dataset.k;save();m.remove();toast(KINGDOMS[o.dataset.k].n+'(으)로 이사했어요');render()})});
 }
+/* 지난달 최종 순위: 새 달 첫 10일 안에 한 번, 내 순위를 크게 보여 줘요 */
+function lmRank(people,me){const lm=monthKeyOf(addDays(monthKeyOf(TODAY())+'-01',-1)),keys=monthKeysOf(lm);
+  const L=people.map(p=>({p,v:sumDays(p.d,keys)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);const mine=L.find(x=>x.p.id===me);
+  return {lm,L,n:L.length,v:mine?mine.v:0,r:mine?1+L.filter(x=>x.v>mine.v).length:0}}
+function lmMineHTML(R){const mo=Number(R.lm.slice(5))+'월';
+  return R.r?`<p class="small lmme">📜 나의 ${mo} 최종 순위 <b>${R.r<=3?MEDAL[R.r-1]+' ':''}${R.r}등</b> <span class="muted">(${R.n}명 중)</span> · ${R.v}점</p>`:`<p class="small muted">${mo}엔 내 랭킹 점수가 없어요. 이번 달엔 같이 달려 보자!</p>`}
+function checkLastRank(){if(READONLY||!S.char||UI.mode!=='student'||document.querySelector('.modal,.sheet'))return;const t=TODAY();if(+t.slice(8)>10)return;
+  if(MODE_DB&&!Object.keys(ALL).length)return;const me=MODE_DB?UID:'me';const R=lmRank(roster(),me);if(!R.r||S.lmSeen===R.lm)return;
+  const key='sk-lmrank-'+R.lm;try{if(localStorage.getItem(key)){S.lmSeen=R.lm;return}localStorage.setItem(key,'1')}catch(e){}
+  S.lmSeen=R.lm;save();const mo=Number(R.lm.slice(5))+'월';
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card" role="dialog" aria-label="지난달 최종 순위"><h2 style="text-align:center">🏆 ${mo} 최종 순위</h2>
+   <div class="row" style="justify-content:center">${SK.heroTag(S.char,5)}</div>
+   <p style="text-align:center;font-size:1.25em"><b>${esc(S.char.name)}</b>, <b>${R.r<=3?MEDAL[R.r-1]+' ':''}${R.r}등</b>!</p>
+   <p class="small" style="text-align:center">${R.n}명 중 ${R.r}등 · ${mo} 랭킹 점수 ${R.v}점</p>
+   <p class="small" style="text-align:center">${R.L.slice(0,3).map((x,i)=>MEDAL[i]+' '+esc(x.p.d.char.name)).join(' · ')}</p>
+   <p class="tiny muted" style="text-align:center">이번 달 점수는 0점부터 다시 달려요. 지난달 순위는 [랭킹]에서 언제든 다시 볼 수 있어요.</p>
+   <div class="row"><button class="btn ghost" id="lmx" style="width:auto;flex:none">닫기</button><button class="btn" id="lmgo">랭킹 보기</button></div></div>`;
+  phone.appendChild(m);hydrate(m);if(window.SKSound)SKSound.play('item');
+  m.querySelector('#lmx').onclick=()=>m.remove();m.querySelector('#lmgo').onclick=()=>{m.remove();if(V1())rkSet('per','lastmonth');else UI.rankTab='lastmonth';UI.tab='rank';render();scr.scrollTop=0}}
 
 /* ---------- 마음 체크 (매일 7문항 + 일요일 2문항) ---------- */
 const SCALE=['전혀 아니야','조금 아니야','보통','조금 그래','아주 그래'];
@@ -1801,9 +1820,10 @@ function monthKeysOf(mk){const n=new Date(+mk.slice(0,4),+mk.slice(5,7),0).getDa
 function podiumHTML(people,me){const cm=monthKeyOf(TODAY()),lm=monthKeyOf(addDays(cm+'-01',-1)),pm=monthKeyOf(addDays(lm+'-01',-1));const lk=monthKeysOf(lm),pk=monthKeysOf(pm),wk=periodKeys('lastweek');
   const top=(keys)=>people.map(p=>({p,v:sumDays(p.d,keys)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3);const T=top(lk),W=top(wk);
   const g=people.map(p=>({p,a:sumDays(p.d,pk),b:sumDays(p.d,lk)})).filter(x=>x.a>0).map(x=>({...x,g:x.b-x.a})).sort((x,y)=>y.g-x.g)[0];
-  if(!T.length&&!W.length)return '';
+  if(!T.length&&!W.length)return '';const R=lmRank(people,me);
   return `<div class="card podium"><h3>🏆 지난달 시상대 <span class="tiny muted">${Number(lm.slice(5))}월 · 다음 레이스가 끝날 때까지</span></h3>
    <div class="pdm">${[1,0,2].map(i=>T[i]?`<div class="pd p${i}"><span class="av">${SK.heroTag(T[i].p.d.char,i?2:3)}</span><b>${MEDAL[i]} ${esc(T[i].p.d.char.name)}</b><i>${T[i].v}점</i></div>`:'<div class="pd"></div>').join('')}</div>
+   ${T.length&&people.some(p=>p.id===me)?lmMineHTML(R):''}
    ${g&&g.g>0?`<p class="small">👑 지난달 성장왕 <b>${esc(g.p.d.char.name)}</b> · 그 전달보다 +${g.g}점</p>`:''}
    ${W.length?`<p class="small">지난주 1~3등: ${W.map((x,i)=>MEDAL[i]+' '+esc(x.p.d.char.name)).join(' · ')}</p>`:''}</div>`}
 function petRankHTML(people,me){const L=people.map(p=>({p,v:v1Of(p)})).filter(x=>x.v&&(x.v.pet||x.v.full)).sort((a,b)=>(b.v.full-a.v.full)||((b.v.pet?b.v.pet.lv:0)-(a.v.pet?a.v.pet.lv:0))||((b.v.pet?b.v.pet.st:0)-(a.v.pet?a.v.pet.st:0)));
@@ -1818,13 +1838,13 @@ function renderRankV1(){const me=MODE_DB?UID:'me';const t=UI.rankTab==='zone'||U
   let h=`<h1>랭킹</h1>${MODE_DB?'<a class="btn ghost" href="rank.html" style="text-align:center;text-decoration:none">랭킹 크게 보기</a>':''}<div class="tabs">${[['race','🏁 레이스'],['pet','🐾 펫'],['zone','권역 대항전']].map(([id,l])=>`<button data-t="${id}" aria-pressed="${t===id}">${l}</button>`).join('')}</div>`;
   if(t==='pet'){h+=petRankHTML(all,me);scr.innerHTML=h;hydrate(scr);scr.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{UI.rankTab=b.dataset.t;render()});return}
   const sel=(k,opts,v)=>`<div class="rsel">${opts.map(([id,l])=>`<button data-${k}="${id}" aria-pressed="${String(v)===String(id)}">${l}</button>`).join('')}</div>`;
-  h+=`<div class="card rfilt">${sel('per',[['today','일간'],['week','주간'],['month','월간']],per)}${sel('sj',SK.RANK_SUBJ.map(x=>[x[0],x[1]]),sj)}${sel('ar',[[0,'전체 구역']].concat(SK.AREAS.map(Z=>[Z.z,Z.z+'구역'])),ar)}</div>`;
+  h+=`<div class="card rfilt">${sel('per',[['today','일간'],['week','주간'],['month','월간'],['lastmonth','지난달']],per)}${sel('sj',SK.RANK_SUBJ.map(x=>[x[0],x[1]]),sj)}${sel('ar',[[0,'전체 구역']].concat(SK.AREAS.map(Z=>[Z.z,Z.z+'구역'])),ar)}</div>`;
   const people=all.filter(p=>!+ar||((v1Of(p)||{}).area||1)===+ar);
   const keys=periodKeys(per);const list=people.map(p=>({id:p.id,n:p.d.char.name,c:p.d.char,v:sumSubj(p.d,keys,sj),me:p.id===me})).sort((a,b)=>b.v-a.v);
   const my=list.findIndex(x=>x.me),R=SK.RANK_SUBJ.find(x=>x[0]===sj);
-  h+=`<div class="card" style="gap:6px"><span class="small muted">${per==='today'?'오늘':per==='week'?'이번 주(월~일)':'이번 달'} · ${esc(R[1])} · ${+ar?ar+'구역 친구들끼리':'전체 구역'}</span>${trackHTML(list,me)}
+  h+=`<div class="card" style="gap:6px"><span class="small muted">${per==='today'?'오늘':per==='week'?'이번 주(월~일)':per==='lastmonth'?Number(keys[0].slice(5,7))+'월 최종 순위':'이번 달'} · ${esc(R[1])} · ${+ar?ar+'구역 친구들끼리':'전체 구역'}</span>${trackHTML(list,me)}
     <div class="chips">${list.slice(0,3).filter(x=>x.v>0).map((x,i)=>`<span class="pill">${MEDAL[i]} ${esc(x.n)}</span>`).join('')}</div>
-    ${my>=3?`<p class="small">나는 <b>${my+1}등</b> · ${list[my].v}점</p>`:''}
+    ${my>=0&&(my>=3||per==='lastmonth')?`<p class="small${per==='lastmonth'?' lmme':''}">${per==='lastmonth'?'📜 나의 최종 순위':'나는'} <b>${list[my].v>0?(r=>(r<=3?MEDAL[r-1]+' ':'')+r+'등')(1+list.filter(x=>x.v>list[my].v).length):'-'}</b> · ${list[my].v}점</p>`:''}
     ${list.length<2?'<p class="small muted">이 칸에 같이 달리는 친구가 아직 없어요.</p>':''}
     ${sj!=='all'&&people.some(p=>p.id!==me&&Object.values(p.d.daily||{}).length&&!Object.values(p.d.daily).some(d=>d.sp))?'<p class="tiny muted">친구들 과목별 점수는 서버 업데이트 뒤에 보여요.</p>':''}</div>`;
   h+=podiumHTML(all,me);
@@ -1836,7 +1856,7 @@ function renderRankV1(){const me=MODE_DB?UID:'me';const t=UI.rankTab==='zone'||U
   scr.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{rkSet('ar',+b.dataset.ar);render()})}
 function renderRank(){if(V1()&&UI.rankTab!=='zone')return renderRankV1();
   const t=UI.rankTab;const me=MODE_DB?UID:'me';const mkeys=periodKeys('month');
-  const people=roster().filter(p=>p.id===me||sumDays(p.d,mkeys)>0);
+  const people=roster().filter(p=>p.id===me||sumDays(p.d,mkeys)>0||(t==='lastmonth'&&sumDays(p.d,periodKeys('lastmonth'))>0));
   let h=`<h1>랭킹</h1>${MODE_DB?'<a class="btn ghost" href="rank.html" style="text-align:center;text-decoration:none">랭킹 크게 보기</a>':''}<div class="tabs">${(V1()?[['race','🏁 레이스'],['pet','🐾 펫'],['zone','권역 대항전']]:[['today','오늘'],['yday','어제'],['week','이번주'],['lastweek','지난주'],['month','이번달'],['lastmonth','지난달'],['zone','권역']]).map(([id,l])=>`<button data-t="${id}" aria-pressed="${t===id}">${l}</button>`).join('')}</div>`;
   if(t==='zone'){
     const keys=periodKeys('month');
@@ -1850,6 +1870,7 @@ function renderRank(){if(V1()&&UI.rankTab!=='zone')return renderRankV1();
     const prev=t==='week'?periodKeys('lastweek'):null;
     h+=`<div class="card" style="gap:6px"><span class="small muted">${t==='today'?fmt(TODAY())+' · 오늘 레이스 (밤 12시까지)':t==='yday'?fmt(addDays(TODAY(),-1))+' · 어제 최종 순위':t==='lastweek'?fmt(keys[0])+'~'+fmt(keys[6])+' · 지난주 최종 순위':t==='lastmonth'?Number(keys[0].slice(5,7))+'월 · 지난달 최종 순위':t==='week'?'월~일 · 이번 주 레이스':'1일~말일 · 이번 달 레이스'}</span>${trackHTML(list,me)}
       <div class="chips">${list.slice(0,3).filter(x=>x.v>0).map((x,i)=>`<span class="pill">${MEDAL[i]} ${esc(x.n)}</span>`).join('')}</div>
+      ${(()=>{const i=list.findIndex(x=>x.me);if(i<0||(i<3&&t!=='lastmonth'))return '';const x=list[i];return `<p class="small${t==='lastmonth'?' lmme':''}">${t==='lastmonth'?'📜 나의 최종 순위':'나는'} <b>${x.v>0?(r=>(r<=3?MEDAL[r-1]+' ':'')+r+'등')(1+list.filter(y=>y.v>x.v).length):'-'}</b> · ${x.v}점</p>`})()}
       ${list.length<2?'<p class="small muted">같은 반 친구가 캐릭터를 만들면 여기에 함께 달려요.</p>':''}</div>`;
     const mine=list.find(x=>x.me);
     if(mine){const lastW=sumDays({daily:computeDaily(S)},periodKeys('lastweek'));
