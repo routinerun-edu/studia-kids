@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.01-0828">
-<script src="../game-data.js?v=2026.12.01-0828"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.01-1440">
+<script src="../game-data.js?v=2026.12.01-1440"></script>
 </head>
 <body data-page="rules">
 
@@ -138,6 +138,11 @@
         <tr><td>구역</td><td>지금 들어가 있는 구역 친구들끼리</td></tr>
         <tr><td>지난달 시상대</td><td>지난달 1~3등 + 성장왕(그 전달보다 가장 많이 오른 친구), 지난주 1~3등. 다음 달 레이스가 끝날 때까지 보여요</td></tr>
         <tr><td>펫 랭킹</td><td>다 키운 펫(4단계) 수 → 데리고 다니는 펫 레벨 → 단계 순</td></tr></tbody></table></section>
+    <section id="emobox"><h2>🎁 마음 체크 마무리 상자 (12/1~)</h2><table><tbody>
+        <tr><td>마무리 상자</td><td>그날 첫 마음 체크(다시 하기는 제외): ⚡ 궁극기 게이지 +10%(최대 100) · 🍪 쿠키 +5(기본 +2와 별도) · 🥚 알 부화 +1</td></tr>
+        <tr><td>주간 선물</td><td>월~일 한 주에 마음 체크 5번 → 🥚 알 부화 +5점 (한 주 1번, 알·펫 성장만)</td></tr>
+        <tr><td>마무리 카드</td><td>저녁 8시부터, 공부를 1개 이상 체크하고 마음 체크를 안 한 날 [오늘] 맨 위</td></tr>
+        <tr><td>그대로인 것</td><td>마음 체크를 하면 그날 공부 체크 마감 · 점수·랭킹·데미지와는 무관</td></tr></tbody></table></section>
     <section id="preport"><h2>📈 보호자 리포트 그래프 (11/30~)</h2><p>보호자 링크 첫 화면 [리포트]: 어제·오늘, 최근 7일(과목 쌓은 막대), 이번 달 누적 점수 선 + 300점 목표 속도 + 주별 표, 정서지수 선그래프. 정서지수 = (컨디션 1~5 − 1) × 25 + 마음 칸 보정(몰입·각성·통제 +10, 불안·걱정·무관심 −10), 0~100. 마음 체크를 한 날만 점이 찍혀요.</p></section>
     <section id="cheer"><h2>💬 주간 배지 · 보호자 주간 분석 (test 계정 미리보기)</h2>
       <table><tbody>
@@ -168,7 +173,7 @@
     <section id="petcare"><h2>🏠 펫 돌보기 (test 계정 미리보기, 11/29~)</h2>
       <table><tbody>
         <tr><td>성장 단계</td><td>공부 점수 30 → 250 → 550 → 900점 (4단계 = 전설, 도감 등록, 새 알 가능). 능력은 3단계 값 유지, 같이 공격 +3/+4/+5/+5</td></tr>
-        <tr><td>🍪 쿠키</td><td>출석 +3 · 공부 1점 +1 · 마음 체크 +2 · 주간/월간 보스 정식 도전·던전·월말 레이드 +5 · 마스터 의뢰 완수 +60 · 마스터의 편지 +10 · 선생님 🍪 쿠키 선물 1~100</td></tr>
+        <tr><td>🍪 쿠키</td><td>출석 +3 · 공부 1점 +1 · 마음 체크 +2 (12/1부터 마무리 상자 +5 더) · 주간/월간 보스 정식 도전·던전·월말 레이드 +5 · 마스터 의뢰 완수 +60 · 마스터의 편지 +10 · 선생님 🍪 쿠키 선물 1~100</td></tr>
         <tr><td>🍖 배부름</td><td>먹이 🍪3 = +25 · 하루 -30 (0~100)</td></tr>
         <tr><td>💖 기분</td><td>교감 무료 하루 5번 +8 · 공부한 날 +10 · 이틀 연속 공부 안 함 -20 (0~100)</td></tr>
         <tr><td>💪 힘</td><td>운동 🍪5, 하루 2번. 5번 = 힘 1단계 = 같이 공격 +1 (최대 +10). 줄지 않아요</td></tr>
@@ -212,7 +217,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.12.01-0828"></script>
+<script src="site.js?v=2026.12.01-1440"></script>
 <script>
 (function(){const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.getElementById('kd').innerHTML='<div class="tbl"><table><thead><tr><th>권역</th><th>왕국</th><th>힘</th></tr></thead><tbody>'+Object.keys(SK.KINGDOMS).map(k=>{const K=SK.KINGDOMS[k];return '<tr><td>'+e(K.zn)+'</td><td><b style="color:'+K.c+'">'+e(K.n)+'</b></td><td>['+e(K.p)+'] '+e(K.d)+'</td></tr>'}).join('')+'</tbody></table></div>';

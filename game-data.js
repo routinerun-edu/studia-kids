@@ -136,6 +136,8 @@ SK.AREAS=[
  * 한 주(월~일)에 도장 week개를 모으면 주간 선물: 알 부화 +egg점 */
 /* 마음 체크를 한 날마다 알 부화 +점 (알을 고른 날부터) */
 SK.EMO_EGG=1;
+/* 마음 체크 마무리 상자(12/1~): 그날 첫 마음 체크마다 궁극기 게이지 +gauge%, 쿠키 +cookie. 한 주(월~일)에 week번 하면 주간 선물 알 부화 +weekEgg점. 저녁 nudgeHour시부터 [오늘] 맨 위에 마무리 카드 */
+SK.EMO_BOX={from:'2026-12-01',gauge:10,cookie:5,week:5,weekEgg:5,nudgeHour:20};
 SK.ATT={gauge:20,week:5,egg:5,main:['math','eng','kor','ebs'],from:'2026-11-28'};
 /* 새 기능 시작 시각 (서울 기준): 출석 도장과 가방 정리는 이때부터 보여요 */
 SK.NEW_AT=Date.parse('2026-11-28T01:00:00+09:00');SK.newOn=function(){return Date.now()>=SK.NEW_AT};

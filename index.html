@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.01-0828"></script>
-<script src="game-data.js?v=2026.12.01-0828"></script>
-<script src="sound.js?v=2026.12.01-0828"></script>
-<script src="raid-engine.js?v=2026.12.01-0828"></script>
-<script src="raid.js?v=2026.12.01-0828"></script>
+<script src="config.js?v=2026.12.01-1440"></script>
+<script src="game-data.js?v=2026.12.01-1440"></script>
+<script src="sound.js?v=2026.12.01-1440"></script>
+<script src="raid-engine.js?v=2026.12.01-1440"></script>
+<script src="raid.js?v=2026.12.01-1440"></script>
 <script>
-window.RR_VERSION='2026.12.01-0828';
+window.RR_VERSION='2026.12.01-1440';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -675,9 +675,14 @@ function shieldState(st){st=st||S;const t=TODAY(),SH=SK.SHIELD||{every:0,max:0};
   return {n,shields:sh,used,got}}
 function streak(st){return shieldState(st).n}
 /* ---------- 알 부화 ---------- */
+/* 마음 체크 마무리 상자: 주(월~일)별 마음 체크 횟수와 주간 선물 */
+function emoDays(st){st=st||S;return Object.keys(st.emo||{}).filter(d=>!st.emo[d].demo&&/^\d{4}-\d{2}-\d{2}$/.test(d))}
+function wkMon(k){const d=SK.parseDay(k),w=(d.getDay()+6)%7;return SK.addDays(k,-w)}
+function emoWeekN(k,st){const m=wkMon(k||TODAY()),e=SK.addDays(m,6);return emoDays(st).filter(d=>d>=m&&d<=e).length}
+function emoWeekGifts(st,since){const B=SK.EMO_BOX;if(!B)return [];const c={};const f0=wkMon(B.from);emoDays(st).forEach(d=>{const m=wkMon(d);if(m>=f0&&(!since||m>=since))c[m]=(c[m]||0)+1});return Object.keys(c).filter(m=>c[m]>=B.week)}
 function eggXp(e,st){st=st||S;const cw=Object.entries(st.coopWins||{}).filter(([w])=>SK.addDays(w.slice(0,10),6)>=e.start).reduce((a,[w,v])=>a+(v===1?((SK.COOP&&SK.COOP.egg)||0):(+v||0)),0);/* '알 부화 포함' 선생님 추가 포인트는 알을 나중에 골라도 첫 번째 알에 들어가요 */
   const f=(st.eggs||[])[0],gift=f&&f.id===e.id&&f.start===e.start?Object.keys(st.logs||{}).filter(k=>k<e.start).reduce((a,k)=>a+adjOf(st.logs[k],'bonus').filter(x=>/알 부화/.test(x.why||'')).reduce((b,x)=>b+(+x.pts||0),0),0):0;
-  const emoP=(SK.EMO_EGG||0)*Object.keys(st.emo||{}).filter(d=>d>=e.start&&!st.emo[d].demo).length;
+  const emoP=(SK.EMO_EGG||0)*Object.keys(st.emo||{}).filter(d=>d>=e.start&&!st.emo[d].demo).length+(SK.EMO_BOX?SK.EMO_BOX.weekEgg*emoWeekGifts(st,wkMon(e.start)).length:0);
   const egA=Object.keys(st.logs||{}).reduce((a,k)=>a+adjOf(st.logs[k],'egg').filter(()=>k>=e.start||(f&&f.id===e.id&&f.start===e.start)).reduce((b,x)=>b+(+x.pts||0),0),0);/* 선생님 '🥚 알 부화 점수' (랭킹·점수엔 안 들어가요) */
   return cw+gift+emoP+egA+Object.keys(st.logs||{}).filter(k=>k>=e.start).reduce((a,k)=>a+dayScoreOf(st,k).raw,0)}
 function eggStages(){return V1()&&SK.PET?SK.PET.stages:SK.EGG_STAGES}
@@ -1122,7 +1127,7 @@ function dayEnded(k){const e=S.emo&&S.emo[k];if(!(e&&!e.demo&&e.end))return fals
   /* 협동 이벤트 밤(대기실 열린 뒤)에는 마음 체크를 했어도 체크해서 데미지를 넣을 수 있어요 */
   const ev=SK.COOP&&(SK.COOP.events||[]).find(x=>x.day===k);if(ev&&SK.seoulHour()>=(ev.from||0))return false;return true}
 function goEmo(){const k=TODAY(),e=S.emo&&S.emo[k];const go=()=>{UI.tab='emo';UI.emo={i:0,a:{}};render();scr.scrollTop=0};
-  if(e&&!e.demo)return go();confirmSheet('바로 마음 체크로 갈까?','마음 체크를 하면 오늘 공부 체크가 끝나서 더 이상 포인트를 쌓을 수 없어요. 오늘 공부를 다 했으면 바로 가요!',go)}
+  if(e&&!e.demo)return go();const B=SK.EMO_BOX;confirmSheet('오늘 공부 다 했어? 🎁 마무리하러 가자!',`마음 체크를 하면 🎁 마무리 상자(⚡ 궁극기 게이지 +${B.gauge}% · 🍪 쿠키 +${B.cookie})와 🥚 알 +${SK.EMO_EGG||1}점! 이번 주 ${B.week}번 하면 주간 선물 🥚 +${B.weekEgg}점 (지금 ${emoWeekN()}/${B.week}). 대신 오늘 공부 체크는 여기서 마감돼요. 남은 공부가 있으면 먼저 체크하고 와요.`,go)}
 function questRow(q,i,L,k){const A=ACT[q.a];if(q.a==='ebs'&&!q.done&&ebsMode()==='off')return '';const ebsShut=q.a==='ebs'&&!q.done&&!ebsOK(k);const wf=weekFull(q.a,k)||ebsShut;const closed=(SK.closed()||dayEnded(k))&&k===TODAY();
   const wkTxt=A.wk?`이번 주 ${weekCount(q.a,k)}/${wkOf(q.a)}`:'하루 1번';
   if(A.teacher){const st=L.hidden?'done':L.hiddenReq?'wait':'';
@@ -1300,7 +1305,7 @@ function mqWearBind(root){root.querySelectorAll('[data-wear]').forEach(b=>b.oncl
 function petSt(){const p=S.pet=S.pet||{};p.spent=p.spent||0;p.xp=p.xp||{};p.pow=p.pow||0;if(p.full==null){p.full=70;p.fullT=Date.now()}if(p.mood==null){p.mood=70;p.moodD=TODAY()}p.day=p.day||{};return p}
 function petCookies(){const C=SK.PET,f=C.from,c=C.cookie;let n=0;
   Object.keys(S.logs||{}).forEach(k=>{if(k<f)return;const L=S.logs[k];if(attOK(L))n+=c.att;n+=Math.max(0,dayScore(k).raw)*c.pt});
-  Object.keys(S.emo||{}).forEach(k=>{if(k>=f&&!S.emo[k].demo)n+=c.emo});
+  Object.keys(S.emo||{}).forEach(k=>{if(k>=f&&!S.emo[k].demo)n+=c.emo+(SK.EMO_BOX&&k>=SK.EMO_BOX.from?SK.EMO_BOX.cookie:0)});
   Object.values(S.solo||{}).forEach(x=>Object.keys((x&&x.days)||{}).forEach(d=>{if(d>=f)n+=c.play*(+x.days[d]||0)}));
   (S.dgn||[]).forEach(x=>{if(x.day>=f)n+=c.play});Object.keys(S.mraid||{}).forEach(k=>{const m=String(k).match(/\d{4}-\d{2}-\d{2}/);if(m&&m[0]>=f&&S.mraid[k].pct!=null)n+=c.play});
   Object.values(S.mqGot||{}).forEach(x=>{n+=+x.ck||0});/* 마스터 의뢰 완수 선물 */
@@ -1346,14 +1351,15 @@ function renderToday(){
   let h=sceneHTML(`<div class="hud"><div class="nm">${esc(S.char.name)}<small>${esc(KINGDOMS[S.char.kingdom].n)} · ${esc(ANIMALS[S.char.animal]?ANIMALS[S.char.animal].n:'')} ${esc(S.char.job)}</small></div><div class="tagr">${Number(k.slice(5,7))}월 ${ms}/${BASE}<br>${esc(stg[1])}<div class="hudres"><span id="hudG" title="궁극기 게이지">⚡${S.gauge||0}%</span>${(()=>{const E=incubating();return E?`<span id="hudE" title="알 부화">🥚${E.xp}</span>`:'<span id="hudE">🥚-</span>'})()}</div></div></div>${heroHTML()}<div class="boss sleep" style="right:20px;transform:scale(.8);transform-origin:bottom right"><span data-spr="${bossS}" data-sc="6"></span></div>`)+
    `<div><p class="tiny muted">${fmt(k)} · 밤 ${SK.DEADLINE_HOUR-12}시 마감${(()=>{const G=SK.GOLDEN,h=SK.seoulHour();return G&&G.pct?(h>=G.from&&h<G.to?`<span class="goldb">골든타임 진행 중 +${G.pct}%</span>`:h<G.from?` · 골든타임 ${G.from-12}~${G.to-12}시`:''):''})()}</p><h1>오늘의 퀘스트</h1></div>
     <div class="bubble">${ended&&!SK.closed()?'"마음 체크까지 끝! 오늘 공부 체크는 마감됐어. 푹 쉬고 내일 또 만나!"':closed?'"밤 12시가 지나서 오늘 체크는 끝났어. 빠뜨린 게 있으면 내일 선생님께 말해 줘!"':`"${done}개 했어! ${esc(SUBJ[bossS].boss)} 체력 ${left}% 남았어"`}</div>`;
-  let emoH='';  if(S.emo&&!(S.emo[k]&&!S.emo[k].demo))emoH=`<button class="card evcard" id="emoNudge" type="button" style="background:linear-gradient(180deg,#FFE3EC,#fff)"><div class="row" style="gap:10px"><span style="font-size:30px">💗</span><div style="flex:1"><b>오늘 마음 체크 아직이야!</b><div class="tiny">오늘 어땠는지 톡톡 골라 주면 1분이면 끝. 하면 <b>알 부화 +${SK.EMO_EGG||1}점</b>!</div></div><span class="pill">하러 가기</span></div></button>`;
+  let emoH='';  if(S.emo&&!(S.emo[k]&&!S.emo[k].demo))emoH=`<button class="card evcard" id="emoNudge" type="button" style="background:linear-gradient(180deg,#FFE3EC,#fff)"><div class="row" style="gap:10px"><span style="font-size:30px">🎁</span><div style="flex:1"><b>${SK.seoulHour()>=SK.EMO_BOX.nudgeHour?'공부 다 했으면 오늘 마무리하자!':'오늘 마무리 상자가 기다려!'}</b><div class="tiny">마음 체크 톡톡 고르면 🎁 ⚡+${SK.EMO_BOX.gauge}% · 🍪+${SK.EMO_BOX.cookie} · 🥚+${SK.EMO_EGG||1}</div><div class="tiny">이번 주 ${emoWeekN()}/${SK.EMO_BOX.week}번 → 주간 선물 🥚+${SK.EMO_BOX.weekEgg}</div></div><span class="pill">마무리하기</span></div></button>`;
+  if(emoH&&SK.seoulHour()>=SK.EMO_BOX.nudgeHour&&hasStudy(L)){h+=emoH.replace('id="emoNudge"','id="emoNudge" data-top="1"');emoH=' '}
   h+=mlEnvHTML()+mqCardHTML();
-  if(V1()){h+=(emoH||`<button class="card evcard" id="emoNudge" type="button" style="padding:10px 14px"><div class="row between"><b class="small">💗 오늘 마음 체크 완료!</b><span class="tiny muted">다시 하기 ›</span></div></button>`)+petTopHTML()}
+  if(V1()){h+=(emoH.trim()?emoH:emoH?'':`<button class="card evcard" id="emoNudge" type="button" style="padding:10px 14px"><div class="row between"><b class="small">💗 오늘 마음 체크 완료!</b><span class="tiny muted">다시 하기 ›</span></div></button>`)+petTopHTML()}
   if(WIN&&k>=WIN.nov+'-26'&&k<=WIN.hidTo){const nl=SUBJ_KEYS.filter(x=>!bossLeft(x,WIN.nov)).length,WH=winterHid(),RI=raidInst(RAIDS.find(r=>r.id==='winter'));
     h+=`<button class="card evcard" id="evc" type="button"><div class="row between"><b>❄ 겨울 이벤트</b><span class="tiny">크리스마스까지</span></div>
      <div class="tiny">${k<=WIN.novEnd?`· 11월 연습 보스 ${nl}/6 처치 (${fmt(WIN.novEnd)}까지)<br>`:''}${RI.open?`· 눈사람 왕 HP ${fmtN(RI.left)} 남음<br>`:`· 12/1 눈사람 왕 레이드 열림 (체력 최대 ${fmtN(WIN.raidMax)})<br>`}${WH?(WH.open?(WH.dead?'· 꿈의 문 수문장 처치 완료!':`· 꿈의 문 수문장 HP ${fmtN(WH.left)} 남음`):`· 꿈의 문 열쇠 ${pctOf(Math.min(WH.D,WIN.hidGate),WIN.hidGate)}% 모음`):'· 12/1부터 꿈의 문 열쇠 모으기'}</div></button>`}
   h+=attHTML();
-  if(!V1())h+=emoH;
+  if(!V1())h+=emoH.trim();
   if(giftReady())h+=`<button class="giftcard" id="gift" type="button"><span class="giftbox" data-spr="chest" data-sc="5"></span><div><b>신규 용사 선물이 도착했어!</b><p class="small">눌러서 열어 봐</p></div></button>`;
   if(blessActive())h+=`<div class="banner" style="background:#5B3B8C"><span data-spr="star" data-sc="5"></span><div><b>마스터의 가호</b><p class="small" style="opacity:.9">숙제검사 통과! ${fmt(S.bless.until)}까지 모든 공격 +${BLESS_PCT}%</p></div></div>`;
   h+=`<div class="card" style="gap:8px"><div class="row between"><h3>공부 체크</h3><span class="num small"><b style="font-size:20px">${sc.rank}</b> / ${DAILY_CAP}점</span></div>`;
@@ -1376,7 +1382,7 @@ function renderToday(){
     ${adjOf(L,'penalty').concat(adjOf(L,'bonus'),adjOf(L,'check'),adjOf(L,'egg'),adjOf(L,'cookie')).map(a=>`<p class="tiny">${a.t==='penalty'?'감점':a.t==='bonus'?'선생님 포인트':a.t==='egg'?'🥚 선생님 알 부화 선물':a.t==='cookie'?'🍪 선생님 쿠키 선물':'선생님이 넣은 체크'} ${a.pts}${a.t==='cookie'?'개':'점'}${a.why?' · '+esc(a.why):''}</p>`).join('')}</div>`;
   if(sc.min>=SK.LOTS_MIN)h+=`<div class="bubble">"오늘은 정말 많이 했어. 이제 쉬어도 돼!"</div>`;
   const emoDone=S.emo[k]&&!S.emo[k].demo;
-  h+=`<button class="btn green" id="finish">${emoDone?'마음 체크 다시 하기':'오늘 끝! 마음 체크하기'}</button><p class="tiny muted" style="text-align:center">체크는 하루 1번씩, 정말 한 것만 눌러 줘. 체크 취소는 오늘 밤 12시까지만. 마음 체크를 하면 그날 공부 체크는 끝나요.</p>`;
+  h+=`<button class="btn green" id="finish">${emoDone?'마음 체크 다시 하기':'🎁 오늘 마무리! 마음 체크하기'}</button><p class="tiny muted" style="text-align:center">체크는 하루 1번씩, 정말 한 것만 눌러 줘. 체크 취소는 오늘 밤 12시까지만. 마음 체크를 하면 🎁 마무리 상자를 받고 그날 공부 체크는 끝나요.</p>`;
   scr.innerHTML=h;
   if($('#evc'))$('#evc').onclick=()=>{UI.tab=k<=WIN.novEnd?'boss':'raid';if(UI.tab==='boss')UI.bm=WIN.nov;render()};
   if($('#gift'))$('#gift').onclick=giftModal;
@@ -1499,7 +1505,7 @@ function attHTML(){const A=SK.ATT;if(!A||!S.char||!SK.newOn())return '';const k=
   return `<div class="card attc" style="gap:6px"><div class="row between"><b>📅 출석 도장</b><span class="small">이번 주 <b>${n}</b>/${A.week}</span></div>
    <div class="attgrid">${W.map(cell).join('')}<div class="atc gift ${gift?'on':''}"><div class="ath">주간 선물</div><div class="atb"><span data-spr="egg_fire" data-sc="3"></span><i>도장 ${A.week}개 · 🥚 알 +${A.egg}점</i></div>${gift?stampSVG(an):''}${!gift&&n>=A.week?'<button class="attget" data-attget="gift" type="button">받기!</button>':''}</div></div>
    <p class="tiny muted">${today?(opened?`오늘 도장 쾅! 출석 상자에서 ⚡ 궁극기 게이지 +${A.gauge}%를 받았어요.`:'오늘 도장 쾅! 반짝이는 [받기!]를 눌러 출석 상자를 열어요. ⚡는 위쪽 게이지로 들어가요.'):`🔒 오늘 상자가 잠겨 있어요. 메인 과목(수학·영어·국어·EBS)을 1개 이상 체크하면 도장이 찍히고 상자가 열려요.`}</p></div>`}
-function afterCheck(k){attAfterCheck(k);if(k===TODAY()&&S.char&&!(S.emo&&S.emo[k]&&!S.emo[k].demo)&&UI.emoNag!==k&&hasStudy(S.logs[k])){UI.emoNag=k;setTimeout(()=>toast(`💗 공부 끝나면 마음 체크도 잊지 마! 알 +${SK.EMO_EGG||1}점`),3800)}const L=log(k);const n=hasDone(L)?streak():0;L.sb=n===3?SK.STREAK3:(n>0&&n%7===0)?SK.STREAK7:0}
+function afterCheck(k){attAfterCheck(k);if(k===TODAY()&&S.char&&!(S.emo&&S.emo[k]&&!S.emo[k].demo)&&UI.emoNag!==k&&hasStudy(S.logs[k])){UI.emoNag=k;setTimeout(()=>toast(`🎁 공부 다 하면 마음 체크로 마무리 상자 열기! ⚡+${SK.EMO_BOX.gauge}% 🍪+${SK.EMO_BOX.cookie}`),3800)}const L=log(k);const n=hasDone(L)?streak():0;L.sb=n===3?SK.STREAK3:(n>0&&n%7===0)?SK.STREAK7:0}
 function toggleQuest(i,tag){
   const k=TODAY(),L=log(k),q=L.q[i];
   if(!q.done){
@@ -1709,7 +1715,18 @@ function renderEmoResult(qs){
   $('#dn').onclick=()=>{const tx=$('#tx').value.trim();r.share=$('#sh').checked;
     r.alert=SK.dangerWord(tx)?1:0;
     if(r.share){r.text=tx;delete PRIV.text[k]}else{r.text='';if(tx)PRIV.text[k]=tx;else delete PRIV.text[k]}
-    const first=!(S.emo[k]&&!S.emo[k].demo);if(k===TODAY())r.end=1;S.emo[k]=r;save();savePrivate();UI.tab='today';toast(first&&SK.EMO_EGG?`오늘 기록 끝! 수고했어 · 알 부화 +${SK.EMO_EGG}점`:'오늘 기록 끝! 수고했어');render()};
+    const first=!(S.emo[k]&&!S.emo[k].demo);if(k===TODAY())r.end=1;S.emo[k]=r;
+    const B=SK.EMO_BOX,box=first&&B&&k>=B.from;if(box)S.gauge=Math.min(100,(S.gauge||0)+B.gauge);
+    save();savePrivate();UI.tab='today';render();
+    if(box){emoBoxOpen(k)}else toast(first&&SK.EMO_EGG?`오늘 기록 끝! 수고했어 · 알 부화 +${SK.EMO_EGG}점`:'오늘 기록 끝! 수고했어')};
+}
+/* 마무리 상자 열기 연출: 상자 → 보상 3개 → 주 5번째면 주간 선물 */
+function emoBoxOpen(k){const B=SK.EMO_BOX,n=emoWeekN(k),m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card" role="dialog" aria-label="마무리 상자" style="text-align:center;align-items:center"><span class="giftbox eggwob" data-spr="chest" data-sc="6"></span><h2>🎁 오늘 마무리 상자!</h2>
+   <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><span class="pill">⚡ 게이지 +${B.gauge}%</span><span class="pill">🍪 쿠키 +${B.cookie}</span><span class="pill">🥚 알 +${SK.EMO_EGG||1}</span></div>
+   <p class="small">${n>=B.week?(n===B.week?`🎉 이번 주 마음 체크 ${B.week}번! 주간 선물 🥚 알 부화 +${B.weekEgg}점!`:`이번 주 주간 선물은 이미 받았어요 (${n}번째)`):`이번 주 ${n}/${B.week}번 · ${B.week-n}번 더 하면 주간 선물 🥚 +${B.weekEgg}`}</p>
+   <p class="tiny muted">오늘 공부 체크는 마감! 푹 쉬고 내일 또 만나요.</p><button class="btn green" id="ebok">좋아!</button></div>`;
+  document.body.appendChild(m);hydrate(m);try{SKSound.play('item')}catch(e){}m.querySelector('#ebok').onclick=()=>{m.remove();render()}
 }
 
 /* ---------- 랭킹: 순위 숫자는 1~3등 메달만, 나머지는 지도 위 위치 ---------- */
