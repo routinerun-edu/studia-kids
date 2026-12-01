@@ -7,11 +7,11 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.01-0813';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.01-0828';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.01-0813"></script>
-<script src="game-data.js?v=2026.12.01-0813"></script>
-<script src="raid-engine.js?v=2026.12.01-0813"></script>
+<script src="config.js?v=2026.12.01-0828"></script>
+<script src="game-data.js?v=2026.12.01-0828"></script>
+<script src="raid-engine.js?v=2026.12.01-0828"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -201,7 +201,8 @@ function render(){
       ${act.slice().sort((a,b)=>pt(b)-pt(a)).map(s=>{const cc={};PR.days.forEach(k=>{const e=dayOf(s,k);if(e&&e.cell)cc[e.cell]=(cc[e.cell]||0)+1});const top=Object.keys(cc).sort((a,b)=>cc[b]-cc[a])[0];const K=s.char&&KINGDOM[s.char.kingdom];
         return `<tr><td>${esc(s.name)} <span class="tiny muted">${esc(s.id)}</span>${s.parentCode?` <a class="tiny" href="${esc(parentLink(s))}" target="_blank" rel="noopener">분석 ↗</a>`:''}</td><td>${s.char?`<span class="dot" style="background:${esc(s.char.color)}"></span>${esc(s.char.name)} <span class="tiny muted">${K?K[0]:''}</span>`:'<span class="pill off">캐릭터 전</span>'}</td>
         <td class="r">${pt(s)}</td><td class="r">${dn(s)}<span class="tiny muted">/${PR.days.length}</span></td><td class="r">${dmg(s).toLocaleString()}</td><td class="r">${s.monthPts||sumRange(s.daily,ms,today,'raw')} <span class="tiny muted">/300</span></td><td>${top?`<span class="pill ${['불안','무관심','걱정'].includes(top)?'bad':''}">${top}${PR.one?'':' '+cc[top]+'일'}</span>`:'-'}</td>
-        <td>${s.bless&&today<=s.bless.until?'<span class="pill p">~'+fmt(s.bless.until)+'</span>':'-'}</td><td>${s.consent?'<span class="tiny">'+esc(String(s.consent).slice(0,10))+'</span>':'<span class="pill bad">없음</span>'}</td><td class="tiny">${ago(s.savedAt)}</td></tr>`}).join('')||'<tr><td colspan="10" class="muted">아직 학생 계정이 없어요. [계정 만들기]에서 만들어 주세요.</td></tr>'}
+        <td>${(()=>{const b=s.bless&&today<=s.bless.until?s.bless:null;const ap=(D.adj||[]).filter(a=>a.t==='bless'&&a.id===s.id&&add(a.date,6)>=today&&(!b||a.date>b.from)).map(a=>a.date).sort().pop();/* 가호는 넣었는데 아이 앱이 아직 안 열려 기록에 없을 때 */
+          if(ap)return '<span class="pill p">~'+fmt(add(ap,6))+'</span><div class="tiny muted">앱 열면 켜짐</div>';return b?'<span class="pill p">~'+fmt(b.until)+'</span>':'-'})()}</td><td>${s.consent?'<span class="tiny">'+esc(String(s.consent).slice(0,10))+'</span>':'<span class="pill bad">없음</span>'}</td><td class="tiny">${ago(s.savedAt)}</td></tr>`}).join('')||'<tr><td colspan="10" class="muted">아직 학생 계정이 없어요. [계정 만들기]에서 만들어 주세요.</td></tr>'}
     </tbody></table></div><p class="tiny muted">[분석 ↗]을 누르면 보호자가 보는 분석 리포트가 새 창으로 열려요. 점수는 랭킹 점수(하루 30점 상한, 연속 보너스·추가 포인트는 따로). 이번 달은 기준치 300점 대비 원점수. 30초마다 자동으로 새로 고침돼요.</p></div>
     ${(()=>{const ST=stu.filter(x=>x.active&&x.char).map(x=>({id:x.id,name:x.name,lobby:x.lobby||null,daily:x.daily||{}}));const TM=SK.seoulMin?SK.seoulMin():{m:0};const R=SK.coopEvent&&SK.coopEvent(ST,today,SK.seoulHour(),TM.m);if(!R)return '';const E=R.ev;const n=Math.max(SK.COOP.minKids,ST.length);
       if(R.lobby){const out=ST.filter(x=>x.lobby!==E.day);return `<div class="card"><h2>🌙 깜짝 협동 이벤트 · 대기실 (${E.from-12}시 ${E.lobby}분 다 같이 입장)</h2><p class="small">대기실에 들어온 학생 <b>${R.inLobby.length}</b>/${ST.length}명: ${R.inLobby.map(x=>esc(x.name)).join(', ')||'-'}</p>${out.length?`<p class="small muted">아직 안 들어온 학생: ${out.map(x=>esc(x.name)).join(', ')}</p>`:''}<p class="tiny muted">대기실 목록은 서버(Code.gs)를 최신으로 배포해야 보여요. 1분마다 새로고침돼요.</p></div>`}
