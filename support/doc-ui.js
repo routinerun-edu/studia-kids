@@ -7,6 +7,7 @@ const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"
 /* 섹션 id → 아이콘 */
 const SI={story:'📖',login:'🔑',make:'🎨',tabs:'📱',day:'☀️',score:'💯',boss:'⚔️',partner:'🥚',zone:'🗺️',rank2:'🏁',cheer:'💬',master:'🧙',letter:'📮',petcare:'🏠',coop:'🤝',mraid:'🌑',sboss:'🗡️',dungeon:'🏰',lobby:'🌙',mood:'🎁',petprev:'👀',hof:'🏛️',weekly:'📋',att:'🗓️',shield:'🛡️',rank:'🏆',help:'🆘',
   kingdoms:'👑',flow:'🎯',emobox:'🎁',preport:'📈',winter:'❄️',bosses:'👾',raids:'🐉',checks:'✅',grow:'🌱',
+  daily:'☀️',accounts:'👤',adjust:'🎚️',signals:'💗',settings:'⚙️',patrol:'🔦',parents:'👪',events:'🎉',update:'🛠️',
   video:'🎬',what:'🏰',consent:'✍️',report:'📊',home:'🏡',ana:'📈',safe:'🔒'};
 /* 칸·문단 제목 → 아이콘 ('spr:키'는 게임 그림) */
 const KI={'2구역 속삭이는 숲':'🌲','3구역 천둥 봉우리':'⛰️','4구역 별빛 성채':'🏯','지도 별':'⭐','해금 보상':'🏅','규칙':'📏','기간':'📅','과목':'📚','구역':'🗺️','지난달 시상대':'🏆','펫 랭킹':'🐾','마무리 상자':'🎁','주간 선물':'🗓️','마무리 카드':'🌙','그대로인 것':'📌','이번 주 배지':'🏅','늦은 밤 체크':'🌙','의뢰서':'📜','칸 채우기':'✅','선물상자':'🎁','칭호':'🎖️','착용 장식':'👑','마스터 말풍선':'💬','중간 점검 쪽지':'📝','도장':'💮','붙는 날':'📅','도착':'📬','순찰 순서':'🔦','카톡 문구':'💌','성장 단계':'🌱','펫 레벨':'⬆️','잠':'😴','열쇠':'🗝️','[입장하기] (정식)':'🚪','[연습하기]':'🎯','회색 버튼':'🔒','반 랭킹':'🏆','층':'🏢','공격력':'💪','대표 기술':'💥','보스 체력에 반영':'❤️','3층 클리어':'🧩','시간·체력':'⏱️','공격력 = 공부 달성률':'💪','도전 조건':'🎯','달성률 범위':'📊','슬라임 1번 누르기':'🟢','불뿜기 (1~4단계)':'🔥','슬라임 · 보스 반격':'⚡','분노(4단계)':'😡','CRITICAL!':'💥','MEGA HIT!':'💣','데일리 콤보':'🔗','골든타임':'🌇','궁극기':'⚡','그달 과목 보스':'👾','계절 레이드':'spr:winter','히든보스':'spr:hidden','월간 성장 단계':'🌱','누적 레벨':'⬆️','장비 카드':'🃏','시즌 보물상자':'spr:chest','출석 펫':'spr:owl',
@@ -14,6 +15,7 @@ const KI={'2구역 속삭이는 숲':'🌲','3구역 천둥 봉우리':'⛰️',
   '오늘':'☀️','보스전':'⚔️','레이드':'🐉','랭킹':'🏆','나':'🙂','펫':'🐾','수학 · 영어':'➗','국어 · EBS':'✏️','히든미션: 마스터의 가호 (숙제검사)':'🧙','미션2 채점하고 고치기':'🔁','학교숙제':'📝','책읽기 · 청소 · 가방 정리':'📚','올클리어 · 3일 연속 · 7일 연속':'✨',
   '신규 용사 선물':'🎁','보스 반격':'💢','보스 표정':'😤','소리':'🔊','손맛 보너스':'💥','힘내기 물약':'🧪','15분 집중 타이머':'⏱️','히든미션 숙제검사':'🧙','돌아오면 환영!':'🤗','소식창':'📰','이동은 ▲ ▼ ◀ ▶ 네 방향':'🕹️','점수':'🔢',
   '그날 첫 마음 체크':'🎁','한 주(월~일)에 5번':'🗓️','모으는 정보':'📥','모으지 않는 정보':'🚫','쓰는 곳':'🎯','보관 기간':'🗄️','마음 체크 공개 범위':'👀','동의 철회':'↩️','리포트 (첫 화면)':'📊','하루':'☀️','과목별':'📚','마음 신호':'💗',
+  '히든미션 횟수·점수':'🧙','오늘 탭 칸 나누기':'☀️','히든미션 가호':'🛡️','조정 내역 (최신순)':'📜','마음 체크 = 오늘 끝':'💗','늦게 알린 체크':'⏰','사이트·새 기능 탭':'⚙️','왕국 구역 (서버 k11)':'🗺️','EBS 열고 닫기':'📺','선생님 추가 포인트':'➕','거짓 체크 감점':'⚠️',
   '[입장하기] 버튼':'🚪','혼자 하는 주간·월간 보스':'🗡️','월말 보스 레이드':'🌑','어디서':'📍','[⚔️ 입장하기]':'🚪','보스마다 기술':'💥'};
 const KP=[['분수 골렘','spr:m'],['단어 먹보','spr:e'],['미루기 대마왕','spr:w'],['맞춤법 안개요정','spr:k'],['궁금증 슬라임','spr:b'],['책장 잠금','spr:r'],['11월 과목 보스','👾'],['12월 과목 보스','👾'],['눈사람 왕','spr:winter'],['꿈의 문','spr:hidden'],['꽃샘 마녀','spr:spring'],['아이스크림 거인','spr:summer'],['잠보','spr:sleepy'],['낙엽 마왕','spr:autumn'],['얼음 용','spr:icedragon'],['⚔️ 주간 보스','⚔️'],['👑 월간 보스','👑'],['🏡','🏡']];
 /* 제목 없는 목록 줄: 글 속 낱말로 아이콘 고르기 */
@@ -28,8 +30,11 @@ function takeLabel(el){const n=firstReal(el);if(!n||n.nodeName!=='B')return null
   if(nx&&nx.nodeType===3&&!/^[\s:：]/.test(nx.data))return null;const lab=n.innerHTML.trim();if(n.textContent.trim().length>60)return null;
   n.remove();const t=firstReal(el);if(t&&t.nodeType===3)t.data=t.data.replace(/^\s*[:：]?\s*/,'');return lab}
 
+const CAT={'로그인 · 계정':'🔑','체크 · 점수':'✅','게임':'🎮','보호자':'👪','선생님':'🧑‍🏫'};
 function run(){
-  const doc=document.querySelector('.doc');if(!doc)return;doc.classList.add('rdoc');
+  /* 자주 묻는 질문: 분류 제목에 아이콘 */
+  document.querySelectorAll('.cat').forEach(c=>{if(c.querySelector('.hic'))return;const k=c.textContent.trim();c.innerHTML='<span class="hic">'+(CAT[k]||'❓')+'</span><span>'+c.innerHTML+'</span>';c.classList.add('icat')});
+  const doc=document.querySelector('.doc');if(!doc){if(window.SK&&SK.hydrate)SK.hydrate(document);return}doc.classList.add('rdoc');
   const toc=document.querySelector('.toc');let tocH='<b>목차</b>';
   doc.querySelectorAll(':scope > section').forEach(sec=>{
     const h=sec.querySelector('h2');if(!h)return;

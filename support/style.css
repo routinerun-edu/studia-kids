@@ -302,3 +302,5 @@ p.rp{display:block;background:var(--bg);border:2px solid var(--line);border-left
   .eggsteps{grid-template-columns:repeat(2,minmax(0,1fr))}.es:nth-child(2)::after{display:none}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.cat.icat::before{display:none}
+.cat.icat .hic{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:22px;background:var(--gold-soft);border:3px solid var(--edge);border-radius:10px;box-shadow:0 3px 0 var(--edge)}
