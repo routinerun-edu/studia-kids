@@ -8,11 +8,11 @@
 <title>스터디아 왕국 키즈 랭킹</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.01-2253';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.09-0119';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.01-2253"></script>
-<script src="game-data.js?v=2026.12.01-2253"></script>
-<script src="raid-engine.js?v=2026.12.01-2253"></script>
+<script src="config.js?v=2026.12.09-0119"></script>
+<script src="game-data.js?v=2026.12.09-0119"></script>
+<script src="raid-engine.js?v=2026.12.09-0119"></script>
 <style>
 :root{--sky:#46B1D8;--sky2:#86D9F0;--paper:#FFF4D6;--paper2:#FFFBEA;--ink:#2B1D16;--muted:#6E5844;--red:#E2453C;--gold:#F7C531;--night:#2E2440;--night2:#3A2A20;--blue:#5BC0EB;--purple:#8C5BD6;--green:#3E9B4B;
   --px:0 -3px 0 0 #2B1D16,0 3px 0 0 #2B1D16,-3px 0 0 0 #2B1D16,3px 0 0 0 #2B1D16,0 7px 0 0 rgba(43,29,22,.3);--px2:0 -2px 0 #2B1D16,0 2px 0 #2B1D16,-2px 0 0 #2B1D16,2px 0 0 #2B1D16;
@@ -106,10 +106,18 @@ function rkSave(){try{const q=JSON.parse(localStorage.getItem('sk-rank-v1')||'{}
 function sumS(p,keys){const R=SK.RANK_SUBJ.find(x=>x[0]===SJ);if(!R||!R[2])return sum(p,keys);const d=p.daily||{};return keys.reduce((a,k)=>{const sp=d[k]&&d[k].sp;return a+(sp?R[2].reduce((b,s)=>b+(+sp[s]||0),0):0)},0)}
 function monthKeys(mk){const n=new Date(+mk.slice(0,4),+mk.slice(5,7),0).getDate();return [...Array(n)].map((_,i)=>mk+'-'+String(i+1).padStart(2,'0'))}
 function podium(){const all=Object.keys(D||{}).map(id=>({id,...D[id]})).filter(p=>p.char);const cm=dayKey().slice(0,7),lm=addDays(cm+'-01',-1).slice(0,7),pm=addDays(lm+'-01',-1).slice(0,7);
-  const top=k=>all.map(p=>({p,v:sum(p,k)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3);const T=top(monthKeys(lm)),W=top(keysOf('lastweek'));
-  const g=all.map(p=>({p,a:sum(p,monthKeys(pm)),b:sum(p,monthKeys(lm))})).filter(x=>x.a>0).map(x=>({...x,g:x.b-x.a})).sort((x,y)=>y.g-x.g)[0];if(!T.length&&!W.length)return '';
+  const top=k=>all.map(p=>({p,v:sum(p,k)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3);const T=top(monthKeys(lm));
+  const g=all.map(p=>({p,a:sum(p,monthKeys(pm)),b:sum(p,monthKeys(lm))})).filter(x=>x.a>0).map(x=>({...x,g:x.b-x.a})).sort((x,y)=>y.g-x.g)[0];if(!T.length)return '';
   return `<div class="card"><h2>🏆 지난달 시상대 <span class="tiny muted">${Number(lm.slice(5))}월 · 다음 레이스가 끝날 때까지</span></h2><div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:flex-end">${[1,0,2].map(i=>T[i]?`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:${i?0:20}px"><span class="medal">${MEDAL[i]}</span>${av(T[i].p,i?3:4)}<b>${esc(T[i].p.char.name)}</b><span class="tiny">${T[i].v}점</span></div>`:'').join('')}</div>
-   ${g&&g.g>0?`<p class="small">👑 지난달 성장왕 <b>${esc(g.p.char.name)}</b> · 그 전달보다 +${g.g}점</p>`:''}${W.length?`<p class="small">지난주 1~3등: ${W.map((x,i)=>MEDAL[i]+' '+esc(x.p.char.name)).join(' · ')}</p>`:''}</div>`}
+   ${g&&g.g>0?`<p class="small">👑 지난달 성장왕 <b>${esc(g.p.char.name)}</b> · 그 전달보다 +${g.g}점</p>`:''}</div>`}
+/* 지난주 시상대: 지난 월~일 1~3등, 나의 지난주 순위(그 전주보다 ▲▼), 지난주 성장왕 */
+function lwPodium(){const all=Object.keys(D||{}).map(id=>({id,...D[id]})).filter(p=>p.char);const wk=keysOf('lastweek'),pw=wk.map(d=>addDays(d,-7));
+  const rank=k=>all.map(p=>({p,v:sum(p,k)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);const L=rank(wk),Q=rank(pw);if(!L.length)return '';const T=L.slice(0,3);
+  const me=TOK&&TOK.id,mine=L.find(x=>x.p.id===me),r=mine?1+L.filter(x=>x.v>mine.v).length:0,qm=Q.find(x=>x.p.id===me),qr=qm?1+Q.filter(x=>x.v>qm.v).length:0;
+  const g=all.map(p=>({p,a:sum(p,pw),b:sum(p,wk)})).filter(x=>x.a>0).map(x=>({...x,g:x.b-x.a})).sort((x,y)=>y.g-x.g)[0];
+  return `<div class="card"><h2>🏅 지난주 시상대 <span class="tiny muted">${SK.fmt(wk[0])}~${SK.fmt(wk[6])} · 이번 주가 끝날 때까지</span></h2><div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:flex-end">${[1,0,2].map(i=>T[i]?`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:${i?0:20}px"><span class="medal">${MEDAL[i]}</span>${av(T[i].p,i?3:4)}<b>${esc(T[i].p.char.name)}</b><span class="tiny">${T[i].v}점</span></div>`:'').join('')}</div>
+   ${r?`<p class="small" style="text-align:center;background:#FFF6D6;color:#5a4300;border-radius:10px;padding:6px 10px">📜 나의 지난주 순위 <b>${r<=3?MEDAL[r-1]+' ':''}${r}등</b> (${L.length}명 중) · ${mine.v}점${qr&&qr!==r?` · 그 전주보다 ${qr>r?'▲':'▼'}${Math.abs(qr-r)}`:''}</p>`:''}
+   ${g&&g.g>0?`<p class="small">🚀 지난주 성장왕 <b>${esc(g.p.char.name)}</b> · 그 전주보다 +${g.g}점</p>`:''}</div>`}
 function petRank(){const L=Object.keys(D||{}).map(id=>({id,...D[id]})).filter(p=>p.char&&p.v1&&(p.v1.pet||p.v1.full)).sort((a,b)=>(b.v1.full-a.v1.full)||((b.v1.pet?b.v1.pet.lv:0)-(a.v1.pet?a.v1.pet.lv:0)));
   return `<div class="card"><h2>🐾 펫 랭킹</h2><p class="small muted">다 키운 펫(4단계) 수 → 데리고 다니는 펫 레벨 순서예요.</p>${L.slice(0,10).map((p,i)=>{const t=p.v1.pet;return `<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #E5D5B8"><span class="medal">${MEDAL[i]||(i+1)}</span>${t?`<span data-spr="pet_${t.id}" data-sc="3"></span>`:''}<b>${esc(p.char.name)}</b><span class="small">${t?esc((t.st>=4?'전설의 ':'')+SK.EGGS[t.id].n[Math.max(0,Math.min(3,t.st)-1)])+' Lv.'+t.lv:''} · 다 키운 펫 ${p.v1.full}마리</span></div>`}).join('')||'<p class="small muted">펫 기록은 새 서버 코드를 붙인 뒤부터 보여요.</p>'}</div>`}
 function dmSum(p,from,to){const d=p.daily||{};return Object.keys(d).reduce((a,k)=>a+(k>=from&&k<=to?(d[k].dm||0):0),0)}
@@ -134,15 +142,16 @@ function render(){
   if(window.MR){const N=MR.next(Date.now());if(N&&Date.now()>=N.t0-MR.C.notice*864e5){const dd=Math.ceil((MR.msOf(N.day,0)-MR.msOf(today,0))/864e5);h+=`<div class="card dark"><h2>🌑 월말 보스 레이드 ${Date.now()>=N.t0?'진행 중':dd>0?'D-'+dd:'오늘'}</h2><p class="small">${N.day.slice(5).replace('-','/')}(토) 밤 10시 대기실 → 10시 3분 전투 10분 · ${dd>=6?'정체를 알 수 없는 그림자':esc(N.boss.n)} · 이번 달 공부 포인트가 에너지(공격력)가 돼요. 학생 앱 [오늘]에서 입장</p></div>`}}
   if(!P.length)h+=`<div class="card empty">아직 이번 달에 공부를 체크한 모험가가 없어요. 첫 체크를 하면 여기에 나타나요.</div>`;
   else if(TAB==='race'){
-    const keys=keysOf(PER);const list=P.filter(p=>!RV1()||!AR||((p.v1&&p.v1.area)||1)===AR).map(p=>({p,v:RV1()?sumS(p,keys):sum(p,keys)})).sort((a,b)=>b.v-a.v);const max=Math.max(1,...list.map(x=>x.v));
+    const keys=keysOf(PER),yk=(PER==='week'||PER==='month')?keys.filter(d=>d<today):null;const list=P.filter(p=>!RV1()||!AR||((p.v1&&p.v1.area)||1)===AR).map(p=>({p,v:RV1()?sumS(p,keys):sum(p,keys),y:yk&&yk.length?(RV1()?sumS(p,yk):sum(p,yk)):undefined})).sort((a,b)=>b.v-a.v);
+    const RL=list.map(x=>({c:x.p.char,n:x.p.char.name,v:x.v,y:x.y,me:!!(TOK&&x.p.id===TOK.id)}));const max=Math.max(1,...list.map(x=>x.v));
     const prev=keysOf('lastweek');const grow=P.map(p=>({p,g:sum(p,keysOf('week'))-sum(p,prev),a:sum(p,prev)})).filter(x=>x.a>0).sort((a,b)=>b.g-a.g)[0];
     h+=`<div class="card"><div class="sub">${[['today','오늘'],['yday','어제'],['week','이번 주'],['lastweek','지난주'],['month','이번 달'],['lastmonth','지난달']].map(([k,l])=>`<button data-p="${k}" aria-pressed="${PER===k}">${l}</button>`).join('')}</div>${RV1()?`<div class="sub">${SK.RANK_SUBJ.map(([k,l])=>`<button data-sj="${k}" aria-pressed="${SJ===k}">${l}</button>`).join('')}</div><div class="sub">${[[0,'전체 구역']].concat(SK.AREAS.map(Z=>[Z.z,Z.z+'구역 '+Z.n])).map(([k,l])=>`<button data-ar="${k}" aria-pressed="${AR===k}">${l}</button>`).join('')}</div>`:''}
-      ${SK.raceRoad(list.map(x=>({c:x.p.char,n:x.p.char.name,v:x.v,me:TOK&&x.p.id===TOK.id})),{h:340,medal:MEDAL})}
+      ${SK.raceRoad(RL,{h:Math.max(560,Math.min(760,Math.round(innerHeight*.8))),medal:MEDAL})}${SK.raceGap(RL)}
       <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center">${list.slice(0,3).filter(x=>x.v>0).map((x,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="medal">${MEDAL[i]}</span>${av(x.p,3)}<b>${esc(x.p.char.name)}</b></div>`).join('')}</div>
       ${(()=>{const i=TOK?list.findIndex(x=>x.p.id===TOK.id):-1;if(i<0||(i<3&&PER!=='lastmonth'))return '';const x=list[i],r=1+list.filter(y=>y.v>x.v).length;return `<p class="small" style="text-align:center;background:#FFF6D6;color:#5a4300;border-radius:10px;padding:6px 10px">${PER==='lastmonth'?'📜 나의 '+Number(keys[0].slice(5,7))+'월 최종 순위':'나는'} <b>${x.v>0?(r<=3?MEDAL[r-1]+' ':'')+r+'등':'-'}</b> · ${x.v}점</p>`})()}
-      <p class="tiny muted">1~3등만 메달로 보여 주고, 나머지는 지도 위 위치로만 보여 줘요. 하루 랭킹 점수는 ${DAILY_CAP}점까지(연속 보너스·선생님 포인트는 따로). 1분마다 새로 고침.</p></div>
+      <p class="tiny muted">1~3등만 메달로 보여 주고, 나머지는 지도 위 위치로만 보여 줘요. 하루 랭킹 점수는 ${DAILY_CAP}점까지(연속 보너스·선생님 포인트는 따로). 지도에서 친구를 누르면 이름, 흐린 그림자는 어제까지 내 자리. 1분마다 새로 고침.</p></div>
     <div class="card"><h2>성장왕 👑</h2>${grow&&grow.g>0?`<div style="display:flex;gap:10px;align-items:center">${av(grow.p,3)}<p><b>${esc(grow.p.char.name)}</b> · 지난주보다 +${grow.g}점</p></div>`:'<p class="small muted">지난주 기록이 쌓이면 지난주보다 가장 많이 오른 모험가가 나와요.</p>'}</div>`;
-    if(RV1())h+=podium();
+    h+=lwPodium();if(RV1())h+=podium();
   }
   else if(TAB==='pet'&&RV1()){h+=petRank()}
   else if(TAB==='zone'){
@@ -182,7 +191,7 @@ function render(){
       <p class="tiny muted">개인 순위 없이 반 전체 합계 막대 하나로만 보여 줘요.</p></div>`;
   }
   h+=`<p class="tiny muted" style="text-align:center" id="upd"></p>`;
-  app.innerHTML=h;SK.hydrate(app);
+  app.innerHTML=h;SK.hydrate(app);if(TAB==='race')SK.raceGo(app,'rk|'+PER+'|'+SJ+'|'+AR);
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;try{localStorage.setItem('sk-rank-tab',TAB)}catch(e){}render()});
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PER=b.dataset.p;render()});
   app.querySelectorAll('[data-sj]').forEach(b=>b.onclick=()=>{SJ=b.dataset.sj;rkSave();render()});

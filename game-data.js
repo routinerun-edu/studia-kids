@@ -356,23 +356,53 @@ SK.heroTag=function(c,sc,extra){c=c||{};const e=s=>String(s??'').replace(/[&<>"]
 
 /* ---------- 레이스: 길을 따라 스터디아 성으로 ----------
  * list: [{c:캐릭터, n:이름, v:점수, me:true?}] (점수 높은 순). opt: {h:높이px, medal:['🥇',...]}
- * 길은 viewBox 1000×300 좌표의 꺾은선. 1등이 성 바로 앞, 나머지는 점수 비율만큼 길 위에. */
-SK.ROAD=[[30,262],[170,262],[250,226],[200,188],[300,160],[450,182],[560,140],[500,100],[620,78],[760,96],[880,84]];
+ * 길은 viewBox 1000×1000 좌표의 세로로 꼬불꼬불한 길(아래 출발 → 위 성). 1등이 성 바로 앞, 나머지는 점수 비율만큼 길 위에. */
+SK.ROAD=(()=>{const P=[[70,955],[150,955]];for(let i=0;i<=72;i++){const f=i/72;P.push([Math.round(500-350*Math.cos(Math.PI*4.5*f)),Math.round(940-800*f)])}return P})();/* 세로로 긴 꼬불꼬불 길 (viewBox 1000×1000, 아래 출발 → 위 성) */
 SK.roadAt=function(t){const P=SK.ROAD;const seg=[];let L=0;for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(d);L+=d}
   let r=Math.max(0,Math.min(1,t))*L;for(let i=0;i<seg.length;i++){if(r<=seg[i]||i===seg.length-1){const f=seg[i]?Math.min(1,r/seg[i]):0;return [P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f]}r-=seg[i]}return P[P.length-1]};
 SK.raceRoad=function(list,opt){opt=opt||{};const e=s=>String(s??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+  /* list[i].y = 어제까지 점수(있으면 그림자·+오늘 점수·순위 변화 ▲▼). 이름표는 1~3등과 나만, 다른 친구는 눌러서 */
   const max=Math.max(1,...list.map(x=>x.v)),M=opt.medal||[];const pts=SK.ROAD.map(p=>p.join(',')).join(' ');
-  const deco=[['tree',8,40,3],['tree',90,62,2],['mush',36,74,3],['tree',33,30,2],['mush',67,58,2],['tree',70,22,2],['cloud',14,6,3],['cloud',55,3,2],['tree',96,92,2],['mush',5,60,2]];
-  const used={};
-  const run=list.map((x,i)=>{const t=x.v>0?0.03+0.86*(x.v/max):0;const [px,py]=SK.roadAt(t);const k=Math.round(t*40);const lane=used[k]=(used[k]||0)+1;const dy=((lane-1)%3)*14-((lane-1)%3===2?28:0);
-    return `<div class="rr${x.me?' me':''}" style="left:${(px/10).toFixed(2)}%;top:${(py/3).toFixed(2)}%;z-index:${10+Math.round(py)};margin-top:${dy}px" title="${e(x.n)} · ${x.v}점">${SK.heroTag(x.c,2)}<span class="rt">${i<3&&x.v>0&&M[i]?M[i]+' ':''}${e(x.n)}</span></div>`}).join('');
+  const deco=[['cloud',14,4,3],['cloud',78,3,2],['tree',8,24,2],['tree',92,30,3],['mush',50,36,2],['tree',6,50,3],['mush',94,56,2],['tree',50,62,2],['tree',92,78,3],['mush',8,82,2],['tree',50,86,2],['mush',94,97,2]];
+  const tOf=v=>v>0?0.03+0.9*(v/max):0,hasY=list.some(x=>x.y!=null);
+  const rkY=v=>1+list.filter(z=>(z.y||0)>v).length,rkN=v=>1+list.filter(z=>z.v>v).length;
+  const used={};let ghost='';
+  const run=list.map((x,i)=>{const t=tOf(x.v);const [px,py]=SK.roadAt(t);const k=Math.round(t*70);const lane=used[k]=(used[k]||0)+1;const dy=[0,24,-24,12,-12][(lane-1)%5];
+    const lab=(i<3&&x.v>0)||x.me;let dl='',gain=0;
+    if(hasY&&x.v>0){const d=rkY(x.y||0)-rkN(x.v);if(d&&(x.y||0)>0)dl=`<span class="rdl ${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`;gain=x.v-(x.y||0)}
+    if(hasY&&x.me&&gain>0){const ty=tOf(x.y||0);const [gx,gy]=SK.roadAt(ty);ghost=`<div class="rghost" data-t="${ty.toFixed(4)}" style="left:${(gx/10).toFixed(2)}%;top:${(gy/10).toFixed(2)}%;margin-left:${dy}px">${SK.heroTag(x.c,2)}</div>`}
+    return `<div class="rr${x.me?' me':''}${lab?' lab':''}" data-t="${t.toFixed(4)}" data-dy="${dy}"${gain>0&&lab?` data-g="${gain}"`:''} style="left:${(px/10).toFixed(2)}%;top:${(py/10).toFixed(2)}%;z-index:${1010-Math.round(py)};margin-left:${dy}px" title="${e(x.n)} · ${x.v}점"><span class="rb">${SK.heroTag(x.c,2)}</span><span class="rt">${i<3&&x.v>0&&M[i]?M[i]+' ':''}${e(x.n)}${lab?dl:''}</span></div>`}).join('');
   return `<div class="road" style="height:${opt.h||300}px">
-  <svg class="rsvg" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#9C7A45" stroke-width="34" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="#F1DBA6" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="#FFF4D6" stroke-width="3" stroke-dasharray="10 12" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="rsvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#9C7A45" stroke-width="34" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="#F1DBA6" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="#FFF4D6" stroke-width="3" stroke-dasharray="10 12" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline class="rtrail" points="" fill="none" stroke="#F7C531" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".85" vector-effect="non-scaling-stroke"/></svg>
   ${deco.map(([k,x,y,sc])=>`<span class="rdeco" style="left:${x}%;top:${y}%" data-spr="${k}" data-sc="${sc}"></span>`).join('')}
-  <div class="rstart" style="left:3%;top:${(262/3).toFixed(1)}%">출발</div>
-  <div class="rcastle" style="left:${SK.ROAD[SK.ROAD.length-1][0]/10}%;top:${SK.ROAD[SK.ROAD.length-1][1]/3}%"><span data-spr="castle" data-sc="${opt.h&&opt.h<260?3:4}"></span><b>스터디아 성</b></div>
-  ${run}</div>`};
-SK.ROAD_CSS=`.road{position:relative;overflow:hidden;background:linear-gradient(#BDEBFF 0,#DDF4FF 16%,#8BD15A 17%,#7CC242 60%,#6CB43C 100%);box-shadow:0 0 0 3px #2B1D16;margin:3px}
+  <div class="rstart" style="left:3%;top:95.5%">출발</div>
+  <div class="rcastle" style="left:${SK.ROAD[SK.ROAD.length-1][0]/10}%;top:${SK.ROAD[SK.ROAD.length-1][1]/10}%"><span data-spr="castle" data-sc="${opt.h&&opt.h<560?3:4}"></span><b>스터디아 성</b></div>
+  ${ghost}${run}</div>`};
+/* 앞 친구까지 몇 점: 내 바로 위 순위 친구와의 차이 */
+SK.raceGap=function(list){const i=list.findIndex(x=>x.me);if(i<0)return '';const me=list[i];const e=s=>String(s??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+  if(me.v<=0)return '<p class="rgap">🏃 체크 1개만 해도 출발선에서 뛰기 시작해요!</p>';
+  const ahead=list.filter(x=>x.v>me.v).sort((a,b)=>a.v-b.v)[0];if(!ahead)return '<p class="rgap">👑 지금 맨 앞에서 달리고 있어요! 성을 지켜요.</p>';
+  const g=ahead.v-me.v;return `<p class="rgap">🏃 앞 친구 <b>${e(ahead.n)}</b>까지 <b>${g}점</b>!${g<=SK.DAILY_CAP?' 오늘 공부하면 따라잡을 수 있어요.':''}</p>`};
+/* 달리기 연출: 모두 출발선에서 자기 자리까지 달려가요. 같은 화면(sig)을 90초 안에 다시 그리면 연출 없이 바로 */
+SK.raceGo=function(root,sig){const road=root&&root.querySelector('.road');if(!road)return;
+  const rr=[...road.querySelectorAll('.rr')];const place=(el,t)=>{const [px,py]=SK.roadAt(t);el.style.left=(px/10).toFixed(2)+'%';el.style.top=(py/10).toFixed(2)+'%';el.style.zIndex=1010-Math.round(py);return [px,py]};
+  rr.forEach(el=>el.onclick=()=>{el.classList.toggle('show')});
+  const me=road.querySelector('.rr.me'),gh=road.querySelector('.rghost');
+  const finish=anim=>{rr.forEach(el=>el.classList.add('idle'));
+    if(me&&gh){const a=+gh.dataset.t,b=+me.dataset.t;const P=[];for(let s=0;s<=40;s++)P.push(SK.roadAt(a+(b-a)*s/40).join(','));const tl=road.querySelector('.rtrail');if(tl)tl.setAttribute('points',P.join(' '));gh.classList.add('on')}
+    if(me&&!road.querySelector('.rarrow')){const ar=document.createElement('div');ar.className='rarrow';ar.textContent='나';ar.style.left=me.style.left;ar.style.top=me.style.top;ar.style.marginLeft=(+me.dataset.dy||0)+'px';ar.style.marginTop='-50px';road.appendChild(ar)}
+    if(!anim)return;
+    rr.filter(el=>el.dataset.g).forEach(el=>{const p=document.createElement('div');p.className='rpop';p.textContent='+'+el.dataset.g;p.style.left=el.style.left;p.style.top=el.style.top;p.style.marginLeft=((+el.dataset.dy||0)+30)+'px';p.style.marginTop='-40px';road.appendChild(p);setTimeout(()=>p.remove(),1800)});
+    const top=rr[0];if(top&&+top.dataset.t>0){for(let i=0;i<24;i++){const d=document.createElement('i');d.className='rconf';d.style.left=top.style.left;d.style.top=top.style.top;d.style.background=['#F7C531','#E8413C','#4FA9E8','#1FA67A','#9B4DFF'][i%5];d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.setProperty('--dy',(Math.random()*-70-20)+'px');road.appendChild(d);setTimeout(()=>d.remove(),1500)}}};
+  const now=Date.now(),same=SK._raceSig===sig&&now-(SK._raceAt||0)<90000;SK._raceSig=sig;SK._raceAt=now;
+  let reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  if(same||reduce||!window.requestAnimationFrame){finish(false);return}
+  rr.forEach(el=>place(el,0));const t0=performance.now(),D=2800;let lastDust=0;
+  (function f(ts){if(!road.isConnected)return;const k=Math.min(1,(ts-t0)/D);const dust=ts-lastDust>110;if(dust)lastDust=ts;
+    rr.forEach((el,i)=>{const dl=Math.min(.25,i*.02),kk=Math.max(0,Math.min(1,(k-dl)/(1-dl))),T=+el.dataset.t;const [px,py]=place(el,T*(1-Math.pow(1-kk,3)));
+      if(dust&&kk>0&&kk<.9&&T>0&&i%2===Math.round(ts/110)%2){const d=document.createElement('i');d.className='rdust';d.style.left=(px/10)+'%';d.style.top=(py/10)+'%';d.style.marginLeft=(+el.dataset.dy||0)+'px';road.appendChild(d);setTimeout(()=>d.remove(),650)}});
+    if(k<1)requestAnimationFrame(f);else finish(true)})(t0)};
+SK.ROAD_CSS=`.road{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(#BDEBFF 0,#DDF4FF 9%,#8BD15A 9.6%,#7CC242 55%,#6CB43C 100%);box-shadow:0 0 0 3px #2B1D16;margin:3px}
 .road .rsvg{position:absolute;inset:0;width:100%;height:100%}
 .road .rdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:1}
 .road .rstart{position:absolute;transform:translate(-10%,-150%);font-size:11px;font-weight:700;background:#2B1D16;color:#FFF4D6;padding:1px 6px;z-index:5}
@@ -380,7 +410,21 @@ SK.ROAD_CSS=`.road{position:relative;overflow:hidden;background:linear-gradient(
 .road .rcastle b{font-size:11px;background:#FFF4D6;box-shadow:0 0 0 2px #2B1D16;padding:0 5px;margin-top:2px;white-space:nowrap}
 .road .rr{position:absolute;transform:translate(-50%,-92%);display:flex;flex-direction:column;align-items:center;gap:1px}
 .road .rr .rt{font-size:11px;line-height:1.3;background:#FFFBF2;box-shadow:0 0 0 2px #2B1D16;padding:0 4px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
-.road .rr.me .rt{background:#F7C531;font-weight:700}`;
+.road .rr.me .rt{background:#F7C531;font-weight:700}
+.road .rr{cursor:pointer}.road .rr:not(.lab):not(.show) .rt{display:none}
+.road .rr .rb{display:block;animation:rrRun .32s steps(2) infinite}.road .rr.idle .rb{animation:rrIdle 1.6s ease-in-out infinite}
+.road .rdl{font-size:10px;margin-left:3px;padding:0 3px;color:#fff}.road .rdl.up{background:#1FA67A}.road .rdl.dn{background:#8E97A6}
+.road .rghost{position:absolute;transform:translate(-50%,-92%);opacity:0;filter:grayscale(1);z-index:2;pointer-events:none;transition:opacity .4s}.road .rghost.on{opacity:.35}
+.road .rarrow{position:absolute;transform:translate(-50%,-100%);font-size:11px;background:#E8413C;color:#fff;padding:0 4px;z-index:999;white-space:nowrap;pointer-events:none;animation:rrArr .6s ease-in-out infinite alternate}
+.road .rarrow:after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-4px;border:4px solid transparent;border-top-color:#E8413C;border-bottom:0}
+.road .rpop{position:absolute;transform:translate(-50%,-100%);font-size:13px;color:#1F8A3D;font-weight:700;z-index:999;pointer-events:none;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff;animation:rrPop 1.7s ease-out forwards}
+.road .rdust{position:absolute;width:6px;height:6px;background:#E9D8B0;box-shadow:0 0 0 1px #B9A57A;z-index:3;pointer-events:none;animation:rrDust .6s linear forwards}
+.road .rconf{position:absolute;width:5px;height:7px;z-index:998;pointer-events:none;animation:rrConf 1.4s ease-out forwards}
+.rgap{font-size:13px;background:#FFF1C9;box-shadow:0 0 0 2px #2B1D16;padding:4px 8px;margin:4px 3px}
+@keyframes rrRun{50%{transform:translateY(-3px)}}@keyframes rrIdle{50%{transform:translateY(-1.5px)}}@keyframes rrArr{to{margin-top:-55px}}
+@keyframes rrPop{0%{opacity:0}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-130%)}}
+@keyframes rrDust{to{transform:translate(-10px,-6px) scale(.2);opacity:0}}@keyframes rrConf{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.road .rr .rb,.road .rarrow{animation:none}}`;
 
 /* ---------- 날짜 (그날 0시~24시가 하루, 체크는 밤 12시 마감) ---------- */
 SK.key=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};

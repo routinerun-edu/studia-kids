@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.01-2253">
-<script src="../game-data.js?v=2026.12.01-2253"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.09-0119">
+<script src="../game-data.js?v=2026.12.09-0119"></script>
 </head>
 <body data-page="rules">
 
@@ -69,7 +69,7 @@
       <h3>⚖️ 보너스와 감점은?</h3>
       <p>올클리어·연속 보너스와 과목을 고르지 않은 선생님 추가 포인트는 레이드와 히든보스에만 들어가요. 거짓 체크 감점은 레이드와 히든보스 데미지에서 빠져요.</p>
       <h3>🏁 랭킹 레이스</h3>
-      <p>랭킹 레이스는 <b>오늘</b>(그날 0시~12시) · <b>이번 주</b>(월~일) · <b>이번 달</b>(1일~말일) 세 가지로 볼 수 있어요. 하루 랭킹 점수는 30점까지(연속 보너스·선생님 포인트는 따로).</p>
+      <p>랭킹 레이스는 <b>오늘</b>(그날 0시~12시) · <b>이번 주</b>(월~일) · <b>지난주</b>(지난 월~일 최종) · <b>이번 달</b>(1일~말일) · <b>지난달</b>로 볼 수 있어요. 지도는 세로로 긴 꼬불꼬불한 길이고, 1등이 성 바로 아래, 나머지는 1등 점수에 대한 비율만큼 길 위에 서요. 이번 주·이번 달에서는 어제까지 점수로 그림자(나)·▲▼(어제 대비 순위)·+오늘 점수를 보여 줘요. 같은 점수면 같은 등수. 하루 랭킹 점수는 30점까지(연속 보너스·선생님 포인트는 따로).</p>
       <div class="tip"><b>랭킹 점수와는 따로예요</b> 랭킹의 월간 점수는 매달 1일 0점부터 다시 시작하지만(지난달 최종 순위는 [랭킹]에서 계속 볼 수 있어요), 누적 레벨·도감·칭호 같은 기록은 그대로 남아요.</div>
     </section>
     <section id="partner"><h2>알 부화 · 파트너 · 방패</h2>
@@ -134,7 +134,8 @@
         <tr><td>기간</td><td>일간 · 주간(월~일) · 월간 · 지난달(최종 순위)</td></tr>
         <tr><td>과목</td><td>전체 = 하루 랭킹 점수(30점 상한). 과목을 고르면 그 과목 체크 점수만 더해요(수학 m · 영어 e · 국어 k · EBS b, 구역 퀘스트 포함)</td></tr>
         <tr><td>구역</td><td>지금 들어가 있는 구역 친구들끼리</td></tr>
-        <tr><td>지난달 시상대</td><td>지난달 1~3등 + 성장왕(그 전달보다 가장 많이 오른 친구), 지난주 1~3등. 다음 달 레이스가 끝날 때까지 보여요. 📜 나의 지난달 최종 순위(○등 · 몇 명 중 · 점수)도 함께</td></tr>
+        <tr><td>지난주 시상대</td><td>지난 월~일 1~3등, 📜 나의 지난주 순위(○등 · 몇 명 중 · 점수 · 그 전주보다 ▲▼), 🚀 지난주 성장왕(그 전주보다 가장 많이 오른 친구). 이번 주 일요일 밤 12시까지 보여요</td></tr>
+        <tr><td>지난달 시상대</td><td>지난달 1~3등 + 성장왕(그 전달보다 가장 많이 오른 친구). 다음 달 레이스가 끝날 때까지 보여요. 📜 나의 지난달 최종 순위(○등 · 몇 명 중 · 점수)도 함께</td></tr>
         <tr><td>지난달 순위 알림</td><td>새 달 1~10일에 앱을 열면 "N월 최종 순위" 창이 한 번 떠요(지난달 랭킹 점수가 있는 아이만). 같은 점수면 같은 등수</td></tr>
         <tr><td>펫 랭킹</td><td>다 키운 펫(4단계) 수 → 데리고 다니는 펫 레벨 → 단계 순</td></tr></tbody></table></section>
     <section id="emobox"><h2>🎁 마음 체크 마무리 상자 (12/1~)</h2><table><tbody>
@@ -217,7 +218,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.12.01-2253"></script>
+<script src="site.js?v=2026.12.09-0119"></script>
 <script>
 (function(){const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
@@ -233,6 +234,6 @@ $('ck').innerHTML='<div class="cgrid ck">'+SK.ORDER.map(a=>{const A=SK.ACT[a];re
 
 SK.hydrate(document)})();
 </script>
-<script src="doc-ui.js?v=2026.12.01-2253"></script>
+<script src="doc-ui.js?v=2026.12.09-0119"></script>
 </body>
 </html>
