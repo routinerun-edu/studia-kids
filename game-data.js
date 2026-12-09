@@ -207,7 +207,7 @@ SK.EGG_STAGES=[30,150,300];
  * 펫 레벨 1~30: 먹이 +2·교감 +1·운동 +3 친밀도, 20마다 1레벨. 시무룩하면(기분<30 또는 배부름<10) 같이 공격 안 해요. 죽지는 않아요.
  * 밤 10시~아침 7시는 잠자요. */
 /* v1 충전 레이드 던전 입장: 정식 [입장하기]는 하루 1번·공부 달성률 75%부터(주간 보스와 같은 MR.C.solo.gate), [연습하기]는 던전마다 일주일(월~일)에 prac번 */
-SK.DG={prac:1};
+SK.DG={prac:2};
 SK.PET={from:'2026-11-29',stages:[30,250,550,900],cookie:{att:3,pt:1,emo:2,play:5},feed:{cost:3,full:25,xp:2},pat:{n:5,mood:8,xp:1},ex:{cost:5,n:2,xp:3,pow:1},
   hungerDay:30,moodStudy:10,moodSkip:20,lvXp:20,lvMax:30,powStep:5,powMax:10,sleep:[22,7],sad:{mood:30,full:10}};
 SK.EGGS={

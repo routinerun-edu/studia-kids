@@ -7,11 +7,11 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.09-0119';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.09-0124';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.09-0119"></script>
-<script src="game-data.js?v=2026.12.09-0119"></script>
-<script src="raid-engine.js?v=2026.12.09-0119"></script>
+<script src="config.js?v=2026.12.09-0124"></script>
+<script src="game-data.js?v=2026.12.09-0124"></script>
+<script src="raid-engine.js?v=2026.12.09-0124"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -229,7 +229,7 @@ function render(){
       <li>📅 새 달 첫 화면: 이름은 그대로, 왕국만 바꾸기. 이름을 바꾸고 싶은 아이는 마스터(선생님)에게 말하게 안내돼요 → [학생 계정] 캐릭터 칸 ✏️ 이름으로 바꿔 주기(서버 k16). 새 달 1~10일엔 "지난달 최종 순위 ○등" 창이 한 번 떠요</li>
       <li>🗺 (test 계정) 왕국 4구역: 누적 600/1,500/3,000점 넘으면 해금 대기 → [학생 계정] 구역 칸에서 열어 주기</li>
       <li>🏠 (test 계정) 펫 돌보기: 🍪 쿠키로 먹이·운동, 교감 무료. 공부 쉬면 시무룩(같이 공격 쉼), 4단계 성장 공부한 날 2/4/6/7일(히든 알 4/6/8/10일). 펫 머리 위 기분 이모티콘, 펫을 톡 누르면 교감</li>
-      <li>🏰 (test 계정) 충전 게이지가 차면 던전 문 열림 → [입장하기] 하루 1번·이번 주 공부 달성률 75%부터(주간 보스와 같음), [연습하기] 일주일 1번, 이번 달 던전 반 랭킹. 12월 = 프로스트. 던전 데미지 10%가 레이드 보스에 들어가요</li>
+      <li>🏰 (test 계정) 충전 게이지가 차면 던전 문 열림 → [입장하기] 하루 1번·이번 주 공부 달성률 75%부터(주간 보스와 같음), [연습하기] 일주일 2번, 이번 달 던전 반 랭킹. 12월 = 프로스트. 던전 데미지 10%가 레이드 보스에 들어가요</li>
       <li>🔘 월말 레이드 카드 [입장하기]: 밤 10시 전엔 회색(누르면 D-n 안내), 10시부터 노란 버튼</li>
       <li>🎵 보스마다 배경음악이 달라요(과목 보스·충전 레이드·주간·월간·월말 레이드). 단계가 바뀌면 음악이 빨라져요. 🧪 test 계정은 탭 6개(펫 탭·칭호 선반) 새 화면을 미리 봐요</li>
       <li>보스 체력은 이 보너스만큼 1.3배로 올렸어요. 체력 75·50·25%에서 보스 대사와 표정이 바뀌어요</li>
@@ -276,7 +276,7 @@ function render(){
       <tr><td>모두</td><td>🔘 월말 레이드 카드 [입장하기] (밤 10시 전엔 회색 + 경고음·D-n 안내)</td><td>[오늘] 예고 카드, [레이드] 🌑 월말 레이드</td><td><a href="support/rules.html#mraid" target="_blank" rel="noopener">규칙 ↗</a></td></tr>
       <tr><td>모두</td><td>🕹 보스전 이동 ▲ ▼ ◀ ▶ 네 방향 (월말 레이드·주간/월간 보스·던전, 모든 학생에게 적용)</td><td>보스전 아래 이동 버튼, 키보드 화살표·WASD</td><td><a href="support/rules.html#mraid" target="_blank" rel="noopener">규칙 ↗</a></td></tr>
       <tr><td>1</td><td>탭 6개(펫 탭) · 칭호 선반 · 보스마다 다른 배경음악</td><td>학생 앱 아래 탭, [나] 칭호</td><td><a href="support/student.html#tabs" target="_blank" rel="noopener">학생 가이드 ↗</a></td></tr>
-      <tr><td>2</td><td>주간·월간 보스 난이도(공부 달성률) · 하루 2번 · 뱃지 · 🏰 충전 레이드 던전 [입장하기](75%부터, 하루 1번)·[연습하기](주 1번)·반 랭킹</td><td>[보스전] ⚔️ 주간·월간, [레이드] ⚡ 충전 레이드</td><td><a href="support/rules.html#sboss" target="_blank" rel="noopener">보스</a> · <a href="support/rules.html#dungeon" target="_blank" rel="noopener">던전 ↗</a></td></tr>
+      <tr><td>2</td><td>주간·월간 보스 난이도(공부 달성률) · 하루 2번 · 뱃지 · 🏰 충전 레이드 던전 [입장하기](75%부터, 하루 1번)·[연습하기](주 2번)·반 랭킹</td><td>[보스전] ⚔️ 주간·월간, [레이드] ⚡ 충전 레이드</td><td><a href="support/rules.html#sboss" target="_blank" rel="noopener">보스</a> · <a href="support/rules.html#dungeon" target="_blank" rel="noopener">던전 ↗</a></td></tr>
       <tr><td>3</td><td>🏠 펫 돌보기(🍪 쿠키·먹이·교감·운동·기분·잠) · 4단계 성장(공부한 날 2/4/6/7일)</td><td>[펫] 맨 위 내 펫 방, [오늘] 펫 카드</td><td><a href="support/rules.html#petcare" target="_blank" rel="noopener">규칙 ↗</a></td></tr>
       <tr><td>4</td><td>🗺 왕국 4구역 · 구역 퀘스트 · 보호자 확인 · 선생님 해금</td><td>[나] 왕국 지도, [오늘] 구역 퀘스트, 여기 [학생 계정] 구역 칸</td><td><a href="support/rules.html#zone" target="_blank" rel="noopener">규칙 ↗</a></td></tr>
       <tr><td>5</td><td>🏁 랭킹 기간×과목×구역 · 지난달 시상대 · 🐾 펫 랭킹</td><td>[랭킹], 랭킹 크게 보기 ?v1=1</td><td><a href="support/rules.html#rank2" target="_blank" rel="noopener">규칙 ↗</a></td></tr>

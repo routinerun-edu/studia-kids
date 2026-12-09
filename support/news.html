@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.09-0119">
-<script src="../game-data.js?v=2026.12.09-0119"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.09-0124">
+<script src="../game-data.js?v=2026.12.09-0124"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-09',title:'🏰 던전 연습이 일주일에 2번으로 늘었어요',
+  body:'<p>충전 레이드 던전 <b>[연습하기]</b>가 던전마다 <b>일주일(월~일)에 2번</b>이 됐어요(원래 1번). 연습은 기록·보스 체력·보상이 없어요.</p><p class="small">정식 [입장하기]는 그대로 하루 1번, 이번 주 공부 달성률 <b>75%부터</b>예요. 주간·월간 보스 연습은 원래대로 하루 2번이에요.</p>'},
 {type:'notice',date:'2026-12-09',title:'🏃 랭킹 지도가 달려요! + 지난주 순위',
  body:'<p>[랭킹]을 열면 모두 <b>출발</b>에서 <b>스터디아 성</b>까지 세로로 꼬불꼬불한 길을 달려가요. 빨간 <b>나</b> 화살표가 내 캐릭터예요. 이번 주·이번 달에서는 <b>흐린 그림자</b>가 어제까지 내 자리, <b>+숫자</b>가 오늘 달린 점수, 이름 옆 <b>▲▼</b>가 어제보다 바뀐 순위예요. 지도 아래에서 <b>앞 친구까지 몇 점</b>인지도 알려 줘요.</p><p>기간에 <b>지난주</b>가 생겼고, 아래 <b>🏅 지난주 시상대</b>에서 지난주 1~3등, 나의 지난주 순위, 지난주 성장왕을 볼 수 있어요.</p>'},
 {type:'notice',date:'2026-12-02',title:'✏️ 캐릭터 이름은 마스터가 바꿔 줘요',
@@ -140,6 +142,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.09-0119"></script>
+<script src="site.js?v=2026.12.09-0124"></script>
 </body>
 </html>

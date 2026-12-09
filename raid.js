@@ -367,6 +367,6 @@ function dgResult(v){const r=v.res||{},s=r.solo||{score:0,dm:0,sp:0,dg:0,h:0,sec
   else rec='<p class="tiny">연습이라 보스 체력은 그대로예요</p>';
   box.innerHTML=`<div class="card"><h2>${r.win?'🏆 던전 클리어!':'🏰 '+floor+'층까지 갔어요!'}</h2>
    <ul class="mrmvp"><li>🗡 던전 데미지 ${s.dm.toLocaleString()}</li><li>🏃 피한 공격 ${s.dg}번</li><li>✨ 대표 기술 막기 ${D.ok}번</li><li>❤️ 남은 하트 ${s.h}개</li></ul>${rec}
-   <p class="tiny muted">공부 달성률 ${D.pct}%로 싸웠어요. 공부를 더 하면 더 세져요. 정식 입장은 하루 1번(75%부터), 연습은 일주일에 ${(SK.DG&&SK.DG.prac)||1}번!</p><button class="btn" type="button">닫기</button></div>`;
+   <p class="tiny muted">공부 달성률 ${D.pct}%로 싸웠어요. 공부를 더 하면 더 세져요. 정식 입장은 하루 1번(75%부터), 연습은 일주일에 ${(SK.DG&&SK.DG.prac)||2}번!</p><button class="btn" type="button">닫기</button></div>`;
   box.hidden=false;box.querySelector('button').onclick=()=>{closeMR();try{SKAPP.rerender&&SKAPP.rerender()}catch(e){}}}
 })();
