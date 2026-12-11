@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.02-k16';  // k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.11-k17';  // k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -33,6 +33,7 @@ var SHEETS = {
   raid: { name: '레이드', head: ['레이드', '끝난시각', '테스트', '결과', '깎은%', '참가', '최다딜러', '막타', '응원왕', '보스체력', '친구별(아이디:데미지:응원)'] },
   ml:   { name: '편지', head: ['아이디', '날짜', '도장', '한마디', '시각', '선생님', '번호'] },
   mq:   { name: '의뢰', head: ['아이디', '시작', '마감', '내용', '만든시각', '선생님', '번호'] },
+  lib:  { name: '도서관', head: ['아이디', '저장시각', '기록'] },
   boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지'] }
 };
 var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13, zone: 14, coach: 15, cname: 16 };  // cname: 선생님이 바꿔 준 캐릭터 이름 (빈칸 = 아이가 만든 이름 그대로)
@@ -116,6 +117,8 @@ function doPost(e) {
 var ROUTES = {
   ping: function () { return { version: SERVER_VERSION }; },
   login: login_,
+  libLoad: libLoad_,
+  libSave: libSave_,
   load: load_,
   save: save_,
   savePrivate: savePrivate_,
@@ -175,7 +178,7 @@ function load_(b) {
   return {
     id: u.id, name: u.row[A.name], parentCode: u.row[A.code],
     state: rec ? rec.state : null, rev: rec ? rec.rev : 0,
-    priv: rec ? rec.priv : null, approved: approvedDates_(u.id), adj: adjList_(u.id), ebs: String(u.row[A.ebs] || ''), m1: m1Plan_(u.row[A.m1]).p, m1w: m1Plan_(u.row[A.m1]).n, zone: zoneOf_(u.row), mq: mqList_(u.id), ml: mlList_(u.id), coach: coachOf_(u.row), cname: cnameOf_(u.row), cfg: cfg_()
+    priv: rec ? rec.priv : null, approved: approvedDates_(u.id), adj: adjList_(u.id), ebs: String(u.row[A.ebs] || ''), m1: m1Plan_(u.row[A.m1]).p, m1w: m1Plan_(u.row[A.m1]).n, zone: zoneOf_(u.row), mq: mqList_(u.id), ml: mlList_(u.id), coach: coachOf_(u.row), cname: cnameOf_(u.row), cfg: cfg_(), lib: libSummary_(u.id)
   };
 }
 
@@ -1090,6 +1093,80 @@ function findAccount_(id) {
 
 function isActive_(row) { return String(row[A.active]) !== 'N'; }
 
+
+/* ===================== 밤의 공부 마을 (3D 도서관) =====================
+ * 도서관에서 모은 꽃 🌸 은 게임 안에서만 써요: 🍪 쿠키, 🥚 알 부화 점수, 펫 꾸미기, 반 꽃 목표(달빛 응원).
+ * 랭킹 점수·보호자 리포트·하루 점수에는 절대 들어가지 않아요.
+ * 기록 칸(JSON): { earn:{날짜:꽃}, ck:쿠키로 바꾼 개수, egg:[{d:날짜,p:10}], acc:펫장식, g:{날짜:25분 완주 횟수}, given:반 목표에 보탠 꽃 }
+ */
+var LIB = { start: 3, earnDay: 8, gDay: 4, ckCost: 3, eggCost: 10, gaugePer: 20, classGoal: 150, acc: { none: 0, flower: 5, ribbon: 5, crown: 8 } };
+function libRead_(id) {
+  var rs = rows_('lib');
+  for (var i = 0; i < rs.length; i++) if (String(rs[i][0]) === id) { var L = {}; try { L = JSON.parse(rs[i][2] || '{}'); } catch (e) {} return { lib: L, rowNo: i + 2 }; }
+  return { lib: {}, rowNo: 0 };
+}
+function libClean_(L) {
+  L = L || {};
+  var out = { earn: {}, ck: 0, egg: [], acc: 'none', accOwn: {}, g: {}, given: 0 };
+  var re = /^\d{4}-\d{2}-\d{2}$/;
+  Object.keys(L.earn || {}).forEach(function (d) { if (re.test(d)) out.earn[d] = Math.max(0, Math.min(LIB.earnDay, Math.floor(Number(L.earn[d]) || 0))); });
+  Object.keys(L.g || {}).forEach(function (d) { if (re.test(d)) out.g[d] = Math.max(0, Math.min(LIB.gDay, Math.floor(Number(L.g[d]) || 0))); });
+  (Array.isArray(L.egg) ? L.egg : []).forEach(function (x) { if (x && re.test(String(x.d))) out.egg.push({ d: String(x.d), p: LIB.eggCost }); });
+  out.ck = Math.max(0, Math.floor(Number(L.ck) || 0));
+  out.given = Math.max(0, Math.floor(Number(L.given) || 0));
+  Object.keys(L.accOwn || {}).forEach(function (k) { if (LIB.acc[k] != null) out.accOwn[k] = 1; });
+  out.acc = LIB.acc[L.acc] != null && (L.acc === 'none' || out.accOwn[L.acc]) ? L.acc : 'none';
+  return out;
+}
+function libSum_(L) {
+  var earned = LIB.start; Object.keys(L.earn).forEach(function (d) { earned += L.earn[d]; });
+  var spent = L.ck * LIB.ckCost + L.egg.length * LIB.eggCost + L.given;
+  Object.keys(L.accOwn).forEach(function (k) { spent += LIB.acc[k]; });
+  var g = 0; Object.keys(L.g).forEach(function (d) { g += L.g[d]; });
+  return { earned: earned, spent: spent, fl: earned - spent, g: g };
+}
+function libClass_() {
+  var c = CacheService.getScriptCache(), hit = c.get('libClass');
+  if (hit) return Number(hit) || 0;
+  var n = 0; rows_('lib').forEach(function (r) { try { n += Math.max(0, Number(JSON.parse(r[2] || '{}').given) || 0); } catch (e) {} });
+  c.put('libClass', String(n), 60);
+  return n;
+}
+/* 스터디아 앱이 load 때 받는 요약: 쿠키·알 부화 점수·게이지 충전 횟수 (게임 안에서만 씀) */
+function libSummary_(id) {
+  try { var L = libClean_(libRead_(id).lib), S = libSum_(L); return { ck: L.ck, egg: L.egg, g: S.g, fl: S.fl, cls: libClass_(), goal: LIB.classGoal }; } catch (e) { return null; }
+}
+function libLoad_(b) {
+  var u = auth_(b, 'student');
+  var L = libClean_(libRead_(u.id).lib);
+  return { lib: L, sum: libSum_(L), cls: libClass_(), rule: LIB, name: cnameOf_(u.row) || String(u.row[A.name] || u.id) };
+}
+function libSave_(b) {
+  var u = auth_(b, 'student');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var prev = libRead_(u.id), P = libClean_(prev.lib), N = libClean_(b.lib);
+    var today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    // 지난 날짜 기록은 서버 값을 지켜요 (오늘 것만 바뀔 수 있음). 쓴 기록(쿠키·알·장식·보탠 꽃)은 줄어들지 않아요.
+    Object.keys(N.earn).forEach(function (d) { if (d !== today) N.earn[d] = P.earn[d] || 0; });
+    Object.keys(P.earn).forEach(function (d) { if (N.earn[d] == null) N.earn[d] = P.earn[d]; });
+    Object.keys(N.g).forEach(function (d) { if (d !== today) N.g[d] = P.g[d] || 0; });
+    Object.keys(P.g).forEach(function (d) { if (N.g[d] == null) N.g[d] = P.g[d]; });
+    if (N.ck < P.ck) N.ck = P.ck;
+    if (N.given < P.given) N.given = P.given;
+    if (N.egg.length < P.egg.length) N.egg = P.egg;
+    Object.keys(P.accOwn).forEach(function (k) { N.accOwn[k] = 1; });
+    var S = libSum_(N);
+    if (S.fl < 0) fail_('꽃이 모자라요', 'lib_short');
+    var raw = JSON.stringify(N), sh = sheet_('lib');
+    if (prev.rowNo) sh.getRange(prev.rowNo, 2, 1, 2).setValues([[new Date(), raw]]);
+    else sh.appendRow([u.id, new Date(), raw]);
+    if (N.given !== P.given) CacheService.getScriptCache().remove('libClass');
+    return { lib: N, sum: S, cls: libClass_() };
+  } finally { lock.releaseLock(); }
+}
+
 /* ===================== 도우미 ===================== */
 function ensureSheets_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1100,7 +1177,7 @@ function ensureSheets_() {
       sh.getRange(1, 1, 1, def.head.length).setValues([def.head]).setFontWeight('bold');
       sh.setFrozenRows(1);
       // 아이디·날짜·코드가 숫자나 날짜로 바뀌지 않게 글자 형식으로 고정
-      var textCols = { acc: 'A:G', st: 'A:A', ap: 'A:B', adj: 'A:G', err: 'B:B', boss: 'B:F' }[k];
+      var textCols = { lib: 'A:A', acc: 'A:G', st: 'A:A', ap: 'A:B', adj: 'A:G', err: 'B:B', boss: 'B:F' }[k];
       if (textCols) sh.getRange(textCols).setNumberFormat('@');
       if (k === 'acc') sh.getRange('L:L').setNumberFormat('@');
       if (k === 'mq' || k === 'ml') sh.getRange('A:C').setNumberFormat('@');

@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.11-0734"></script>
-<script src="game-data.js?v=2026.12.11-0734"></script>
-<script src="sound.js?v=2026.12.11-0734"></script>
-<script src="raid-engine.js?v=2026.12.11-0734"></script>
-<script src="raid.js?v=2026.12.11-0734"></script>
+<script src="config.js?v=2026.12.11-1551"></script>
+<script src="game-data.js?v=2026.12.11-1551"></script>
+<script src="sound.js?v=2026.12.11-1551"></script>
+<script src="raid-engine.js?v=2026.12.11-1551"></script>
+<script src="raid.js?v=2026.12.11-1551"></script>
 <script>
-window.RR_VERSION='2026.12.11-0734';
+window.RR_VERSION='2026.12.11-1551';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -697,7 +697,8 @@ function eggBonus(e,st){st=st||S;const cw=Object.entries(st.coopWins||{}).filter
   const emoP=(SK.EMO_EGG||0)*Object.keys(st.emo||{}).filter(d=>d>=e.start&&!st.emo[d].demo).length+(SK.EMO_BOX?SK.EMO_BOX.weekEgg*emoWeekGifts(st,wkMon(e.start)).length:0);
   const egA=Object.keys(st.logs||{}).reduce((a,k)=>a+adjOf(st.logs[k],'egg').filter(()=>k>=e.start||(f&&f.id===e.id&&f.start===e.start)).reduce((b,x)=>b+(+x.pts||0),0),0);/* 선생님 '🥚 알 부화 점수' (랭킹·점수엔 안 들어가요) */
   const loot=Object.keys(st.loot||{}).filter(d=>d>=e.start).reduce((a,d)=>a+(st.loot[d]||[]).filter(x=>x==='e').length*5,0);/* 보물 두더지 🥚 */
-  return cw+gift+emoP+egA+loot}
+  const lib=((st.libSrv&&st.libSrv.egg)||[]).filter(x=>x&&x.d>=e.start).reduce((a,x)=>a+(+x.p||0),0);/* 밤의 공부 마을 달빛알: 🌸10 = 10점 = 하루 */
+  return cw+gift+emoP+egA+loot+lib}
 /* 알 성장 = 알을 고른 날부터 공부한 날 수 + 🥚 알 부화 점수 bonusPer점마다 하루 + 달토끼 덤 (SK.EGG_GROW) */
 function eggXp(e,st){st=st||S;const G=SK.EGG_GROW;const days=Object.keys(st.logs||{}).filter(k=>k>=e.start&&hasStudy(st.logs[k])).length;
   const moon=e.id==='moon'?0:Math.floor(Object.keys(st.moonD||{}).filter(d=>d>=e.start).reduce((a,d)=>a+1/(+st.moonD[d]||3),0)+1e-9);
@@ -877,6 +878,9 @@ function mergeServer(j){let ch=false,m1=false,mqNew=false,mlNew=false;if(j&&j.cf
   if(Array.isArray(j.ml)&&JSON.stringify(j.ml)!==JSON.stringify(S.mlSrv||[])){const old=new Set((S.mlSrv||[]).map(x=>x.uid+x.time));mlNew=!!S.char&&j.ml.some(x=>!old.has(x.uid+x.time));S.mlSrv=j.ml;ch=true}
   if(Array.isArray(j.mq)&&JSON.stringify(j.mq)!==JSON.stringify(S.mqSrv||[])){const old=new Set((S.mqSrv||[]).map(x=>x.uid));mqNew=!!S.char&&j.mq.some(x=>!old.has(x.uid)&&x.to>=TODAY());S.mqSrv=j.mq;ch=true}
   if(typeof j.ebs==='string'&&j.ebs!==SRV_EBS){SRV_EBS=j.ebs;ch=true}
+  /* 밤의 공부 마을(3D 도서관) 요약: 쿠키·알 부화 점수·25분 완주 횟수 → 게임 안에서만 (랭킹·리포트 제외) */
+  if(j&&j.lib&&JSON.stringify(j.lib)!==JSON.stringify(S.libSrv||null)){S.libSrv=j.lib;ch=true}
+  if(S.libSrv&&S.char&&!READONLY){const g=+S.libSrv.g||0,was=+S.libG||0;if(g>was){const add=20*(g-was);S.gauge=Math.min(100,(S.gauge||0)+add);S.libG=g;ch=true;setTimeout(()=>toast(`🌙 밤의 공부 마을 25분 집중! 궁극기 게이지 +${add}%`),600)}}
   if(typeof j.zone==='number'&&j.zone>=1&&j.zone<=4&&S.char){const u=S.zoneU=S.zoneU||{};SK.AREAS.forEach(Z=>{if(Z.z<2)return;if(Z.z<=j.zone&&!u[Z.z]){u[Z.z]=TODAY();ch=true}else if(Z.z>j.zone&&u[Z.z]){delete u[Z.z];ch=true}})}
   if(typeof j.m1==='number'&&j.m1!==SRV_M1&&j.m1>=0&&j.m1<=10){SRV_M1=j.m1;ch=true}
   if(typeof j.m1w==='number'&&j.m1w!==SRV_M1W&&(j.m1w===1||j.m1w===2)){SRV_M1W=j.m1w;ch=true}
@@ -1337,6 +1341,7 @@ function petCookies(){const C=SK.PET,f=C.from,c=C.cookie;let n=0;
   Object.values(S.mqGot||{}).forEach(x=>{n+=+x.ck||0});/* 마스터 의뢰 완수 선물 */
   if(SK.ML)n+=Object.keys(S.mlGot||{}).length*SK.ML.cookie;/* 마스터의 편지: 날짜마다 1번 */
   Object.values(S.loot||{}).forEach(L=>{n+=3*(L||[]).filter(x=>x==='ck').length});/* 보물 두더지 */
+  n+=+((S.libSrv||{}).ck)||0;/* 밤의 공부 마을 꽃집: 🌸3 → 🍪1 */
   if((S.dexAt||{}).b2)n+=SK.DEX.b2.cookie;n+=(S.hidExtra||0)*SK.HID.extraCookie;/* 도감 수집 보상 · 히든 알 다 모은 뒤 조각 */
   Object.keys(S.logs||{}).forEach(k=>adjOf(S.logs[k],'cookie').forEach(x=>{n+=+x.pts||0}));/* 선생님 '🍪 쿠키 선물' */
   return Math.max(0,n-petSt().spent)}
@@ -1393,6 +1398,7 @@ function renderToday(){
   let emoH='';  if(S.emo&&!(S.emo[k]&&!S.emo[k].demo))emoH=`<button class="card evcard" id="emoNudge" type="button" style="background:linear-gradient(180deg,#FFE3EC,#fff)"><div class="row" style="gap:10px"><span style="font-size:30px">🎁</span><div style="flex:1"><b>${SK.seoulHour()>=SK.EMO_BOX.nudgeHour?'공부 다 했으면 오늘 마무리하자!':'오늘 마무리 상자가 기다려!'}</b><div class="tiny">마음 체크 톡톡 고르면 🎁 ⚡+${SK.EMO_BOX.gauge}% · 🍪+${SK.EMO_BOX.cookie} · 🥚+${SK.EMO_EGG||1}</div><div class="tiny">이번 주 ${emoWeekN()}/${SK.EMO_BOX.week}번 → 주간 선물 🥚+${SK.EMO_BOX.weekEgg}</div></div><span class="pill">마무리하기</span></div></button>`;
   if(emoH&&SK.seoulHour()>=SK.EMO_BOX.nudgeHour&&hasStudy(L)){h+=emoH.replace('id="emoNudge"','id="emoNudge" data-top="1"');emoH=' '}
   h+=mlEnvHTML()+mqCardHTML()+(V1()?newsHTML():'');
+  if(V1())h+=libCardHTML();
   if(V1()){h+=(emoH.trim()?emoH:emoH?'':`<button class="card evcard" id="emoNudge" type="button" style="padding:10px 14px"><div class="row between"><b class="small">💗 오늘 마음 체크 완료!</b><span class="tiny muted">다시 하기 ›</span></div></button>`)+petTopHTML()}
   if(WIN&&k>=WIN.nov+'-26'&&k<=WIN.hidTo){const nl=SUBJ_KEYS.filter(x=>!bossLeft(x,WIN.nov)).length,WH=winterHid(),RI=raidInst(RAIDS.find(r=>r.id==='winter'));
     h+=`<button class="card evcard" id="evc" type="button"><div class="row between"><b>❄ 겨울 이벤트</b><span class="tiny">크리스마스까지</span></div>
@@ -2018,6 +2024,9 @@ function checkHidEgg(){if(READONLY||!S.char||UI.mode!=='student'||document.query
   phone.appendChild(m);hydrate(m);if(window.SKSound){SKSound.play('kill');SKSound.buzz([60,40,60,40,160])}
   m.querySelector('#hok').onclick=()=>{m.remove();if(!incubating()){(S.eggs=S.eggs||[]).push({id,start:TODAY()});save();toast(E.egg+'을(를) 품었어!')}render()};return true}
 /* [오늘] 📣 오늘 소식: 반 친구가 히든 알을 찾으면 3일 동안 떠요 + 아직 숨은 히든 알 */
+/* 🌙 밤의 공부 마을(3D 도서관) 가기 — 같은 아이디로 들어가요 */
+function libCardHTML(){const L=S.libSrv||{},fl=L.fl!=null?L.fl:null;
+  return `<a class="card" href="library/?v=${encodeURIComponent(typeof RR_VERSION!=='undefined'?RR_VERSION:'')}" style="display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,#1d2350,#3b3f7a);color:#fff"><h3 style="margin:0 0 4px">🌙 밤의 공부 마을 가기</h3><p class="small" style="margin:0;opacity:.9">2구역 속삭이는 숲 · 3D 도서관에서 친구들과 조용히 공부해요${fl!=null?` · 내 꽃 🌸${fl}`:''}</p><p class="tiny" style="margin:4px 0 0;opacity:.75">모은 꽃은 쿠키·알·펫 꾸미기에 써요 (랭킹 점수엔 안 들어가요)</p></a>`}
 function newsHTML(){const k=TODAY(),from=addDays(k,-2),items=[],found=new Set();let n=0;
   roster().forEach(p=>{const v=v1Of(p),pt=v&&v.pet,nm=(p.d.char||{}).name||'친구';if(!pt||!pt.hat)return;Object.keys(pt.hat).forEach(id=>{const E=SK.EGGS[id];if(!E)return;n++;found.add(id);const d=String(pt.hat[id]);if(d>=from)items.push({d,me:p.id===UID||p.id==='me',t:`🧩 <b>${esc(nm)}</b>(이)가 히든 알 <b>[${esc(E.egg)}]</b>을 찾았어요!`})})});
   items.sort((a,b)=>a.d<b.d?1:-1);const left=SK.HID_KEYS.filter(x=>!found.has(x)).length;
