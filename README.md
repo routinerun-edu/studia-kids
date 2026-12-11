@@ -45,10 +45,10 @@
 1. 이 저장소에서 `config.js` → 연필(✏️) → `API_URL: ''` 따옴표 안에 웹 앱 URL 붙여 넣기 → Commit.
 2. **Settings > Pages**에서 Branch **main / (root)** → Save. (이미 켜져 있으면 건너뛰어요.)
 3. 1~2분 뒤 주소:
-   - 학생: https://youlifeme86-spec.github.io/studia-kids/
-   - 선생님: https://youlifeme86-spec.github.io/studia-kids/admin.html
-   - 랭킹: https://youlifeme86-spec.github.io/studia-kids/rank.html
-   - 지원센터: https://youlifeme86-spec.github.io/studia-kids/support/
+   - 학생: https://routinerun-edu.github.io/studia-kids/
+   - 선생님: https://routinerun-edu.github.io/studia-kids/admin.html
+   - 랭킹: https://routinerun-edu.github.io/studia-kids/rank.html
+   - 지원센터: https://routinerun-edu.github.io/studia-kids/support/
 
 ## 4단계. 보호자 동의 → 계정 나눠 주기
 
