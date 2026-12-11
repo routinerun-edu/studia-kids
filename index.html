@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.11-0625"></script>
-<script src="game-data.js?v=2026.12.11-0625"></script>
-<script src="sound.js?v=2026.12.11-0625"></script>
-<script src="raid-engine.js?v=2026.12.11-0625"></script>
-<script src="raid.js?v=2026.12.11-0625"></script>
+<script src="config.js?v=2026.12.11-0711"></script>
+<script src="game-data.js?v=2026.12.11-0711"></script>
+<script src="sound.js?v=2026.12.11-0711"></script>
+<script src="raid-engine.js?v=2026.12.11-0711"></script>
+<script src="raid.js?v=2026.12.11-0711"></script>
 <script>
-window.RR_VERSION='2026.12.11-0625';
+window.RR_VERSION='2026.12.11-0711';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -128,6 +128,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;RR_REPOR
 .zdoor .door{position:relative;height:110px;margin:0 auto 6px;width:150px;background:var(--zc);border:3px solid #2B1D16;border-radius:70px 70px 6px 6px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .zdoor .door span{font-size:46px}.zdoor .door i{position:absolute;top:0;bottom:0;width:50%;background:#6B4A2E;border:2px solid #2B1D16;animation:dopen 1.2s .3s ease-in forwards}.zdoor .door i:first-child{left:0;transform-origin:left}.zdoor .door i+i{right:0;transform-origin:right}
 @keyframes dopen{to{transform:scaleX(0)}}
+.pdlist{gap:0;padding:6px 12px}.pdrow{border-bottom:1px solid var(--line);padding:8px 0}.pdrow:last-child{border-bottom:0}.pdrow summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;flex-wrap:wrap}.pdrow summary::-webkit-details-marker{display:none}.pdrow summary b{min-width:74px}.pdrow.fut{display:flex;gap:8px;align-items:center;opacity:.5}.pdbar{flex:1;min-width:50px;height:8px;border-radius:9px;background:var(--bg);overflow:hidden}.pdbar i{display:block;height:100%;background:var(--accent)}.pdbody{padding:6px 2px 2px 8px}
 .rfilt{gap:6px}.rsel{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.rsel button{flex:0 0 auto;border:2px solid #2B1D16;border-radius:999px;background:#fff;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.rsel button[aria-pressed="true"]{background:#2B1D16;color:#fff}
 .lmme{background:#FFF6D6;border-radius:10px;padding:6px 10px;color:#5a4300}.podium .pdm{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:6px;text-align:center}.pd{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}.pd b{font-size:12px}.pd i{font-style:normal;font-size:11px;opacity:.8}
 .pd.p0{padding-bottom:18px}.pd.p0::after,.pd.p1::after,.pd.p2::after{content:'';display:block;width:100%;border-radius:6px 6px 0 0;background:#F6C453;border:2px solid #2B1D16}.pd.p0::after{height:46px}.pd.p1::after{height:30px;background:#D8DDE6}.pd.p2::after{height:20px;background:#E0A878}
@@ -2212,8 +2213,10 @@ function renderParent(){
   if(t==='report'){h+=renderParentReport();scr.innerHTML=h;hydrate(scr);return}
   if(t==='ana'){h+=renderParentAna();scr.innerHTML=h;hydrate(scr);scr.querySelectorAll('[data-anaw]').forEach(b=>b.onclick=()=>{UI.anaW=b.dataset.anaw;render()});return}
   if(t==='day'){
+    const pv=UI.pday||'today',SEL=`<div class="rsel" style="margin:2px 0 6px">${[['today','오늘'],['d7','최근 7일'],['this','이번 주'],['last','지난주']].map(([id,n])=>`<button data-pday="${id}" aria-pressed="${pv===id}">${n}</button>`).join('')}</div>`;
+    if(pv!=='today'){h+=parentDaysHTML(pv,SEL);scr.innerHTML=h;hydrate(scr);bindPday();return}
     const sc=dayScore(k),e=S.emo[k],L=S.logs[k];const sent=parentSentences(k);
-    h+=`<h1>${fmt(k)} 하루 리포트</h1></div>
+    h+=`<h1>${fmt(k)} 하루 리포트</h1>${SEL}</div>
     <div class="card"><div class="row" style="justify-content:space-around;text-align:center">
       <div><p class="tiny muted">체크</p><p class="num" style="font-size:24px;font-family:var(--f-display)">${doneList(L).length}</p></div>
       <div><p class="tiny muted">예상 시간</p><p class="num" style="font-size:24px;font-family:var(--f-display)">${Math.floor(sc.min/60)}h ${sc.min%60}m</p></div>
@@ -2259,8 +2262,33 @@ function renderParent(){
     <div class="card"><div class="row between"><h3>불안·무관심 3일 연속</h3><span class="pill" style="${streakBad?'background:var(--bad);color:#fff':''}">${streakBad?'알림':'괜찮음'}</span></div><p class="small muted">최근 3일: ${last.map(e=>e?e.cell:'기록 없음').join(' → ')}</p></div>
     <div class="card"><p class="small">신호가 보이면 선생님이 보호자께 연락드립니다. 힘든 상황이 이어지면 청소년상담 1388(전화 1388)에서 도움을 받을 수 있어요.</p></div>`;
   }
-  scr.innerHTML=h;hydrate(scr);
+  scr.innerHTML=h;hydrate(scr);if(t==='day')bindPday();
 }
+/* 보호자 [하루]: 오늘 · 최근 7일 · 이번 주 · 지난주를 하루씩 펼쳐 보기 (12/11~) */
+function bindPday(){scr.querySelectorAll('[data-pday]').forEach(b=>b.onclick=()=>{UI.pday=b.dataset.pday;render();scr.scrollTop=0})}
+function parentDayBody(k){const L=S.logs[k],e=S.emo[k]&&!S.emo[k].demo?S.emo[k]:null,D=doneList(L);let o='';
+  o+=D.length?D.map(a=>`<div class="row between small"><span><span style="display:inline-block;width:8px;height:8px;background:${a.s?'var(--'+a.s+')':'var(--gold)'};margin-right:6px"></span>${esc(a.n)}</span><span class="num muted">${a.min?a.min+'분 · ':''}${a.pt}점</span></div>`).join(''):'<p class="small muted">체크한 공부가 없어요.</p>';
+  if(L&&L.hiddenReq)o+=`<p class="tiny muted">히든미션 숙제검사: ${L.hidden?'선생님 확인 완료':'선생님 확인 기다리는 중'}</p>`;
+  if(adjOf(L,'penalty').length)o+=`<p class="tiny" style="color:var(--bad)">감점 ${adjOf(L,'penalty').reduce((a,x)=>a+x.pts,0)}점</p>`;
+  if(e)o+=`<p class="small" style="margin-top:6px">마음: ${e.cond?esc(FACES[(e.cond||3)-1][1])+' · ':''}${e.cell?`<span class="pill ${['불안','걱정','무관심'].includes(e.cell)?'red':''}">${esc(e.cell)}</span>`:''}${e.share&&e.text?` · "${esc(e.text)}"`:''}</p>`;
+  return o}
+function parentDaysHTML(pv,SEL){const k=TODAY(),w0=weekKey(k);const from=pv==='d7'?addDays(k,-6):pv==='this'?w0:addDays(w0,-7);
+  const days=[...Array(7)].map((_,i)=>addDays(from,i)),past=days.filter(d=>d<=k);
+  const V=past.map(d=>({d,sc:dayScore(d),n:doneList(S.logs[d]).length,e:S.emo[d]&&!S.emo[d].demo?S.emo[d]:null}));
+  const pts=V.reduce((a,x)=>a+x.sc.raw,0),mins=V.reduce((a,x)=>a+x.sc.min,0),on=V.filter(x=>x.n).length;
+  const pf=addDays(from,-7),prev=[...Array(past.length)].map((_,i)=>addDays(pf,i)).reduce((a,d)=>a+dayScore(d).raw,0),df=pts-prev;/* 이번 주는 지난주 같은 요일까지와 비교 */
+  const ttl=pv==='d7'?'최근 7일':pv==='this'?'이번 주':'지난주',mx=Math.max(10,...V.map(x=>x.sc.raw));
+  const rows=days.slice().reverse().map(d=>{if(d>k)return `<div class="pdrow fut"><b>${fmt(d)}</b><span class="tiny muted">아직이에요</span></div>`;
+    const x=V.find(v=>v.d===d),cell=x.e&&x.e.cell;
+    return `<details class="pdrow"${d===k&&x.n?' open':''}><summary><b>${fmt(d)}${d===k?' 오늘':''}</b><span class="pdbar"><i style="width:${pctOf(x.sc.raw,mx)}%"></i></span><span class="small num">${x.n?`${x.n}개 · ${rpHM(x.sc.min)} · <b>${x.sc.raw}점</b>`:'<span class="muted">쉼</span>'}</span>${cell?`<span class="pill ${['불안','걱정','무관심'].includes(cell)?'red':''}">${esc(cell)}</span>`:''}</summary><div class="pdbody">${parentDayBody(d)}</div></details>`}).join('');
+  return `<h1>${ttl} 하루하루</h1>${SEL}<p class="small muted">${fmt(days[0])} ~ ${fmt(days[6])} · 날짜를 누르면 그날 한 공부와 마음이 보여요</p></div>
+   <div class="card"><div class="row" style="justify-content:space-around;text-align:center">
+     <div><p class="tiny muted">공부한 날</p><p class="num" style="font-size:22px;font-family:var(--f-display)">${on}/${past.length}</p></div>
+     <div><p class="tiny muted">예상 시간</p><p class="num" style="font-size:22px;font-family:var(--f-display)">${Math.floor(mins/60)}h ${mins%60}m</p></div>
+     <div><p class="tiny muted">점수</p><p class="num" style="font-size:22px;font-family:var(--f-display)">${pts}</p></div></div>
+     <p class="tiny muted" style="text-align:center;margin-top:4px">${past.length<7?'지난주 같은 요일까지':'그 전 7일('+fmt(pf).replace(/\(.\)/,'')+'~)'}보다 <b style="color:${df>=0?'var(--good,#2E8B57)':'var(--bad)'}">${df>=0?'+':''}${df}점</b></p></div>
+   <div class="card pdlist">${rows}</div>
+   <p class="tiny muted">다른 아이와의 순위는 보호자 화면에 보이지 않아요.</p>`}
 
 function canRerender(){return !document.querySelector('.sheet')&&!document.querySelector('.modal')&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))&&!(UI.tab==='emo')&&S.char}
 function setFoot(){const f=document.getElementById('foot');if(!f)return;
