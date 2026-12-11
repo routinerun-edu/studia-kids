@@ -8,11 +8,11 @@
 <title>스터디아 왕국 키즈 랭킹</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.09-0124';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.11-0625';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.09-0124"></script>
-<script src="game-data.js?v=2026.12.09-0124"></script>
-<script src="raid-engine.js?v=2026.12.09-0124"></script>
+<script src="config.js?v=2026.12.11-0625"></script>
+<script src="game-data.js?v=2026.12.11-0625"></script>
+<script src="raid-engine.js?v=2026.12.11-0625"></script>
 <style>
 :root{--sky:#46B1D8;--sky2:#86D9F0;--paper:#FFF4D6;--paper2:#FFFBEA;--ink:#2B1D16;--muted:#6E5844;--red:#E2453C;--gold:#F7C531;--night:#2E2440;--night2:#3A2A20;--blue:#5BC0EB;--purple:#8C5BD6;--green:#3E9B4B;
   --px:0 -3px 0 0 #2B1D16,0 3px 0 0 #2B1D16,-3px 0 0 0 #2B1D16,3px 0 0 0 #2B1D16,0 7px 0 0 rgba(43,29,22,.3);--px2:0 -2px 0 #2B1D16,0 2px 0 #2B1D16,-2px 0 0 #2B1D16,2px 0 0 #2B1D16;
@@ -166,12 +166,12 @@ function render(){
   }
   else if(TAB==='solo'&&window.MR&&MR.C.solo){
     h+=['w','m'].map(k=>{const Pd=MR.soloPeriod(k,today),B=MR.soloBoss(k,Pd.pid),L=(SB&&SB[k]&&SB[k].pid===Pd.pid?SB[k].list:[]);const me=TOK&&TOK.id;
-      return `<div class="card"><div style="display:flex;gap:12px;align-items:center"><span data-spr="${B.spr}" data-sc="4"></span><div><h2>${k==='m'?'👑 이번 달 월간 보스':'⚔️ 이번 주 주간 보스'}</h2><b>${esc(B.n)}</b><p class="tiny muted">${Pd.from.slice(5).replace('-','/')}~${Pd.to.slice(5).replace('-','/')} · 혼자 ${MR.C.solo[k].min}분 · 약점 ${MR.C.skills[B.weak].ic} ${esc(MR.C.skills[B.weak].n)}${Pd.open?'':' · 지금은 닫혀 있어요'}</p></div></div>
+      return `<div class="card"><div style="display:flex;gap:12px;align-items:center"><span data-spr="${B.spr}" data-sc="4"></span><div><h2>${k==='m'?'👑 이번 달 월간 보스':'⚔️ 이번 주 주간 보스'}</h2><b>${esc(B.n)}</b><p class="tiny muted">${Pd.from.slice(5).replace('-','/')}~${Pd.to.slice(5).replace('-','/')} · 혼자 ${MR.C.solo[k].min}분 · 약점 ${MR.C.skills[B.weak].ic} ${esc(MR.C.skills[B.weak].n)}${Pd.open?'':' · 지금은 닫혀 있어요'}${k==='w'&&Pd.go?' · 정식 도전은 '+(+Pd.go.slice(5,7))+'/'+(+Pd.go.slice(8,10))+'(금)부터':''}</p></div></div>
         ${L.length?`<ol class="sbr">${L.slice(0,10).map((x,i)=>`<li${x.id===me?' class="me"':''}><b>${i<3?MEDAL[i]:(i+1)+'.'}</b> ${esc(x.n)}${x.w?(k==='m'?' 🏆':' 🏅'):''} <span>${x.s.toLocaleString()}점</span></li>`).join('')}</ol>${me&&L.findIndex(x=>x.id===me)>=10?`<p class="small">내 순위 ${L.findIndex(x=>x.id===me)+1}등</p>`:''}`:'<p class="small muted">아직 기록이 없어요. 앱 [오늘] 탭의 보스 카드에서 정식 도전(하루 1번)을 하면 최고 점수가 여기에 올라와요.</p>'}</div>`}).join('')+`<p class="tiny muted" style="padding:0 6px">점수 = 데미지 + 슬라임 ${MR.C.solo.pts.sp} + 피한 불 ${MR.C.solo.pts.dg} + 남은 하트 ${MR.C.solo.pts.h} + (잡으면) 남은 1초 ${MR.C.solo.pts.sec}. 그 주·그 달 최고 기록만 올라가요. 주간은 11/30(월), 월간은 12/1부터예요.</p>`;
     {const G=SB&&SB.bg&&SB.bg.by?Object.keys(SB.bg.by).map(id=>Object.assign({id},SB.bg.by[id])).sort((a,b)=>(b.m*3+b.w)-(a.m*3+a.w)):[];
      h+=`<div class="card"><h2>🏅 ${Number(today.slice(5,7))}월 보스 뱃지</h2><p class="tiny muted">정식 도전으로 주간 보스를 잡으면 🏅, 월간 보스를 잡으면 🏆. 매달 쌓여요.</p>${G.length?`<ol class="sbr">${G.slice(0,15).map(x=>`<li><b>${esc(x.n)}</b> <span style="letter-spacing:1px">${'🏆'.repeat(x.m)}${'🏅'.repeat(x.w)}</span></li>`).join('')}</ol>`:'<p class="small muted">아직 뱃지를 받은 친구가 없어요.</p>'}</div>`}
     if(RV1()){const mk=today.slice(0,7),me=TOK&&TOK.id;const D=P.filter(p=>p.board&&p.board.mk===mk&&p.board.dg).map(p=>({id:p.id,n:p.char.name,dmg:+p.board.dg.dmg||0,win:+p.board.dg.win||0,cnt:+p.board.dg.n||0})).sort((a,b)=>b.dmg-a.dmg||b.win-a.win);
-     h+=`<div class="card"><h2>🏰 ${mo}월 충전 레이드 던전</h2><p class="tiny muted">충전 게이지가 차서 문이 열린 보스 던전에 [입장하기](하루 1번, 공부 달성률 75%부터)로 들어가 보스에게 준 데미지 합계예요. 🏆 = 3층까지 깬 횟수. 연습은 기록되지 않아요.</p>${D.length?`<ol class="sbr">${D.slice(0,10).map((x,i)=>`<li${x.id===me?' class="me"':''}><b>${i<3?MEDAL[i]:(i+1)+'.'}</b> ${esc(x.n)}${x.win?' 🏆'+(x.win>1?'×'+x.win:''):''} <span>⚡${x.dmg.toLocaleString()}</span></li>`).join('')}</ol>`:'<p class="small muted">아직 이번 달 던전에 정식 입장한 친구가 없어요.</p>'}</div>`}
+     h+=`<div class="card"><h2>🏰 ${mo}월 충전 레이드 던전</h2><p class="tiny muted">충전 게이지가 차서 문이 열린 보스 던전에 [입장하기](하루 1번, 공부 달성률 70%부터)로 들어가 보스에게 준 데미지 합계예요. 🏆 = 3층까지 깬 횟수. 연습은 기록되지 않아요.</p>${D.length?`<ol class="sbr">${D.slice(0,10).map((x,i)=>`<li${x.id===me?' class="me"':''}><b>${i<3?MEDAL[i]:(i+1)+'.'}</b> ${esc(x.n)}${x.win?' 🏆'+(x.win>1?'×'+x.win:''):''} <span>⚡${x.dmg.toLocaleString()}</span></li>`).join('')}</ol>`:'<p class="small muted">아직 이번 달 던전에 정식 입장한 친구가 없어요.</p>'}</div>`}
   }
   else if(TAB==='boss'){
     h+=`<div class="card"><h2>${mo}월 과목 보스 현황</h2><p class="small muted">보스는 모험가마다 한 마리씩 따로 있어요. 이번 달에 처치한 모험가만 칭호와 함께 보여 줘요.</p>

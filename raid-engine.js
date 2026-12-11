@@ -59,7 +59,7 @@ var MR = (function () {
       floor: 30,                /* (옛 규칙) */
       /* v1: 공격력 = 공부 목표 달성률. 목표는 주간 150점·월간 600점을 지난 날 수만큼 나눠 셈(오늘까지).
          달성률 r(0.3~1.5)이 곧 pw. 체력은 '잘하는 아이'가 75% 공부로 겨우(시간 88%쯤), 100%면 넉넉히 잡게 맞춤 */
-      tgt: { w: 150, m: 600 }, rMin: 0.3, rMax: 1.5, tries: 2, gate: 75, pracTries: 2,  /* gate: 정식 도전은 공부 달성률 75%부터 · pracTries: 연습은 하루 2번 */
+      tgt: { w: 150, m: 600 }, rMin: 0.3, rMax: 1.5, tries: 2, gate: 70, pracTries: 2, wGo: 4,  /* gate: 정식 도전은 공부 달성률 70%부터(12/11 75→70) · pracTries: 연습은 하루 2번 · wGo: 주간 보스 정식 도전은 월요일+4일 = 금요일부터(12/11~, 연습은 월요일부터) */
       pts: { sp: 30, dg: 200, h: 500, sec: 100 },   /* 점수 = 데미지 + 슬라임 탭×30 + 피한 불×200 + 남은 하트×500 + (잡으면) 남은 초×100 → 공부를 많이 해서 빨리 잡을수록 높아요 */
       egg: { w: [10, 7, 5], m: [20, 14, 10], wk: 3, mk: 5, wj: 2, mj: 3 },   /* 1·2·3등, 슬라임왕·회피왕, 참가 */
       subj: [
@@ -296,7 +296,7 @@ var MR = (function () {
   function weekFrom(day) { var w = new Date(msOf(day, 12) + 9 * H).getUTCDay(); return addDay(day, -((w + 6) % 7)); }   /* 그 주 월요일 */
   /* kind 'w'|'m' 의 지금 기간. 월간은 1일~레이드 전날 (레이드 날·그 뒤는 다음 달 몫이 열리기 전까지 닫혀요) */
   function soloPeriod(kind, day) {
-    if (kind === 'w') { var f = weekFrom(day); return { kind: 'w', pid: 'w-' + f, from: f, to: addDay(f, 6), open: true }; }
+    if (kind === 'w') { var f = weekFrom(day); return { kind: 'w', pid: 'w-' + f, from: f, to: addDay(f, 6), open: true, go: addDay(f, C.solo.wGo || 0) }; }
     var mk = day.slice(0, 7), rd = dayOf(mk), y = +mk.slice(0, 4), m = +mk.slice(5, 7);
     var end = rd ? addDay(rd, -1) : kst(Date.UTC(y, m, 0, 3)).key;
     return { kind: 'm', pid: 'm-' + mk, from: mk + '-01', to: end, open: day <= end && mk >= C.solo.mFrom };

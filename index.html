@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.09-0124"></script>
-<script src="game-data.js?v=2026.12.09-0124"></script>
-<script src="sound.js?v=2026.12.09-0124"></script>
-<script src="raid-engine.js?v=2026.12.09-0124"></script>
-<script src="raid.js?v=2026.12.09-0124"></script>
+<script src="config.js?v=2026.12.11-0625"></script>
+<script src="game-data.js?v=2026.12.11-0625"></script>
+<script src="sound.js?v=2026.12.11-0625"></script>
+<script src="raid-engine.js?v=2026.12.11-0625"></script>
+<script src="raid.js?v=2026.12.11-0625"></script>
 <script>
-window.RR_VERSION='2026.12.09-0124';
+window.RR_VERSION='2026.12.11-0625';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -1174,14 +1174,14 @@ function weekBossListHTML(){const M=window.MR;if(!M||!M.soloPeriod||!S.char)retu
   let w0=weekKey(monthKeyOf(day)+'-01');if(w0<weekKey(C.from))w0=weekKey(C.from);const cur=weekKey(day);
   const rows=[];for(let i=0;i<5;i++){const w=addDays(w0,i*7);const P=M.soloPeriod('w',w),b=M.soloBoss('w',P.pid),mine=(S.solo||{})[P.pid]||{};
     const st=w<cur?'past':w===cur?'now':'lock';let pct=0,txt='';
-    if(st==='now'){const E=M.soloEnergy(S.daily||computeDaily(S),P,day);pct=Math.min(100,E.pct||0);txt=`열림 · 내 공격력 ${E.pct||0}%${mine.best?' · 최고 '+fmtN(mine.best.score)+'점':''}`}
+    if(st==='now'){const E=M.soloEnergy(S.daily||computeDaily(S),P,day);pct=Math.min(100,E.pct||0);txt=`${P.go&&day<P.go?'연습만 열림 · 정식 '+fmt(P.go)+'부터':'열림'} · 내 공격력 ${E.pct||0}%${mine.best?' · 최고 '+fmtN(mine.best.score)+'점':''}`}
     else if(st==='past'){pct=mine.best?100:0;txt=mine.best?`끝남 · 내 최고 ${fmtN(mine.best.score)}점`:'끝남 · 도전 안 함'}
     else txt=`🔒 ${fmt(w)}에 열려요`;
     rows.push(`<button type="button" class="wbrow ${st}" ${st==='now'?'data-mr="sw"':''} style="width:${76+i*6}%"><span data-spr="${b.spr}" data-sc="2" style="${st==='lock'?'filter:brightness(0);opacity:.35':''}"></span><div class="wbb"><b>${st==='lock'?'??? ':''}${st==='lock'?'':esc(b.n)}</b><span class="tiny">${fmt(w).replace(/\(.\)/,'')}~${fmt(P.to).replace(/\(.\)/,'')} · ${txt}</span><i style="width:${pct}%"></i></div></button>`)}
-  return `<div class="card wbl" style="gap:6px"><h3>⚔️ 주간 보스</h3>${rows.join('')}<p class="tiny muted">한 주(월~일)에 1마리씩 나와요. 아래로 갈수록 다음 주 보스(잠김)예요. 열린 보스를 누르면 도전! 노란 막대는 이번 주 내 공격력(공부 달성률)이에요.</p></div>`}
+  return `<div class="card wbl" style="gap:6px"><h3>⚔️ 주간 보스</h3>${rows.join('')}<p class="tiny muted">한 주(월~일)에 1마리씩 나와요. 정식 도전은 금요일부터, 연습은 월요일부터 할 수 있어요. 아래로 갈수록 다음 주 보스(잠김)예요. 열린 보스를 누르면 도전! 노란 막대는 이번 주 내 공격력(공부 달성률)이에요.</p></div>`}
 function renderSoloView(){const c=window.mrSoloHTML?mrSoloHTML():'';
-  let h=`<div class="card" style="gap:4px"><h3>⚔️ 혼자 도전하는 보스</h3><p class="small">주간 보스는 <b>월요일~일요일</b>, 월간 보스는 <b>그 달 한 달</b> 동안 열려요. 그동안 한 공부가 내 공격력(⚡에너지)이 돼요.</p>
-   <p class="tiny muted">공격력은 공부 달성률(목표 주간 150점·월간 600점을 지난 날만큼 나눠 셈)이에요. 정식 도전은 75%부터 하루 2번(75~99%면 보스가 강해요, 100%면 내가 버프를 받아 더 쉽게 이겨요). 연습은 하루 2번. 그 주(달) 최고 점수로 반 랭킹에 올라가요.</p></div>`;
+  let h=`<div class="card" style="gap:4px"><h3>⚔️ 혼자 도전하는 보스</h3><p class="small">주간 보스는 <b>월요일~일요일</b>(정식 도전은 <b>금요일부터</b>, 연습은 월요일부터), 월간 보스는 <b>그 달 한 달</b> 동안 열려요. 그동안 한 공부가 내 공격력(⚡에너지)이 돼요.</p>
+   <p class="tiny muted">공격력은 공부 달성률(목표 주간 150점·월간 600점을 지난 날만큼 나눠 셈)이에요. 정식 도전은 ${MR.C.solo.gate||70}%부터 하루 2번(${MR.C.solo.gate||70}~99%면 보스가 강해요, 100%면 내가 버프를 받아 더 쉽게 이겨요). 연습은 하루 2번. 그 주(달) 최고 점수로 반 랭킹에 올라가요.</p></div>`;
   h+=c||`<div class="card"><p class="small">${SK.dayKey()<MR.C.solo.from?fmt(MR.C.solo.from)+'부터 열려요!':'지금 열린 보스가 없어요.'}</p></div>`;
   h+=weekBossListHTML();scr.innerHTML=h;if(window.mrBind)mrBind(scr);hydrate(scr)}
 function renderMonthlyView(){let h=window.mrCardHTML?mrCardHTML({noSolo:true,always:true}):'';
@@ -1191,9 +1191,9 @@ function renderMonthlyView(){let h=window.mrCardHTML?mrCardHTML({noSolo:true,alw
    ${N?`<p class="tiny muted">다음 레이드: ${fmt(N.day)}(토) 밤 10시</p>`:''}<a class="btn ghost" href="support/student.html#mraid" style="text-align:center;text-decoration:none">🎬 30초 소개 영상 보기</a></div>`;
   h+=`<div class="card" style="gap:4px"><h3>⚡ 충전 레이드</h3><p class="small">계절마다 공부로 게이지를 채우는 레이드는 위의 <b>⚡ 충전 레이드</b> 칸에 있어요.</p></div>`;
   scr.innerHTML=h;if(window.mrBind)mrBind(scr);hydrate(scr)}
-/* v1 던전: 충전 게이지가 가득 차거나 문이 열리면 [입장하기]. 정식은 하루 1번·공부 달성률 75%부터(주간 보스와 같아요), 연습은 던전마다 일주일에 2번 */
+/* v1 던전: 충전 게이지가 가득 차거나 문이 열리면 [입장하기]. 정식은 하루 1번·공부 달성률 70%부터(주간 보스와 같아요, 12/11 75→70), 연습은 던전마다 일주일에 2번 */
 function dgState(r){const k=TODAY(),I=raidInst(r),key=I.open||I.charge>=I.cap,dead=I.open&&I.left===0,used=(S.dgn||[]).some(x=>x.inst===I.id&&x.day===k);
-  const P=MR.soloPeriod('w',k),E=MR.soloEnergy(S.daily||computeDaily(S),P,k),gate=MR.C.solo.gate||75,PW=(SK.DG&&SK.DG.prac)||2;
+  const P=MR.soloPeriod('w',k),E=MR.soloEnergy(S.daily||computeDaily(S),P,k),gate=MR.C.solo.gate||70,PW=(SK.DG&&SK.DG.prac)||2;
   const pk=I.id+'|'+P.pid,pn=+((S.dgPrac||{})[pk])||0,test=/^test/.test(UID||'')||UID==='kidstest'||V1QS.has('raidtest');
   const g=Math.min(100,Math.round(I.charge/I.cap*100)),can=key||test;
   return {I,key,dead,used,E,gate,lock:E.pct<gate,pk,pid:P.pid,pn,PW,test,g,can,offA:dead||used||!can||E.pct<gate,offP:dead||!can||pn>=PW}}
@@ -1221,8 +1221,8 @@ function dgModal(r){const x=dgState(r),I=x.I,bp=Math.min(150,x.E.pct);const m=do
    <div class="tiny">${x.dead?'처치 완료!':I.open?'문 열림 · '+fmt(I.openStart)+'~'+fmt(I.openEnd):x.key?'🗝 충전 완료! 지금 들어갈 수 있어요':'충전 중 '+x.g+'% · '+fmt(I.openStart)+' 문 열림'} · 혼자 3층(약 ${MR.C.dg.min}분)</div></div></div>
    ${x.key?'':`<div class="bar charge" style="margin-top:6px"><i style="width:${x.g}%"></i></div>`}
    <p class="small" style="margin:8px 0 2px">공격력 = 이번 주 <b>공부 달성률 ${x.E.pct}%</b> (지금까지 목표 ${x.E.tgt}점 중 ${x.E.raw}점)</p>
-   <div class="sbmeter"><i style="width:${bp/1.5}%"></i><span style="left:50%">75%</span><span style="left:66.7%">100%</span></div>
-   <p class="tiny" style="margin:2px 0 4px">${x.E.pct>=100?'💪 100% 달성! 내가 <b>버프</b>를 받아서 공격력이 세져요. 던전을 더 쉽게 깰 수 있어요!':x.E.pct>=x.gate?'⚠️ 75% 넘어서 입장할 수 있어요. 하지만 아직 <b>보스가 강해요</b>. 100%가 되면 내가 버프를 받아 더 쉽게 이겨요!':'🔒 공부 달성률 75%부터 정식 입장할 수 있어요. 공부를 더 해서 공격력을 올려요!'}</p>
+   <div class="sbmeter"><i style="width:${bp/1.5}%"></i><span style="left:${(x.gate/1.5).toFixed(1)}%">${x.gate}%</span><span style="left:66.7%">100%</span></div>
+   <p class="tiny" style="margin:2px 0 4px">${x.E.pct>=100?'💪 100% 달성! 내가 <b>버프</b>를 받아서 공격력이 세져요. 던전을 더 쉽게 깰 수 있어요!':x.E.pct>=x.gate?'⚠️ '+x.gate+'% 넘어서 입장할 수 있어요. 하지만 아직 <b>보스가 강해요</b>. 100%가 되면 내가 버프를 받아 더 쉽게 이겨요!':'🔒 공부 달성률 '+x.gate+'%부터 정식 입장할 수 있어요. 공부를 더 해서 공격력을 올려요!'}</p>
    <p class="tiny muted" style="margin:0 0 6px">정식 입장은 하루 1번, 던전 데미지의 ${Math.round(MR.C.dg.toRaid*100)}%가 보스 체력을 진짜로 깎아요. 3층까지 깨면 칭호와 🧩 히든 알 조각. 연습은 일주일에 ${x.PW}번(기록 없음).</p>
    ${dgRankHTML()}
    <div class="sbgo" style="display:flex;gap:6px;margin-top:8px"><button class="btn ${x.offA?'off':''}" type="button" data-go="1">${dgLabA(x)}</button><button class="btn ghost ${x.offP?'off':''}" type="button" data-go="0">${dgLabP(x)}</button></div>
@@ -1231,7 +1231,7 @@ function dgModal(r){const x=dgState(r),I=x.I,bp=Math.min(150,x.E.pct);const m=do
   m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(dgTry(r,b.dataset.go!=='1',b))m.remove()})}
 function dungeonCards(){if(!window.dgOpen||!window.MR||!MR.C.dg)return;const L=RAIDS.filter(r=>r.id!=='hidden');
   const h=`<div class="card dgcard"><div class="row between"><h3>🏰 던전</h3><span class="tiny">🧩 히든 알 조각 ${(S.eggPiece||0)%MR.C.dg.piece}/${MR.C.dg.piece}</span></div>
-   <p class="tiny muted">충전 게이지가 가득 차면 🗝 문이 열려요. 보스를 눌러 [입장하기]! 정식은 하루 1번·공부 달성률 75%부터, 연습은 일주일에 ${(SK.DG&&SK.DG.prac)||2}번. 던전 데미지의 ${Math.round(MR.C.dg.toRaid*100)}%가 그 보스 체력을 진짜로 깎아요.</p>
+   <p class="tiny muted">충전 게이지가 가득 차면 🗝 문이 열려요. 보스를 눌러 [입장하기]! 정식은 하루 1번·공부 달성률 ${MR.C.solo.gate||70}%부터, 연습은 일주일에 ${(SK.DG&&SK.DG.prac)||2}번. 던전 데미지의 ${Math.round(MR.C.dg.toRaid*100)}%가 그 보스 체력을 진짜로 깎아요.</p>
    <div class="dgl">${L.map(r=>{const x=dgState(r);
      return `<button type="button" class="dgi ${x.key?'key':''} ${x.dead?'dead':''}" data-dg="${r.id}" ${x.key&&!x.dead?'':'aria-disabled="true"'}><span data-spr="${r.id}" data-sc="3" style="${x.key?'':'filter:brightness(0);opacity:.45'}"></span>
        <b>${x.key?esc(r.n):'???'}</b><span class="tiny">${x.dead?'처치 완료':x.used?'오늘 입장 완료':x.key?'🗝 입장하기':'충전 '+x.g+'%'}</span>${x.key?'':`<i class="dgg"><u style="width:${x.g}%"></u></i>`}</button>`}).join('')}</div></div>`;
