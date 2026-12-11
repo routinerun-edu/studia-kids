@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.11-0711">
-<script src="../game-data.js?v=2026.12.11-0711"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.11-0734">
+<script src="../game-data.js?v=2026.12.11-0734"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-11',title:'🎬🔊 주간·월간 보스 소개 영상 (34초)',
+  body:'<video src="media/boss-intro.mp4?s=1" poster="media/boss-intro.jpg" controls playsinline preload="none" style="display:block;width:100%;max-width:360px;aspect-ratio:9/16;margin:0 auto;border-radius:12px;background:#0E0A1F"></video><p><b>월~목</b>은 공부 체크로 공격력(이번 주 공부 달성률)을 모으고, 달성률 <b>70%</b>를 넘기면 <b>금요일부터</b> 주간 보스 정식 도전! 잡으면 🏅 뱃지, 최고 점수로 반 랭킹에 올라가요. 한 달 꾸준히 하면 👑 월간 대왕과 5분 대결도 기다려요.</p>'},
 {type:'notice',date:'2026-12-11',title:'👪 보호자 리포트: 지난주·이번 주를 하루씩 볼 수 있어요',
   body:'<p>보호자 링크 [하루] 탭 위에 <b>[오늘] [최근 7일] [이번 주] [지난주]</b> 버튼이 생겼어요. 7일을 하루씩 줄로 보여 주고(공부한 날·예상 시간·점수 합계), 날짜를 누르면 그날 한 공부와 마음 칸이 펼쳐져요.</p><p class="small">이번 주는 지난주 같은 요일까지와 점수를 비교해요. 다른 아이와의 순위는 보이지 않아요.</p>'},
 {type:'notice',date:'2026-12-11',title:'⚔️ 주간 보스가 쉬워졌어요: 70%부터 · 금요일부터 정식 도전',
@@ -146,6 +148,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.11-0711"></script>
+<script src="site.js?v=2026.12.11-0734"></script>
 </body>
 </html>
