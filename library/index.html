@@ -208,8 +208,8 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.12-1235"></script>
-<script>window.PAGE_VERSION='2026.12.12-1235';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.12-1427"></script>
+<script>window.PAGE_VERSION='2026.12.12-1427';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1108,13 +1108,14 @@ function makeWings(type){ const g=new THREE.Group(); g.userData.sides=[]; const 
       for(let i=0;i<3;i++){ const p=add(B(.75-i*.12,.09,.04),pm,w,s*(.42-i*.03),.25-i*.2,0); p.rotation.z=s*(.45-i*.3); const l=add(B(.6-i*.12,.035,.02),lm,w,s*(.42-i*.03),.25-i*.2,-.035); l.rotation.z=s*(.45-i*.3); }
       add(new THREE.SphereGeometry(.07,10,8),lm,w,s*.06,.1,0); }
     if(type==='brush'){ for(let i=0;i<4;i++){ const f=add(new THREE.ConeGeometry(.13-i*.015,.95-i*.12,12),M(i%2?'#3A3A48':'#1E1E28',{emissive:'#4A4A66',emissiveIntensity:.35}),w,s*(.3+i*.06),.12-i*.13,0); f.rotation.z=s*(-1.0-i*.32); f.castShadow=false; const tip=add(new THREE.SphereGeometry(.06,10,8),M('#F2C14E',{emissive:'#F2C14E',emissiveIntensity:.8}),f,0,.42-i*.06,0); } }
+    if(type==='star'){ const sh=new THREE.Shape(); for(let i=0;i<10;i++){ const r=i%2?.045:.11, a=i/10*Math.PI*2+Math.PI/2; i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r); } const sg=new THREE.ShapeGeometry(sh); for(let i=0;i<7;i++){ const m=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:i%2?'#CFE3FF':'#FFE08A',emissive:i%2?'#8FB8F0':'#F2C14E',emissiveIntensity:.9,side:THREE.DoubleSide})); const t=i/6; m.position.set(s*(.18+t*.7),.3-t*.12+Math.sin(t*3)*.12,0); m.scale.setScalar(1.3-t*.5); w.add(m); } const ln=add(new THREE.CylinderGeometry(.008,.008,.8,4),M('#FFF2C8',{emissive:'#FFF2C8',emissiveIntensity:.8}),w,s*.52,.28,0); ln.rotation.z=s*1.4; }
     if(type==='butterfly'){ const up=new THREE.Mesh(new THREE.CircleGeometry(.42,24),new THREE.MeshStandardMaterial({color:'#F29E4C',emissive:'#F29E4C',emissiveIntensity:.6,side:DS})); up.scale.set(1,.8,1); up.position.set(s*.4,.2,0); w.add(up);
       const lo=new THREE.Mesh(new THREE.CircleGeometry(.3,20),new THREE.MeshStandardMaterial({color:'#8E6CCF',emissive:'#8E6CCF',emissiveIntensity:.6,side:DS})); lo.position.set(s*.3,-.2,.005); w.add(lo);
       for(const [x,y,r] of[[.45,.25,.09],[.3,-.2,.07]]){ const d=new THREE.Mesh(new THREE.CircleGeometry(r,14),new THREE.MeshBasicMaterial({color:'#FFF6D8',side:DS})); d.position.set(s*x,y,-.01); w.add(d); } }
   }
   const pts=[]; for(let i=0;i<26;i++) pts.push((Math.random()-.5)*2.2,(Math.random()-.4)*1.1,(Math.random()-.5)*.3);
   const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-  const sp=new THREE.Points(pg,new THREE.PointsMaterial({color:{angel:'#FFFFFF',gold:'#FFE08A',rainbow:'#FFFFFF',dragon:'#FFB199',cyber:'#7FEFFF',butterfly:'#FFE6A8',brush:'#C9C2FF'}[type],size:.07,transparent:true})); g.add(sp); g.userData.sp=sp;
+  const sp=new THREE.Points(pg,new THREE.PointsMaterial({color:{angel:'#FFFFFF',gold:'#FFE08A',rainbow:'#FFFFFF',dragon:'#FFB199',cyber:'#7FEFFF',butterfly:'#FFE6A8',brush:'#C9C2FF',star:'#FFF2A8'}[type],size:.07,transparent:true})); g.add(sp); g.userData.sp=sp;
   g.position.set(0,.62,-.36); return g; }
 let wingG=null, myWingSel=null, lastWings=[];
 try{ myWingSel=localStorage.getItem('lib3d-wing'); }catch(e){}
@@ -1192,8 +1193,8 @@ function drawScRank(){ const {g,t}=scRB, L=RK[scCat], A=AREA.find(a=>'sci-'+a[0]
   g.font='700 36px "Gowun Dodum", sans-serif'; L.slice(0,4).forEach((f,i)=>{ g.fillStyle=i?'#E6F7EE':'#FFE08A'; g.textAlign='left'; g.fillText(`${i+1}. ${f.n}${i?'':' 🦋'}`,70,145+i*70); g.textAlign='right'; g.fillText(`${f.s}점`,610,145+i*70); }); t.needsUpdate=true; }
 drawScRank(); hitBox(lab,3.6,2.2,.4,0,2.8,-5.6,()=>showRank('sci',scCat),SCP);
 function pickSci(k){ scCat='sci-'+k; drawScRank(); const A=AREA.find(a=>a[0]===k); $('#qzT').textContent=`${A[1]} · 학년 고르기`; $('#qzS').hidden=true; $('#qz').classList.add('on');
-  $('#qzB').innerHTML=`<div style="font-size:15px">2022 개정 교육과정 초등 과학 개념 퀴즈예요. 몇 학년 문제에 도전할까요?</div><div class="grid2">${[3,4,5,6].map(g=>`<button class="ch" data-sg="${k}${g}">${g}학년</button>`).join('')}<button class="ch" data-sg="${k}0" style="grid-column:1/-1">3~6학년 섞기</button></div>`; }
-function sciQuiz(k,g){ const A=AREA.find(a=>a[0]===k); const bank=g?SCI[k+g]:[3,4,5,6].flatMap(x=>SCI[k+x]); runQuiz({title:`${A[1]} · ${g?g+'학년':'3~6학년'}`,bank,n:g?5:10,timed:true,end:(sc)=>{ const r=rkAdd('sci-'+k,sc); drawScRank(); return `<div>「${A[1]}」 랭킹 <b>${r}위</b>!${r===1?' 나비 날개를 달았어요 🦋':''}</div>${rkList(RK['sci-'+k])}<button class="ghost" id="scPick" data-k="${k}">다른 학년 고르기</button>`; }}); }
+  $('#qzB').innerHTML=`<div style="font-size:15px">2022 개정 교육과정 초등 과학 개념 퀴즈예요. 몇 학년 문제에 도전할까요?</div><div class="grid2">${[3,4,5,6].map(g=>`<button class="ch" data-sg="${k}${g}">${g}학년</button>`).join('')}<button class="ch" data-sg="${k}0" style="grid-column:1/-1">3~6학년 섞기</button><button class="ch" data-scard="${k}" style="grid-column:1/-1">📖 개념 카드로 공부하기</button></div>`; }
+function sciQuiz(k,g){ const A=AREA.find(a=>a[0]===k); const bank=g?SCI[k+g]:[3,4,5,6].flatMap(x=>SCI[k+x]); runQuiz({title:`${A[1]} · ${g?g+'학년':'3~6학년'}`,bank,n:g?8:10,timed:true,end:(sc)=>{ const r=rkAdd('sci-'+k,sc); drawScRank(); return `<div>「${A[1]}」 랭킹 <b>${r}위</b>!${r===1?' 나비 날개를 달았어요 🦋':''}</div>${rkList(RK['sci-'+k])}<button class="ghost" id="scPick" data-k="${k}">다른 학년 고르기</button>`; }}); }
 $('#qzB').addEventListener('click',e=>{ const b=e.target.closest('[data-sg]'); if(b){ e.stopPropagation(); const v=b.dataset.sg; return sciQuiz(v.slice(0,3),+v.slice(3)); } const p=e.target.closest('#scPick'); if(p){ e.stopPropagation(); pickSci(p.dataset.k); } },true);
 building(13,-19,-.5,5,3.6,'#E2EDE6','#3F6B57','🔬 과학실험실','sci',g=>{ add(new THREE.CylinderGeometry(.08,.3,.6,12),glassM,g,0,4.7,0); add(new THREE.SphereGeometry(.28,14,10),M('#8FCB9B',{emissive:'#8FCB9B',emissiveIntensity:.8,flatShading:false}),g,0,4.45,0); });
 
@@ -1750,6 +1751,225 @@ function jpQuiz(){ runQuiz({title:'📜 훈민정음 미션',bank:HMQ,n:8,timed:
 RKG.ko={t:'집현전 말글방',wing:'brush',tabs:[['ko','국어 종합']]}; WINGN.brush='먹빛 붓 날개 (국어)';
 { const S=HSUB.find(x=>x.k==='ko'); S.t='집현전 말글방'; S.soon=false; S.wing='brush'; S.src=()=>[RK.ko||[]]; }
 
+/* ===================== 📚 문제집 데이터 연결 (quiz/ko·sci·kh·math.js) =====================
+   선생님이 주신 문제집 4개를 데이터 파일로 따로 두고, 필요할 때 불러와요. 문제를 고치려면 quiz/*.js만 바꾸면 돼요. */
+const QBV='20261212'; const QBP={}, QBH={};
+function qbLoad(n){ if(window.QB&&QB[n]) return Promise.resolve(QB[n]); if(QBP[n]) return QBP[n];
+  return QBP[n]=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=`quiz/${n}.js?v=${QBV}`; s.onload=()=>{ if(!window.QB||!QB[n]){ delete QBP[n]; return no(); } (QBH[n]||[]).forEach(f=>{ try{ f(QB[n]); }catch(e){ console.warn(e); } }); ok(QB[n]); }; s.onerror=()=>{ delete QBP[n]; s.remove(); no(); }; document.head.appendChild(s); }); }
+function qbNeed(n,fn){ qbLoad(n).then(fn).catch(()=>flash('문제집을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.')); }
+function qbOn(n,f){ (QBH[n]=QBH[n]||[]).push(f); }
+setTimeout(()=>['ko','sci','kh','math'].forEach(n=>qbLoad(n).catch(()=>{})),3500);
+const BANDS=[['12','1~2학년'],['34','3~4학년'],['56','5~6학년']];
+const uniq=a=>a.filter((v,i)=>a.indexOf(v)===i);
+function mcFrom(list,qf,af,grp,exf){ return list.map(it=>{ const right=af(it); const ds=uniq(shuf(list.filter(x=>x!==it&&(!grp||grp(x)===grp(it))).map(af))).filter(v=>v!==right).slice(0,3); return {q:qf(it),a:right,o:[right,...ds],ex:exf?exf(it):''}; }); }
+/* --- 카드 보기 (국어·과학·수학·한국사 공통) --- */
+let CV=null; let cardDone={}; try{ cardDone=JSON.parse(localStorage.getItem('lib3d-cards')||'{}'); }catch(e){}
+function cardView(cfg){ CV=Object.assign({tab:0,i:0,flip:false},cfg); jgShow(cfg.title); $('#jgS').textContent='카드'; cvDraw(); JG.stop=()=>{ $('#jgB').onclick=null; CV=null; }; $('#jgB').onclick=cvClick; }
+function cvDraw(){ const C=CV, T=C.tabs[C.tab], L=T.list, it=L[C.i]; const key=it?C.key(it):''; const n=L.filter(x=>cardDone[C.key(x)]).length;
+  $('#jgB').innerHTML=`${C.tabs.length>1?`<div class="cats">${C.tabs.map((t,i)=>`<button class="opt" data-cvt="${i}" aria-pressed="${i===C.tab}">${t.t}</button>`).join('')}</div>`:''}
+   <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:8px 0 4px"><span>${L.length?C.i+1:0} / ${L.length}</span><span>✅ 외운 카드 ${n} / ${L.length}</span></div>
+   ${it?`<div class="lesson" style="text-align:left;min-height:150px;font-size:16px;line-height:1.7">${C.render(it,C.flip)}</div>`:'<div class="lesson">카드가 없어요.</div>'}
+   <div class="row" style="flex-wrap:wrap"><button class="ghost" data-cv="-1">◀ 앞</button>${C.flipable?`<button class="ghost" data-cv="f">${C.flip?'🙈 답 가리기':'👀 답 보기'}</button>`:''}<button class="${cardDone[key]?'go':'ghost'}" data-cv="k">${cardDone[key]?'✅ 외웠어요':'☐ 외웠어요'}</button><button class="ghost" data-cv="r">🔀 섞기</button><button class="ghost" data-cv="1">뒤 ▶</button></div>`; }
+function cvClick(e){ const C=CV; if(!C) return; const t=e.target.closest('[data-cvt]'); if(t){ C.tab=+t.dataset.cvt; C.i=0; C.flip=false; return cvDraw(); }
+  const b=e.target.closest('[data-cv]'); if(!b) return; const v=b.dataset.cv, L=C.tabs[C.tab].list;
+  if(v==='k'){ const k=C.key(L[C.i]); if(cardDone[k]) delete cardDone[k]; else { cardDone[k]=1; SFX.pop(); } try{ localStorage.setItem('lib3d-cards',JSON.stringify(cardDone)); }catch(e){} }
+  else if(v==='f') C.flip=!C.flip; else if(v==='r'){ C.tabs[C.tab].list=shuf(L); C.i=0; C.flip=false; } else { C.i=(C.i+(+v)+L.length)%L.length; C.flip=false; }
+  cvDraw(); }
+
+/* ===== 국어 (집현전) ===== */
+const KOAR=[['prov','속담'],['idiom4','사자성어'],['idiom','관용어'],['spell','맞춤법']];
+const koEx=t=>t?`<div style="font-size:14px;color:var(--muted);margin-top:6px">✏️ ${t}</div>`:'';
+function koBank(D,ar,g){ const f=x=>!g||x.g===g; let B=[];
+  const P=D.prov.filter(f), S4=D.idiom4.filter(f), I=D.idiom.filter(f), SP=D.spell.filter(x=>x.game&&f(x));
+  if(!ar||ar==='prov') B=B.concat(mcFrom(P,x=>`다음 뜻에 알맞은 속담은?<br>“${x.m}”`,x=>x.t,null,x=>`예: ${x.ex}`),mcFrom(P,x=>`속담 ‘${x.t}’의 뜻은?`,x=>x.m,null,x=>`예: ${x.ex}`));
+  if(!ar||ar==='idiom4') B=B.concat(mcFrom(S4,x=>`다음 뜻에 알맞은 사자성어는?<br>“${x.m}”`,x=>`${x.t}(${x.h})`,null,x=>`예: ${x.ex}`),mcFrom(S4,x=>`사자성어 ‘${x.t}(${x.h})’의 뜻은?`,x=>x.m,null,x=>`예: ${x.ex}`));
+  if(!ar||ar==='idiom') B=B.concat(mcFrom(I,x=>`다음 뜻에 알맞은 관용어는?<br>“${x.m}”`,x=>x.t,null,x=>`예: ${x.ex}`),mcFrom(I,x=>`관용어 ‘${x.t}’의 뜻은?`,x=>x.m,null,x=>`예: ${x.ex}`));
+  if(!ar||ar==='spell') B=B.concat(SP.map(x=>{ const others=uniq(shuf(SP.filter(y=>y!==x)).map(y=>y.x1)).slice(0,2); return {q:'다음 중 바르게 쓴 것은?',a:x.o1,o:[x.o1,x.x1,...others],ex:`⭕ ${x.o1} · ❌ ${x.x1} — ${x.ex}`}; }));
+  const Q=D.q.filter(x=>(!ar||x.ar===ar)&&f(x)).map(x=>({q:x.q,a:x.a,o:x.o,ex:x.ex}));
+  return Q.concat(shuf(B).slice(0,Math.max(30,Q.length*2))); }
+function koPick(){ jgShow('📚 국어 문제집 퀴즈'); JG.stop=()=>{ $('#jgB').onclick=null; };
+  $('#jgB').innerHTML=`<div style="font-size:15px">영역과 학년을 골라요. 10문제, 문제마다 풀이가 나와요.</div>${['',...KOAR.map(a=>a[0])].map(ar=>`<div style="margin-top:8px;font-weight:700">${ar?KOAR.find(a=>a[0]===ar)[1]:'🎲 골고루'}</div><div class="cats">${BANDS.map(([g,t])=>`<button class="opt" data-kq="${ar}|${g}">${t}</button>`).join('')}<button class="opt" data-kq="${ar}|">전체</button></div>`).join('')}`;
+  $('#jgB').onclick=e=>{ const b=e.target.closest('[data-kq]'); if(!b) return; const [ar,g]=b.dataset.kq.split('|'); qbNeed('ko',D=>{ jgClose(); runQuiz({title:`📚 ${ar?KOAR.find(a=>a[0]===ar)[1]:'국어 골고루'} · ${g?BANDS.find(x=>x[0]===g)[1]:'전체'}`,bank:koBank(D,ar,g),n:10,timed:false,end:(sc,ok)=>jpFinish('book',sc,ok>=7)+'<button class="ghost" id="koAgain">다른 영역 고르기</button>'}); }); }; }
+$('#qzB').addEventListener('click',e=>{ if(e.target.closest('#koAgain')){ e.stopPropagation(); $('#qz').classList.remove('on'); koPick(); } },true);
+function koCards(){ qbNeed('ko',D=>{ const by=(ar)=>D[ar].slice(); cardView({title:'🗂️ 국어 개념 카드',flipable:true,key:it=>'ko:'+(it.t||it.o),
+  tabs:KOAR.map(([k,t])=>({t,list:by(k)})),
+  render:(it,f)=>it.rule!=null?`<div style="font-size:13px;color:var(--muted)">${it.rule} · ${BANDS.find(x=>x[0]===it.g)[1]}</div><div style="font-size:22px;margin:6px 0">⭕ <b>${it.o}</b></div>${f?`<div style="font-size:18px;color:#B23A2E">❌ ${it.x}</div><div style="margin-top:6px">${it.ex}</div>`:'<div style="color:var(--muted)">👀 답 보기를 누르면 틀린 표기와 까닭이 나와요.</div>'}`
+    :`<div style="font-size:13px;color:var(--muted)">${BANDS.find(x=>x[0]===it.g)[1]}</div><div style="font:700 24px 'Gowun Batang',serif;margin:6px 0">${it.t}${it.h?` <small style="font-size:16px">${it.h}</small>`:''}</div>${f?`<div>${it.m}</div>${koEx(it.ex)}`:'<div style="color:var(--muted)">뜻을 먼저 떠올려 보고 👀 답 보기를 눌러요.</div>'}`}); }); }
+qbOn('ko',D=>{ const have=new Set(SPELL.map(s=>s[0])); D.spell.filter(s=>s.game&&s.o1.length<=9&&s.x1.length<=9&&!have.has(s.o1)).forEach(s=>SPELL.push([s.o1,s.x1,s.ex]));
+  const hp=new Set(PROV.map(p=>p[0]+' '+p[1])); D.prov.forEach(p=>{ const w=p.t.split(' '); if(w.length<4||hp.has(p.t)) return; const c=Math.ceil(w.length/2); PROV.push([w.slice(0,c).join(' '),w.slice(c).join(' '),p.m]); }); });
+// 책장 두 곳: 왼쪽 개념 카드, 오른쪽 문제집 퀴즈
+{ const l1=label('🗂️ 국어 개념 카드',{bg:'#2F5A4E',fg:'#FFE7A8',size:32}); l1.position.set(-8,3.6,-1.5); jip.add(l1);
+  const l2=label('📚 국어 문제집 퀴즈',{bg:'#2F5A4E',fg:'#FFE7A8',size:32}); l2.position.set(8,3.6,-1.5); jip.add(l2);
+  hitBox(jip,1,3.2,4.2,-8.6,1.6,-1.5,()=>walkTo([[-7.3,-1.5]],()=>{ me.rotation.y=-Math.PI/2; koCards(); }),JPP).userData.lbl='🗂️ 국어 개념 카드 보기';
+  hitBox(jip,1,3.2,4.2,8.6,1.6,-1.5,()=>walkTo([[7.3,-1.5]],()=>{ me.rotation.y=Math.PI/2; koPick(); }),JPP).userData.lbl='📚 국어 문제집 퀴즈 풀기'; }
+
+/* ===== 과학 (실험실) ===== */
+qbOn('sci',D=>{ D.q.forEach(x=>{ const k=x.ar+x.gr; (SCI[k]=SCI[k]||[]).push({q:x.q,a:x.a,o:x.o,ex:x.ex}); });
+  ['mov','mat','bio','ear'].forEach(ar=>{ const L=D.con.filter(c=>c.ar===ar); mcFrom(L,c=>`다음 설명에 알맞은 개념은?<br>“${c.m}”`,c=>c.t,null,c=>c.tip).forEach((q,i)=>{ const k=ar+L[i].gr; (SCI[k]=SCI[k]||[]).push(q); }); }); });
+function sciCards(k){ qbNeed('sci',D=>{ const A=AREA.find(a=>a[0]===k); $('#qz').classList.remove('on'); cardView({title:`📖 ${A[1]} 개념 카드`,flipable:true,key:it=>'sci:'+it.t,
+  tabs:[3,4,5,6].map(g=>({t:g+'학년',list:D.con.filter(c=>c.ar===k&&c.gr===g)})).filter(t=>t.list.length),
+  render:(it,f)=>`<div style="font-size:13px;color:var(--muted)">${it.gr}학년 · ${it.sub}</div><div style="font:700 22px 'Gowun Batang',serif;margin:6px 0">${it.t}</div>${f?`<div>${it.m}</div><div style="font-size:14px;color:var(--muted);margin-top:6px">🔬 ${it.tip}</div>`:'<div style="color:var(--muted)">무슨 뜻인지 떠올려 보고 👀 답 보기를 눌러요.</div>'}`}); }); }
+$('#qzB').addEventListener('click',e=>{ const b=e.target.closest('[data-scard]'); if(b){ e.stopPropagation(); sciCards(b.dataset.scard); } },true);
+
+/* ===== 한국사 (박물관) ===== */
+HCAT.book={t:'교과 문제집 (5~6학년)',ic:'📚',bank:[]};
+fame.book=fame.book||[]; if(fame.book.length<3) fame.book=fame.book.concat([['별곰',112],['도토리',96],['새싹이',85]].map(([n,s])=>({n,s}))).sort((a,b)=>b.s-a.s);
+function khBank(D,c){ const all=D.q.filter(x=>!c||x.c===c); const allSa=[].concat(...Object.values(D.sapool));
+  return all.map(x=>x.ox?{q:x.q,a:x.a,ox:true}:x.sa?{q:x.q.replace(/\(\s*\)/,'(　?　)'),a:x.a,pool:(D.sapool[x.c]||[]).length>=6?D.sapool[x.c]:allSa}:{q:x.q,a:x.a,o:x.o}); }
+function khPick(){ $('#qzT').textContent='📚 교과 문제집 · 시대 고르기'; $('#qzS').hidden=true; $('#qz').classList.add('on');
+  qbNeed('kh',D=>{ $('#qzB').innerHTML=`<div style="font-size:15px">초등 5~6학년 한국사 교육과정 순서대로 모았어요. OX·빈칸·고르기 10문제!</div><div class="grid2">${D.cats.map(c=>`<button class="ch" data-khc="${c.k}">${c.t}<br><small style="color:var(--muted)">${D.q.filter(x=>x.c===c.k).length}문제</small></button>`).join('')}<button class="ch" data-khc="">🎲 전체 섞기</button><button class="ch" data-khe="1">🤔 생각해 보기 카드<br><small style="color:var(--muted)">서술형 ${D.essay.length}개</small></button></div>`; }); }
+$('#qz').addEventListener('click',e=>{ const h=e.target.closest('[data-hc="book"]'); if(h){ e.stopPropagation(); return khPick(); }
+  const c=e.target.closest('[data-khc]'); if(c){ e.stopPropagation(); return qbNeed('kh',D=>{ const k=c.dataset.khc; HCAT.book.bank=khBank(D,k); HCAT.book.t='교과 문제집'+(k?' · '+D.cats.find(x=>x.k===k).t:''); histQuiz('book'); HCAT.book.t='교과 문제집 (5~6학년)'; }); }
+  if(e.target.closest('[data-khe]')){ e.stopPropagation(); $('#qz').classList.remove('on'); qbNeed('kh',D=>cardView({title:'🤔 생각해 보기 카드',flipable:true,key:it=>'khe:'+it.q.slice(0,30),tabs:D.cats.map(c=>({t:c.t,list:D.essay.filter(x=>x.c===c.k)})).filter(t=>t.list.length),render:(it,f)=>`<div style="font-weight:700">${it.q}</div>${f?`<div class="exp" style="margin-top:8px">💡 ${it.a}</div>`:'<div style="color:var(--muted);margin-top:8px">먼저 내 생각을 말하거나 써 보고, 👀 답 보기로 예시 답을 확인해요.</div>'}`})); } },true);
+
+/* ===================== ✨ 별셈 천문대 (수학) · 대표 선생님 최석정 =====================
+   최석정(1646~1715): 조선 숙종 때 영의정을 지낸 학자·수학자. 수학책 『구수략』에 9차 직교 라틴 방진을 남김.
+   놀이: 셈 구슬 쏘기 · 수 개념 카드 · 확인 문제 · 마방진 놀이 */
+const obS=shell('#0f1430','#2E3360','#262B52',18,12), obs=obS.sc, OBP=[];
+lamp(obs,-4,.5,3.8,'#BFD4FF'); lamp(obs,4,.5,3.8,'#BFD4FF');
+plaque(obs,'별셈 천문대 · 수와 셈',0,4.9,-5.82,4.6,'#2A2F66','#FFE7A8');
+{ const pts=[]; for(let i=0;i<260;i++){ const side=Math.random(); if(side<.55) pts.push((Math.random()-.5)*17.4,1.2+Math.random()*4.6,-5.84); else { const s=Math.random()<.5?-1:1; pts.push(s*8.84,1.2+Math.random()*4.6,-5+Math.random()*12); } }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3)); obs.add(new THREE.Points(g,new THREE.PointsMaterial({color:'#FFF2C8',size:.07})));
+  for(const [x,y,r,c] of [[-6,4.2,.45,'#F2B544'],[-3.2,4.6,.25,'#8FB8F0'],[6.2,4.3,.35,'#E88E6A'],[3.6,4.8,.2,'#CFE3FF']]){ const p=add(new THREE.SphereGeometry(r,20,14),M(c,{emissive:c,emissiveIntensity:.35}),obs,x,y,-5.3); p.castShadow=false; add(new THREE.CylinderGeometry(.01,.01,5.8-y,4),M('#8A8FB8'),obs,x,y+(5.8-y)/2,-5.3); }
+  const ring=add(new THREE.TorusGeometry(.6,.025,8,40),M('#E8D6A0'),obs,6.2,4.3,-5.3); ring.rotation.x=1.2; }
+// 혼천의 (왼쪽 앞) · 큰 망원경 (오른쪽 뒤)
+{ const hg=new THREE.Group(); hg.position.set(-7,0,4.6); obs.add(hg); add(new THREE.CylinderGeometry(.5,.7,.6,16),M('#6B4128'),hg,0,.3,0); const gold=M('#E3B755',{emissive:'#8a6a20',emissiveIntensity:.3});
+  for(const [rx,rz] of [[0,0],[Math.PI/2,0],[Math.PI/2,Math.PI/2],[1.0,.4]]){ const t=add(new THREE.TorusGeometry(.75,.035,8,40),gold,hg,0,1.5,0); t.rotation.set(rx,0,rz); } add(new THREE.SphereGeometry(.12,12,10),M('#3A6A8C'),hg,0,1.5,0);
+  const l=label('혼천의',{bg:'#2A2F66',fg:'#FFE7A8',size:28}); l.position.set(-7,2.6,4.6); obs.add(l); }
+{ const tg=new THREE.Group(); tg.position.set(7,0,-4); obs.add(tg); add(new THREE.CylinderGeometry(.12,.18,1.6,10),M('#5A5F8C'),tg,0,.8,0); const tb=add(new THREE.CylinderGeometry(.22,.3,2.6,16),M('#C9CCE3'),tg,0,2,0); tb.rotation.z=.9; tb.rotation.y=.6; add(new THREE.SphereGeometry(.2,12,10),M('#2A2F66'),tg,0,1.65,0); }
+// 최석정 NPC (남색 단령 · 사모 · 산가지)
+const CS=new THREE.Group(); CS.position.set(0,.25,-3.6); CS.scale.setScalar(1.3); obs.add(CS);
+{ const robe=M('#33508C'), skin=M('#F6D7B8'), blk=M('#2B2A33'), gold=M('#F2C14E',{emissive:'#C99A2E',emissiveIntensity:.3});
+  add(new THREE.CylinderGeometry(.55,.8,1.3,24),robe,CS,0,.65,0); add(new THREE.CylinderGeometry(.82,.82,.1,24),M('#26406E'),CS,0,.05,0);
+  add(rbox(.5,.45,.06,.04),M('#E8D6A0'),CS,0,.85,.6); add(new THREE.CircleGeometry(.12,16),M('#F6EFE0'),CS,0,.88,.64); // 흉배(학)
+  add(rbox(1.2,.12,.9,.05),M('#B23A2E'),CS,0,.55,0); // 띠
+  add(new THREE.SphereGeometry(.55,24,18),skin,CS,0,1.75,0);
+  const eyes=[]; for(const s of[-1,1]){ eyes.push(add(new THREE.SphereGeometry(.06,12,10),blk,CS,s*.2,1.8,.5)); add(new THREE.SphereGeometry(.07,10,8),M('#F09A9A'),CS,s*.32,1.66,.44).scale.z=.4; }
+  CS.userData.eyes=eyes; add(new THREE.TorusGeometry(.12,.025,6,12,Math.PI),blk,CS,0,1.62,.52).rotation.z=Math.PI;
+  const bd=add(new THREE.ConeGeometry(.12,.42,12),M('#4A4A55'),CS,0,1.33,.42); bd.rotation.x=Math.PI; // 긴 수염
+  add(new THREE.SphereGeometry(.5,24,14,0,Math.PI*2,0,Math.PI/2),blk,CS,0,2.05,-.02); add(new THREE.CylinderGeometry(.5,.52,.16,24),blk,CS,0,2.02,-.02); // 사모
+  for(const s of[-1,1]){ const w=add(rbox(.5,.18,.03,.06),blk,CS,s*.72,2.28,-.2); w.rotation.z=s*.1; }
+  const arm=new THREE.Group(); arm.position.set(.62,1.1,0); CS.add(arm); add(new THREE.CylinderGeometry(.14,.18,.7,12),robe,arm,0,-.3,0); add(new THREE.SphereGeometry(.13,12,10),skin,arm,0,-.68,0); CS.userData.arm=arm;
+  add(new THREE.CylinderGeometry(.14,.18,.7,12),robe,CS,-.62,.8,0).rotation.z=-.2;
+  for(let i=0;i<5;i++){ const st2=add(new THREE.CylinderGeometry(.015,.015,.5,5),M('#E8D2A8'),CS,-.7+i*.03,.55,.35); st2.rotation.z=1.3; } } // 산가지
+const csL=label('📐 최석정 선생님 · 말을 걸어 보세요',{bg:'#2A2F66',fg:'#FFE7A8',size:36}); csL.position.set(0,3.9,-3.1); obs.add(csL);
+add(rbox(3,.25,1.6,.08),M('#4A4C8C'),obs,0,.12,-3.6);
+hitBox(obs,1.8,2.8,1.6,0,1.4,-3.6,()=>walkTo([[0,-2]],()=>{ me.rotation.y=Math.PI; csTalk(); }),OBP).userData.lbl='📐 최석정 선생님과 이야기하기';
+const OST=[['shoot','🎯 셈 구슬 쏘기',-5,-1.2],['cards','📖 수 개념 카드',-5,2.8],['quiz','📝 수와 연산 확인 문제',5,-1.2],['magic','🔢 마방진 놀이',5,2.8]];
+OST.forEach(([k,t,x,z])=>{ add(rbox(2.4,.7,1.3,.12),M('#5A5F8C'),obs,x,.35,z); add(rbox(2.6,.1,1.5,.05),M('#3D4170'),obs,x,.75,z);
+  if(k==='magic') for(let i=0;i<9;i++) add(B(.22,.04,.22),M(i%2?'#F2C14E':'#CFE3FF',{emissive:i%2?'#8a6a20':'#3A5A8C',emissiveIntensity:.4}),obs,x-.3+(i%3)*.3,.8,z-.3+Math.floor(i/3)*.3);
+  else add(new THREE.SphereGeometry(.18,14,10),M('#CFE3FF',{emissive:'#6A8ACC',emissiveIntensity:.6}),obs,x+.6,.95,z);
+  for(const sx of[-.7,.7]) add(new THREE.CylinderGeometry(.4,.42,.12,20),M('#3A5A8C'),obs,x+sx,.06,z+1.2);
+  const l=label(t,{bg:'#2A2F66',fg:'#FFE7A8',size:32}); l.position.set(x,2.1,z); obs.add(l);
+  hitBox(obs,2.6,1.6,1.6,x,.8,z,()=>walkTo([[x,z+1.4]],()=>{ me.rotation.y=Math.PI; obOpen(k); }),OBP).userData.lbl=t+' 시작하기'; });
+/* --- 기록 --- */
+let OB={done:{},best:{},stamp:0,g:'12'}; try{ Object.assign(OB,JSON.parse(localStorage.getItem('lib3d-obs')||'{}')); }catch(e){}
+function obSave(){ try{ localStorage.setItem('lib3d-obs',JSON.stringify(OB)); }catch(e){} }
+function obFinish(k,score,pass){ OB.best[k]=Math.max(OB.best[k]||0,score); if(pass) OB.done[k]=1; const tot=Object.values(OB.best).reduce((a,b)=>a+b,0); rkAdd('ma',tot); obSave();
+  let msg=''; if(!OB.stamp&&['shoot','quiz','magic'].every(x=>OB.done[x])){ OB.stamp=1; obSave(); msg='<div class="exp" style="margin-top:8px">🎖️ 세 가지를 모두 해냈어요! <b>천문대 별셈 도장</b>을 받았어요.</div>'; st.stamps=(st.stamps||0)+1; setTag(); SFX.stamp(); }
+  return `<div style="font-size:14px;color:var(--muted);margin-top:6px">수학 종합 기록 ${tot}점 · 명예의 전당 수학 진열장에 들어가요${pass?'':' · 조금만 더 하면 통과예요!'}</div>${msg}`; }
+/* --- 최석정 대화 --- */
+const CSLINES=['어서 오게, 별을 세는 꼬마 셈꾼! 오늘은 수의 질서를 함께 찾아보세.','셈은 서두르지 않아도 된다네. 한 자리씩 차근차근 맞추면 반드시 답이 보이지.','나는 숫자를 줄 맞춰 늘어놓는 놀이를 무척 좋아했다네. 가로세로 합이 같아지면 참 아름답지 않은가?'];
+let csI=0; function csTalk(){ const n=['shoot','quiz','magic'].filter(x=>OB.done[x]).length;
+  $('#infoT').textContent='📐 최석정 선생님';
+  $('#infoB').innerHTML=`<div class="lesson" style="text-align:left">“${CSLINES[csI++%CSLINES.length]}”<div style="font-size:12px;color:var(--muted);margin-top:4px">※ 게임 속에서 지어낸 말이에요. 아래 역사 사실은 실제예요.</div></div>
+   <div style="font-size:15px;line-height:1.7"><b>📖 오늘의 배움</b><br>최석정(1646~1715)은 조선 숙종 때 영의정을 지낸 학자예요. 수학책 『구수략』을 썼는데, 그 안에 숫자를 가로·세로로 겹치지 않게 늘어놓는 <b>9차 직교 라틴 방진</b>이 실려 있어요. 서양의 수학자 오일러보다 60년쯤 앞선 것으로 알려져 있어요.</div>
+   <div class="cats" style="margin-top:10px">${OST.map(([k,t])=>`<button class="opt" data-ob="${k}" aria-pressed="${!!OB.done[k]}">${OB.done[k]?'✅ ':''}${t}</button>`).join('')}</div>
+   <div class="exp" style="margin-top:8px">${OB.stamp?'🎖️ 천문대 별셈 도장을 받았어요!':`천문대 별셈 도장까지 ${3-n}가지 남았어요 (${n}/3)`}</div>`;
+  $('#info').classList.add('on'); csWave=1.6; }
+$('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-ob]'); if(b){ $('#info').classList.remove('on'); obOpen(b.dataset.ob); } });
+let csWave=0, csBlink=0;
+function csFrame(dt,T){ if(st.place!=='obs') return; const dx=me.position.x-CS.position.x, dz=me.position.z-CS.position.z; CS.rotation.y+=(Math.atan2(dx,dz)-CS.rotation.y)*Math.min(1,dt*3);
+  CS.position.y=.25+Math.sin(T*1.5)*.03; csBlink-=dt; const sc=csBlink<0&&csBlink>-.12?.15:1; CS.userData.eyes.forEach(o=>o.scale.y=sc); if(csBlink<-.12) csBlink=2+Math.random()*3;
+  if(Math.hypot(dx,dz)<3.2&&!CS.userData.met){ CS.userData.met=1; csWave=1.6; pop(CS.position.clone().setY(3.4),'👋',obs,true); }
+  if(csWave>0){ csWave-=dt; CS.userData.arm.rotation.z=2.4+Math.sin(T*10)*.35; } else CS.userData.arm.rotation.z+=(0-CS.userData.arm.rotation.z)*Math.min(1,dt*4); }
+/* --- 셈 문제 만들기 (학년군별) --- */
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), gcd=(a,b)=>b?gcd(b,a%b):a;
+const wa=n=>/[2459]$/.test(String(n))?'와':'과';
+const d1=x=>Math.round(x*10)/10, d2=x=>Math.round(x*100)/100;
+const MG={
+ '12':[()=>{ const a=RI(11,79),b=RI(5,99-a); return [`${a} + ${b}`,a+b]; },()=>{ const a=RI(21,99),b=RI(5,a-3); return [`${a} - ${b}`,a-b]; },
+   ()=>{ const a=RI(2,9),b=RI(2,9); return [`${a} × ${b}`,a*b]; },()=>{ const a=RI(2,9),b=RI(2,9),c=RI(2,9); return [`${a} + ${b} + ${c}`,a+b+c]; },
+   ()=>{ const b=RI(6,39),x=RI(5,49); return [`□ + ${b} = ${x+b}`,x]; },()=>{ const a=RI(30,90),b=RI(3,9); return [`${a} - ${b} - ${b+2}`,a-b-(b+2)]; }],
+ '34':[()=>{ const a=RI(125,689),b=RI(105,299); return [`${a} + ${b}`,a+b]; },()=>{ const a=RI(320,999),b=RI(106,a-60); return [`${a} - ${b}`,a-b]; },
+   ()=>{ const a=RI(12,59),b=RI(3,9); return [`${a} × ${b}`,a*b]; },()=>{ const a=RI(12,39),b=RI(11,29); return [`${a} × ${b}`,a*b]; },
+   ()=>{ const b=RI(3,9),q=RI(4,19); return [`${b*q} ÷ ${b}`,q]; },()=>{ const b=RI(3,9),q=RI(3,9),r=RI(1,b-1); return [`${b*q+r} ÷ ${b}의 나머지`,r]; },
+   ()=>{ const n=RI(5,12),a=RI(1,n-2),b=RI(1,n-1-a); return [`${a}/${n} + ${b}/${n} = □/${n}`,a+b]; },()=>{ let a=RI(11,59),b=RI(11,39); if(a%10==0)a++; if(b%10==0)b++; return [`${(a/10).toFixed(1)} + ${(b/10).toFixed(1)}`,d1((a+b)/10)]; }],
+ '56':[()=>{ const a=RI(2,30),b=RI(2,9),c=RI(2,9); return [`${a} + ${b} × ${c}`,a+b*c]; },()=>{ const a=RI(2,9),b=RI(2,9),c=RI(2,6); return [`(${a} + ${b}) × ${c}`,(a+b)*c]; },
+   ()=>{ const c=RI(2,6),q=RI(2,9),a=RI(c*q+1,70); return [`${a} - ${c*q} ÷ ${c}`,a-q]; },
+   ()=>{ const g=RI(2,9),P=[[2,3],[3,4],[2,5],[3,5],[4,5],[5,6],[2,7]][RI(0,6)]; const x=g*P[0],y=g*P[1]; return [`${x}${wa(x)} ${y}의 최대공약수`,g]; },
+   ()=>{ const P=[[4,6],[6,8],[4,10],[6,9],[8,12],[3,4],[5,6],[6,10],[9,12]][RI(0,8)]; const l=P[0]*P[1]/gcd(P[0],P[1]); return [`${P[0]}${wa(P[0])} ${P[1]}의 최소공배수`,l]; },
+   ()=>{ const a=RI(2,9),b=RI(2,9); return [`0.${a} × ${b}`,d1(a*b/10)]; },()=>{ const b=RI(2,6),q=RI(11,29); return [`${(b*q/10).toFixed(1)} ÷ ${b}`,d1(q/10)]; },
+   ()=>{ const n=RI(1050,9940); return [`${n}을(를) 백의 자리까지 반올림`,Math.round(n/100)*100]; },()=>{ const n=RI(3,9),a=RI(2,n-1)*RI(1,1),k=RI(2,5); return [`${a}/${n} × ${n*k}`,a*k]; }]};
+function mDistract(ans){ const isD=String(ans).includes('.'); const S=new Set(); const step=isD?(String(ans).split('.')[1].length>1?.01:.1):1;
+  const cand=isD?[ans+step,ans-step,ans+step*2,ans*10,ans/10,ans+1,ans-1]:[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10,ans*10,ans+5,ans-5,ans+3];
+  shuf(cand).forEach(v=>{ v=isD?d2(v):Math.round(v); if(v>=0&&v!==ans&&S.size<5) S.add(v); }); let k=4; while(S.size<5){ S.add(ans+(k++)); } return [...S]; }
+const fmtN=v=>String(v); const mAsk=p=>p.includes('□')?p:/반올림$/.test(p)?p+'하면?':/(나머지|공약수|공배수)$/.test(p)?p+'는?':p+' = ?';
+/* --- 셈 구슬 쏘기 (화살공으로 정답 구슬 맞히기) --- */
+function obShoot(){ jgShow('🎯 셈 구슬 쏘기'); JG.stop=()=>{ $('#jgB').onclick=null; };
+  $('#jgB').innerHTML=`<div style="font-size:15px">학년을 골라요. 활에 뜬 셈을 풀고, 답이 적힌 구슬을 화살공으로 맞혀요!</div><div class="grid2" style="margin-top:8px">${BANDS.map(([g,t])=>`<button class="ch" data-obg="${g}">${t}</button>`).join('')}</div>`;
+  $('#jgB').onclick=e=>{ const b=e.target.closest('[data-obg]'); if(b){ OB.g=b.dataset.obg; obSave(); shootRun(OB.g); } }; }
+function shootRun(g){ const N=10, LIM=100; let q=0, score=0, combo=0, raf=0, ball=null, aim=null, cur=null, balls=[]; const t0=performance.now();
+  $('#jgB').onclick=null;
+  $('#jgB').innerHTML=`<canvas id="mbC" width="600" height="800"></canvas><div id="mbM" class="lesson" style="font-size:14px;min-height:40px">겨눈 채로 끌었다가 놓으면 화살공이 날아가요. (컴퓨터는 마우스로 겨누고 누르기)</div>`;
+  const cv=$('#mbC'), gx=cv.getContext('2d');
+  const next=()=>{ const f=MG[g][RI(0,MG[g].length-1)]; const [p,a]=f(); cur={p,a}; const opts=shuf([a,...mDistract(a)]); balls=opts.map((v,i)=>({v,x:(Math.floor(i/3)%2?140:90)+(i%3)*(Math.floor(i/3)%2?160:170),y:110+Math.floor(i/3)*130,r:56,vx:(Math.random()-.5)*(g==='12'?18:28),alive:true,shake:0})); };
+  next();
+  const P=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*600,(e.clientY-r.top)/r.height*800]; };
+  const shoot=(x,y)=>{ if(ball) return; const dx=x-300, dy=y-740, L=Math.hypot(dx,dy)||1; if(dy>-20) return; ball={x:300,y:740,vx:dx/L*950,vy:dy/L*950}; SFX.pop(); };
+  cv.onpointerdown=e=>{ aim=P(e); cv.setPointerCapture(e.pointerId); }; cv.onpointermove=e=>{ if(aim) aim=P(e); else cv._hover=P(e); }; cv.onpointerup=e=>{ if(aim){ const [x,y]=P(e); shoot(x,y); } aim=null; };
+  let last=performance.now();
+  const step=now=>{ const dt=Math.min(.05,(now-last)/1000); last=now; const left=Math.max(0,LIM-(now-t0)/1000);
+    gx.clearRect(0,0,600,800); for(let i=0;i<50;i++){ gx.fillStyle='rgba(255,240,200,.35)'; gx.fillRect((i*137)%600,(i*91)%540,2,2); }
+    for(const b of balls){ if(!b.alive) continue; b.x+=b.vx*dt; if(b.x<b.r){ b.x=b.r; b.vx*=-1; } if(b.x>600-b.r){ b.x=600-b.r; b.vx*=-1; } b.shake=Math.max(0,b.shake-dt);
+      const sx=b.shake?Math.sin(now/20)*6:0, gr=gx.createRadialGradient(b.x+sx-18,b.y-18,6,b.x+sx,b.y,b.r); gr.addColorStop(0,'#FFFFFF'); gr.addColorStop(1,'#F2D58A'); gx.fillStyle=gr; gx.beginPath(); gx.arc(b.x+sx,b.y,b.r,0,6.28); gx.fill();
+      gx.fillStyle='#2B2A33'; gx.textAlign='center'; const t=fmtN(b.v); gx.font=`700 ${t.length>5?26:34}px "Gowun Dodum",sans-serif`; gx.fillText(t,b.x+sx,b.y+11); }
+    gx.lineWidth=10; gx.strokeStyle='#6B4128'; gx.beginPath(); gx.arc(300,760,70,Math.PI,0); gx.stroke();
+    gx.fillStyle='#FFE7A8'; gx.textAlign='center'; gx.font=`700 ${cur.p.length>16?30:38}px "Gowun Dodum",sans-serif`; gx.fillText(mAsk(cur.p),300,660);
+    const tg=aim||cv._hover; if(tg&&!ball){ gx.strokeStyle='rgba(255,231,168,.6)'; gx.setLineDash([8,10]); gx.lineWidth=3; gx.beginPath(); gx.moveTo(300,740); gx.lineTo(tg[0],tg[1]); gx.stroke(); gx.setLineDash([]); }
+    if(ball){ ball.x+=ball.vx*dt; ball.y+=ball.vy*dt; if(ball.x<12||ball.x>588) ball.vx*=-1; gx.fillStyle='#8FB8F0'; gx.beginPath(); gx.arc(ball.x,ball.y,12,0,6.28); gx.fill();
+      for(const b of balls){ if(!b.alive||Math.hypot(ball.x-b.x,ball.y-b.y)>=b.r+12) continue;
+        if(b.v===cur.a){ b.alive=false; combo++; score+=10+combo*2; q++; SFX.stamp(); $('#mbM').innerHTML=`🎉 <b>${cur.p.includes('□')?cur.p.replace('□',cur.a):mAsk(cur.p).replace(/ = \?$|\?$/,'')+' '+(/ = \?$/.test(mAsk(cur.p))?'= ':'')+cur.a}</b>`; if(q<N) next(); }
+        else { b.shake=.5; combo=0; SFX.step(); $('#mbM').innerHTML=`🤔 ${b.v}은(는) 아니에요. 다시 셈해 볼까요?`; }
+        ball=null; $('#jgS').textContent=score+'점'; break; }
+      if(ball&&ball.y<-20) ball=null; }
+    gx.fillStyle='#FFE7A8'; gx.font='700 22px sans-serif'; gx.textAlign='left'; gx.fillText(`⏱ ${Math.ceil(left)}초 · ${q}/${N}`,14,30); gx.textAlign='right'; gx.fillText(`콤보 ${combo}`,586,30);
+    if(q>=N||left<=0){ cancelAnimationFrame(raf); const pass=q>=6; $('#jgB').innerHTML=`<div style="text-align:center"><div style="font:700 36px 'Gowun Batang',serif">${score}점</div><div>셈 ${q}개를 맞혔어요.</div></div>${obFinish('shoot',score,pass)}<div class="row"><button class="ghost" id="obAg2">학년 바꾸기</button><button class="go" id="obAg">다시 하기</button></div>`; $('#obAg').onclick=()=>shootRun(g); $('#obAg2').onclick=obShoot; return; }
+    raf=requestAnimationFrame(step); };
+  raf=requestAnimationFrame(step); JG.stop=()=>{ cancelAnimationFrame(raf); }; }
+/* --- 확인 문제 (문제집 60문항 + 새로 만든 셈 문제) --- */
+function obQuiz(){ jgShow('📝 수와 연산 확인 문제'); JG.stop=()=>{ $('#jgB').onclick=null; };
+  $('#jgB').innerHTML=`<div style="font-size:15px">학년을 골라요. 문제집 문제와 새로 만든 셈 문제가 섞여 10문제 나와요.</div><div class="grid2" style="margin-top:8px">${[1,2,3,4,5,6].map(g=>`<button class="ch" data-obq="${g}">${g}학년</button>`).join('')}</div>`;
+  $('#jgB').onclick=e=>{ const b=e.target.closest('[data-obq]'); if(!b) return; const gr=+b.dataset.obq; qbNeed('math',D=>{ jgClose(); const band=gr<=2?'12':gr<=4?'34':'56';
+    const base=D.q.filter(x=>x.gr===gr).map(x=>({q:x.q,a:x.a,o:x.o,ex:x.ex}));
+    const gen=Array.from({length:8},()=>{ const [p,a]=MG[band][RI(0,MG[band].length-1)](); return {q:(p.includes('□')?p+' 에서 □는?':mAsk(p)),a:String(a),o:[String(a),...mDistract(a).slice(0,3).map(String)]}; });
+    runQuiz({title:`📝 ${gr}학년 수와 연산`,bank:base.concat(gen),n:10,timed:false,end:(sc,ok)=>obFinish('quiz',sc,ok>=7)}); }); }; }
+/* --- 수 개념 카드 --- */
+function obCards(){ qbNeed('math',D=>cardView({title:'📖 수와 연산 개념 카드',flipable:true,key:it=>'ma:'+it.gr+it.t,tabs:[1,2,3,4,5,6].map(g=>({t:g+'학년',list:D.con.filter(c=>c.gr===g)})),
+  render:(it,f)=>`<div style="font-size:13px;color:var(--muted)">${it.gr}학년</div><div style="font:700 21px 'Gowun Batang',serif;margin:6px 0">${it.t}</div>${f?`<div>${it.m}</div><div class="exp" style="margin-top:8px">🧮 ${it.tip}</div>`:'<div style="color:var(--muted)">어떻게 계산하는지 떠올려 보고 👀 답 보기를 눌러요.</div>'}`})); }
+/* --- 마방진 놀이 (3×3, 가로·세로·대각선 합 15) --- */
+const MAGIC=[2,7,6,9,5,1,4,3,8];
+function obMagic(){ jgShow('🔢 마방진 놀이'); let sol=MAGIC.slice(); const rot=a=>[a[6],a[3],a[0],a[7],a[4],a[1],a[8],a[5],a[2]]; for(let i=RI(0,3);i>0;i--) sol=rot(sol); if(Math.random()<.5) sol=[sol[2],sol[1],sol[0],sol[5],sol[4],sol[3],sol[8],sol[7],sol[6]];
+  const give=new Set(shuf([0,1,2,3,5,6,7,8]).slice(0,3)); give.add(4); let cells=sol.map((v,i)=>give.has(i)?v:0), sel=cells.findIndex(v=>!v), tries=0; const t0=performance.now();
+  const sums=()=>{ const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; return L.map(l=>l.every(i=>cells[i])?l.reduce((s,i)=>s+cells[i],0):null); };
+  const draw=()=>{ const S=sums();
+    $('#jgB').innerHTML=`<div style="font-size:15px">1부터 9까지 숫자를 한 번씩 넣어서 <b>가로·세로·대각선</b>의 합이 모두 <b>15</b>가 되게 해요. 빈칸을 누르고 숫자를 골라요.</div>
+     <div style="display:grid;grid-template-columns:repeat(3,72px);gap:6px;justify-content:center;margin:12px 0">${cells.map((v,i)=>`<button data-mc="${i}" style="height:72px;font:700 32px 'Gowun Dodum',sans-serif;border-radius:12px;border:3px solid ${i===sel?'#F2B544':'#E2D6C2'};background:${give.has(i)?'#E8E2F2':'#FFF8EA'};color:#2B2A33;cursor:pointer">${v||''}</button>`).join('')}</div>
+     <div class="hb">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-mn="${n}" ${cells.includes(n)?'style="opacity:.35"':''}>${n}</button>`).join('')}<button data-mn="0">⌫</button></div>
+     <div style="font-size:13px;color:var(--muted);text-align:center">합: ${S.map(s=>s==null?'·':s===15?'✅':s).join(' ')}</div>`; };
+  draw();
+  $('#jgB').onclick=e=>{ const c=e.target.closest('[data-mc]'); if(c){ const i=+c.dataset.mc; if(!give.has(i)){ sel=i; draw(); } return; }
+    const n=e.target.closest('[data-mn]'); if(!n||sel<0) return; const v=+n.dataset.mn; if(v&&cells.includes(v)){ const j=cells.indexOf(v); if(!give.has(j)) cells[j]=0; else return; }
+    cells[sel]=v; SFX.pop(); const nx=cells.findIndex((x,i)=>!x&&i!==sel); if(v&&nx>=0) sel=nx; draw();
+    if(cells.every(x=>x)){ tries++; if(sums().every(s=>s===15)){ const sec=Math.round((performance.now()-t0)/1000); const sc=Math.max(20,60-Math.floor(sec/5)-tries*5+5); SFX.stamp();
+      $('#jgB').innerHTML=`<div style="text-align:center"><div style="font-size:42px">✨</div><div style="font:700 30px 'Gowun Batang',serif">마방진 완성! ${sc}점</div><div>${sec}초 걸렸어요.</div></div><div class="lesson" style="text-align:left;font-size:14px">최석정 선생님의 『구수략』에는 이보다 훨씬 큰 9×9 방진이 실려 있어요. 숫자를 규칙대로 늘어놓는 것도 멋진 수학이에요!</div>${obFinish('magic',sc,true)}<div class="row"><button class="go" id="mgA">새 마방진</button></div>`; $('#mgA').onclick=obMagic; $('#jgS').textContent=sc+'점'; }
+      else flash('합이 15가 아닌 줄이 있어요. 숫자를 바꿔 볼까요?'); } };
+  JG.stop=()=>{ $('#jgB').onclick=null; }; }
+function obOpen(k){ ({shoot:obShoot,cards:obCards,quiz:obQuiz,magic:obMagic})[k](); }
+/* 명예의 전당 수학 진열장 · 별자리 날개 */
+RKG.ma={t:'별셈 천문대',wing:'star',tabs:[['ma','수학 종합']]}; WINGN.star='별자리 날개 (수학)';
+{ const S=HSUB.find(x=>x.k==='ma'); S.t='별셈 천문대'; S.soon=false; S.wing='star'; S.src=()=>[RK.ma||[]]; }
+
 const PL={
  yard:{name:'입구와 산책로',sc:yard,spawn:[0,11.2],rot:Math.PI,view:{pitch:.5,dist:20},tg:[1,1,2.5],hint:'바닥을 누르면 걸어가요 · 건물을 누르면 들어가요 · 연못에서 낚시 · 나갈 땐 정문으로!'},
  room:{name:'열람실 · 모두 함께',sc:room,yardDoor:[0,LZ+5.8],spawn:[0,4.6],rot:Math.PI,view:{pitch:.8,dist:13.5},tg:[.5,1.2,2.6],hint:'빈자리를 누르면 앉아요 · 이모티콘을 고르고 친구를 눌러 응원해요'},
@@ -1760,6 +1980,7 @@ const PL={
  en:{name:'영어 스터디룸',sc:enr,fl:enS.fl,picks:ENP,bounds:[-8,8,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.72,dist:14},tg:[.5,1.2,2.4],yardDoor:BDOOR.en,hint:'뒤쪽 책상은 공부 자리(발음 듣기), 앞쪽 탁자와 부엉 선생님은 퀴즈 자리 · 오른쪽 판은 랭킹'},
  hall:{name:'별빛 명예의 전당',sc:hall,fl:hlS.fl,picks:HLP,bounds:[-6.6,6.6,-5.6,8],spawn:[0,5.6],rot:Math.PI,view:{pitch:.34,dist:11},tg:[.5,1.4,3],yardDoor:BDOOR.hall,hint:'진열장에는 이번 주 과목별 1~3등이 전시돼요 · 정면 게시판은 종합 주간·월간 랭킹 · 오른쪽 안쪽은 지난 전시실'},
  jip:{name:'집현전 말글방',sc:jip,fl:jpS.fl,picks:JPP,bounds:[-8,8,-2.4,8],spawn:[0,7],rot:Math.PI,view:{pitch:.42,dist:12.5},tg:[.5,1.3,2.6],hint:'세종대왕님께 말을 걸어 보세요 · 네 책상에서 한글 블록·맞춤법 두더지·속담 구슬·훈민정음 미션 · 모두 해내면 집현전 학자 도장'},
+ obs:{name:'별셈 천문대',sc:obs,fl:obS.fl,picks:OBP,bounds:[-8,8,-2.4,8],spawn:[0,7],rot:Math.PI,view:{pitch:.42,dist:12.5},tg:[.5,1.3,2.6],hint:'최석정 선생님께 말을 걸어 보세요 · 셈 구슬 쏘기·수 개념 카드·확인 문제·마방진 놀이 · 세 가지를 해내면 천문대 별셈 도장'},
  ai:{name:'AI 리터러시 방',sc:air,fl:aiS.fl,picks:AIP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.ai,hint:'책상은 배우는 자리, 로봇 선생님은 퀴즈 보는 곳 · 오른쪽 화면은 랭킹'}};
 
 const view={yaw:0,pitch:.55,dist:14};
@@ -1804,7 +2025,8 @@ function soonBuilding(x,z,rot,w,d,wallC,roofC,name,msg,extra){ building(x,z,rot,
   const h=bldHits[bldHits.length-1]; h.userData.go=()=>walkTo([dp],()=>flash(msg)); SOON.push({x:dp[0],z:dp[1],name,msg}); }
 building(-6,-14,.64,6,4.2,'#F3E3C3','#2F5A4E','📜 집현전 말글방','jip',g=>{ for(let i=-2;i<=2;i++) add(new THREE.CylinderGeometry(.14,.16,2.4,10),M('#B23A2E'),g,i*1.35,1.6,2.25); add(B(6.2,.25,.1),M('#2F8A7A'),g,0,2.7,2.15); add(B(6.2,.12,.1),M('#E8A33A'),g,0,2.55,2.16); });
 PL.jip.yardDoor=BDOOR.jip;
-soonBuilding(6,-14,-.64,4.6,4.6,'#E6E0F2','#4A4C8C','✨ 별셈 천문대 (곧 열려요)','✨ 별셈 천문대는 공사 중이에요. 곧 셈 구슬 쏘기로 만나요!',g=>{ const dm=add(new THREE.SphereGeometry(2,20,12,0,Math.PI*2,0,Math.PI/2),M('#D8DCEB',{flatShading:false}),g,0,4.4,0); const tl=add(new THREE.CylinderGeometry(.22,.3,2.4,10),M('#5A5F8C'),g,.6,5.5,.6); tl.rotation.z=-.7; tl.rotation.x=.5; add(new THREE.SphereGeometry(.12,8,6),M('#FFE7A8',{emissive:'#F2C14E',emissiveIntensity:1}),g,-1.2,5.6,0); });
+building(6,-14,-.64,4.6,4.6,'#E6E0F2','#4A4C8C','✨ 별셈 천문대','obs',g=>{ const dm=add(new THREE.SphereGeometry(2,20,12,0,Math.PI*2,0,Math.PI/2),M('#D8DCEB',{flatShading:false}),g,0,4.4,0); const tl=add(new THREE.CylinderGeometry(.22,.3,2.4,10),M('#5A5F8C'),g,.6,5.5,.6); tl.rotation.z=-.7; tl.rotation.x=.5; add(new THREE.SphereGeometry(.12,8,6),M('#FFE7A8',{emissive:'#F2C14E',emissiveIntensity:1}),g,-1.2,5.6,0); });
+PL.obs.yardDoor=BDOOR.obs;
 // 층 표지판
 function signpost(x,z,t){ const g=new THREE.Group(); g.position.set(x,0,z); yard.add(g); add(B(.14,2,.14),woodM,g,0,1,0); add(B(1.6,.5,.08),M('#8A5A38'),g,0,1.8,0); const l=label(t,{bg:'#4A3A20',fg:'#FFE7A8',size:32}); l.position.y=2.6; g.add(l); }
 signpost(3.2,9.5,'🌿 LV.1 힐링 정원'); signpost(3.4,-6.3,'🏘️ LV.2 학습 마을'); signpost(3.6,-24.5,'🌳 LV.3 지혜의 언덕');
@@ -2168,7 +2390,7 @@ function frame(){
   const dt=Math.min(clock.getDelta(),.05), T=clock.elapsedTime;
   if(st.place==='yard') for(const L of LAMPS){ const f=(.92+Math.sin(T*2.3+L.ph)*.05+Math.sin(T*5.1+L.ph*2)*.03)*TOD.lamp; L.sp.material.opacity=.85*f; L.gd.material.opacity=.5*f; if(L.pl) L.pl.intensity=.9*f; }
   if(st.place==='yard') npcFrame(dt,T);
-  joyFrame(dt,T); yardCollide(); actFrame(dt); petFrame(dt,T); sjFrame(dt,T); mapFrame(dt);
+  joyFrame(dt,T); yardCollide(); actFrame(dt); petFrame(dt,T); sjFrame(dt,T); csFrame(dt,T); mapFrame(dt);
   if(st.path.length){
     const [x,z]=st.path[0], dx=x-me.position.x, dz=z-me.position.z, d=Math.hypot(dx,dz);
     if(d<.08){ st.path.shift(); if(!st.path.length){ marker.visible=false; me.position.y=BY(); const a=st.arrive; st.arrive=null; a&&a(); } }
