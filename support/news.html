@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.12-1444">
-<script src="../game-data.js?v=2026.12.12-1444"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.12-1500">
+<script src="../game-data.js?v=2026.12.12-1500"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,7 +27,7 @@
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
 {type:'notice',date:'2026-12-12',title:'🌙 도서관 25분 완주 안내가 [오늘]에 떠요 (test 계정 먼저)',
-  body:'<p>밤의 공부 마을에서 25분 집중을 끝내면 [오늘] 화면에 <b>오늘 몇 번 완주했는지</b> 안내가 떠요. 공부 체크는 자동으로 되지 않으니, 그 시간에 한 공부를 직접 체크해 주세요. 도서관 마당에는 곡선 오솔길·언덕 돌계단·경사로·달빛 폭포가 생겼어요.</p>'},
+  body:'<p>집현전에 <b>📖 오늘의 배움</b>(카드→5문제 퀴즈→오답 노트→단원 도장)이 생기고, 마당 건물 사이가 넓어졌어요. 밤의 공부 마을에서 25분 집중을 끝내면 [오늘] 화면에 <b>오늘 몇 번 완주했는지</b> 안내가 떠요. 공부 체크는 자동으로 되지 않으니, 그 시간에 한 공부를 직접 체크해 주세요. 도서관 마당에는 곡선 오솔길·언덕 돌계단·경사로·달빛 폭포가 생겼어요.</p>'},
 {type:'notice',date:'2026-12-11',title:'🌙 밤의 공부 마을(3D 도서관)이 스터디아와 이어져요 (test 계정 먼저)',
   body:'<p>[오늘] 화면의 <b>🌙 밤의 공부 마을 가기</b>를 누르면 같은 아이디로 3D 도서관에 들어가요. 공부를 마칠 때마다 받는 🌸 꽃은 마당의 달빛 꽃집에서 써요: <b>🌸3 → 🍪1</b>(펫 쿠키), <b>🌸10 → 알 하루</b>(품는 알이 더 자라요), 펫 꾸미기, 반 꽃 목표 150.</p><p>⏱️ 25분 집중을 끝까지 하면 궁극기 게이지 +20%(하루 4번). 꽃은 하루 8송이까지 모여요.</p><p class="small">꽃과 아이템은 게임 안에서만 쓰여요. 랭킹 점수·보호자 리포트에는 들어가지 않아요. 스터디아를 안 쓰는 친구도 도서관만 따로 쓸 수 있어요.</p>'},
 {type:'notice',date:'2026-12-11',title:'🎬🔊 주간·월간 보스 소개 영상 (34초)',
@@ -152,6 +152,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.12-1444"></script>
+<script src="site.js?v=2026.12.12-1500"></script>
 </body>
 </html>
