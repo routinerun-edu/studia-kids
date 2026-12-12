@@ -208,8 +208,8 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.12-1032"></script>
-<script>window.PAGE_VERSION='2026.12.12-1032';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.12-1041"></script>
+<script>window.PAGE_VERSION='2026.12.12-1041';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1443,6 +1443,106 @@ $('#tod').onclick=()=>{ setTOD(TODORDER[(TODORDER.indexOf(TOD.mode)+1)%TODORDER.
 setTOD((()=>{ try{ return localStorage.getItem('lib3d-tod')||'auto'; }catch(e){ return 'auto'; } })());
 setInterval(()=>{ if(TOD.mode==='auto' && todAuto()!==TOD.cur) setTOD('auto'); },60000);
 /* ---------- 장소 목록 ---------- */
+/* ---------- 🌟 별빛 명예의 전당 (랭킹 기념관) ----------
+   과목별 이번 주 1~3등을 유물처럼 진열장에 전시하고, 입구 정면 게시판에 종합 주간·월간 랭킹을 보여 줘요.
+   종합 점수: 과목 1등 10 · 2등 8 · 3등 6 · 4~10등 3 + 25분 집중 완주 1번당 1점(하루 4번까지). 꽃·아이템은 넣지 않아요.
+   전시는 1~3등만, 4등 아래는 나에게만 '내 순위'로 보여요. (시안에서는 친구 기록이 예시예요) */
+building(26,2.5,-1.5708,6.4,4.4,'#F1E6CF','#7A5A2E','🌟 별빛 명예의 전당','hall',g=>{ for(let i=-2;i<=2;i++) add(new THREE.CylinderGeometry(.15,.17,2.4,10),M('#F7EEDB'),g,i*1.45,1.6,2.45); const s=add(new THREE.OctahedronGeometry(.35),M('#F2C14E',{emissive:'#F2B544',emissiveIntensity:.9}),g,0,5.2,0); s.userData.spin=1; HALLSTAR=s; });
+var HALLSTAR;
+const hlS=shell('#1a1730','#6B5640','#3E3352',20,14), hall=hlS.sc, HLP=[];
+lamp(hall,-4,1,4,'#FFD58A'); lamp(hall,4,1,4,'#FFD58A');
+add(B(5,.04,9),M('#8C2F39'),hall,0,.02,2.5); // 붉은 카펫
+plaque(hall,'별빛 명예의 전당',0,5.05,-6.8,4.6,'#4A3A20','#FFE7A8');
+const HSUB=[
+ {k:'hj',t:'한자 서당',ic:'漢',wing:'angel',src:()=>Object.keys(RK).filter(k=>k.startsWith('hj-')).map(k=>RK[k])},
+ {k:'hist',t:'한국사 박물관',ic:'🏛️',wing:'dragon',src:()=>Object.keys(fame).map(k=>fame[k])},
+ {k:'en',t:'영어 스터디룸',ic:'🔤',wing:'rainbow',src:()=>Object.keys(RK).filter(k=>k.startsWith('en-')).map(k=>RK[k])},
+ {k:'sci',t:'과학실험실',ic:'🔬',wing:'butterfly',src:()=>Object.keys(RK).filter(k=>k.startsWith('sci-')).map(k=>RK[k])},
+ {k:'ai',t:'AI 리터러시',ic:'🤖',wing:'cyber',src:()=>[RK.ai||[]]},
+ {k:'omok',t:'오목 정자',ic:'⚫',wing:'gold',src:()=>[RK.omok||[]]},
+ {k:'ko',t:'집현전 말글방 (준비 중)',ic:'가',soon:true},
+ {k:'ma',t:'별셈 천문대 (준비 중)',ic:'✨',soon:true}];
+const HLOOK={'구름여우':['#F2A86B','smile','flower'],'밤부엉':['#C9B8E8','wink','glasses'],'새싹이':['#A8D8A0','basic','crown'],'별곰':['#D9B48C','smile','ribbon'],'도토리':['#C98B5A','basic','none'],'솔방울':['#E8C98A','wink','ribbon']};
+const hHash=s=>{ let h=2166136261; for(const c of String(s)) h=Math.imul(h^c.charCodeAt(0),16777619); return (h>>>0); };
+function hMon(d){ d=new Date(d||Date.now()); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d; }
+const hKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function hWeekName(mon){ const t=new Date(mon); t.setDate(t.getDate()+3); return `${t.getMonth()+1}월 ${['첫째','둘째','셋째','넷째','다섯째'][Math.floor((t.getDate()-1)/7)]} 주`; } /* 목요일이 든 달·주로 셈 */
+function hSubRank(S){ if(S.soon) return []; const best={}; S.src().forEach(L=>(L||[]).forEach(f=>{ if(f&&f.n&&(best[f.n]==null||f.s>best[f.n])) best[f.n]=f.s; }));
+  return Object.entries(best).map(([n,s])=>({n,s})).sort((a,b)=>b.s-a.s).slice(0,10); }
+function hMyFocus(from,to){ let n=0; if(typeof LB!=='undefined'&&LB.g){ for(const d in LB.g) if(d>=from&&d<to) n+=Math.min(4,+LB.g[d]||0); } else if(typeof SA!=='undefined') n=Math.round((SA.gauge||0)/20); return n; }
+function hOverall(mon){ const from=hKey(mon), e=new Date(mon); e.setDate(e.getDate()+7); const to=hKey(e); const P={};
+  HSUB.forEach(S=>hSubRank(S).forEach((f,i)=>{ P[f.n]=(P[f.n]||0)+(i===0?10:i===1?8:i===2?6:3); }));
+  Object.keys(HLOOK).forEach(n=>{ P[n]=(P[n]||0)+hHash(n+from)%11; }); if(st.name) P[st.name]=(P[st.name]||0)+hMyFocus(from,to);
+  return Object.entries(P).map(([n,s])=>({n,s})).sort((a,b)=>b.s-a.s); }
+/* 지난 주 전시 기록: 월요일이 지나면 지난주를 확정해 이 기기에 남겨요 (시안: 처음엔 예시 2주) */
+let HHIST={}; try{ HHIST=JSON.parse(localStorage.getItem('lib3d-hall')||'{}')||{}; }catch(e){}
+(function(){ const mon=hMon(), names=Object.keys(HLOOK); for(let w=1;w<=2;w++){ const m=new Date(mon); m.setDate(m.getDate()-7*w); const k=hKey(m); if(HHIST[k]) continue;
+  const sub={}; HSUB.filter(S=>!S.soon).forEach((S,i)=>{ sub[S.k]=names[(hHash(k+S.k))%names.length]; });
+  const ov=names.map(n=>({n,s:12+hHash(n+k)%30})).sort((a,b)=>b.s-a.s); HHIST[k]={name:hWeekName(m),sub,ov,demo:1}; }
+  try{ localStorage.setItem('lib3d-hall',JSON.stringify(HHIST)); }catch(e){} })();
+function hMonthly(){ const mon=hMon(), now=new Date(), P={}; const add2=(L)=>L.forEach(f=>{ P[f.n]=(P[f.n]||0)+f.s; });
+  for(const k in HHIST){ const d=new Date(k+'T00:00:00'); d.setDate(d.getDate()+3); if(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()) add2(HHIST[k].ov||[]); }
+  add2(hOverall(mon)); return Object.entries(P).map(([n,s])=>({n,s})).sort((a,b)=>b.s-a.s); }
+function hFig(n){ if(n===st.name){ const L=me.userData.look; return critter('#'+me.userData.m.color.getHexString(),{face:L.face,acc:L.acc}); } const L=HLOOK[n]||['#B8C4D8','basic','none']; return critter(L[0],{face:L[1],acc:L[2]}); }
+/* 입구 정면 큰 게시판 */
+const hBoard=cplane(5.6,3.15,1280,720,.32); hBoard.m.position.set(0,1.95,-6.82); hall.add(hBoard.m); let hTab='week';
+function hDrawBoard(){ const g=hBoard.g, mon=hMon(); g.fillStyle='#22324A'; g.fillRect(0,0,1280,720); g.strokeStyle='#F2C14E'; g.lineWidth=14; g.strokeRect(10,10,1260,700);
+  const L=hTab==='week'?hOverall(mon):hMonthly(); g.textAlign='center'; g.fillStyle='#FFE7A8'; g.font='700 64px "Gowun Batang", serif';
+  g.fillText(hTab==='week'?`🌟 ${hWeekName(mon)} 종합 랭킹`:`🌙 ${new Date().getMonth()+1}월 종합 랭킹`,640,105);
+  const top=L.slice(0,3), pos=[[640,290,'🥇',96],[330,350,'🥈',80],[950,370,'🥉',80]];
+  top.forEach((f,i)=>{ const [x,y,md,fs]=pos[i]; g.font=`${fs}px sans-serif`; g.fillStyle='#fff'; g.fillText(md,x,y); g.font=`700 ${fs*.62}px "Gowun Dodum", sans-serif`; g.fillStyle=f.n===st.name?'#FFD27A':'#F6EFE0'; g.fillText(f.n,x,y+fs*.85); g.font=`${fs*.42}px "Gowun Dodum", sans-serif`; g.fillStyle='#B9C7DD'; g.fillText(`${f.s}점`,x,y+fs*1.35); });
+  const r=L.findIndex(f=>f.n===st.name&&f.s>0)+1; g.fillStyle='#F2C14E'; g.font='700 44px "Gowun Dodum", sans-serif';
+  g.fillText(r?`내 순위 ${r}위 · ${L[r-1].s}점`:'아직 기록이 없어요 · 공부방에서 퀴즈와 25분 집중을 해 봐요',640,580);
+  g.fillStyle='#8FA3C0'; g.font='32px "Gowun Dodum", sans-serif'; g.fillText('과목 1등 10 · 2등 8 · 3등 6 · 4~10등 3점 + 25분 집중 완주 1점 (하루 4번)',640,650);
+  hBoard.t.needsUpdate=true; }
+hitBox(hall,5.8,3.3,.5,0,1.95,-6.6,()=>hShowBoard(),HLP).userData.lbl='📋 종합 랭킹 보기';
+function hShowBoard(t){ if(t) hTab=t; hDrawBoard(); const L=hTab==='week'?hOverall(hMon()):hMonthly(); const r=L.findIndex(f=>f.n===st.name&&f.s>0)+1;
+  $('#infoT').textContent='📋 종합 랭킹';
+  $('#infoB').innerHTML=`<div class="cats"><button class="opt" data-hb="week" aria-pressed="${hTab==='week'}">이번 주</button><button class="opt" data-hb="month" aria-pressed="${hTab==='month'}">이번 달</button></div>
+   <div style="margin:10px 0 6px;font-size:14px;color:var(--muted)">과목별 순위 점수의 합이에요. 1등 10점, 2등 8점, 3등 6점, 4~10등 3점 + 25분 집중 완주 1번에 1점(하루 4번까지). 월간은 주간 점수를 더해요. 꽃과 아이템은 넣지 않아요.</div>
+   ${L.slice(0,3).map((f,i)=>`<div class="rk ${f.n===st.name?'me':''}"><span>${['🥇','🥈','🥉'][i]} ${f.n}</span><b>${f.s}점</b></div>`).join('')}
+   <div class="exp" style="margin-top:8px">${r?`내 순위 <b>${r}위</b> · ${L[r-1].s}점`:'아직 기록이 없어요'}</div>
+   <div style="font-size:12px;color:var(--muted);margin-top:6px">전시는 1~3등만 해요. 4등부터는 나에게만 내 순위가 보여요. (시안: 친구 기록은 예시)</div>`;
+  $('#info').classList.add('on'); }
+$('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-hb]'); if(b) hShowBoard(b.dataset.hb); const p=e.target.closest('[data-hp]'); if(p) hShowPast(p.dataset.hp); });
+/* 과목별 진열장 8개: 왼쪽 벽 4 · 오른쪽 벽 4 */
+const HCASE=[]; const caseGlass=new THREE.MeshStandardMaterial({color:'#DDF3FF',transparent:true,opacity:.18,roughness:.05,depthWrite:false});
+HSUB.forEach((S,i)=>{ const side=i<4?-1:1, z=[-4.4,-1.4,1.6,4.6][i%4], x=side*8.2; const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=-side*Math.PI/2; hall.add(g);
+  add(B(2.8,.6,1.7),M('#5A4030'),g,0,.3,0); add(B(2.9,.08,1.8),M('#C9A15A'),g,0,.62,0);
+  [[0,.75],[-.85,.45],[.85,.3]].forEach(([px,h])=>add(new THREE.CylinderGeometry(.36,.4,h,16),M(S.soon?'#8A8090':'#EFE6D2'),g,px,.66+h/2,0));
+  const gl=add(B(2.8,2.5,1.6),caseGlass,g,0,1.92,0); gl.castShadow=false; add(B(2.9,.1,1.7),M('#C9A15A'),g,0,3.2,0);
+  const pl=cplane(2.6,.5,780,150,.25); pl.m.position.set(0,.33,.86); g.add(pl.m); pl.g.fillStyle='#2A2018'; pl.g.fillRect(0,0,780,150); pl.g.fillStyle='#FFE7A8'; pl.g.textAlign='center'; pl.g.font='700 62px "Gowun Batang", serif'; pl.g.fillText(`${S.ic} ${S.t.replace(' (준비 중)','')}`,390,98); pl.t.needsUpdate=true;
+  const tl=label(S.soon?`${S.ic} ${S.t}`:`${S.ic} ${S.t} · 이번 주 1~3등`,{bg:S.soon?'#5A5466':'#4A3A20',fg:'#FFE7A8',size:34}); tl.position.set(0,3.75,0); g.add(tl);
+  const figs=new THREE.Group(); g.add(figs); HCASE.push({S,g,figs});
+  hitBox(hall,2.4,3,3.2,x-side*.9,1.5,z,()=>hShowSub(S),HLP).userData.lbl=S.soon?'🔍 준비 중인 진열장':'🔍 기록 보기'; });
+function hBuild(){ hDrawBoard(); const mon=hMon();
+  HCASE.forEach(({S,figs})=>{ figs.clear(); if(S.soon) return; hSubRank(S).slice(0,3).forEach((f,i)=>{ const [px,h]=[[0,.75],[-.85,.45],[.85,.3]][i];
+    const c=hFig(f.n); c.scale.setScalar(i?0.62:0.72); c.position.set(px,.66+h,0); if(i===0){ const w=makeWings(S.wing); c.add(w); }
+    figs.add(c); const nl=label(`${['🥇','🥈','🥉'][i]} ${f.n}`,{bg:f.n===st.name?'#F2B544':'#2C3140',fg:f.n===st.name?'#2B2A33':'#F6EFE0',size:30}); nl.position.set(px,.66+h+(i?0.95:1.1)+(i===0?.25:0),0); figs.add(nl); }); }); }
+function hShowSub(S){ $('#infoT').textContent=`${S.ic} ${S.t}`;
+  if(S.soon){ $('#infoB').innerHTML=`<div class="lesson">곧 문을 열어요! ${S.k==='ko'?'맞춤법·관용어·사자성어·속담 놀이':'셈 구슬 쏘기'} 기록이 여기 전시될 거예요.</div>`; $('#info').classList.add('on'); return; }
+  const L=hSubRank(S), mon=hMon(), r=L.findIndex(f=>f.n===st.name)+1, top=L[0];
+  $('#infoB').innerHTML=`${top?`<div class="lesson" style="text-align:left">📜 「${mon.getFullYear()}년 ${hWeekName(mon)} · ${S.t} 1등 · <b>${top.n}</b> · ${top.s}점 · ${WINGN[S.wing]}」</div>`:''}
+   <div style="margin:6px 0;font-size:14px;color:var(--muted)">그 과목 퀴즈·게임의 이번 주 최고 기록이에요.</div>${rkList(L)}
+   <div class="exp" style="margin-top:8px">${r?`내 순위 <b>${r}위</b>`:'아직 이 과목 기록이 없어요'}</div>`;
+  $('#info').classList.add('on'); }
+/* 안쪽 방: 지난 전시실 (도록처럼 넘겨 보기) */
+add(B(2.2,3.2,.2),M('#2A2018'),hall,5.9,1.6,-6.78); add(B(1.8,2.8,.05),M('#F7D9A0',{emissive:'#F2B544',emissiveIntensity:.5}),hall,5.9,1.5,-6.66);
+const pastL=label('📚 지난 전시실',{bg:'#4A3A20',fg:'#FFE7A8',size:34}); pastL.position.set(5.9,3.6,-6.5); hall.add(pastL);
+add(B(2.2,3.2,.2),M('#2A2018'),hall,-5.9,1.6,-6.78); const bk=add(B(1.2,.9,.7),M('#8A5A38'),hall,-5.9,.45,-5.9); const book=add(B(.9,.08,.6),M('#F6EFE0'),hall,-5.9,.95,-5.9); book.rotation.x=-.2;
+const tipL=label('🌟 1등은 날개를 달고 전시돼요',{bg:'#2C3140',fg:'#FFE7A8',size:30}); tipL.position.set(-5.9,3.6,-6.5); hall.add(tipL);
+hitBox(hall,2.2,3.2,1,5.9,1.6,-6.4,()=>hShowPast(),HLP).userData.lbl='📚 지난 전시실 보기';
+function hShowPast(k){ const ks=Object.keys(HHIST).sort().reverse(); k=k||ks[0]; const H=HHIST[k]; $('#infoT').textContent='📚 지난 전시실';
+  $('#infoB').innerHTML=!H?'<div class="lesson">아직 지난 전시가 없어요. 월요일마다 지난주 전시가 여기로 옮겨져요.</div>':`<div class="cats">${ks.map(x=>`<button class="opt" data-hp="${x}" aria-pressed="${x===k}">${HHIST[x].name}</button>`).join('')}</div>
+   <div class="lesson" style="text-align:left">🏆 종합 1등 <b>${H.ov[0].n}</b> (${H.ov[0].s}점) · 2등 ${H.ov[1].n} · 3등 ${H.ov[2].n}</div>
+   ${HSUB.filter(S=>!S.soon).map(S=>`<div class="rk"><span>${S.ic} ${S.t}</span><b>🥇 ${H.sub[S.k]||'-'}</b></div>`).join('')}
+   ${H.demo?'<div style="font-size:12px;color:var(--muted);margin-top:6px">시안 예시 기록이에요.</div>':''}`;
+  $('#info').classList.add('on'); }
+/* 월요일이 되면 지난주 전시를 확정해서 남겨요 */
+(function(){ const last=localStorage.getItem('lib3d-hall-wk'), now=hKey(hMon()); if(last&&last!==now&&!HHIST[last]){ const m=new Date(last+'T00:00:00'); const sub={}; HSUB.filter(S=>!S.soon).forEach(S=>{ const L=hSubRank(S); sub[S.k]=L[0]?L[0].n:'-'; }); HHIST[last]={name:hWeekName(m),sub,ov:hOverall(m).slice(0,3)}; try{ localStorage.setItem('lib3d-hall',JSON.stringify(HHIST)); }catch(e){} }
+  try{ localStorage.setItem('lib3d-hall-wk',now); }catch(e){} })();
+hBuild();
+
 const PL={
  yard:{name:'입구와 산책로',sc:yard,spawn:[0,11.2],rot:Math.PI,view:{pitch:.5,dist:20},tg:[1,1,2.5],hint:'바닥을 누르면 걸어가요 · 건물을 누르면 들어가요 · 연못에서 낚시 · 나갈 땐 정문으로!'},
  room:{name:'열람실 · 모두 함께',sc:room,yardDoor:[0,LZ+4.2],spawn:[0,4.6],rot:Math.PI,view:{pitch:.8,dist:13.5},tg:[.5,1.2,2.6],hint:'빈자리를 누르면 앉아요 · 이모티콘을 고르고 친구를 눌러 응원해요'},
@@ -1451,6 +1551,7 @@ const PL={
  museum:{name:'역사박물관',sc:mus,fl:msS.fl,picks:MSP,bounds:[-8.5,8.5,-5.5,8],spawn:[0,7],rot:Math.PI,view:{pitch:.6,dist:14},tg:[.5,1.4,3],yardDoor:BDOOR.museum,hint:'가운데 책상에서 어휘 카드·시대 정리표 공부 · 유물을 누르면 설명 · 퀴즈 책상에서 한국사 퀴즈 · 명예의 전당에 이름을 올려요'},
  sci:{name:'과학실험실',sc:lab,fl:scS.fl,picks:SCP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.sci,hint:'실험대를 눌러 분야를 고르고, 학년을 골라 개념 퀴즈를 풀어요 · 칠판은 랭킹'},
  en:{name:'영어 스터디룸',sc:enr,fl:enS.fl,picks:ENP,bounds:[-8,8,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.72,dist:14},tg:[.5,1.2,2.4],yardDoor:BDOOR.en,hint:'뒤쪽 책상은 공부 자리(발음 듣기), 앞쪽 탁자와 부엉 선생님은 퀴즈 자리 · 오른쪽 판은 랭킹'},
+ hall:{name:'별빛 명예의 전당',sc:hall,fl:hlS.fl,picks:HLP,bounds:[-6.6,6.6,-5.6,8],spawn:[0,5.6],rot:Math.PI,view:{pitch:.34,dist:11},tg:[.5,1.4,3],yardDoor:BDOOR.hall,hint:'진열장에는 이번 주 과목별 1~3등이 전시돼요 · 정면 게시판은 종합 주간·월간 랭킹 · 오른쪽 안쪽은 지난 전시실'},
  ai:{name:'AI 리터러시 방',sc:air,fl:aiS.fl,picks:AIP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.ai,hint:'책상은 배우는 자리, 로봇 선생님은 퀴즈 보는 곳 · 오른쪽 화면은 랭킹'}};
 
 const view={yaw:0,pitch:.55,dist:14};
@@ -1458,7 +1559,7 @@ function goPlace(p,instant){ if(p==='en') loadEnPack();
   const doIt=()=>{
     try{ history.replaceState(null,'','#'+p); }catch(e){}
     if(st.fishing) stopFishing(); if(st.sitting){ standUp(); } leaveSeat2();
-    const from=st.place; st.place=p; setTimeout(parkAuto,0); st.path=[]; st.arrive=null; const P=PL[p];
+    const from=st.place; st.place=p; setTimeout(parkAuto,0); st.path=[]; st.arrive=null; const P=PL[p]; if(p==='hall') hBuild();
     P.sc.add(me); P.sc.add(marker); marker.visible=false;
     const sp=(p==='yard'&&PL[from]&&PL[from].yardDoor)||P.spawn; me.position.set(sp[0],BY(),sp[1]); me.rotation.y=P.rot; Object.assign(view,{yaw:0},P.view);
     $('#place').textContent=P.name; $('#hint').textContent=P.hint; $('#back').hidden=(p==='yard'||p==='room');
@@ -1788,7 +1889,7 @@ function nearAct(){ if(intro.on||!document.body.classList.contains('in')) return
       if(!h.userData.bb) h.userData.bb=new THREE.Box3().setFromObject(h); const bb=h.userData.bb;
       const dx=Math.max(bb.min.x-p.x,0,p.x-bb.max.x), dz=Math.max(bb.min.z-p.z,0,p.z-bb.max.z), d=Math.hypot(dx,dz)+.001; if(d>1.4||d>=bd) continue;
       const cy=(bb.min.y+bb.max.y)/2, cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2;
-      let t='🪑 앉아서 시작하기'; if(cy>2.4) t='🏆 랭킹 보기'; else if(st.place==='museum'&&Math.abs(cx)>6) t='🔍 유물 보기'; else if(st.place==='museum'&&cz<0) t='📜 퀴즈 시작하기'; else if(st.place==='museum') t='🗂️ 공부 시작하기'; else if(st.place==='sci') t='🧪 실험 시작하기';
+      let t='🪑 앉아서 시작하기'; if(h.userData.lbl) t=h.userData.lbl; else if(cy>2.4) t='🏆 랭킹 보기'; else if(st.place==='museum'&&Math.abs(cx)>6) t='🔍 유물 보기'; else if(st.place==='museum'&&cz<0) t='📜 퀴즈 시작하기'; else if(st.place==='museum') t='🗂️ 공부 시작하기'; else if(st.place==='sci') t='🧪 실험 시작하기';
       bd=d; best={t,f:h.userData.act}; } }
   return best; }
 $('#actBtn').onclick=e=>{ e.stopPropagation(); if(ACT){ const f=ACT.f; $('#actBtn').hidden=true; ACT=null; f(); SFX.pop(); } };
