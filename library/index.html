@@ -208,8 +208,8 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.12-1500"></script>
-<script>window.PAGE_VERSION='2026.12.12-1500';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.12-1505"></script>
+<script>window.PAGE_VERSION='2026.12.12-1505';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1983,14 +1983,14 @@ function lfOpen(h){ const U=LF.units[h]; if(!U) return; jgShow(U.title); $('#jgS
 function lfMenu(h){ const U=LF.units[h], b=LF.st.band, wr=lfWrong(h), today=new Date().toISOString().slice(0,10);
   const n=U.list.filter(u=>LF.st.stamp[h+':'+u.k]).length;
   $('#jgB').innerHTML=`<div style="font-size:14px;color:var(--muted);margin-bottom:6px">① 오늘의 배움 카드 4장 → ② 5문제 퀴즈 → ③ 틀린 문제는 오답 노트에 → 4문제 이상 맞히면 🎖️ 단원 도장</div>
-   <div class="cats">${LFBANDS.map(([k,t])=>`<button class="opt" data-lfb="${k}" aria-pressed="${k===b}">${t}</button>`).join('')}</div>
+   <div class="cats"${U.noBand?' hidden':''}>${LFBANDS.map(([k,t])=>`<button class="opt" data-lfb="${k}" aria-pressed="${k===b}">${t}</button>`).join('')}</div>
    <div class="grid2" style="margin-top:8px">${U.list.map(u=>{ const st=LF.st.stamp[h+':'+u.k], bs=LF.st.best[h+':'+u.k]; return `<button class="ch" data-lfu="${u.k}" style="text-align:left;line-height:1.5">${u.ic} <b>${u.t}</b><br><small style="color:var(--muted)">${st?'🎖️ 도장 받음'+(st===today?' (오늘)':''):'도장 아직'}${bs!=null?` · 최고 ${bs}/5`:''}</small></button>`; }).join('')}
    <button class="ch" data-lfw="1" style="text-align:left;line-height:1.5">📕 <b>오답 노트</b><br><small style="color:var(--muted)">${wr.length?`다시 볼 문제 ${wr.length}개`:'아직 비어 있어요'}</small></button></div>
    <div class="exp" style="margin-top:10px">🎖️ ${U.title} 단원 도장 ${n} / ${U.list.length}${n===U.list.length?' · 모든 단원을 해냈어요!':''}</div>`;
   $('#jgB').onclick=e=>{ const bb=e.target.closest('[data-lfb]'); if(bb){ LF.st.band=bb.dataset.lfb; lfSave(); return lfMenu(h); }
     const u=e.target.closest('[data-lfu]'); if(u) return lfLearn(h,U.list.find(x=>x.k===u.dataset.lfu));
     if(e.target.closest('[data-lfw]')) return lfNote(h); }; }
-function lfLearn(h,u){ const U=LF.units[h]; qbNeed(U.need,D=>{ const all=u.items(D,LF.st.band); if(!all.length){ $('#jgB').innerHTML='<div class="exp">이 학년군에는 아직 카드가 없어요. 다른 학년군을 골라 보세요.</div><button class="go" data-lfback="1">← 단원 목록</button>'; $('#jgB').onclick=e=>{ if(e.target.closest('[data-lfback]')) lfMenu(h); }; return; }
+function lfLearn(h,u){ const U=LF.units[h]; (U.need?f=>qbNeed(U.need,f):f=>f(null))(D=>{ const all=u.items(D,LF.st.band); if(!all.length){ $('#jgB').innerHTML='<div class="exp">이 학년군에는 아직 카드가 없어요. 다른 학년군을 골라 보세요.</div><button class="go" data-lfback="1">← 단원 목록</button>'; $('#jgB').onclick=e=>{ if(e.target.closest('[data-lfback]')) lfMenu(h); }; return; }
   const cards=lfToday(all,4,u.k.length*97+LF.st.band.charCodeAt(0)); let i=0;
   const draw=()=>{ $('#jgS').textContent=`배움 ${i+1}/4`; $('#jgB').innerHTML=`<div style="font-size:14px;color:var(--muted)">${u.ic} ${u.t} · 오늘의 배움 ${i+1} / ${cards.length}</div>
      <div class="exp" style="margin:10px 0;font-size:17px;line-height:1.7;min-height:120px">${u.card(cards[i])}</div>
@@ -2014,6 +2014,21 @@ function lfNote(h){ const U=LF.units[h], w=lfWrong(h); $('#jgS').textContent='�
         end:(sc,ok)=>{ LF.st.wr[h]=lfWrong(h).filter(q=>!pick.some(p=>p.q===q.q&&p.a===q.a)||wrongNow.has(q.q+'|'+q.a)); lfSave(); const left=LF.st.wr[h].length;
           setTimeout(()=>{ const a=$('#qzAgain'); if(a){ a.textContent='← 단원 목록'; a.onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); }; } },0);
           return `<div class="exp">맞힌 ${ok}문제는 노트에서 지웠어요. 남은 오답 ${left}개</div>`; }}); } }; }
+
+/* --- 서당·박물관·영어방에도 같은 틀 (3단계) --- */
+LF.units.seodang={title:'📖 서당 오늘의 배움',noBand:1,list:[['8급','🌱'],['7급','🌿'],['6급','🌳'],['준5급','🏯']].map(([lv,ic])=>({k:lv,ic,t:`한자 ${lv}`,items:()=>HJL[lv]||[],
+  card:h=>`<div style="text-align:center"><div style="font:700 72px 'Gowun Batang',serif;line-height:1.1">${h[0]}</div><div style="font-size:22px;margin-top:6px">${h[1]}</div></div>`,
+  ask:(h,all)=>Math.random()<.5?{q:`<span style="font:700 54px 'Gowun Batang',serif">${h[0]}</span><br>뜻과 소리는?`,a:h[1],pool:all.map(x=>x[1])}:{q:`<span style="font:700 22px 'Gowun Dodum'">"${h[1]}"</span> 알맞은 한자는?`,a:h[0],pool:all.map(x=>x[0]),big:1}}))};
+LF.units.museum={title:'📖 박물관 오늘의 배움',noBand:1,list:[[['pre','sam','nam'],'🏺','고대 낱말'],[['gor'],'🏯','고려 낱말'],[['jos'],'📜','조선 낱말'],[['mod','jap','now'],'🗽','근현대 낱말']].map(([es,ic,t])=>({k:es[0],ic,t,items:()=>KHV.filter(x=>es.includes(x[2])),
+  card:x=>`<b style="font-size:22px">${x[0]}</b> <span style="font-size:13px;color:var(--muted)">${KHV_E[x[2]]}</span><br>${x[1]}`,
+  ask:(x,all)=>({q:`다음 설명에 알맞은 낱말은?<br>“${x[1]}”`,a:x[0],o:[x[0],...uniq(shuf(all.filter(y=>y!==x)).map(y=>y[0])).filter(v=>v!==x[0]).slice(0,3)]})}))};
+LF.units.en={title:'📖 영어방 오늘의 배움',noBand:1,list:[['1','🐣'],['2','🐥'],['3','🦅']].map(([lv,ic])=>({k:'lv'+lv,ic,t:`영어 ${lv}단계`,items:()=>ENG[lv+'단계']||[],
+  card:w=>`<div style="text-align:center"><div style="font:700 40px sans-serif">${w[0]} <button class="opt" data-say="${w[0]}" style="font-size:18px;padding:4px 10px">🔊</button></div><div style="font-size:20px;margin-top:6px">${w[1]}</div></div>`,
+  ask:(w,all)=>({q:`<span style="font:700 34px sans-serif">${w[0]}</span><br>뜻은?`,a:w[1],o:[w[1],...uniq(shuf(all.filter(y=>y!==w)).map(y=>y[1])).filter(v=>v!==w[1]).slice(0,3)],say:w[0]})}))};
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b&&typeof speakEn==='function'){ e.stopPropagation(); speakEn(b.dataset.say); } },true);
+/* 방 안 오른쪽 위 '📖 오늘의 배움' 버튼 (단원이 있는 방에서만 보여요) */
+{ const b=document.createElement('button'); b.id='lfBtn'; b.textContent='📖 오늘의 배움'; b.style.cssText='position:fixed;right:16px;top:150px;z-index:12;display:none;padding:9px 14px;border-radius:999px;border:0;background:#8C2F39;color:#FFF1C9;font:700 15px "Gowun Dodum",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer';
+  b.onclick=()=>lfOpen(st.place); document.body.appendChild(b); setInterval(()=>{ b.style.display=LF.units[st.place]&&!document.querySelector('.modal.on')?'block':'none'; },400); }
 /* --- 집현전 국어 3단원 --- */
 LF.units.jip={title:'📖 집현전 오늘의 배움',need:'ko',list:[
   {k:'spell',ic:'✏️',t:'맞춤법',items:(D,b)=>D.spell.filter(x=>x.game&&x.g===b),card:x=>`<div style="font-size:13px;color:var(--muted)">${x.rule}</div>⭕ <b>${x.o1}</b><br>❌ <s>${x.x1}</s><br><span style="font-size:15px">${x.ex}</span>`,
