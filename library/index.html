@@ -208,8 +208,8 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.12-1217"></script>
-<script>window.PAGE_VERSION='2026.12.12-1217';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.12-1235"></script>
+<script>window.PAGE_VERSION='2026.12.12-1235';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1107,13 +1107,14 @@ function makeWings(type){ const g=new THREE.Group(); g.userData.sides=[]; const 
     if(type==='cyber'){ const pm=M('#C3CEDC',{metalness:.3,roughness:.4,emissive:'#3A4A60',emissiveIntensity:.4}), lm=M('#4FE3FF',{emissive:'#4FE3FF',emissiveIntensity:1});
       for(let i=0;i<3;i++){ const p=add(B(.75-i*.12,.09,.04),pm,w,s*(.42-i*.03),.25-i*.2,0); p.rotation.z=s*(.45-i*.3); const l=add(B(.6-i*.12,.035,.02),lm,w,s*(.42-i*.03),.25-i*.2,-.035); l.rotation.z=s*(.45-i*.3); }
       add(new THREE.SphereGeometry(.07,10,8),lm,w,s*.06,.1,0); }
+    if(type==='brush'){ for(let i=0;i<4;i++){ const f=add(new THREE.ConeGeometry(.13-i*.015,.95-i*.12,12),M(i%2?'#3A3A48':'#1E1E28',{emissive:'#4A4A66',emissiveIntensity:.35}),w,s*(.3+i*.06),.12-i*.13,0); f.rotation.z=s*(-1.0-i*.32); f.castShadow=false; const tip=add(new THREE.SphereGeometry(.06,10,8),M('#F2C14E',{emissive:'#F2C14E',emissiveIntensity:.8}),f,0,.42-i*.06,0); } }
     if(type==='butterfly'){ const up=new THREE.Mesh(new THREE.CircleGeometry(.42,24),new THREE.MeshStandardMaterial({color:'#F29E4C',emissive:'#F29E4C',emissiveIntensity:.6,side:DS})); up.scale.set(1,.8,1); up.position.set(s*.4,.2,0); w.add(up);
       const lo=new THREE.Mesh(new THREE.CircleGeometry(.3,20),new THREE.MeshStandardMaterial({color:'#8E6CCF',emissive:'#8E6CCF',emissiveIntensity:.6,side:DS})); lo.position.set(s*.3,-.2,.005); w.add(lo);
       for(const [x,y,r] of[[.45,.25,.09],[.3,-.2,.07]]){ const d=new THREE.Mesh(new THREE.CircleGeometry(r,14),new THREE.MeshBasicMaterial({color:'#FFF6D8',side:DS})); d.position.set(s*x,y,-.01); w.add(d); } }
   }
   const pts=[]; for(let i=0;i<26;i++) pts.push((Math.random()-.5)*2.2,(Math.random()-.4)*1.1,(Math.random()-.5)*.3);
   const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-  const sp=new THREE.Points(pg,new THREE.PointsMaterial({color:{angel:'#FFFFFF',gold:'#FFE08A',rainbow:'#FFFFFF',dragon:'#FFB199',cyber:'#7FEFFF',butterfly:'#FFE6A8'}[type],size:.07,transparent:true})); g.add(sp); g.userData.sp=sp;
+  const sp=new THREE.Points(pg,new THREE.PointsMaterial({color:{angel:'#FFFFFF',gold:'#FFE08A',rainbow:'#FFFFFF',dragon:'#FFB199',cyber:'#7FEFFF',butterfly:'#FFE6A8',brush:'#C9C2FF'}[type],size:.07,transparent:true})); g.add(sp); g.userData.sp=sp;
   g.position.set(0,.62,-.36); return g; }
 let wingG=null, myWingSel=null, lastWings=[];
 try{ myWingSel=localStorage.getItem('lib3d-wing'); }catch(e){}
@@ -1602,6 +1603,153 @@ function hShowPast(k){ const ks=Object.keys(HHIST).sort().reverse(); k=k||ks[0];
   try{ localStorage.setItem('lib3d-hall-wk',now); }catch(e){} })();
 hBuild();
 
+/* ===================== 📜 집현전 말글방 (국어) · 3.0 3단계 =====================
+   대표 NPC 세종대왕 (대사는 게임 속 창작, 역사 사실은 정확하게)
+   놀이 4가지: 한글 블록 조립 · 맞춤법 두더지 · 속담 구슬 쏘기 · 훈민정음 미션
+   네 가지를 모두 해내면 '집현전 학자 도장'. 점수 합은 명예의 전당 국어 진열장(RK 'ko')으로 들어가요. */
+const jpS=shell('#24170f','#B58A5A','#E9D7B4',18,12), jip=jpS.sc, JPP=[];
+lamp(jip,-4,.5,3.8,'#FFC27A'); lamp(jip,4,.5,3.8,'#FFC27A');
+plaque(jip,'集賢殿 · 집현전 말글방',0,4.9,-5.82,4.6,'#2F5A4E','#FFE7A8');
+// 단청 띠 · 붉은 기둥
+for(const [y,c] of [[5.2,'#2F8A7A'],[5.0,'#E8A33A'],[4.85,'#B23A2E']]) add(rbox(17.6,.16,.12,.04),M(c),jip,0,y,-5.75);
+for(const x of[-8.3,-4.5,4.5,8.3]) add(new THREE.CylinderGeometry(.22,.26,5.4,16),M('#B23A2E'),jip,x,2.7,-5.4);
+// 훈민정음 병풍 (뒷벽 가운데)
+{ const p=cplane(6,2.6,1200,520,.25), g=p.g; g.fillStyle='#F3E6C8'; g.fillRect(0,0,1200,520); g.strokeStyle='#8A5A38'; g.lineWidth=10; for(let i=0;i<=6;i++){ g.beginPath(); g.moveTo(i*200,0); g.lineTo(i*200,520); g.stroke(); }
+  g.fillStyle='#2B2A33'; g.font='700 64px "Gowun Batang", serif'; g.textAlign='center'; const L=['ㄱㄴㄷㄹ','ㅁㅂㅅㅇ','ㅈㅊㅋㅌ','ㅍㅎ ㆁㆆ','ㅿ ·ㅡㅣ','ㅗㅏㅜㅓ'];
+  L.forEach((t,i)=>{ [...t].forEach((ch,k)=>g.fillText(ch,100+i*200,120+k*100)); }); g.fillStyle='#B23A2E'; g.font='700 30px sans-serif'; g.fillText('훈민정음 28자 (자음 17 · 모음 11)',600,505); p.t.needsUpdate=true; p.m.position.set(0,2.3,-5.7); jip.add(p.m); }
+// 책장 (양쪽 벽)
+for(const sx of[-1,1]){ add(rbox(.6,3.2,4.2,.08),M('#7A5134'),jip,sx*8.6,1.6,-1.5); for(let r=0;r<4;r++) for(let k=0;k<9;k++){ const c=['#B23A2E','#2F5A4E','#E8A33A','#3A5A8C','#F3E6C8'][(r*3+k)%5]; add(B(.35,.55,.36),M(c),jip,sx*8.45,.45+r*.75,-3.3+k*.42); } }
+// 세종대왕 NPC (3등신 · 붉은 곤룡포 · 익선관)
+const SJ=new THREE.Group(); SJ.position.set(0,.25,-3.6); SJ.scale.setScalar(1.3); jip.add(SJ);
+{ const robe=M('#C0392B'), skin=M('#F6D7B8'), gold=M('#F2C14E',{emissive:'#C99A2E',emissiveIntensity:.3}), blk=M('#2B2A33');
+  const body=add(new THREE.CylinderGeometry(.55,.8,1.3,24),robe,SJ,0,.65,0); add(new THREE.CylinderGeometry(.82,.82,.1,24),M('#9C2A20'),SJ,0,.05,0);
+  add(new THREE.CircleGeometry(.24,24),gold,SJ,0,.85,.62).rotation.x=-.25; add(rbox(1.2,.12,.9,.05),M('#2F5A4E'),SJ,0,.55,0); // 흉배 · 옥대
+  const head=add(new THREE.SphereGeometry(.55,24,18),skin,SJ,0,1.75,0); SJ.userData.head=head;
+  const eyes=[]; for(const s of[-1,1]){ const e=add(new THREE.SphereGeometry(.06,12,10),blk,SJ,s*.2,1.8,.5); eyes.push(e); add(new THREE.SphereGeometry(.07,10,8),M('#F09A9A'),SJ,s*.32,1.66,.44).scale.z=.4; }
+  SJ.userData.eyes=eyes; add(new THREE.TorusGeometry(.12,.025,6,12,Math.PI),blk,SJ,0,1.62,.52).rotation.z=Math.PI; // 미소
+  add(new THREE.ConeGeometry(.07,.22,10),blk,SJ,0,1.42,.48).rotation.x=Math.PI; // 수염
+  add(new THREE.SphereGeometry(.5,24,14,0,Math.PI*2,0,Math.PI/2),blk,SJ,0,2.05,-.05); add(new THREE.CylinderGeometry(.5,.52,.18,24),blk,SJ,0,2.02,-.05); // 익선관
+  for(const s of[-1,1]){ const w=add(new THREE.SphereGeometry(.2,14,10),blk,SJ,s*.28,2.45,-.32); w.scale.set(.9,1.2,.25); }
+  const arm=new THREE.Group(); arm.position.set(.62,1.1,0); SJ.add(arm); add(new THREE.CylinderGeometry(.14,.18,.7,12),robe,arm,0,-.3,0); add(new THREE.SphereGeometry(.13,12,10),skin,arm,0,-.68,0); SJ.userData.arm=arm;
+  const arm2=add(new THREE.CylinderGeometry(.14,.18,.7,12),robe,SJ,-.62,.8,0); arm2.rotation.z=-.2;
+  const bk=add(rbox(.5,.08,.36,.02),M('#2F5A4E'),SJ,-.55,.55,.3); bk.rotation.z=.3; } // 책
+const sjL=label('👑 세종대왕 · 말을 걸어 보세요',{bg:'#7A2A20',fg:'#FFE7A8',size:36}); sjL.position.set(0,3.9,-3.1); jip.add(sjL);
+add(rbox(3,.25,1.6,.08),M('#8A5A38'),jip,0,.12,-3.6); // 단
+hitBox(jip,1.8,2.8,1.6,0,1.4,-3.6,()=>walkTo([[0,-2]],()=>{ me.rotation.y=Math.PI; sjTalk(); }),JPP).userData.lbl='👑 세종대왕과 이야기하기';
+// 놀이 책상 4개
+const JST=[['hangul','🔤 한글 블록 조립',-5,-1.2],['mole','🔨 맞춤법 두더지',-5,2.8],['marble','🎯 속담 구슬 쏘기',5,-1.2],['quiz','📜 훈민정음 미션',5,2.8]];
+JST.forEach(([k,t,x,z])=>{ add(rbox(2.4,.7,1.3,.12),M('#9A6A44'),jip,x,.35,z); add(rbox(2.6,.1,1.5,.05),M('#7A5134'),jip,x,.75,z); add(rbox(.5,.06,.36,.03),M('#2B2A33'),jip,x-.6,.82,z); add(new THREE.CylinderGeometry(.03,.03,.5,8),M('#E8D2A8'),jip,x+.5,.85,z).rotation.z=1.2;
+  for(const sx of[-.7,.7]) add(new THREE.CylinderGeometry(.4,.42,.12,20),M(k==='quiz'||k==='mole'?'#3A5A8C':'#8C2F39'),jip,x+sx,.06,z+1.2);
+  const l=label(t,{bg:'#2F5A4E',fg:'#FFE7A8',size:32}); l.position.set(x,2.1,z); jip.add(l);
+  hitBox(jip,2.6,1.6,1.6,x,.8,z,()=>walkTo([[x,z+1.4]],()=>{ me.rotation.y=Math.PI; jipOpen(k); }),JPP).userData.lbl=t.split(' ')[0]+' '+t.split(' ').slice(1).join(' ')+' 시작하기'; });
+/* --- 기록 --- */
+let JP={done:{},best:{},stamp:0}; try{ Object.assign(JP,JSON.parse(localStorage.getItem('lib3d-jip')||'{}')); }catch(e){}
+function jpSave(){ try{ localStorage.setItem('lib3d-jip',JSON.stringify(JP)); }catch(e){} }
+function jpFinish(k,score,pass){ JP.best[k]=Math.max(JP.best[k]||0,score); if(pass) JP.done[k]=1; const tot=Object.values(JP.best).reduce((a,b)=>a+b,0); rkAdd('ko',tot); jpSave();
+  let msg=''; if(!JP.stamp&&['hangul','mole','marble','quiz'].every(x=>JP.done[x])){ JP.stamp=1; jpSave(); msg='<div class="exp" style="margin-top:8px">🎖️ 네 가지를 모두 해냈어요! <b>집현전 학자 도장</b>을 받았어요.</div>'; st.stamps=(st.stamps||0)+1; setTag(); SFX.stamp(); }
+  return `<div style="font-size:14px;color:var(--muted);margin-top:6px">국어 종합 기록 ${tot}점 · 명예의 전당 국어 진열장에 들어가요${pass?'':' · 조금만 더 하면 통과예요!'}</div>${msg}`; }
+/* --- 세종대왕 대화 --- */
+const SJLINES=['어서 오너라, 꼬마 학자야. 오늘은 우리말과 글자의 아름다움을 함께 배워 보겠느냐?','틀려도 괜찮단다. 나도 글자를 만들 때 수없이 고치고 또 고쳤느니라.','소리 내어 읽어 보거라. 우리 글자는 소리를 그대로 담도록 만들었단다.'];
+let sjI=0; function sjTalk(){ const n=['hangul','mole','marble','quiz'].filter(x=>JP.done[x]).length;
+  $('#infoT').textContent='👑 세종대왕';
+  $('#infoB').innerHTML=`<div class="lesson" style="text-align:left">“${SJLINES[sjI++%SJLINES.length]}”<div style="font-size:12px;color:var(--muted);margin-top:4px">※ 게임 속에서 지어낸 말이에요. 아래 역사 사실은 실제예요.</div></div>
+   <div style="font-size:15px;line-height:1.7"><b>📖 오늘의 배움</b><br>세종대왕은 1443년에 백성 누구나 쉽게 배우는 글자 <b>훈민정음</b>(백성을 가르치는 바른 소리)을 만들고, 1446년에 세상에 널리 알렸어요. 처음 글자는 자음 17자와 모음 11자, 모두 28자였어요.</div>
+   <div class="cats" style="margin-top:10px">${JST.map(([k,t])=>`<button class="opt" data-jp="${k}" aria-pressed="${!!JP.done[k]}">${JP.done[k]?'✅ ':''}${t}</button>`).join('')}</div>
+   <div class="exp" style="margin-top:8px">${JP.stamp?'🎖️ 집현전 학자 도장을 받았어요!':`집현전 학자 도장까지 ${4-n}가지 남았어요 (${n}/4)`}${Object.keys(JP.best).length?` · 내 기록 ${Object.values(JP.best).reduce((a,b)=>a+b,0)}점`:''}</div>`;
+  $('#info').classList.add('on'); sjWave=1.6; }
+$('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-jp]'); if(b){ $('#info').classList.remove('on'); jipOpen(b.dataset.jp); } });
+let sjWave=0, sjBlink=0;
+function sjFrame(dt,T){ if(st.place!=='jip') return; const dx=me.position.x-SJ.position.x, dz=me.position.z-SJ.position.z; const want=Math.atan2(dx,dz); SJ.rotation.y+=(want-SJ.rotation.y)*Math.min(1,dt*3);
+  SJ.position.y=.25+Math.sin(T*1.6)*.03; sjBlink-=dt; const e=SJ.userData.eyes; const sc=sjBlink<0&&sjBlink>-.12?.15:1; e.forEach(o=>o.scale.y=sc); if(sjBlink<-.12) sjBlink=2+Math.random()*3;
+  const d=Math.hypot(dx,dz); if(d<3.2&&!SJ.userData.met){ SJ.userData.met=1; sjWave=1.6; pop(SJ.position.clone().setY(3.4),'👋',jip,true); }
+  if(sjWave>0){ sjWave-=dt; SJ.userData.arm.rotation.z=2.4+Math.sin(T*10)*.35; } else SJ.userData.arm.rotation.z+=(0-SJ.userData.arm.rotation.z)*Math.min(1,dt*4); }
+/* --- 놀이 창 --- */
+{ const d=document.createElement('div'); d.className='modal'; d.id='jg'; d.setAttribute('role','dialog'); d.innerHTML='<div class="card" style="width:min(640px,100%)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="jgT"></h2><span class="chip" id="jgS" style="background:#2C3140;color:#F7E7B4">0점</span></div><div id="jgB"></div><div class="row"><button class="ghost" id="jgX">닫기</button></div></div>'; document.body.appendChild(d);
+  const css=document.createElement('style'); css.textContent='.hb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.modal{z-index:30}.hb button{color:#2B2A33;min-width:46px;min-height:46px;font:700 24px "Gowun Dodum",sans-serif;border-radius:12px;border:2px solid #E2D6C2;background:#FFF8EA;cursor:pointer}.hb button.on{background:#F2C14E;border-color:#C99A2E}.hb button.ng{animation:sh .3s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.bigch{font:700 92px "Gowun Batang",serif;text-align:center;line-height:1.1;transition:transform .25s}.bigch.pop{transform:scale(1.25)}.mole{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.mole div{height:78px;border-radius:50%/40%;background:radial-gradient(ellipse at 50% 70%,#5a3a24 0 55%,#7a5134 56%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}.mole button{color:#2B2A33;margin-bottom:6px;font:700 20px "Gowun Dodum",sans-serif;padding:8px 10px;border-radius:14px;border:0;background:#FFE7A8;cursor:pointer;transform:translateY(90px);transition:transform .18s}.mole button.up{transform:none}#mbC{height:min(62vh,640px);width:auto;max-width:100%;aspect-ratio:3/4;display:block;margin:6px auto;border-radius:14px;background:linear-gradient(#1d2a4a,#2c3c66);touch-action:none}'; document.head.appendChild(css);
+  $('#jgX').onclick=()=>jgClose(); }
+let JG={k:null,stop:null};
+function jgClose(){ if(JG.stop) JG.stop(); JG.stop=null; $('#jg').classList.remove('on'); }
+function jgShow(t){ $('#jgT').textContent=t; $('#jgS').textContent='0점'; $('#jg').classList.add('on'); }
+function jipOpen(k){ if(k==='quiz') return jpQuiz(); jgShow(JST.find(x=>x[0]===k)[1]); ({hangul:jpHangul,mole:jpMole,marble:jpMarble})[k](); }
+function speakKo(t){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; u.rate=.9; const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.cancel(); speechSynthesis.speak(u); return true; }catch(e){ return false; } }
+/* 1) 한글 블록 조립: 초성 + 중성 (+ 종성) */
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const hgSplit=ch=>{ const c=ch.charCodeAt(0)-0xAC00; return [CHO[Math.floor(c/588)],JUNG[Math.floor(c%588/28)],JONG[c%28]]; };
+const hgJoin=(a,b,c)=>String.fromCharCode(0xAC00+(CHO.indexOf(a)*21+JUNG.indexOf(b))*28+JONG.indexOf(c||''));
+const HGW=[['나무','🌳'],['바다','🌊'],['하늘','☁️'],['사과','🍎'],['학교','🏫'],['달빛','🌙'],['꽃','🌸'],['책','📚'],['토끼','🐰'],['별','⭐'],['우산','☂️'],['한글','가']];
+function jpHangul(){ const words=shuf(HGW).slice(0,6); let wi=0, si=0, pick=[], score=0, miss=0;
+  const draw=()=>{ if(wi>=words.length){ $('#jgB').innerHTML=`<div style="text-align:center"><div style="font:700 36px 'Gowun Batang',serif">${score}점</div><div>낱말 ${words.length}개를 조립했어요!</div>${jpFinish('hangul',score,true)}<button class="go" id="hgA" style="margin-top:10px">다시 하기</button></div>`; $('#hgA').onclick=jpHangul; return; }
+    const [w,ic]=words[wi], ch=w[si], parts=hgSplit(ch), step=pick.length, need=parts[2]?3:2;
+    const pool=step===0?CHO:step===1?JUNG:JONG.slice(1).join(''); const right=parts[step]; const opts=shuf([right,...shuf([...pool].filter(x=>x!==right)).slice(0,5)]);
+    const cur=pick.length===0?'□':pick.length===1?pick[0]+'□':hgJoin(pick[0],pick[1],pick[2]||'');
+    $('#jgB').innerHTML=`<div style="text-align:center;font-size:15px;color:var(--muted)">${wi+1}/${words.length} · ${ic} 이 낱말을 만들어요: <b style="font-size:20px;color:#2B2A33">${w.split('').map((c,i)=>i<si?c:i===si?'[ ? ]':'○').join(' ')}</b></div>
+      <div class="bigch" id="hgBig">${cur}</div><div style="text-align:center;font-weight:700">${['① 첫소리(자음)를 고르세요','② 가운뎃소리(모음)를 고르세요','③ 받침을 고르세요'][step]}</div>
+      <div class="hb">${opts.map(o=>`<button data-h="${o}">${o}</button>`).join('')}</div>${step===2||need===3?'':''}<div style="font-size:13px;color:var(--muted);text-align:center">자음과 모음을 모아 쓰면 한 글자가 돼요. 받침은 글자 아래에 붙어요.</div>`; };
+  $('#jgB').onclick=e=>{ const b=e.target.closest('[data-h]'); if(!b) return; const [w]=words[wi], parts=hgSplit(w[si]), step=pick.length, right=parts[step];
+    if(b.dataset.h!==right){ b.classList.add('ng'); miss++; SFX.step(); setTimeout(()=>b.classList.remove('ng'),300); $('#hgBig').title='다시 골라 볼까요?'; return; }
+    pick.push(right); SFX.pop(); const need=parts[2]?3:2;
+    if(pick.length>=need){ const ch=hgJoin(pick[0],pick[1],pick[2]||''); score+=Math.max(3,8-miss*2); miss=0; $('#jgS').textContent=score+'점'; pick=[]; si++;
+      const big=$('#hgBig'); big.textContent=ch; big.classList.add('pop'); speakKo(ch);
+      if(si>=w.length){ setTimeout(()=>{ speakKo(w); const bg=$('#hgBig'); if(bg) bg.textContent=w; },500); si=0; wi++; setTimeout(draw,1500); } else setTimeout(draw,700); return; }
+    draw(); };
+  JG.stop=()=>{ $('#jgB').onclick=null; }; draw(); }
+/* 2) 맞춤법 두더지: 바르게 쓴 낱말만 톡! */
+const SPELL=[['어떡해','어떻해','‘어떻게 해’를 줄이면 ‘어떡해’예요.'],['돼요','되요','‘되어요’를 줄이면 ‘돼요’예요.'],['안 돼','안 되','‘안 되어’를 줄이면 ‘안 돼’예요.'],['웬일','왠일','‘왠’은 ‘왠지(왜인지)’에만 써요.'],['왠지','웬지','‘왜인지’를 줄인 말이라 ‘왠지’예요.'],['금세','금새','‘금시에’가 줄어서 ‘금세’예요.'],['며칠','몇일','언제나 ‘며칠’로 써요.'],['설거지','설겆이','‘설거지’가 표준어예요.'],['깨끗이','깨끗히','‘깨끗이’로 써요.'],['일부러','일부로','‘일부러’가 맞아요.'],['오랜만에','오랫만에','‘오래간만에’를 줄여서 ‘오랜만에’예요.'],['희한하다','희안하다','‘희한하다’가 맞아요.'],['역할','역활','‘역할’이 맞아요.'],['베개','배게','‘베개’가 맞아요.'],['찌개','찌게','‘찌개’가 맞아요.'],['굳이','구지','소리는 [구지]지만 ‘굳이’로 써요.'],['할게','할께','소리는 [께]지만 ‘-ㄹ게’로 써요.'],['봬요','뵈요','‘뵈어요’를 줄이면 ‘봬요’예요.'],['도대체','도데체','‘도대체’가 맞아요.'],['곰곰이','곰곰히','‘곰곰이’로 써요.'],['꼼꼼히','꼼꼼이','‘꼼꼼히’로 써요.'],['바람','바램','‘바라다’에서 온 말이라 ‘바람’이에요.'],['무릅쓰다','무릎쓰다','‘무릅쓰다’가 맞아요.'],['눈곱','눈꼽','‘눈곱’이 맞아요.'],['떡볶이','떡볶기','‘떡볶이’가 맞아요.'],['소꿉놀이','소꼽놀이','‘소꿉놀이’가 맞아요.']];
+function jpMole(){ let score=0, n=0, ok=0, timer=null; const total=20; const notes=[];
+  $('#jgB').innerHTML=`<div style="text-align:center;font-weight:700">바르게 쓴 낱말만 톡! 틀린 낱말은 그냥 두세요.</div><div class="mole">${Array.from({length:9},(_,i)=>`<div><button data-m="${i}"></button></div>`).join('')}</div><div id="mlEx" class="lesson" style="min-height:44px;font-size:14px">두더지가 들고 나온 낱말을 잘 보세요.</div>`;
+  const holes=[...document.querySelectorAll('#jgB [data-m]')]; const live=new Map();
+  const tick=()=>{ if(n>=total){ clearInterval(timer); setTimeout(end,1200); return; } const free=holes.filter(h=>!live.has(h)); if(!free.length) return; const h=free[Math.floor(Math.random()*free.length)]; const it=SPELL[Math.floor(Math.random()*SPELL.length)]; const good=Math.random()<.5;
+    h.textContent=good?it[0]:it[1]; h.dataset.good=good?1:0; h.classList.add('up'); n++; const t=setTimeout(()=>{ h.classList.remove('up'); live.delete(h); if(!good){ ok++; } },1500); live.set(h,{t,it,good}); };
+  $('#jgB').onclick=e=>{ const h=e.target.closest('[data-m]'); if(!h||!live.has(h)) return; const L=live.get(h); clearTimeout(L.t); live.delete(h); h.classList.remove('up');
+    if(L.good){ score+=10; ok++; SFX.pop(); $('#mlEx').innerHTML=`⭕ <b>${L.it[0]}</b> 맞아요!`; } else { SFX.step(); notes.push(L.it); $('#mlEx').innerHTML=`🤔 <b>${L.it[1]}</b> 대신 <b>${L.it[0]}</b>! ${L.it[2]}`; }
+    $('#jgS').textContent=score+'점'; };
+  const end=()=>{ $('#jgB').onclick=null; const pass=score>=60; $('#jgB').innerHTML=`<div style="text-align:center"><div style="font:700 36px 'Gowun Batang',serif">${score}점</div></div>${notes.length?`<div class="lesson" style="text-align:left"><b>📒 오답노트</b><br>${[...new Map(notes.map(x=>[x[0],x])).values()].map(x=>`<b>${x[0]}</b> (✕ ${x[1]}) · ${x[2]}`).join('<br>')}</div>`:'<div class="exp">틀린 낱말을 하나도 안 눌렀어요! 👏</div>'}${jpFinish('mole',score,pass)}<div class="row"><button class="go" id="mlA">다시 하기</button></div>`; $('#mlA').onclick=jpMole; };
+  timer=setInterval(tick,900); JG.stop=()=>{ clearInterval(timer); live.forEach(L=>clearTimeout(L.t)); $('#jgB').onclick=null; }; }
+/* 3) 속담 구슬 쏘기: 활에 뜬 앞말을 보고 뒷말 구슬을 겨눠 쏘기 */
+const PROV=[['가는 말이 고와야','오는 말이 곱다','내가 남에게 좋게 말해야 남도 나에게 좋게 말해요.'],['낮말은 새가 듣고','밤말은 쥐가 듣는다','아무도 안 듣는 것 같아도 말은 새어 나가니 조심해요.'],['원숭이도','나무에서 떨어진다','잘하는 사람도 실수할 때가 있어요.'],['세 살 버릇','여든까지 간다','어릴 때 든 버릇은 고치기 어려워요.'],['소 잃고','외양간 고친다','일이 잘못된 뒤에 손써도 소용없어요.'],['백지장도','맞들면 낫다','쉬운 일도 함께하면 더 쉬워요.'],['티끌 모아','태산','작은 것도 모이면 큰 것이 돼요.'],['발 없는 말이','천 리 간다','말은 순식간에 멀리 퍼져요.'],['고래 싸움에','새우 등 터진다','힘센 쪽끼리 다투면 약한 쪽이 피해를 봐요.'],['우물 안','개구리','넓은 세상을 모르는 사람을 말해요.'],['돌다리도','두들겨 보고 건너라','잘 아는 일도 조심해서 해요.'],['등잔 밑이','어둡다','가까운 곳의 일을 오히려 잘 몰라요.'],['하늘이 무너져도','솟아날 구멍이 있다','아무리 어려워도 해결할 길이 있어요.'],['콩 심은 데 콩 나고','팥 심은 데 팥 난다','한 일에 따라 그대로 결과가 나와요.']];
+function jpMarble(){ const set=shuf(PROV).slice(0,8); let q=0, score=0, combo=0, raf=0, ball=null, aim=null, msg='', msgT=0; const t0=performance.now(), LIM=90;
+  $('#jgB').innerHTML=`<canvas id="mbC" width="600" height="800"></canvas><div id="mbM" class="lesson" style="font-size:14px;min-height:40px">구슬을 겨눈 채로 끌었다가 놓으면 화살공이 날아가요. (컴퓨터는 마우스로 겨누고 누르기)</div>`;
+  const cv=$('#mbC'), g=cv.getContext('2d'); const balls=set.map((p,i)=>({p,x:(Math.floor(i/4)%2?120:80)+(i%4)*(Math.floor(i/4)%2?120:146),y:100+Math.floor(i/4)*125,r:54,vx:(Math.random()-.5)*20,alive:true,shake:0}));
+  const P=(e)=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*600,(e.clientY-r.top)/r.height*800]; };
+  const shoot=(x,y)=>{ if(ball) return; const dx=x-300, dy=y-740, L=Math.hypot(dx,dy)||1; if(dy>-20) return; ball={x:300,y:740,vx:dx/L*900,vy:dy/L*900}; SFX.pop(); };
+  cv.onpointerdown=e=>{ aim=P(e); cv.setPointerCapture(e.pointerId); }; cv.onpointermove=e=>{ if(aim) aim=P(e); }; cv.onpointerup=e=>{ if(aim){ const [x,y]=P(e); shoot(x,y); } aim=null; };
+  cv.onmousemove=e=>{ if(!aim) cv._hover=P(e); };
+  const wrap=(t,max)=>{ const out=[]; let line=''; for(const w of t.split(' ')){ if((line+' '+w).trim().length>max){ out.push(line); line=w; } else line=(line+' '+w).trim(); } out.push(line); return out; };
+  let last=performance.now();
+  const step=(now)=>{ const dt=Math.min(.05,(now-last)/1000); last=now; const left=Math.max(0,LIM-(now-t0)/1000);
+    g.clearRect(0,0,600,800); for(let i=0;i<40;i++){ g.fillStyle='rgba(255,240,200,.35)'; g.fillRect((i*137)%600,(i*91)%520,2,2); }
+    for(const b of balls){ if(!b.alive) continue; b.x+=b.vx*dt; if(b.x<b.r||b.x>600-b.r) b.vx*=-1; b.shake=Math.max(0,b.shake-dt);
+      const sx=b.shake?Math.sin(now/20)*6:0; const gr=g.createRadialGradient(b.x+sx-18,b.y-18,6,b.x+sx,b.y,b.r); gr.addColorStop(0,'#FFFFFF'); gr.addColorStop(1,'#A9C4EB'); g.fillStyle=gr; g.beginPath(); g.arc(b.x+sx,b.y,b.r,0,6.28); g.fill();
+      g.fillStyle='#2B2A33'; g.font='700 21px "Gowun Dodum",sans-serif'; g.textAlign='center'; const ls=wrap(b.p[1],5); ls.forEach((l,i)=>g.fillText(l,b.x+sx,b.y+7+(i-(ls.length-1)/2)*24)); }
+    // 활과 문제
+    const cur=set[q]; g.fillStyle='#8A5A38'; g.beginPath(); g.arc(300,760,70,Math.PI,0); g.lineWidth=10; g.strokeStyle='#6B4128'; g.stroke();
+    if(cur){ g.fillStyle='#FFE7A8'; g.font='700 30px "Gowun Batang",serif'; g.textAlign='center'; g.fillText(`“${cur[0]} …”`,300,660); }
+    const tg=aim||cv._hover; if(tg&&!ball){ g.strokeStyle='rgba(255,231,168,.6)'; g.setLineDash([8,10]); g.lineWidth=3; g.beginPath(); g.moveTo(300,740); g.lineTo(tg[0],tg[1]); g.stroke(); g.setLineDash([]); }
+    if(ball){ ball.x+=ball.vx*dt; ball.y+=ball.vy*dt; if(ball.x<12||ball.x>588) ball.vx*=-1; g.fillStyle='#F2C14E'; g.beginPath(); g.arc(ball.x,ball.y,12,0,6.28); g.fill();
+      for(const b of balls){ if(!b.alive) continue; if(Math.hypot(ball.x-b.x,ball.y-b.y)<b.r+12){ if(b.p===cur){ b.alive=false; combo++; score+=10+combo*2; q++; SFX.stamp(); $('#mbM').innerHTML=`🎉 <b>${cur[0]} ${cur[1]}</b> · ${cur[2]}`; } else { b.shake=.5; combo=0; SFX.step(); $('#mbM').innerHTML=`🤔 다시 생각해 보기: “${cur[0]}” 뒤에 어울리는 말은 뭘까요?`; } ball=null; $('#jgS').textContent=score+'점'; break; } }
+      if(ball&&ball.y<-20) ball=null; }
+    g.fillStyle='#FFE7A8'; g.font='700 22px sans-serif'; g.textAlign='left'; g.fillText(`⏱ ${Math.ceil(left)}초`,14,30); g.textAlign='right'; g.fillText(`콤보 ${combo}`,586,30);
+    if(q>=set.length||left<=0){ cancelAnimationFrame(raf); const pass=q>=5; $('#jgB').innerHTML=`<div style="text-align:center"><div style="font:700 36px 'Gowun Batang',serif">${score}점</div><div>속담 ${q}개를 완성했어요.</div></div><div class="lesson" style="text-align:left;font-size:14px">${set.slice(0,Math.max(q,1)).map(p=>`<b>${p[0]} ${p[1]}</b>: ${p[2]}`).join('<br>')}</div>${jpFinish('marble',score,pass)}<div class="row"><button class="go" id="mbA">다시 하기</button></div>`; $('#mbA').onclick=jpMarble; return; }
+    raf=requestAnimationFrame(step); };
+  raf=requestAnimationFrame(step); JG.stop=()=>cancelAnimationFrame(raf); }
+/* 4) 훈민정음 미션 (실제 역사 사실) */
+const HMQ=[{q:'훈민정음을 만든 임금은 누구일까요?',a:'세종대왕',o:['세종대왕','태조','정조','광해군'],ex:'조선의 넷째 임금 세종대왕이 만들었어요.'},
+ {q:'‘훈민정음’의 뜻은 무엇일까요?',a:'백성을 가르치는 바른 소리',o:['백성을 가르치는 바른 소리','임금의 아름다운 글','나라의 큰 책','하늘의 소리'],ex:'訓(가르칠 훈) 民(백성 민) 正(바를 정) 音(소리 음)이에요.'},
+ {q:'훈민정음을 처음 만들었을 때 글자는 모두 몇 자였을까요?',a:'28자',o:['28자','24자','40자','14자'],ex:'자음 17자, 모음 11자로 모두 28자였어요. 지금은 24자를 써요.'},
+ {q:'훈민정음을 만든(창제한) 해는?',a:'1443년',o:['1443년','1392년','1592년','1910년'],ex:'1443년에 만들고, 1446년에 세상에 널리 알렸어요(반포).'},
+ {q:'자음의 기본 글자(ㄱ, ㄴ, ㅁ, ㅅ, ㅇ)는 무엇을 본떠 만들었을까요?',a:'소리 낼 때의 발음 기관 모양',o:['소리 낼 때의 발음 기관 모양','동물의 모양','별자리 모양','한자의 일부'],ex:'혀, 입, 이, 목구멍 같은 발음 기관의 모양을 본떴어요.'},
+ {q:'모음의 기본 글자 ·, ㅡ, ㅣ가 본뜬 것은?',a:'하늘, 땅, 사람',o:['하늘, 땅, 사람','해, 달, 별','산, 강, 바다','봄, 여름, 가을'],ex:'· 는 둥근 하늘, ㅡ 는 평평한 땅, ㅣ 는 서 있는 사람이에요.'},
+ {q:'ㅁ은 무엇의 모양을 본떴을까요?',a:'입 모양',o:['입 모양','이 모양','목구멍 모양','혀 모양'],ex:'ㅁ은 입의 모양을 본떴어요.'},
+ {q:'ㄴ에 획을 하나 더하면 어떤 글자가 될까요?',a:'ㄷ',o:['ㄷ','ㄹ','ㅁ','ㅇ'],ex:'소리가 세질수록 획을 더했어요. ㄴ → ㄷ → ㅌ'},
+ {q:'한글날은 언제일까요?',a:'10월 9일',o:['10월 9일','5월 15일','3월 1일','8월 15일'],ex:'훈민정음을 널리 알린 것을 기념하는 날이에요.'},
+ {q:'훈민정음 해례본이 유네스코 세계기록유산이 된 해는?',a:'1997년',o:['1997년','1446년','2010년','1950년'],ex:'1997년에 유네스코 세계기록유산이 되었어요.'},
+ {q:'세종 때 학자들이 모여 학문을 연구하던 곳은?',a:'집현전',o:['집현전','성균관','향교','규장각'],ex:'이 건물 이름도 집현전에서 따왔어요. (규장각은 정조 때 만들었어요.)'},
+ {q:'지금은 쓰지 않는 옛 글자는?',a:'ㆍ(아래아)',o:['ㆍ(아래아)','ㄱ','ㅏ','ㅎ'],ex:'ㆍ(아래아), ㆆ, ㅿ, ㆁ 네 글자는 지금 쓰지 않아요.'}];
+function jpQuiz(){ runQuiz({title:'📜 훈민정음 미션',bank:HMQ,n:8,timed:false,end:(sc,ok)=>jpFinish('quiz',sc,ok>=6)}); }
+/* 명예의 전당 국어 진열장 연결 · 먹빛 붓 날개 */
+RKG.ko={t:'집현전 말글방',wing:'brush',tabs:[['ko','국어 종합']]}; WINGN.brush='먹빛 붓 날개 (국어)';
+{ const S=HSUB.find(x=>x.k==='ko'); S.t='집현전 말글방'; S.soon=false; S.wing='brush'; S.src=()=>[RK.ko||[]]; }
+
 const PL={
  yard:{name:'입구와 산책로',sc:yard,spawn:[0,11.2],rot:Math.PI,view:{pitch:.5,dist:20},tg:[1,1,2.5],hint:'바닥을 누르면 걸어가요 · 건물을 누르면 들어가요 · 연못에서 낚시 · 나갈 땐 정문으로!'},
  room:{name:'열람실 · 모두 함께',sc:room,yardDoor:[0,LZ+5.8],spawn:[0,4.6],rot:Math.PI,view:{pitch:.8,dist:13.5},tg:[.5,1.2,2.6],hint:'빈자리를 누르면 앉아요 · 이모티콘을 고르고 친구를 눌러 응원해요'},
@@ -1611,6 +1759,7 @@ const PL={
  sci:{name:'과학실험실',sc:lab,fl:scS.fl,picks:SCP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.sci,hint:'실험대를 눌러 분야를 고르고, 학년을 골라 개념 퀴즈를 풀어요 · 칠판은 랭킹'},
  en:{name:'영어 스터디룸',sc:enr,fl:enS.fl,picks:ENP,bounds:[-8,8,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.72,dist:14},tg:[.5,1.2,2.4],yardDoor:BDOOR.en,hint:'뒤쪽 책상은 공부 자리(발음 듣기), 앞쪽 탁자와 부엉 선생님은 퀴즈 자리 · 오른쪽 판은 랭킹'},
  hall:{name:'별빛 명예의 전당',sc:hall,fl:hlS.fl,picks:HLP,bounds:[-6.6,6.6,-5.6,8],spawn:[0,5.6],rot:Math.PI,view:{pitch:.34,dist:11},tg:[.5,1.4,3],yardDoor:BDOOR.hall,hint:'진열장에는 이번 주 과목별 1~3등이 전시돼요 · 정면 게시판은 종합 주간·월간 랭킹 · 오른쪽 안쪽은 지난 전시실'},
+ jip:{name:'집현전 말글방',sc:jip,fl:jpS.fl,picks:JPP,bounds:[-8,8,-2.4,8],spawn:[0,7],rot:Math.PI,view:{pitch:.42,dist:12.5},tg:[.5,1.3,2.6],hint:'세종대왕님께 말을 걸어 보세요 · 네 책상에서 한글 블록·맞춤법 두더지·속담 구슬·훈민정음 미션 · 모두 해내면 집현전 학자 도장'},
  ai:{name:'AI 리터러시 방',sc:air,fl:aiS.fl,picks:AIP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.ai,hint:'책상은 배우는 자리, 로봇 선생님은 퀴즈 보는 곳 · 오른쪽 화면은 랭킹'}};
 
 const view={yaw:0,pitch:.55,dist:14};
@@ -1653,7 +1802,8 @@ var FOUNT;
 const SOON=[];
 function soonBuilding(x,z,rot,w,d,wallC,roofC,name,msg,extra){ building(x,z,rot,w,d,wallC,roofC,name,'_s'+SOON.length,extra); const k='_s'+SOON.length, dp=BDOOR[k]; delete BDOOR[k];
   const h=bldHits[bldHits.length-1]; h.userData.go=()=>walkTo([dp],()=>flash(msg)); SOON.push({x:dp[0],z:dp[1],name,msg}); }
-soonBuilding(-6,-14,.64,6,4.2,'#F3E3C3','#2F5A4E','📜 집현전 말글방 (곧 열려요)','📜 집현전 말글방은 공사 중이에요. 곧 세종대왕님이 맞아 주실 거예요!',g=>{ for(let i=-2;i<=2;i++) add(new THREE.CylinderGeometry(.14,.16,2.4,10),M('#B23A2E'),g,i*1.35,1.6,2.25); add(B(6.2,.25,.1),M('#2F8A7A'),g,0,2.7,2.15); add(B(6.2,.12,.1),M('#E8A33A'),g,0,2.55,2.16); });
+building(-6,-14,.64,6,4.2,'#F3E3C3','#2F5A4E','📜 집현전 말글방','jip',g=>{ for(let i=-2;i<=2;i++) add(new THREE.CylinderGeometry(.14,.16,2.4,10),M('#B23A2E'),g,i*1.35,1.6,2.25); add(B(6.2,.25,.1),M('#2F8A7A'),g,0,2.7,2.15); add(B(6.2,.12,.1),M('#E8A33A'),g,0,2.55,2.16); });
+PL.jip.yardDoor=BDOOR.jip;
 soonBuilding(6,-14,-.64,4.6,4.6,'#E6E0F2','#4A4C8C','✨ 별셈 천문대 (곧 열려요)','✨ 별셈 천문대는 공사 중이에요. 곧 셈 구슬 쏘기로 만나요!',g=>{ const dm=add(new THREE.SphereGeometry(2,20,12,0,Math.PI*2,0,Math.PI/2),M('#D8DCEB',{flatShading:false}),g,0,4.4,0); const tl=add(new THREE.CylinderGeometry(.22,.3,2.4,10),M('#5A5F8C'),g,.6,5.5,.6); tl.rotation.z=-.7; tl.rotation.x=.5; add(new THREE.SphereGeometry(.12,8,6),M('#FFE7A8',{emissive:'#F2C14E',emissiveIntensity:1}),g,-1.2,5.6,0); });
 // 층 표지판
 function signpost(x,z,t){ const g=new THREE.Group(); g.position.set(x,0,z); yard.add(g); add(B(.14,2,.14),woodM,g,0,1,0); add(B(1.6,.5,.08),M('#8A5A38'),g,0,1.8,0); const l=label(t,{bg:'#4A3A20',fg:'#FFE7A8',size:32}); l.position.y=2.6; g.add(l); }
@@ -2018,7 +2168,7 @@ function frame(){
   const dt=Math.min(clock.getDelta(),.05), T=clock.elapsedTime;
   if(st.place==='yard') for(const L of LAMPS){ const f=(.92+Math.sin(T*2.3+L.ph)*.05+Math.sin(T*5.1+L.ph*2)*.03)*TOD.lamp; L.sp.material.opacity=.85*f; L.gd.material.opacity=.5*f; if(L.pl) L.pl.intensity=.9*f; }
   if(st.place==='yard') npcFrame(dt,T);
-  joyFrame(dt,T); yardCollide(); actFrame(dt); petFrame(dt,T); mapFrame(dt);
+  joyFrame(dt,T); yardCollide(); actFrame(dt); petFrame(dt,T); sjFrame(dt,T); mapFrame(dt);
   if(st.path.length){
     const [x,z]=st.path[0], dx=x-me.position.x, dz=z-me.position.z, d=Math.hypot(dx,dz);
     if(d<.08){ st.path.shift(); if(!st.path.length){ marker.visible=false; me.position.y=BY(); const a=st.arrive; st.arrive=null; a&&a(); } }
