@@ -208,8 +208,8 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.11-1551"></script>
-<script>window.PAGE_VERSION='2026.12.11-1551';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.12-1032"></script>
+<script>window.PAGE_VERSION='2026.12.12-1032';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -316,7 +316,7 @@ const sign=label('달빛 숲속 도서관',{bg:'#6B4128',fg:'#F7E7B4',size:40,k:
 const doorLight=new THREE.PointLight('#F2B544',1.4,10); doorLight.position.set(0,1.5,LZ+3.6); yard.add(doorLight);
 const doorTag=label('문을 누르면 열람실로!',{bg:'#F2B544',fg:'#2B2A33',size:36}); doorTag.position.set(0,3.0,LZ+3); yard.add(doorTag);
 const stoneM=M('#6f7787');
-for(let i=0;i<=17;i++){ const t=i/17, x=Math.sin(t*3.4)*2.2, z=LZ+3.4+t*20; const s=add(new THREE.CylinderGeometry(.55+Math.random()*.15,.6,.12,7),stoneM,yard,x,.05,z); s.rotation.y=Math.random()*3; }
+/* 가운데 디딤돌도 빼기로 함(사용자 12-12) */
 function pine(x,z,s=1){ add(new THREE.CylinderGeometry(.15*s,.2*s,1*s,6),M('#5B3A24'),yard,x,.5*s,z); for(let i=0;i<3;i++) add(new THREE.ConeGeometry((1.3-i*.3)*s,1.4*s,7),M('#24483a'),yard,x,(1.3+i*.75)*s,z); }
 function round(x,z,s=1){ add(new THREE.CylinderGeometry(.15*s,.2*s,1.2*s,6),M('#5B3A24'),yard,x,.6*s,z); add(new THREE.IcosahedronGeometry(1.1*s,1),M('#3f7a55'),yard,x,1.9*s,z); }
 [[-3,-28,1.1],[6,-25,1.2],[-22,-14,1.1],[-5,-23,1],[26,1,1.1],[-30,-9,1],[-10,22,1],[13,23,1.1],[27,-15,1],[-28,-17,1.1],[24,19,1],[-25,18,1.2]].forEach(([x,z,k])=>pine(x*1.3,z*1.3,k));
@@ -1248,7 +1248,7 @@ function yardLamp(x,z,light){ const g=new THREE.Group(); g.position.set(x,0,z); 
   const mainX=z=>Math.sin(((z-(LZ+3.4))/20)*3.4)*2.2;
   function lane(sx,sz,ex,ez,opt={}){ const L=Math.hypot(ex-sx,ez-sz), n=Math.max(3,Math.round(L/1.25)); const nx=-(ez-sz)/L, nz=(ex-sx)/L, bend=opt.bend??1.2;
     const P=t=>{ const k=Math.sin(t*Math.PI)*bend; return [sx+(ex-sx)*t+nx*k, sz+(ez-sz)*t+nz*k]; };
-    for(let i=1;i<n;i++){ const [x,z]=P(i/n); const st2=add(stepGeo,pathStone,yard,x+(Math.random()-.5)*.15,.04,z+(Math.random()-.5)*.15); st2.rotation.y=Math.random()*3; }
+    /* 디딤돌은 빼기로 함(사용자 12-12: 정신없어 보임) */
     // 낮은 돌담 (양쪽, 처음과 끝은 비움)
     const wn=Math.round(L/.42);
     for(let i=0;i<=wn;i++){ const t=i/wn; if(t<.14||t>.84) continue; const [x,z]=P(t), [x2,z2]=P(Math.min(1,t+.01)); const tx=x2-x, tz=z2-z, tl=Math.hypot(tx,tz)||1, ox=-tz/tl, oz=tx/tl;
