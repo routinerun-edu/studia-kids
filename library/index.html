@@ -227,7 +227,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.14-0007"></script>
+<script src="../config.js?v=2026.12.14-0809"></script>
 <script>/* 도서관 오류 기록 (서버 k23 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
    기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
 window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
@@ -253,15 +253,15 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.14-0007';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-0809';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.14-0007"></script>
-<script src="world/w4-terrain.js?v=2026.12.14-0007"></script>
-<script src="world/w4-build.js?v=2026.12.14-0007"></script>
-<script src="world/w4-assets.js?v=2026.12.14-0007"></script>
-<script src="world/w4-stickers.js?v=2026.12.14-0007"></script>
+<script src="world/w4-palette.js?v=2026.12.14-0809"></script>
+<script src="world/w4-terrain.js?v=2026.12.14-0809"></script>
+<script src="world/w4-build.js?v=2026.12.14-0809"></script>
+<script src="world/w4-assets.js?v=2026.12.14-0809"></script>
+<script src="world/w4-stickers.js?v=2026.12.14-0809"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -428,6 +428,7 @@ const doorTag=label('문을 누르면 열람실로!',{bg:'#F2B544',fg:'#2B2A33',
 const stoneM=M('#6f7787');
 /* 가운데 디딤돌도 빼기로 함(사용자 12-12) */
 const TREE_NO=[[-9.6,9.5,5.2],[-17,-36,6],[-37,-25,7],[-21,-17,7],[-38,-9,7],[21,-17,7],[37,-25,7],[38,-9,7],[30,21,7],[13,12,5.5],[-30,20,5.5],[-12,24,5],[0,36,7],[0,-10,8],[-13,-43,7],[0,-26.6,3],[9.4,-28.4,3.2],[5.6,-32.2,2.6],[0,-34,8.5],[0,-10,4],[-9.6,-22.4,5],[9.6,-22.4,5],[19.2,-43.2,6],[11,-7,2.5]];
+const KGPOS=[-38.5,12.5]; TREE_NO.push([KGPOS[0],KGPOS[1],5.5]); /* 왕국 문(스터디아 키즈 가는 길) 자리 */
 /* 3.0 배치도: 길 위에는 나무를 심지 않음 */
 const LANES=[[[0,-10],[-11,-16],[-18,-22.5],[-28,-23.5],[-37,-25]],[[0,-10],[-18,-10.3],[-38,-9]],[[0,-10],[11,-16],[18,-22.5],[28,-23.5],[37,-25]],[[0,-10],[18,-10.3],[38,-9]],[[11,-16],[11,-22.5],[13.5,-30],[17.7,-40]],[[0,9],[6,11],[13,12]],[[0,18],[-10,16.5],[-20,19.5],[-30,20]],[[0,26],[-4,25.5],[-12,24]],[[0,20],[10,21.5],[20,21.5],[30,21]]];
 const segD=(x,z,a,b)=>{ const dx=b[0]-a[0], dz=b[1]-a[1], t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))); return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t); };
@@ -460,6 +461,40 @@ for(let i=0;i<5;i++) add(new THREE.CylinderGeometry(.06,.06,.04,10),M(i%2?'#F6EF
 const PAVDOOR=[pav.position.x+1.6,pav.position.z+2.3];
 const pavHit=new THREE.Mesh(B(3.8,3.5,3.8),new THREE.MeshBasicMaterial({visible:false})); pavHit.position.y=1.7; pav.add(pavHit);
 const pvL=label('⚫ 오목 정자 · 들어가기',{size:44}); pvL.position.set(pav.position.x,4.6,pav.position.z); yard.add(pvL);
+/* ===== 🏰 왕국 문 (12-13 사용자): 오목 정자 옆 작은 던전 입구. 2구역 속삭이는 숲 → 1구역 햇살 마을(본성, 스터디아 키즈)로 가는 길.
+   왕국 통행증(스터디아 키즈 로그인, sk-auth-v1)이 있으면 열리고, 없으면 잠긴 문이라고 알려 줘요. */
+const kg=new THREE.Group(); kg.position.set(KGPOS[0],HYP(KGPOS[0],KGPOS[1]),KGPOS[1]); kg.rotation.y=Math.atan2(-28-KGPOS[0],16-KGPOS[1]); /* 정자 쪽 길을 바라봐요 */ yard.add(kg);
+const KG={open:false,glow:null,swirl:null,lock:null,fl:[]};
+{ const stM=M('#8C8A86'), dkM=M('#5F5D5A'), mossM=M('#5E7F4E');
+  /* 바위 언덕(뒤를 덮어 '던전'처럼) */
+  for(const [x,y,z,s,r] of [[0,1.2,-2.3,2.1,.2],[-2.3,.75,-1.5,1.25,.9],[2.4,.8,-1.4,1.3,2.1],[0,2.6,-1.9,1.3,1.3],[-1.3,2.1,-2.1,1.1,.4],[1.4,2,-2.2,1.1,2.6],[-2.9,.4,-.2,.6,1.4],[2.9,.45,-.3,.55,.7]]){ const r1=add(new THREE.DodecahedronGeometry(s,0),(x*10)%2?dkM:stM,kg,x,y,z); r1.rotation.set(r,r*1.7,r*.6); r1.scale.y=.85; }
+  for(const [x,y,z,s] of [[-1.3,2.85,-2,.55],[1.4,2.75,-2.1,.5],[0,3.4,-1.9,.6]]) { const m=add(new THREE.DodecahedronGeometry(s,0),mossM,kg,x,y,z); m.scale.y=.4; }
+  /* 돌 기둥 두 개 + 윗돌 */
+  for(const sx of[-1,1]){ for(let k=0;k<3;k++){ const b=add(B(.7,.66,.7),k%2?dkM:stM,kg,sx*1.05,.33+k*.64,.1); b.rotation.y=k*.25*sx; } }
+  const lin=add(B(3,.5,.8),stM,kg,0,2.17,.1); lin.rotation.z=.03;
+  add(new THREE.ConeGeometry(.3,.55,4),dkM,kg,0,2.7,.1).rotation.y=Math.PI/4;
+  /* 윗돌 현판: 왕국 문 */
+  { const pq=cplane(1.9,.42,512,112,.35); pq.g.fillStyle='#3B2F5C'; pq.g.fillRect(0,0,512,112); pq.g.strokeStyle='#C9A45C'; pq.g.lineWidth=8; pq.g.strokeRect(4,4,504,104); pq.g.fillStyle='#F3E9FF'; pq.g.font='700 62px "Gowun Batang", serif'; pq.g.textAlign='center'; pq.g.textBaseline='middle'; pq.g.fillText('王 國 門',256,60); pq.t.needsUpdate=true; pq.m.position.set(0,2.17,.52); kg.add(pq.m); }
+  /* 문 안쪽: 어두운 입구 + 보랏빛 소용돌이(열린 문) */
+  const hole=add(B(1.4,1.75,.3),M('#1A1626'),kg,0,.88,-.05); hole.castShadow=false;
+  const sw=new THREE.Mesh(new THREE.CircleGeometry(.62,28),new THREE.MeshBasicMaterial({color:'#B5A5D9',transparent:true,opacity:.0,depthWrite:false})); sw.position.set(0,.95,.12); kg.add(sw); KG.swirl=sw;
+  const sw2=new THREE.Mesh(new THREE.RingGeometry(.36,.46,40),new THREE.MeshBasicMaterial({color:'#FFE9A8',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide})); sw2.position.set(0,.95,.14); kg.add(sw2); KG.ring=sw2;
+  /* 나무 문짝(잠긴 문일 때 닫혀 있음) + 쇠사슬·자물쇠 */
+  const dr=new THREE.Group(); dr.position.set(0,.86,.13); kg.add(dr); KG.door=dr;
+  for(let k=0;k<4;k++) add(B(.31,1.62,.08),M(k%2?'#6B4128':'#7A4E30'),dr,-.48+k*.32,0,0);
+  for(const y of[-.5,.45]) add(B(1.32,.1,.1),M('#3A3A44'),dr,0,y,.05);
+  const lk=new THREE.Group(); lk.position.set(0,.02,.12); dr.add(lk); KG.lock=lk;
+  for(const a of[.6,-.6]){ for(let k=-3;k<=3;k++){ const c=add(new THREE.TorusGeometry(.055,.018,6,10),M('#9AA0AA',{metalness:.5}),lk,k*.11,k*.11*a,0); c.rotation.y=k%2?Math.PI/2:0; c.rotation.z=Math.atan(a); } }
+  add(B(.22,.2,.1),M('#C9A13A',{metalness:.4}),lk,0,-.08,.04); add(new THREE.TorusGeometry(.07,.02,6,12,Math.PI),M('#9AA0AA',{metalness:.5}),lk,0,.03,.04);
+  /* 돌계단 두 칸 */
+  add(B(1.9,.16,.6),stM,kg,0,.08,.75); add(B(1.5,.16,.45),dkM,kg,0,.22,.55);
+  /* 양쪽 등불 */
+  for(const sx of[-1,1]){ add(new THREE.CylinderGeometry(.05,.06,1.3,6),woodM,kg,sx*1.75,.65,.75); const f=add(new THREE.SphereGeometry(.17,10,8),M('#FFD28A',{emissive:'#FFB84D',emissiveIntensity:.9,flatShading:false}),kg,sx*1.75,1.42,.75); f.castShadow=false; KG.fl.push(f); }
+  const pl=new THREE.PointLight('#B5A5D9',0,6); pl.position.set(0,1.1,1.2); kg.add(pl); KG.glow=pl;
+}
+const kgHit=new THREE.Mesh(B(3.4,2.8,2.2),new THREE.MeshBasicMaterial({visible:false})); kgHit.position.set(0,1.3,.2); kg.add(kgHit);
+const KGDOOR=(()=>{ const v=new THREE.Vector3(0,0,2.1).applyAxisAngle(new THREE.Vector3(0,1,0),kg.rotation.y).add(kg.position); return [v.x,v.z]; })();
+const kgL=label('🏰 왕국 문 · 스터디아 키즈 가는 길',{size:40,bg:'#3B2F5C',fg:'#F3E9FF'}); kgL.position.set(KGPOS[0],kg.position.y+3.7,KGPOS[1]); yard.add(kgL);
 /* 한자 게시판 */
 const hb=new THREE.Group(); hb.position.set(11,0,-7); hb.rotation.y=-1.2; yard.add(hb);
 for(const x of[-1,1]) add(B(.18,2.4,.18),woodM,hb,x,1.2,0);
@@ -3105,7 +3140,7 @@ function freeSpot(x,z,pad){ pad=pad==null?.35:pad; for(let it=0;it<3;it++){ let 
     if(!moved) break; }
   return [x,z]; }
 function collOut(p){ for(const c of COLL){ if(c.box) continue; const dx=p.x-c.x, dz=p.z-c.z, d=Math.hypot(dx,dz); if(d<c.r&&d>.001){ p.x=c.x+dx/d*c.r; p.z=c.z+dz/d*c.r; } } }
-const NEARS=(()=>{ const L=[[[0,-10],'분수대',7.5],[[0,34],'정문',6],[[BRX,(BRS()+BRN())/2],'나무다리',4.5],[[0,(W4T.ST.z0+W4T.ST.z1)/2],'언덕 돌계단',4],[[W4T.WF.x,W4T.WF.z],'폭포',6],[[13,12],'낚시 연못',5],[SHOPSPOT,'꽃집',4],[[GPOS[0],GPOS[1]+4.2],'나의 텃밭',3.5],[PAVDOOR,'오목 정자',4],[[0,LZ+5.4],'나무 도서관',6]];
+const NEARS=(()=>{ const L=[[[0,-10],'분수대',7.5],[[0,34],'정문',6],[[BRX,(BRS()+BRN())/2],'나무다리',4.5],[[0,(W4T.ST.z0+W4T.ST.z1)/2],'언덕 돌계단',4],[[W4T.WF.x,W4T.WF.z],'폭포',6],[[13,12],'낚시 연못',5],[SHOPSPOT,'꽃집',4],[[GPOS[0],GPOS[1]+4.2],'나의 텃밭',3.5],[PAVDOOR,'오목 정자',4],[KGDOOR,'왕국 문',3.5],[[0,LZ+5.4],'나무 도서관',6]];
   const BN={seodang:'서당',museum:'박물관',ai:'AI방',sci:'과학실',en:'영어방',hall:'명예의 전당',jip:'집현전',obs:'천문대'}; for(const k in BN){ const d=BDOOR[k]||(PL[k]&&PL[k].yardDoor); if(d) L.push([d,BN[k],4.5]); } return L; })();
 function nearName(x,z){ if(st.place!=='yard') return (PL[st.place]&&PL[st.place].name||st.place).split(' · ')[0]; let best=null, bd=1e9; for(const [[a,b],n,r] of NEARS){ const d=Math.hypot(x-a,z-b); if(d<r&&d<bd){ bd=d; best=n; } } return best?best+' 주변':'마당'; }
 LIBERR.setCtx(()=>({p:st.place, n:nearName(me.position.x,me.position.z), x:Math.round(me.position.x*10)/10, z:Math.round(me.position.z*10)/10, nick:st.name}));
@@ -3306,13 +3341,13 @@ function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.
 async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
   try{ omPvpShow(await lbCall('libOmMove',{t:OMP2.t,i})); }catch(e){ $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; if(j) setTimeout(()=>omPvpShow(j),1200); } }
 function omPvpLeave(){ if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,view};
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,view};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
 { const css=document.createElement('style'); css.textContent='#miniMap{position:fixed;right:12px;top:150px;width:140px;height:140px;border-radius:50%;border:3px solid rgba(242,193,78,.85);background:#1d2a24;z-index:5;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}#mapAll{position:fixed;right:22px;top:296px;z-index:5;font-size:12px;min-height:30px;padding:0 10px;border-radius:15px;border:0;background:#2C3140;color:#F6EFE0;cursor:pointer}body:not(.in) #miniMap,body:not(.in) #mapAll,body.notyard #miniMap,body.notyard #mapAll{display:none}@media (max-width:600px),(pointer:coarse){#miniMap{top:64px;width:96px;height:96px}#mapAll{top:166px;right:14px}}'; document.head.appendChild(css); }
 const MS=280/96, mxy=(x,z)=>[140+x*MS,140+z*MS];
-const MAPICON=()=>{ const L=[]; for(const k in BDOOR) if(PL[k]) L.push([BDOOR[k],({seodang:'漢',museum:'🏛️',ai:'🤖',sci:'🔬',en:'🔤',hall:'🌟'})[k]||'🏠']); L.push([[0,LZ+5],'🌳'],[PAVDOOR,'⚫'],[[13,12],'🎣'],[SHOPSPOT,'🌸'],[[0,-10],'⛲']); SOON.forEach(s=>L.push([[s.x,s.z],s.name.slice(0,2)])); return L; };
+const MAPICON=()=>{ const L=[]; for(const k in BDOOR) if(PL[k]) L.push([BDOOR[k],({seodang:'漢',museum:'🏛️',ai:'🤖',sci:'🔬',en:'🔤',hall:'🌟'})[k]||'🏠']); L.push([[0,LZ+5],'🌳'],[PAVDOOR,'⚫'],[KGDOOR,'🏰'],[[13,12],'🎣'],[SHOPSPOT,'🌸'],[[0,-10],'⛲']); SOON.forEach(s=>L.push([[s.x,s.z],s.name.slice(0,2)])); return L; };
 let mapT=0; function mapFrame(dt){ document.body.classList.toggle('notyard',st.place!=='yard'); if(st.place!=='yard') return; mapT+=dt; if(mapT<.25) return; mapT=0; const g=MAPC.getContext('2d');
   g.clearRect(0,0,280,280); g.save(); g.beginPath(); g.arc(140,140,138,0,6.28); g.clip(); g.fillStyle='#3f6e4f'; g.fillRect(0,0,280,280);
   g.fillStyle='#5f9a6b'; g.beginPath(); g.moveTo(0,0); for(let x=-48;x<=48;x+=4){ const [a,b]=mxy(x,RIVZ(x)-1.4); g.lineTo(a,b); } g.lineTo(280,0); g.fill();
@@ -3480,6 +3515,25 @@ const SFX={
 $('#sfx').onclick=()=>{ st.sfx=!st.sfx; $('#sfx').setAttribute('aria-pressed',st.sfx); };
 
 /* ---------- 첫 화면 ---------- */
+/* 🏰 왕국 문 열기: 통행증 있으면 문이 열리고 스터디아 키즈(../)로, 없으면 잠긴 문 안내 */
+COLL.push({x:KGPOS[0],z:KGPOS[1],r:1.9});
+KG.open=LINK; if(LINK){ KG.lock.visible=false; }
+function kgOpen(){ me.rotation.y=kg.rotation.y+Math.PI; $('#infoT').textContent=LINK?'🏰 왕국 문':'🔒 잠긴 왕국 문';
+  $('#infoB').innerHTML=LINK?`<div class="lesson" style="text-align:left;line-height:1.75">속삭이는 숲 깊은 곳, 오래된 돌문이 보랏빛으로 빛나고 있어요.<br>이 길을 따라가면 <b>1구역 햇살 마을</b>, <b>스터디아 왕국 본성</b>에 닿아요.<br><br>🎫 <b>왕국 통행증</b>이 있어서 문이 열렸어요!</div>
+    <div style="font-size:13px;color:var(--muted);margin:6px 0">도서관에서 모은 것은 그대로 남아 있어요. 언제든 스터디아의 🌙 달빛도서관 가기로 다시 올 수 있어요.</div>
+    <button class="go" id="kgGo" style="width:100%;background:#3B2F5C;color:#F3E9FF">🏰 문 열고 스터디아 키즈로 가기</button>`
+   :`<div class="lesson" style="text-align:left;line-height:1.75">단단한 쇠사슬이 감긴 오래된 돌문이에요. 문틈으로 햇살 마을의 빛이 살짝 새어 나와요.<br><br>🔒 <b>스터디아 키즈 이용자만 열리는 문이에요.</b><br>왕국 통행증(스터디아 키즈 계정)이 있어야 본성으로 갈 수 있어요.</div>
+    <div style="font-size:13px;color:var(--muted);margin:6px 0">스터디아 키즈를 쓰는 친구는 스터디아에 로그인한 뒤 🌙 달빛도서관 가기로 들어오면 이 문이 열려요. 도서관은 지금처럼 혼자서도 마음껏 쓸 수 있어요.</div>`;
+  $('#info').classList.add('on'); if(!LINK){ SFX.step&&SFX.step(); KG.shake=performance.now(); } }
+$('#infoB').addEventListener('click',e=>{ if(!e.target.closest('#kgGo')) return; $('#info').classList.remove('on'); try{ SFX.door&&SFX.door(); }catch(x){} KG.going=performance.now();
+  const f=document.createElement('div'); f.style.cssText='position:fixed;inset:0;background:radial-gradient(circle,#F3E9FF 0%,#B5A5D9 45%,#18283F 100%);opacity:0;transition:opacity .9s;z-index:99;pointer-events:none'; document.body.appendChild(f); requestAnimationFrame(()=>f.style.opacity='1');
+  setTimeout(()=>{ location.href='../'; },1000); });
+(function kgTick(){ const T=performance.now()/1000; if(st.place==='yard'&&!document.hidden){
+    if(KG.open){ const g=KG.going?Math.min(1,(performance.now()-KG.going)/900):0; KG.door.visible=false;
+      KG.swirl.material.opacity=.55+Math.sin(T*2.2)*.15+g*.4; KG.swirl.rotation.z=T*.8; KG.ring.material.opacity=.5+Math.sin(T*3)*.2; KG.ring.rotation.z=-T*1.6; KG.ring.scale.setScalar(1+Math.sin(T*2)*.08+g*.8); KG.glow.intensity=1.1+Math.sin(T*2.2)*.3+g*2; }
+    else { const k=KG.shake?Math.max(0,1-(performance.now()-KG.shake)/500):0; KG.lock.rotation.z=Math.sin(T*40)*.15*k; KG.door.position.x=Math.sin(T*50)*.02*k; }
+    KG.fl.forEach((f,i)=>{ f.scale.setScalar(1+Math.sin(T*7+i*2)*.08); }); }
+  requestAnimationFrame(kgTick); })();
 const intro={on:true};
 /* 입장 화면 옆 내 캐릭터 미리보기 (12-13 사용자 요청): 고르는 대로 바로 바뀌고 천천히 돌아요 */
 const IPV=(()=>{ const box=$('#inPrev'), cv=box.querySelector('canvas'); let r=null; try{ r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true}); }catch(e){ box.hidden=true; return {build(){},start(){}}; }
@@ -3674,10 +3728,11 @@ function click(e){
     if(st.fishing) return;
     const hn=ray.intersectObjects([...NPCS.map(n=>n.g),me],true)[0];
     if(hn){ let o=hn.object; while(o&&!o.userData.npc&&o!==me) o=o.parent; if(o===me) return pop(me.position.clone().setY(me.position.y+2.4),st.emo,yard); if(o&&o.userData.npc) return npcEmo(o.userData.npc); }
-    const h=ray.intersectObjects([door,pavHit,...bldHits,...BENCH,pond,ground],false)[0]; if(!h) return;
+    const h=ray.intersectObjects([door,pavHit,kgHit,...bldHits,...BENCH,pond,ground],false)[0]; if(!h) return;
     if(h.object.userData.bench) return sitBench(h.object.userData.bench);
     if(h.object.userData.go) return h.object.userData.go();
     if(h.object===pavHit) return walkTo([PAVDOOR],()=>goPlace('omok'));
+    if(h.object===kgHit) return walkTo([KGDOOR],kgOpen);
     if(h.object===pond) return walkTo([[9.75,12]],startFishing);
     if(h.object===door) return walkTo([[0,LZ+5.4]],()=>goPlace('room'));
     let {x,z}=h.point; const d=Math.hypot(x,z); if(d>50){ x*=50/d; z*=50/d; }
@@ -3754,6 +3809,7 @@ function nearAct(){ if(intro.on||!document.body.classList.contains('in')) return
     for(const k in BDOOR){ const [x,z]=BDOOR[k]; cand(x,z,2.8,`🚪 ${PL[k]?PL[k].name.split(' ·')[0]:''} 들어가기`,()=>walkTo([[x,z]],()=>goPlace(k))); }
     cand(0,LZ+5.4,3.2,'🚪 열람실 들어가기',()=>walkTo([[0,LZ+5.4]],()=>goPlace('room')));
     cand(PAVDOOR[0],PAVDOOR[1],2.8,'🚪 오목 정자 들어가기',()=>walkTo([PAVDOOR],()=>goPlace('omok')));
+    cand(KGDOOR[0],KGDOOR[1],2.8,LINK?'🏰 왕국 문 열기':'🔒 왕국 문 살펴보기',()=>walkTo([KGDOOR],kgOpen));
     if(!st.bench) for(const h of BENCH){ const b=h.userData.bench; cand(b.position.x,b.position.z,2.6,'🪑 벤치에 앉기',()=>sitBench(b)); }
     if(!(fs.mode&&fs.mode!=='idle')) cand(9.75,12,3,'🎣 낚시하기',()=>walkTo([[9.75,12]],startFishing));
     cand(SHOPSPOT[0],SHOPSPOT[1],2.8,'🌸 꽃집 들어가기',()=>shopHit.userData.go());
