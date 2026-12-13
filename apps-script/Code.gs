@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.13-k26';  // k26: 선생님이 도서관 한마디·방명록에 하트 같은 스티커 반응(adminNoteReact, '도서관한마디' 탭 '반응'·'반응시각' 칸) → 학생 '내가 남긴 한마디'·방명록에 보여요 · k25: 도서관 '마스터에게 한마디'(학생 → 선생님, 스티커+글, 선생님 답장)·열람실 방명록(날짜·시간 자동, 같이 보는 게시판) — '도서관한마디' 탭, libNotes·libNote·libNoteDel, adminNotes·adminNoteReply·adminNoteHide, 고운 말 거르기(서버·화면 둘 다), 하루 한마디 5번·방명록 5번 · k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.13-k27';  // k27: 도서관 친구 서로 보기(libPres, 같은 장소 친구 위치·모습·스티커, 서버 전체 동시 15명) · 오목 정자 사람끼리 대전(libOmList·libOmJoin·libOmGet·libOmMove·libOmLeave, 4판) · 꽃집 '내 꾸미기'·'집 가구'(LIB.item, own) — 모두 캐시만 쓰고 시트·설정은 안 읽어요(토큰은 10분 캐시) · k26: 선생님이 도서관 한마디·방명록에 하트 같은 스티커 반응(adminNoteReact, '도서관한마디' 탭 '반응'·'반응시각' 칸) → 학생 '내가 남긴 한마디'·방명록에 보여요 · k25: 도서관 '마스터에게 한마디'(학생 → 선생님, 스티커+글, 선생님 답장)·열람실 방명록(날짜·시간 자동, 같이 보는 게시판) — '도서관한마디' 탭, libNotes·libNote·libNoteDel, adminNotes·adminNoteReply·adminNoteHide, 고운 말 거르기(서버·화면 둘 다), 하루 한마디 5번·방명록 5번 · k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -102,7 +102,7 @@ function doPost(e) {
   try {
     body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var fn = ROUTES[body.action];
-    applyCfgMR_();
+    if (!LIBMP_LIGHT[body.action]) applyCfgMR_();  // k27: 친구 보기·오목 주고받기는 설정(Properties)을 읽지 않아요 (하루 읽기 한도 아끼기)
     if (!fn) return json_({ ok: false, error: '알 수 없는 요청이에요', code: 'bad_action' });
     var out = fn(body) || {};
     out.ok = true;
@@ -120,6 +120,12 @@ var ROUTES = {
   ping: function () { return { version: SERVER_VERSION }; },
   login: login_,
   libLoad: libLoad_,
+  libPres: libPres_,
+  libOmList: libOmList_,
+  libOmJoin: libOmJoin_,
+  libOmGet: libOmGet_,
+  libOmMove: libOmMove_,
+  libOmLeave: libOmLeave_,
   libSave: libSave_,
   libGrLoad: libGrLoad_,
   libGrSave: libGrSave_,
@@ -1951,3 +1957,97 @@ var MR = (function () {
 })();
 if (typeof window !== 'undefined') window.MR = MR;
 /* ==MR-ENGINE-END== */
+
+
+/* ===================== k27: 도서관 친구 서로 보기 · 오목 사람끼리 대전 =====================
+ * 실시간 서버가 없어서 2초마다 주고받아요(폴링). 시트를 읽지 않고 CacheService만 써요.
+ * - 한도: 앱스크립트는 한 계정에서 동시에 30개 요청까지 처리해요. 스터디아 본 앱 몫을 남기려고 친구 보기는 서버 전체 15명까지.
+ * - 토큰 확인은 처음 한 번만 시트를 읽고 10분 동안 캐시해요. 설정(Properties)도 읽지 않아요(doPost의 LIBMP_LIGHT).
+ */
+var LIBMP_LIGHT = { libPres: 1, libOmList: 1, libOmGet: 1, libOmMove: 1, libOmJoin: 1, libOmLeave: 1 };
+var LIBMP = { max: 15, ttl: 14, tables: 4, seatTtl: 40 };
+function libMpAuth_(b) {
+  var tok = String(b.token || ''), key = 'tk:' + tok.slice(-40), c = CacheService.getScriptCache(), hit = c.get(key);
+  if (hit) { var h = JSON.parse(hit); return h; }
+  var u = auth_(b, 'student'), me = { id: u.id, n: cnameOf_(u.row) || String(u.row[A.name] || u.id).slice(0, 8) };
+  c.put(key, JSON.stringify(me), 600); return me;
+}
+function libMpClean_(p) {
+  p = p || {}; var num = function (v, a) { v = Number(v); return isFinite(v) ? Math.max(-a, Math.min(a, Math.round(v * 100) / 100)) : 0; };
+  var L = p.look || {};
+  return { pl: String(p.pl || 'yard').slice(0, 12), x: num(p.x, 80), y: num(p.y, 30), z: num(p.z, 80), r: num(p.r, 7), s: p.s ? 1 : 0,
+    look: { k: String(L.k || 'rabbit').slice(0, 10), c: /^#[0-9a-fA-F]{6}$/.test(L.c) ? L.c : '#F4C9A8', a: String(L.a || 'none').slice(0, 12), f: String(L.f || 'basic').slice(0, 8), w: String(L.w || '').slice(0, 10), h: String(L.h || '').slice(0, 8) },
+    st: p.st && /^[a-z0-9_]{1,16}$/.test(String(p.st.k || '')) ? { k: String(p.st.k), t: Number(p.st.t) || 0 } : null };
+}
+/** 내 위치를 남기고, 같은 장소 친구들을 받아요 */
+function libPres_(b) {
+  var me = libMpAuth_(b), c = CacheService.getScriptCache(), now = Date.now();
+  var idx = {}; try { idx = JSON.parse(c.get('lp:idx') || '{}'); } catch (e) {}
+  var live = Object.keys(idx).filter(function (id) { return now - idx[id] < LIBMP.ttl * 1000; });
+  if (!idx[me.id] || now - idx[me.id] > 6000) {
+    if (!idx[me.id] && live.length >= LIBMP.max) return { full: 1, n: live.length, max: LIBMP.max };
+    var lock = LockService.getScriptLock();
+    if (lock.tryLock(1500)) { try { try { idx = JSON.parse(c.get('lp:idx') || '{}'); } catch (e) { idx = {}; } Object.keys(idx).forEach(function (id) { if (now - idx[id] > LIBMP.ttl * 1000) delete idx[id]; }); idx[me.id] = now; c.put('lp:idx', JSON.stringify(idx), 120); } finally { lock.releaseLock(); } }
+  }
+  var P = libMpClean_(b.p); P.n = me.n; P.t = now;
+  if (b.leave) { c.remove('lp:u:' + me.id); return { ok: 1, others: [] }; }
+  c.put('lp:u:' + me.id, JSON.stringify(P), 60);
+  var ids = Object.keys(idx).filter(function (id) { return id !== me.id && now - idx[id] < LIBMP.ttl * 1000; });
+  var got = ids.length ? c.getAll(ids.map(function (id) { return 'lp:u:' + id; })) : {}, out = [];
+  ids.forEach(function (id) { var v = got['lp:u:' + id]; if (!v) return; var o = JSON.parse(v); if (o.pl !== P.pl || now - o.t > LIBMP.ttl * 1000) return; o.id = id; out.push(o); });
+  return { others: out, n: ids.length + 1, max: LIBMP.max, t: now };
+}
+/* 오목: 판마다 'om:t<번호>' = { p:[아이디,아이디], n:[이름,이름], seen:[시각,시각], b:'225칸(0 빈칸 1 검정 2 하양)', turn:1|2, win:0|1|2|3(상대 나감), last:-1, mv:수 } */
+function libOmRead_(c, t) { var v = c.get('om:t' + t); return v ? JSON.parse(v) : null; }
+function libOmNew_() { return { p: ['', ''], n: ['', ''], seen: [0, 0], b: new Array(226).join('0'), turn: 1, win: 0, last: -1, mv: 0, ver: 0 }; }
+function libOmPut_(c, t, T) { T.ver = (T.ver || 0) + 1; c.put('om:t' + t, JSON.stringify(T), 1800); }
+function libOmTidy_(T, now) { for (var i = 0; i < 2; i++) if (T.p[i] && now - T.seen[i] > LIBMP.seatTtl * 1000) { T.p[i] = ''; T.n[i] = ''; if (T.mv && !T.win) T.win = 3; } if (!T.p[0] && !T.p[1]) return libOmNew_(); return T; }
+function libOmView_(T, myId) { var me = T.p[0] === myId ? 1 : T.p[1] === myId ? 2 : 0; return { b: T.b, turn: T.turn, win: T.win, last: T.last, mv: T.mv, ver: T.ver, n: T.n, me: me, ready: !!(T.p[0] && T.p[1]) }; }
+function libOmTableNo_(b) { var t = Math.floor(Number(b.t)); if (!(t >= 1 && t <= LIBMP.tables)) fail_('없는 오목판이에요', 'om_table'); return t; }
+function libOmList_(b) {
+  libMpAuth_(b); var c = CacheService.getScriptCache(), now = Date.now(), out = [];
+  for (var t = 1; t <= LIBMP.tables; t++) { var T = libOmRead_(c, t) || libOmNew_(); T = libOmTidy_(T, now); out.push({ t: t, n: T.n, busy: !!(T.p[0] && T.p[1]) }); }
+  return { tables: out };
+}
+function libOmJoin_(b) {
+  var me = libMpAuth_(b), t = libOmTableNo_(b), c = CacheService.getScriptCache(), now = Date.now(), lock = LockService.getScriptLock();
+  if (!lock.tryLock(4000)) fail_('잠시 후 다시 눌러 주세요', 'busy');
+  try {
+    var T = libOmTidy_(libOmRead_(c, t) || libOmNew_(), now), i = T.p.indexOf(me.id);
+    var fresh = function () { var nT = libOmNew_(); for (var k = 0; k < 2; k++) if (T.p[k]) { nT.p[k] = T.p[k]; nT.n[k] = T.n[k]; nT.seen[k] = T.seen[k]; } return nT; };
+    if (T.win && (i < 0 || b.again)) T = fresh();  // 끝난 판에 새로 앉거나 '한 판 더' → 판만 새로, 앉은 사람은 그대로
+    if (i < 0) { i = !T.p[0] ? 0 : !T.p[1] ? 1 : -1; if (i < 0) fail_('이 판은 두 친구가 두고 있어요. 다른 판을 골라요', 'om_full'); T.p[i] = me.id; T.n[i] = me.n; }
+    T.seen[i] = now; libOmPut_(c, t, T); return libOmView_(T, me.id);
+  } finally { lock.releaseLock(); }
+}
+function libOmGet_(b) {
+  var me = libMpAuth_(b), t = libOmTableNo_(b), c = CacheService.getScriptCache(), now = Date.now();
+  var T = libOmRead_(c, t); if (!T) return libOmView_(libOmNew_(), me.id);
+  var i = T.p.indexOf(me.id); if (i >= 0 && now - T.seen[i] > 8000) { T.seen[i] = now; T = libOmTidy_(T, now); c.put('om:t' + t, JSON.stringify(T), 1800); }
+  if (b.ver && Number(b.ver) === T.ver) return { same: 1, ver: T.ver };
+  return libOmView_(libOmTidy_(T, now), me.id);
+}
+function libOmWin_(B, at, v) { var x = at % 15, y = Math.floor(at / 15), D = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  for (var d = 0; d < 4; d++) { var n = 1; for (var s = -1; s <= 1; s += 2) { var cx = x + D[d][0] * s, cy = y + D[d][1] * s; while (cx >= 0 && cx < 15 && cy >= 0 && cy < 15 && B.charAt(cy * 15 + cx) === v) { n++; cx += D[d][0] * s; cy += D[d][1] * s; } } if (n >= 5) return true; } return false; }
+function libOmMove_(b) {
+  var me = libMpAuth_(b), t = libOmTableNo_(b), at = Math.floor(Number(b.i)), c = CacheService.getScriptCache(), now = Date.now(), lock = LockService.getScriptLock();
+  if (!(at >= 0 && at < 225)) fail_('놓을 수 없는 자리예요', 'om_cell');
+  if (!lock.tryLock(4000)) fail_('잠시 후 다시 눌러 주세요', 'busy');
+  try {
+    var T = libOmRead_(c, t); if (!T) fail_('판이 사라졌어요. 다시 앉아요', 'om_gone');
+    var i = T.p.indexOf(me.id); if (i < 0) fail_('이 판에 앉아 있지 않아요', 'om_seat');
+    if (!(T.p[0] && T.p[1])) fail_('상대를 기다리는 중이에요', 'om_wait');
+    if (T.win) fail_('이미 끝난 판이에요', 'om_end');
+    if (T.turn !== i + 1) fail_('상대 차례예요', 'om_turn');
+    if (T.b.charAt(at) !== '0') fail_('이미 돌이 있어요', 'om_cell');
+    var v = String(i + 1); T.b = T.b.slice(0, at) + v + T.b.slice(at + 1); T.last = at; T.mv++; T.seen[i] = now;
+    if (libOmWin_(T.b, at, v)) T.win = i + 1; else if (T.b.indexOf('0') < 0) T.win = 4; else T.turn = 3 - T.turn;
+    libOmPut_(c, t, T); return libOmView_(T, me.id);
+  } finally { lock.releaseLock(); }
+}
+function libOmLeave_(b) {
+  var me = libMpAuth_(b), t = libOmTableNo_(b), c = CacheService.getScriptCache(), lock = LockService.getScriptLock();
+  if (!lock.tryLock(3000)) return { ok: 1 };
+  try { var T = libOmRead_(c, t); if (!T) return { ok: 1 }; var i = T.p.indexOf(me.id); if (i < 0) return { ok: 1 };
+    T.p[i] = ''; T.n[i] = ''; if (T.mv && !T.win) T.win = 3; if (!T.p[0] && !T.p[1]) T = libOmNew_(); libOmPut_(c, t, T); return { ok: 1 }; } finally { lock.releaseLock(); }
+}
