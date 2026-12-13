@@ -1317,8 +1317,7 @@ enS.sc.children.forEach(o=>{ if(o.isHemisphereLight) o.intensity=.75; });
 lamp(enr,-4,.5,3.8,'#FFE6C4'); lamp(enr,4,.5,3.8,'#FFE6C4');
 plaque(enr,'English Study Room',0,3.75,-5.82,4.4,'#3B2F5C','#FFF1CC');
 { const p=cplane(4,1.6,800,320,.25); const {g}=p; g.fillStyle='#2E2650'; g.fillRect(0,0,800,320); const C=['#F27A7A','#F2B544','#F2E06B','#8FCB9B','#7FB8F0','#B49AF0']; 'ABCDEF'.split('').forEach((c,i)=>{ g.fillStyle=C[i]; g.font='700 120px "Gowun Dodum",sans-serif'; g.textAlign='center'; g.fillText(c,70+i*132,170); }); g.fillStyle='#FFF1CC'; g.font='700 44px "Gowun Dodum",sans-serif'; g.fillText('Hello! 오늘의 단어를 만나요',400,270); p.t.needsUpdate=true; p.m.position.set(-5,2.9,-5.82); enr.add(p.m); }
-const enT=critter('#D6B4E8',{face:'smile',acc:'glasses'}); enT.position.set(0,.55,-4.3); enr.add(enT); add(new THREE.CylinderGeometry(.75,.8,.45,16),M('#5B4F7A'),enr,0,.22,-4.3); add(B(2.4,.6,.8),M('#6B5A8C'),enr,0,.3,-3.2);
-{ const l=label('🦉 Ms. 부엉 · Let\'s quiz!',{bg:'#B49AF0',fg:'#1d1830',size:38}); l.position.set(0,2.75,-4.3); enr.add(l); }
+/* 헐버트 선생님 자리(아래 '위인 선생님' 묶음에서 만들어요) */ add(B(2.4,.6,.8),M('#6B5A8C'),enr,0,.3,-3.2);
 // 공부 자리 (뒤쪽 책상)
 for(let i=0;i<4;i++){ const x=-6+i*4, z=5.6; add(B(2,.75,.9),M('#7A6A58'),enr,x,.38,z); add(B(.8,.05,.55),M('#FFF6E0'),enr,x-.2,.78,z); add(new THREE.SphereGeometry(.12,10,8),M('#F27A7A',{flatShading:false}),enr,x+.6,.88,z);
   add(B(.8,.45,.6),M('#5B4F7A'),enr,x,.23,z+1); hitBox(enr,2.2,1.4,2.2,x,.7,z+.4,()=>walkTo([[x,z+1.9]],()=>{ me.rotation.y=Math.PI; openEnStudy(enLv,enSeg); }),ENP); }
@@ -1327,7 +1326,6 @@ for(let i=0;i<4;i++){ const x=-6+i*4, z=5.6; add(B(2,.75,.9),M('#7A6A58'),enr,x,
 for(const x of[-3.6,3.6]){ const z=.8; add(new THREE.CylinderGeometry(1.1,1.1,.12,24),M('#B49AF0'),enr,x,.85,z); add(new THREE.CylinderGeometry(.12,.2,.8,10),M('#5B4F7A'),enr,x,.4,z);
   for(let k=0;k<4;k++){ const a=k/4*Math.PI*2+Math.PI/4; add(new THREE.CylinderGeometry(.32,.32,.45,14),M(['#F27A7A','#F2B544','#8FCB9B','#7FB8F0'][k]),enr,x+Math.cos(a)*1.7,.23,z+Math.sin(a)*1.7); }
   hitBox(enr,3.6,1.4,3.6,x,.7,z,()=>walkTo([[x,z+2.2]],()=>{ me.rotation.y=Math.PI; pickEn(); }),ENP); }
-hitBox(enr,1.8,2.4,1.6,0,1,-3.8,()=>walkTo([[0,-1.8]],()=>{ me.rotation.y=Math.PI; pickEn(); }),ENP);
 { const l=label('✏️ 퀴즈 자리 · 단계별 도전',{bg:'#8C2F39',fg:'#F6EFE0',size:38}); l.position.set(0,1.7,.8); enr.add(l); }
 const enRB=cplane(3.2,2.1,640,420,.3); enRB.m.position.set(5.4,2.9,-5.8); enr.add(enRB.m); let enRk='en-1';
 function drawEnRank(){ const {g,t}=enRB, L=RK[enRk], nm=RKG.en.tabs.find(x=>x[0]===enRk)[1]; g.fillStyle='#2E2650'; g.fillRect(0,0,640,420); g.strokeStyle='#B49AF0'; g.lineWidth=8; g.strokeRect(8,8,624,404); g.fillStyle='#FFF1CC'; g.textAlign='center'; g.font='700 42px "Gowun Dodum",sans-serif'; g.fillText(`🏆 영어 ${nm} 랭킹`,320,68);
@@ -2110,6 +2108,66 @@ function csFrame(dt,T){ if(st.place!=='obs') return; const dx=me.position.x-CS.p
   CS.position.y=.25+Math.sin(T*1.5)*.03; csBlink-=dt; const sc=csBlink<0&&csBlink>-.12?.15:1; CS.userData.eyes.forEach(o=>o.scale.y=sc); if(csBlink<-.12) csBlink=2+Math.random()*3;
   if(Math.hypot(dx,dz)<3.2&&!CS.userData.met){ CS.userData.met=1; csWave=1.6; pop(CS.position.clone().setY(3.4),'👋',obs,true); }
   if(csWave>0){ csWave-=dt; CS.userData.arm.rotation.z=2.4+Math.sin(T*10)*.35; } else CS.userData.arm.rotation.z+=(0-CS.userData.arm.rotation.z)*Math.min(1,dt*4); }
+/* ===================== 🎓 위인 선생님 (12-13 사용자 요청) =====================
+   과학실 장영실 · 영어방 헐버트 선생님 NPC + 네 방(집현전·천문대·과학실·영어방) 벽 소개 액자.
+   대사는 게임 속 창작, 소개 액자의 역사 사실은 실제. */
+const TCH={
+ jip:{who:'세종대왕',ic:'👑',sub:'1397~1450 · 조선의 넷째 임금',bg:'#7A2A20',
+  L:['백성 누구나 쉽게 읽고 쓰도록 1443년에 훈민정음(지금의 한글)을 만들었어요.','집현전에 학자들을 모아 함께 연구하고 책을 펴냈어요.','비의 양을 재는 측우기, 해시계 같은 과학 기구도 만들게 했어요.'],
+  more:'1446년에 훈민정음을 백성에게 널리 알렸어요. 한글날(10월 9일)은 이 일을 기념하는 날이에요.'},
+ obs:{who:'최석정',ic:'📐',sub:'1646~1715 · 조선 숙종 때 영의정',bg:'#2A2F66',
+  L:['나라의 가장 높은 벼슬인 영의정을 지낸 학자예요.','수학책 『구수략』을 썼어요.','숫자를 가로·세로로 겹치지 않게 늘어놓는 9차 직교 라틴 방진을 남겼어요.'],
+  more:'이 방진은 서양 수학자 오일러보다 60년쯤 앞선 것으로 알려져 있어요.'},
+ sci:{who:'장영실',ic:'🔭',sub:'조선 세종 때 과학자 · 태어난 해는 정확히 몰라요',bg:'#24443A',
+  L:['신분은 낮았지만, 재주를 알아본 세종대왕이 큰일을 맡겼어요.','1434년, 스스로 시각을 알려 주는 물시계 자격루를 만들었어요.','해시계 앙부일구, 별을 관찰하는 혼천의를 만드는 데도 힘썼어요.'],
+  more:'자격루는 물이 일정하게 흐르는 힘으로 종과 북을 울려 시각을 알려 주었어요.'},
+ en:{who:'헐버트',ic:'🎩',sub:'Homer B. Hulbert · 1863~1949 · 미국에서 온 선생님',bg:'#3B2F5C',
+  L:['1886년 조선에 와서 학교(육영공원)에서 영어를 가르쳤어요.','한글을 아껴 한글로 된 세계 지리 교과서 『사민필지』를 썼어요.','우리나라가 독립을 되찾도록 도와 건국훈장 독립장을 받았어요.'],
+  more:'민요 아리랑을 처음으로 서양 악보에 옮겨 적었어요. "웨스트민스터 사원보다 한국 땅에 묻히기를 원한다"는 말대로 서울 양화진에 잠들어 있어요.'}};
+/* 선생님 모형: 3등신 · 조선 관복(사모) 또는 양복(헐버트) */
+function tchModel(o){ const G=new THREE.Group(); const robe=M(o.robe), skin=M('#F6D7B8'), blk=M('#2B2A33');
+  add(new THREE.CylinderGeometry(.55,o.suit?.62:.8,1.3,24),robe,G,0,.65,0); add(new THREE.CylinderGeometry(o.suit?.64:.82,o.suit?.64:.82,.1,24),M(o.hem),G,0,.05,0);
+  if(o.suit){ add(rbox(.34,.7,.06,.03),M('#F6F2EA'),G,0,1.0,.5); const bw=add(new THREE.TorusGeometry(.07,.035,6,10),M('#8C2F39'),G,-.07,1.28,.55); const bw2=add(new THREE.TorusGeometry(.07,.035,6,10),M('#8C2F39'),G,.07,1.28,.55); }
+  else { add(rbox(.5,.45,.06,.04),M('#E8D6A0'),G,0,.85,.6); add(new THREE.CircleGeometry(.12,16),M('#F6EFE0'),G,0,.88,.64); add(rbox(1.2,.12,.9,.05),M(o.belt),G,0,.55,0); }
+  add(new THREE.SphereGeometry(.55,24,18),skin,G,0,1.75,0);
+  const eyes=[]; for(const s of[-1,1]){ eyes.push(add(new THREE.SphereGeometry(.06,12,10),blk,G,s*.2,1.8,.5)); add(new THREE.SphereGeometry(.07,10,8),M('#F09A9A'),G,s*.32,1.66,.44).scale.z=.4; }
+  G.userData.eyes=eyes; add(new THREE.TorusGeometry(.12,.025,6,12,Math.PI),blk,G,0,1.6,.52).rotation.z=Math.PI;
+  if(o.beard){ const bd=add(new THREE.ConeGeometry(.1,.28,12),M('#3A3640'),G,0,1.4,.44); bd.rotation.x=Math.PI; }
+  if(o.mus){ for(const s of[-1,1]){ const m=add(new THREE.CylinderGeometry(.045,.03,.2,8),M(o.hair),G,s*.1,1.69,.53); m.rotation.z=s*1.25; } }
+  if(o.hat==='samo'){ add(new THREE.SphereGeometry(.5,24,14,0,Math.PI*2,0,Math.PI/2),blk,G,0,2.05,-.02); add(new THREE.CylinderGeometry(.5,.52,.16,24),blk,G,0,2.02,-.02); for(const s of[-1,1]){ const w=add(rbox(.5,.18,.03,.06),blk,G,s*.72,2.28,-.2); w.rotation.z=s*.1; } }
+  else { const h=add(new THREE.SphereGeometry(.57,24,14,0,Math.PI*2,0,Math.PI/2.2),M(o.hair),G,0,1.82,-.06); h.scale.set(1,.9,1); add(B(.2,.18,.2),M(o.hair),G,-.42,1.86,.2); add(B(.2,.18,.2),M(o.hair),G,.42,1.86,.2); }
+  if(o.glasses){ for(const s of[-1,1]) add(new THREE.TorusGeometry(.13,.022,6,18),M('#5A4630'),G,s*.2,1.8,.53); add(B(.14,.02,.02),M('#5A4630'),G,0,1.8,.55); }
+  const arm=new THREE.Group(); arm.position.set(.62,1.1,0); G.add(arm); add(new THREE.CylinderGeometry(.14,.18,.7,12),robe,arm,0,-.3,0); add(new THREE.SphereGeometry(.13,12,10),skin,arm,0,-.68,0); G.userData.arm=arm;
+  add(new THREE.CylinderGeometry(.14,.18,.7,12),robe,G,-.62,.8,0).rotation.z=-.2; return G; }
+const TNPC=[];
+function tchNpc(sc,place,o,pos,list,talk){ const G=tchModel(o); G.position.set(pos[0],.25,pos[1]); G.scale.setScalar(1.3); sc.add(G);
+  add(rbox(3,.25,1.6,.08),M(o.dais),sc,pos[0],.12,pos[1]);
+  const l=label(o.tag,{bg:o.tagBg,fg:'#FFE7A8',size:36}); l.position.set(pos[0],3.9,pos[1]+.5); sc.add(l);
+  hitBox(sc,1.8,2.8,1.6,pos[0],1.4,pos[1]+(o.hz||0),()=>walkTo([[pos[0],pos[1]+1.7]],()=>{ me.rotation.y=Math.PI; talk(); G.userData.wave=1.6; }),list).userData.lbl=o.lbl;
+  const n={G,place,blink:0,met:0}; G.userData.n=n; TNPC.push(n); return G; }
+const JYS=tchNpc(lab,'sci',{robe:'#3F7A6A',hem:'#2E5C50',belt:'#B23A2E',hat:'samo',beard:1,dais:'#3F5A50',tag:'🔭 장영실 선생님 · 말을 걸어 보세요',tagBg:'#24443A',lbl:'🔭 장영실 선생님과 이야기하기'},[-2.6,-3.6],SCP,jysTalk);
+{ const rg=new THREE.Group(); rg.position.set(-1.3,.25,-3.7); lab.add(rg); add(new THREE.CylinderGeometry(.22,.24,.12,14),M('#8C8C96'),rg,0,.06,0); add(new THREE.CylinderGeometry(.14,.14,.5,14),M('#B9BCC6'),rg,0,.37,0); } // 작은 측우기
+const HLB=tchNpc(enr,'en',{robe:'#2B2A3A',hem:'#1E1D2A',suit:1,hair:'#7A5134',mus:1,glasses:1,hz:.5,dais:'#5B4F7A',tag:'🎩 헐버트 선생님 · 말을 걸어 보세요',tagBg:'#3B2F5C',lbl:'🎩 헐버트 선생님과 이야기하기'},[0,-4.3],ENP,hlbTalk);
+const JYSL=['어서 오너라, 꼬마 발명가! 궁금하면 직접 재어 보고 만들어 보는 게 과학이란다.','물방울이 똑똑 떨어지는 것만 보고도 시간을 알 수 있단다. 작은 것도 자세히 살펴보렴.','한 번에 잘 안 돼도 괜찮다. 나도 고치고 또 고쳐서 만들었단다.'];
+const HLBL=['Hello! 반가워요. 영어도 한 단어씩 소리 내어 읽으면 금방 친해져요.','나는 한글을 처음 배우고 깜짝 놀랐어요. 이렇게 쉽고 똑똑한 글자가 있다니!','틀려도 괜찮아요. Practice makes perfect! 연습하면 잘하게 돼요.'];
+let jysI=0, hlbI=0;
+function jysTalk(){ $('#infoT').textContent='🔭 장영실 선생님';
+  $('#infoB').innerHTML=`<div class="lesson" style="text-align:left">“${JYSL[jysI++%JYSL.length]}”<div style="font-size:12px;color:var(--muted);margin-top:4px">※ 게임 속에서 지어낸 말이에요. 아래 역사 사실은 실제예요.</div></div>
+   <div style="font-size:15px;line-height:1.7"><b>📖 선생님 소개</b><br>${TCH.sci.L[0]} ${TCH.sci.L[1]}</div>
+   <div class="cats" style="margin-top:10px">${AREA.map(([k,t])=>`<button class="opt" data-tsci="${k}">${t}</button>`).join('')}</div>`;
+  $('#info').classList.add('on'); JYS.userData.wave=1.6; }
+function hlbTalk(){ $('#infoT').textContent='🎩 헐버트 선생님';
+  $('#infoB').innerHTML=`<div class="lesson" style="text-align:left">“${HLBL[hlbI++%HLBL.length]}”<div style="font-size:12px;color:var(--muted);margin-top:4px">※ 게임 속에서 지어낸 말이에요. 아래 역사 사실은 실제예요.</div></div>
+   <div style="font-size:15px;line-height:1.7"><b>📖 선생님 소개</b><br>${TCH.en.L[0]} ${TCH.en.L[1]}</div>
+   <div class="cats" style="margin-top:10px"><button class="opt" data-ten="quiz">✏️ 단계별 퀴즈</button><button class="opt" data-ten="study">📖 단어 카드 · 발음 듣기</button></div>`;
+  $('#info').classList.add('on'); HLB.userData.wave=1.6; }
+$('#infoB').addEventListener('click',e=>{ const a=e.target.closest('[data-tsci]'); if(a){ $('#info').classList.remove('on'); return pickSci(a.dataset.tsci); }
+  const b=e.target.closest('[data-ten]'); if(b){ $('#info').classList.remove('on'); return b.dataset.ten==='quiz'?pickEn():openEnStudy(enLv,enSeg); } });
+function tcFrame(dt,T){ for(const n of TNPC){ if(st.place!==n.place) continue; const G=n.G, dx=me.position.x-G.position.x, dz=me.position.z-G.position.z;
+  G.rotation.y+=(Math.atan2(dx,dz)-G.rotation.y)*Math.min(1,dt*3); G.position.y=.25+Math.sin(T*1.5)*.03;
+  n.blink-=dt; const sc=n.blink<0&&n.blink>-.12?.15:1; G.userData.eyes.forEach(o=>o.scale.y=sc); if(n.blink<-.12) n.blink=2+Math.random()*3;
+  if(Math.hypot(dx,dz)<3.2&&!n.met){ n.met=1; G.userData.wave=1.6; pop(G.position.clone().setY(3.4),'👋',G.parent,true); }
+  const w=G.userData.wave||0; if(w>0){ G.userData.wave=w-dt; G.userData.arm.rotation.z=2.4+Math.sin(T*10)*.35; } else G.userData.arm.rotation.z+=(0-G.userData.arm.rotation.z)*Math.min(1,dt*4); } }
 /* --- 셈 문제 만들기 (학년군별) --- */
 const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), gcd=(a,b)=>b?gcd(b,a%b):a;
 const wa=n=>/[2459]$/.test(String(n))?'와':'과';
@@ -2642,8 +2700,8 @@ const PL={
  seodang:{name:'서당 · 한자 겨루기',sc:seod,fl:sdS.fl,picks:SD.picks,bounds:[-8,8,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.75,dist:14},tg:[.5,1.2,2.4],yardDoor:BDOOR.seodang,hint:'앞쪽 방석은 퀴즈 자리, 뒤쪽 책상은 공부 자리예요 · 오른쪽 판은 급수 랭킹'},
  omok:{name:'오목 정자',sc:omS,fl:omF,picks:OMP,bounds:[-7.4,7.4,-5.4,5.4],spawn:[0,5],rot:Math.PI,view:{pitch:.8,dist:13},tg:[.5,1,2],yardDoor:PAVDOOR,hint:'빈 방석을 누르면 앉아요 · 상대가 없으면 AI와 둬요 (쉬움·보통·고수)'},
  museum:{name:'역사박물관',sc:mus,fl:msS.fl,picks:MSP,bounds:[-8.5,8.5,-5.5,8],spawn:[0,7],rot:Math.PI,view:{pitch:.6,dist:14},tg:[.5,1.4,3],yardDoor:BDOOR.museum,hint:'가운데 책상에서 어휘 카드·시대 정리표 공부 · 유물을 누르면 설명 · 퀴즈 책상에서 한국사 퀴즈 · 명예의 전당에 이름을 올려요'},
- sci:{name:'과학실험실',sc:lab,fl:scS.fl,picks:SCP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.sci,hint:'실험대를 눌러 분야를 고르고, 학년을 골라 개념 퀴즈를 풀어요 · 칠판은 랭킹'},
- en:{name:'영어 스터디룸',sc:enr,fl:enS.fl,picks:ENP,bounds:[-8,8,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.72,dist:14},tg:[.5,1.2,2.4],yardDoor:BDOOR.en,hint:'뒤쪽 책상은 공부 자리(발음 듣기), 앞쪽 탁자와 부엉 선생님은 퀴즈 자리 · 오른쪽 판은 랭킹'},
+ sci:{name:'과학실험실',sc:lab,fl:scS.fl,picks:SCP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.sci,hint:'장영실 선생님께 말을 걸어 보세요 · 실험대를 눌러 분야를 고르고, 학년을 골라 개념 퀴즈를 풀어요 · 칠판은 랭킹'},
+ en:{name:'영어 스터디룸',sc:enr,fl:enS.fl,picks:ENP,bounds:[-8,8,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.72,dist:14},tg:[.5,1.2,2.4],yardDoor:BDOOR.en,hint:'뒤쪽 책상은 공부 자리(발음 듣기), 앞쪽 탁자는 퀴즈 자리 · 헐버트 선생님께 말을 걸어 보세요 · 오른쪽 판은 랭킹'},
  hall:{name:'별빛 명예의 전당',sc:hall,fl:hlS.fl,picks:HLP,bounds:[-6.6,6.6,-5.6,8],spawn:[0,5.6],rot:Math.PI,view:{pitch:.34,dist:11},tg:[.5,1.4,3],yardDoor:BDOOR.hall,hint:'진열장에는 이번 주 과목별 1~3등이 전시돼요 · 정면 게시판은 종합 주간·월간 랭킹 · 오른쪽 안쪽은 지난 전시실'},
  jip:{name:'집현전 말글방',sc:jip,fl:jpS.fl,picks:JPP,bounds:[-8,8,-2.4,8],spawn:[0,7],rot:Math.PI,view:{pitch:.42,dist:12.5},tg:[.5,1.3,2.6],hint:'세종대왕님께 말을 걸어 보세요 · 네 책상에서 한글 블록·맞춤법 두더지·속담 구슬·훈민정음 미션 · 모두 해내면 집현전 학자 도장'},
  obs:{name:'별셈 천문대',sc:obs,fl:obS.fl,picks:OBP,bounds:[-8,8,-2.4,8],spawn:[0,7],rot:Math.PI,view:{pitch:.42,dist:12.5},tg:[.5,1.3,2.6],hint:'최석정 선생님께 말을 걸어 보세요 · 셈 구슬 쏘기·수 개념 카드·확인 문제·마방진 놀이 · 세 가지를 해내면 천문대 별셈 도장'},
@@ -3444,7 +3502,7 @@ function frame(){
   const dt=Math.min(clock.getDelta(),.05), T=clock.elapsedTime;
   if(st.place==='yard') for(const L of LAMPS){ const f=(.92+Math.sin(T*2.3+L.ph)*.05+Math.sin(T*5.1+L.ph*2)*.03)*TOD.lamp; L.sp.material.opacity=.85*f; L.gd.material.opacity=.5*f; if(L.pl) L.pl.intensity=.9*f; }
   if(st.place==='yard') npcFrame(dt,T);
-  joyFrame(dt,T); yardCollide(); watchFrame(dt); actFrame(dt); petFrame(dt,T); sjFrame(dt,T); csFrame(dt,T); wfFrame(dt,T); mapFrame(dt);
+  joyFrame(dt,T); yardCollide(); watchFrame(dt); actFrame(dt); petFrame(dt,T); sjFrame(dt,T); csFrame(dt,T); tcFrame(dt,T); wfFrame(dt,T); mapFrame(dt);
   if(st.path.length){
     const [x,z]=st.path[0], dx=x-me.position.x, dz=z-me.position.z, d=Math.hypot(dx,dz);
     if(d<.08){ st.path.shift(); if(!st.path.length){ marker.visible=false; me.position.y=BY(); const a=st.arrive; st.arrive=null; a&&a(); } }
