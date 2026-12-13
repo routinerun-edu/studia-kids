@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.13-k32';  // k32: 숲속 책알 조각(libBook_: '도서관' 탭 기록 bk — 한 주 25분 완주 10번마다 조각 1, 지난주 집중 순위 1~3등 +1, 한 주 최대 2, 조각 3 = 책알; libLoad·libSave가 계산, load의 lib 요약에 bkPc·bkReady. 부화·펫은 키즈) · k31: 오목 정자 — 오늘의 '빨리 이기기' 랭킹(libOmRec·libOmRank, 초보·중수·고수·친구 대국, 날마다 새로, 학생마다 가장 빠른 기록 하나, 스크립트 속성 'omr:날짜'), 친구 대국은 서버가 첫 수부터 이긴 수까지 시간을 재서 기록, 연습 친구와 두는 판도 다른 친구에게 '대국 중'으로 보이게(libOmJoin bot), 오늘 1등 표시(친구 보기 look.o는 서버가 1등 명단으로 확인) · k29: 열람실 이번 주 집중 랭킹(libRoomRank: '도서관' 탭 25분 완주 g를 월~일로 더해요, 하루 4번까지, 연습 친구 1명 가운데쯤, 1~3등과 내 앞뒤 한 명만, 반 함께 목표 학생 수×5, 60초 캐시) · k28: 햇살 마을 깃털 우체국 친구 쪽지('쪽지' 탭, kidNotes·kidNote: 정해진 응원 문장 8개·스티커 6개만, 하루 3통, 캐릭터 이름만 / adminKidNotes·adminKidNoteHide: 선생님 화면 '🕊️ 친구 쪽지') · k27: 도서관 친구 서로 보기(libPres, 같은 장소 친구 위치·모습·스티커, 서버 전체 동시 15명) · 오목 정자 사람끼리 대전(libOmList·libOmJoin·libOmGet·libOmMove·libOmLeave, 4판) · 꽃집 '내 꾸미기'·'집 가구'(LIB.item, own) — 모두 캐시만 쓰고 시트·설정은 안 읽어요(토큰은 10분 캐시) · k26: 선생님이 도서관 한마디·방명록에 하트 같은 스티커 반응(adminNoteReact, '도서관한마디' 탭 '반응'·'반응시각' 칸) → 학생 '내가 남긴 한마디'·방명록에 보여요 · k25: 도서관 '마스터에게 한마디'(학생 → 선생님, 스티커+글, 선생님 답장)·열람실 방명록(날짜·시간 자동, 같이 보는 게시판) — '도서관한마디' 탭, libNotes·libNote·libNoteDel, adminNotes·adminNoteReply·adminNoteHide, 고운 말 거르기(서버·화면 둘 다), 하루 한마디 5번·방명록 5번 · k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.13-k33';  // k33: 숲속 책알 키즈 쪽(새 함수만: bookEggTake — 도서관이 만든 책알을 받아 '도서관' 탭 bk.sent +1, '책알' 탭에 번호 기록 / bookEggHatch — 부화할 때 서버가 펫을 뽑아 '책알' 탭에 적음(반딧불 사슴·나무 정령 = 힐 펫) / adminBookEggs — 선생님 화면 학생별 조각·책알·펫). lib 함수는 그대로 · k32: 숲속 책알 조각(libBook_: '도서관' 탭 기록 bk — 한 주 25분 완주 10번마다 조각 1, 지난주 집중 순위 1~3등 +1, 한 주 최대 2, 조각 3 = 책알; libLoad·libSave가 계산, load의 lib 요약에 bkPc·bkReady. 부화·펫은 키즈) · k31: 오목 정자 — 오늘의 '빨리 이기기' 랭킹(libOmRec·libOmRank, 초보·중수·고수·친구 대국, 날마다 새로, 학생마다 가장 빠른 기록 하나, 스크립트 속성 'omr:날짜'), 친구 대국은 서버가 첫 수부터 이긴 수까지 시간을 재서 기록, 연습 친구와 두는 판도 다른 친구에게 '대국 중'으로 보이게(libOmJoin bot), 오늘 1등 표시(친구 보기 look.o는 서버가 1등 명단으로 확인) · k29: 열람실 이번 주 집중 랭킹(libRoomRank: '도서관' 탭 25분 완주 g를 월~일로 더해요, 하루 4번까지, 연습 친구 1명 가운데쯤, 1~3등과 내 앞뒤 한 명만, 반 함께 목표 학생 수×5, 60초 캐시) · k28: 햇살 마을 깃털 우체국 친구 쪽지('쪽지' 탭, kidNotes·kidNote: 정해진 응원 문장 8개·스티커 6개만, 하루 3통, 캐릭터 이름만 / adminKidNotes·adminKidNoteHide: 선생님 화면 '🕊️ 친구 쪽지') · k27: 도서관 친구 서로 보기(libPres, 같은 장소 친구 위치·모습·스티커, 서버 전체 동시 15명) · 오목 정자 사람끼리 대전(libOmList·libOmJoin·libOmGet·libOmMove·libOmLeave, 4판) · 꽃집 '내 꾸미기'·'집 가구'(LIB.item, own) — 모두 캐시만 쓰고 시트·설정은 안 읽어요(토큰은 10분 캐시) · k26: 선생님이 도서관 한마디·방명록에 하트 같은 스티커 반응(adminNoteReact, '도서관한마디' 탭 '반응'·'반응시각' 칸) → 학생 '내가 남긴 한마디'·방명록에 보여요 · k25: 도서관 '마스터에게 한마디'(학생 → 선생님, 스티커+글, 선생님 답장)·열람실 방명록(날짜·시간 자동, 같이 보는 게시판) — '도서관한마디' 탭, libNotes·libNote·libNoteDel, adminNotes·adminNoteReply·adminNoteHide, 고운 말 거르기(서버·화면 둘 다), 하루 한마디 5번·방명록 5번 · k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -37,6 +37,7 @@ var SHEETS = {
   note: { name: '도서관한마디', head: ['시각', '종류', '아이디', '이름', '닉네임', '스티커', '내용', '답장', '답장시각', '숨김', '반응', '반응시각'] },
   lerr: { name: '도서관오류', head: ['시각', '아이디', '이름', '기기', '구분', '종류', '장소', '근처', 'x', 'z', '내용', '버전', '브라우저', '닉네임', '확인'] },
   kn:   { name: '쪽지', head: ['시각', '보낸아이디', '보낸캐릭터', '받는아이디', '받는캐릭터', '문장', '스티커', '숨김'] },
+  bke:  { name: '책알', head: ['시각', '아이디', '번호', '받은시각', '부화시각', '펫'] },
   boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지', '추가'] }
 };
 var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13, zone: 14, coach: 15, cname: 16 };  // cname: 선생님이 바꿔 준 캐릭터 이름 (빈칸 = 아이가 만든 이름 그대로)
@@ -144,6 +145,9 @@ var ROUTES = {
   adminNoteHide: adminNoteHide_,
   adminNoteReact: adminNoteReact_,
   kidNotes: kidNotes_,
+  bookEggTake: bookEggTake_,
+  bookEggHatch: bookEggHatch_,
+  adminBookEggs: adminBookEggs_,
   kidNote: kidNote_,
   adminKidNotes: adminKidNotes_,
   adminKidNoteHide: adminKidNoteHide_,
@@ -2271,4 +2275,54 @@ function libBook_(L, id) {
   }
   var ks = Object.keys(B.wk).sort(); while (ks.length > 8) delete B.wk[ks.shift()];
   return ev;
+}
+
+/* ===================== k33: 숲속 책알 — 스터디아 키즈 쪽 (새 함수만 더해요, lib 함수는 안 바꿔요) =====================
+ * 도서관이 만든 책알(bk.made − bk.sent)을 키즈 앱 [가방]에서 받으면 bookEggTake: bk.sent +1, '책알' 탭에 번호를 남겨요.
+ * 다 자라서 부화할 때 bookEggHatch: 서버가 무슨 펫인지 뽑아 '책알' 탭에 적어요(같은 번호는 늘 같은 펫).
+ * 뽑기 확률은 game-data.js SK.BOOK.odds 와 같게: 책벌레 40 · 책갈피 나방 30 · 반딧불 사슴 20 · 나무 정령 10. 랭킹 점수는 안 바꿔요. */
+var BKE = { odds: [['bw', 40], ['bm', 30], ['df', 20], ['sp', 10]] };
+function bkeRows_() { return rows_('bke'); }
+function bkeDraw_() { var t = 0; BKE.odds.forEach(function (o) { t += o[1]; }); var r = Math.random() * t; for (var i = 0; i < BKE.odds.length; i++) { r -= BKE.odds[i][1]; if (r < 0) return BKE.odds[i][0]; } return BKE.odds[0][0]; }
+function bkeMine_(id) {
+  var out = []; bkeRows_().forEach(function (r, i) { if (String(r[1]) === id) out.push({ row: i + 2, no: Number(r[2]) || 0, take: iso_(r[3] || r[0]), hatch: r[4] ? iso_(r[4]) : '', pet: String(r[5] || '') }); });
+  return out;
+}
+function bookEggTake_(b) {
+  var u = auth_(b, 'student');
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var R = libRead_(u.id); if (!R.rowNo) fail_('아직 달빛도서관 기록이 없어요', 'no_lib');
+    var L = libClean_(R.lib); libBook_(L, u.id);
+    if (L.bk.made - L.bk.sent <= 0) fail_('받을 숲속 책알이 없어요', 'no_egg');
+    L.bk.sent++;
+    var now = new Date();
+    sheet_('lib').getRange(R.rowNo, 2, 1, 2).setValues([[now, JSON.stringify(L)]]);
+    var no = L.bk.sent;
+    sheet_('bke').appendRow([now, u.id, no, now, '', '']);
+    return { no: no, bkPc: L.bk.pc, bkReady: Math.max(0, L.bk.made - L.bk.sent), mine: bkeMine_(u.id) };
+  } finally { lock.releaseLock(); }
+}
+function bookEggHatch_(b) {
+  var u = auth_(b, 'student'), no = Math.floor(Number(b.no) || 0);
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var M = bkeMine_(u.id), e = null; M.forEach(function (x) { if (x.no === no) e = x; });
+    if (!e) fail_('그 책알을 찾지 못했어요', 'no_egg');
+    if (e.pet) return { no: no, pet: e.pet, again: 1 };
+    var pet = bkeDraw_();
+    sheet_('bke').getRange(e.row, 5, 1, 2).setValues([[new Date(), pet]]);
+    return { no: no, pet: pet };
+  } finally { lock.releaseLock(); }
+}
+/* 선생님 화면: 학생마다 지금 조각·받을 책알·받은 책알·부화한 펫 */
+function adminBookEggs_(b) {
+  auth_(b, 'admin');
+  var by = {};
+  rows_('lib').forEach(function (r) {
+    var id = String(r[0]); if (!id) return; var L = {}; try { L = JSON.parse(r[2] || '{}'); } catch (e) {}
+    var B = libBkClean_(L.bk); by[id] = { id: id, pc: B.pc, made: B.made, ready: Math.max(0, B.made - B.sent), eggs: [] };
+  });
+  bkeRows_().forEach(function (r) { var id = String(r[1]); if (!id) return; var o = by[id] || (by[id] = { id: id, pc: 0, made: 0, ready: 0, eggs: [] }); o.eggs.push({ no: Number(r[2]) || 0, take: iso_(r[3] || r[0]), hatch: r[4] ? iso_(r[4]) : '', pet: String(r[5] || '') }); });
+  return { list: Object.keys(by).map(function (k) { return by[k]; }), odds: BKE.odds };
 }

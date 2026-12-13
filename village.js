@@ -210,8 +210,8 @@ async function trip(){const a=adv(),t=A.TODAY(),d=dayLog(t);if(V.busy)return;V.b
   const got=[];
   /* 들판 모드: 마을 문 밖으로 나가서 직접 걸어가 물리치고 돌아와요 */
   if(V.fieldRun&&V._tk&&V._tk.gv()){const evs=[];for(let s=0;s<V.trip.steps;s++){const i=a.pos%V.chLen,ty=nodeType(i);a.pos++;evs.push({ty,i,mob:ty==='mob'?mobOf(i,a.pos-1).M:null,pow:mobOf(i,a.pos-1).pow,crit:.15+.02*(a.eq.c||0)})}A.save();
-    try{await V.fieldRun(evs,async(ty,i,o)=>{const r=await nodeEvent(ty,i,o);A.save();if(r){got.push(r.txt||r);return r}})}catch(e){console.error(e)}
-    V.busy=0;A.save();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card" style="max-width:340px;text-align:center"><h3>🏘️ 마을로 돌아왔어요!</h3><p class="small">${got.length?got.map(E).join('<br>'):'다음엔 더 멀리 가 보자!'}</p><button class="btn" type="button">좋아요</button></div>`;
+    let lost=0;try{await V.fieldRun(evs,async(ty,i,o)=>{const r=await nodeEvent(ty,i,o);A.save();if(r){got.push(r.txt||r);return r}},{onFail:k=>{lost=1;a.pos-=Math.max(0,evs.length-k);A.save()}})}catch(e){console.error(e)}
+    V.busy=0;A.save();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card" style="max-width:340px;text-align:center"><h3>🏘️ 마을로 돌아왔어요!</h3><p class="small">${got.length?got.map(E).join('<br>'):'다음엔 더 멀리 가 보자!'}</p>${lost?'<p class="tiny">💔 하트를 다 잃어서 남은 칸은 다음 모험에서 다시 만나요. 힐 펫(이슬 나비·진주 해마)과 함께면 더 쉬워요!</p>':''}<button class="btn" type="button">좋아요</button></div>`;
     A.phone.appendChild(m);m.querySelector('button').onclick=()=>{m.remove();A.render()};return}
   for(let s=0;s<V.trip.steps;s++){const i=a.pos%V.chLen,ty=nodeType(i);a.pos++;
     const[x,y]=nodeXY(a.pos%V.chLen===0?V.chLen-1:a.pos%V.chLen);const hr=document.getElementById('ahero');if(hr){hr.classList.add('walk');hr.style.left=x/10+'%';hr.style.top=y/10+'%';hr.scrollIntoView&&hr.scrollIntoView({block:'center',behavior:'smooth'})}

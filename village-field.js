@@ -58,7 +58,7 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
   const a=A(),S=a.S,tk=V._tk;tk.stopTown();tk.ensure(S);if(!GROUND||(GROUND.th||'')!==(opt.theme||'')){THEME=opt.theme||'';build()}const SH=tk.sheet();
   const box=document.createElement('div');box.className='vfield';
   box.innerHTML=`<div class="vfin"><canvas></canvas>
-   <div class="vfhud"><b>${opt.title||'🗺️ 숲 가장자리 길'}</b><span id="vfdots">${evs.map(e=>`<i data-ty="${e.ty}">${{mob:'👾',chest:'🎁',item:'✨',story:'📜',door:'🚪'}[e.ty]}</i>`).join('')}</span></div>
+   <div class="vfhud"><b>${opt.title||'🗺️ 숲 가장자리 길'}</b><em id="vfhrt" hidden></em><span id="vfdots">${evs.map(e=>`<i data-ty="${e.ty}">${{mob:'👾',chest:'🎁',item:'✨',story:'📜',door:'🚪'}[e.ty]}</i>`).join('')}</span></div>
    <div class="vtalk" id="vftalk" hidden></div>
    <div class="vjoy" id="vfjoy"><i></i></div>
    <div class="vfbat" id="vfbat" hidden><div class="vfnm"><b id="vfname"></b><span id="vfhpn"></span></div><div class="vfhp"><i id="vfhp"></i></div><button type="button" id="vfhit">⚔️ 공격!</button></div>
@@ -71,6 +71,17 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
   /* 만날 것들: 길 위 1/5 ~ 4/5 사이에 고르게 */
   const n=evs.length,ents=evs.map((e,k)=>{const f=e.ty==='door'?.93:.2+.6*(n>1?k/(n-1):.5),[x,y]=roadAt(f);const o={ty:e.ty,i:e.i,x,y,k,st:'wait',t:0,fl:0,kb:0};
     if(e.ty==='mob'){const M=e.mob;o.spr=M.k;o.name=M.n;o.hp=o.hp0=M.hp;o.pow=e.pow||1;o.crit=e.crit||.15}return o});
+  /* 펫 2.0: 하트 5개 · 몬스터 반격 30% · 힐 펫 (test 계정부터) */
+  const HF=(a.P2&&a.P2()&&SK.P2)?SK.P2:null,HL=HF?SK.P2.healField:{},pk=(Pt&&Pt.id)||'',hrt={on:!!HF&&!opt.noHearts,h:HF?HF.field.hearts:5,mx:HF?HF.field.hearts:5,used:0,em:0};
+  const hrtEl=box.querySelector('#vfhrt');function hpaint(){if(!hrt.on)return;hrtEl.hidden=false;hrtEl.textContent='❤️'.repeat(Math.max(0,hrt.h))+'🤍'.repeat(Math.max(0,hrt.mx-hrt.h))}hpaint();
+  const pnm=()=>{const E_=SK.EGGS[pk];return E_&&E_.n?E_.n[0]:'파트너'};
+  function heal(n,why){const b=hrt.h;hrt.h=Math.min(hrt.mx,hrt.h+n);if(hrt.h>b){pop(me.x,me.y-40,'💚 ❤️+'+(hrt.h-b),'#7CE38B',1);hpaint();if(why)say(why,2200,pnm())}}
+  function hurt(en){hrt.h--;shake=.3;me.fl=.2;pop(me.x,me.y-36,'💥 ❤️-1','#FF6B6B',1);try{V.snd('error')}catch(e){}hpaint();
+    const L=HL[pk];if(L&&L.low&&hrt.h>0&&hrt.h<=L.low&&hrt.used<L.n){hrt.used++;heal(L.heal,'괜찮아? 내가 하트를 채워 줄게!');return}
+    if(hrt.h>0)return;
+    if(pk==='ember'&&!hrt.em){hrt.em=1;hrt.h=2;hpaint();burst(me.x,me.y-12,'#FF8A3D',22);say('불씨가 타올라! 다시 일어나자!',2400,pnm());return}
+    mode='busy';bat.hidden=true;say(en.name+'에게 졌어… 마을로 돌아가서 쉬자. 이 칸은 다음 모험에서 다시 만나!',3200);
+    if(opt.onFail)try{opt.onFail(cur)}catch(e){}setTimeout(()=>end(),2600)}
   let cur=0,mode='walk',W=0,H=0,Z=2,DPR=1,camX=0,camY=FH,run=true,last=performance.now(),jv=null,talkT=0,fx=[],free=[],shake=0,finished=false;
   let SC=1;function size(){const r=wrap.getBoundingClientRect();W=wrap.clientWidth||r.width;H=wrap.clientHeight||r.height;SC=(r.width/W)||1;DPR=Math.min(2,window.devicePixelRatio||1)*Math.max(1,SC);c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.style.width=W+'px';c.style.height=H+'px';Z=Math.max(1.6,Math.min(H/13,W/11)/T)}
   size();const ro=window.ResizeObserver?new ResizeObserver(size):null;if(ro)ro.observe(wrap);
@@ -106,6 +117,8 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
   function hit(){const en=ents[cur];if(mode!=='fight'||!en||en.hp<=0)return;const cr=Math.random()<(en.crit||.15),dm=en.pow*(cr?2:1);en.hp=Math.max(0,en.hp-dm);
     me.lunge=1;en.fl=.14;en.kb=1;shake=cr?.25:.1;V.snd('attack');pop(en.x+(Math.random()*10-5),en.y-30,cr?`크리! -${dm}`:`-${dm}`,cr?'#FFD84A':'#fff',cr);burst(en.x,en.y-12,cr?'#FFD84A':'#fff',cr?12:6);upd(en);
     if(navigator.vibrate)try{navigator.vibrate(cr?30:12)}catch(e){}
+    if(hrt.on&&en.hp>0&&Math.random()*100<HF.field.counter){setTimeout(()=>{if(mode==='fight')hurt(en)},180)}
+    if(en.hp<=0&&hrt.on&&HL[pk]&&HL[pk].kill)setTimeout(()=>heal(HL[pk].kill,''),500);
     if(en.hp<=0){mode='busy';bat.hidden=true;setTimeout(()=>{en.st='poof';en.t=0;V.snd('magic');burst(en.x,en.y-10,'#9B7FD4',26);
       free.push({x:en.x,y:en.y,t:0,dir:en.x<FW/2?-1:1});say(`그늘이 풀렸어! 잠들어 있던 숲 친구가 깨어났어.`,2600);setTimeout(()=>reward(en),700)},350)}}
   function end(){if(!run)return;stop();box.classList.add('out');setTimeout(()=>{box.remove();done()},350)}
@@ -182,7 +195,7 @@ const css=`.vfield{position:fixed;inset:0;z-index:60;background:#2B1D16;display:
 .vfin{position:relative;width:100%;max-width:520px;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .vfin canvas{display:block}
 .vfhud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:center;background:rgba(43,29,22,.86);color:#fff;border-radius:14px;padding:8px 12px;font-size:14px}
-.vfhud span{display:flex;gap:6px}.vfhud i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:15px}
+.vfhud span{display:flex;gap:6px}#vfhrt{font-style:normal;font-size:12px;letter-spacing:-2px;margin:0 6px;white-space:nowrap}.vfhud i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:15px}
 .vfhud i.ok{background:#4CAF50;box-shadow:0 0 0 2px #C8F5C0 inset}
 .vfield .vtalk{top:62px}
 .vfbat{position:absolute;left:12px;right:12px;bottom:18px;display:grid;grid-template-columns:1fr 120px;grid-template-rows:auto auto;gap:6px 10px;align-items:center;background:rgba(255,250,240,.96);border:3px solid #3A2418;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #3A2418;animation:vpop .2s}
