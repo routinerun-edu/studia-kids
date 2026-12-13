@@ -32,7 +32,7 @@ V.story=[
   '{name}은(는) 마지막 햇살 조각으로 등불을 모두 켰어요. 별빛 마스터가 북쪽 숲을 바라보며 말했어요. "숲 끝 나무들이 요즘 자꾸 졸고 있구나. 다음 달엔 거기로 가 보자." (1장 끝)']},
  {ch:2,from:'2027-01-01',zone:1,t:'2장 · 숲 끝의 꾸벅 나무',pages:[
   '새해 아침, 마을 끝 숲의 나무 몇 그루가 잿빛이 되어 꾸벅꾸벅 졸고 있었어요. 가까이 가니 "내일… 내일…" 하는 잠꼬대가 들렸어요.',
-  '달빛 문 너머에서 부엉 사서 보리가 날아왔어요. "부엉. 그늘이 숲 끝부터 번지고 있단다. 등불 빛을 쬐어 주면 나무가 깨어나."',
+  '달빛도서관에서 부엉 사서 보리가 날아왔어요. "부엉. 그늘이 숲 끝부터 번지고 있단다. 등불 빛을 쬐어 주면 나무가 깨어나."',
   '{name}이(가) 공부한 빛을 꾸벅 나무에 비추자 잎이 초록으로 돌아왔어요. {pet}이(가) 신이 나서 나무 둘레를 뛰었어요.',
   '밤이 되자 나무 사이로 작은 그림자가 보였어요. 후드를 쓴 아이가 잿빛 씨앗을 뿌리며 흥얼거렸어요. "나중에, 나중에, 다 나중에~"',
   '아이가 떨어뜨린 씨앗 주머니에 이름이 적혀 있었어요. "미루." 주머니 안 쪽지에는 "가시덩굴 문이 닫히면 아무도 숲에 못 들어와"라고 쓰여 있었어요.',
@@ -135,7 +135,7 @@ function homeSheet(tab){const a=adv(),P=A.partner&&A.partner(),eggs=(A.eggs?A.eg
      <button type="button" class="vhup${ok?'':' off'}" data-up="${k}">${mx?'최고!':`강화<br><small>🧩 ${cost}</small>`}</button></div>`}).join('');
   const petHTML=eggs.length?`<div class="vhpets">${eggs.map(e=>`<button type="button" class="vhpet${P&&P.id===e.id?' on':''}" data-pet="${e.id}"><span data-spr="pet_${e.id}" data-sc="4"></span><b>${E(A.petName(e))}</b><small>${P&&P.id===e.id?'함께하는 중':'데려가기'}</small></button>`).join('')}</div>`:'<p class="small muted">아직 부화한 펫이 없어요. 펫 둥지에서 알을 키워 봐요!</p>';
   sh.innerHTML=`<div class="in"><div class="vhroom">
-     <span class="vhme">${SK.heroTag(A.S.char,3)}</span>${P?`<span class="vhpetme" data-spr="pet_${P.id}" data-sc="3"></span>`:''}
+     <span class="vhme">${SK.heroTag(A.S.char,4)}</span>${P?`<span class="vhpetme" data-spr="pet_${P.id}" data-sc="3"></span>`:''}
      <button class="chip vhx" id="x" type="button">나가기 🚪</button><b class="vhtitle">🏠 ${E(A.S.char.name)}의 집</b></div>
    <div class="vhstat"><span>💪 공격력 <b>${pow}</b></span><span>✨ 크리 <b>${crit}%</b></span><span>🧩 조각 <b>${a.pcs}</b></span></div>
    <div class="vhtabs">${[['eq','🎒 장비 강화'],['pet','🐾 펫'],['me','🏆 랭킹·내 정보']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>
@@ -260,8 +260,8 @@ V.bindMe=function(root){const rp=root.querySelector('#vreplay');if(rp)rp.onclick
 
 /* ---------- 모양 ---------- */
 const css=`.vtown,.vadv{display:flex;flex-direction:column;gap:8px}
-.vhome .in{padding-top:0}.vhroom{position:relative;height:220px;margin:0 -14px 10px;border-bottom:4px solid #3A2418;overflow:hidden}
-.vhroom{background:#F6E3C4 url(img/village/room.jpg) center 80%/cover no-repeat;image-rendering:pixelated}.vhme{position:absolute;left:50%;bottom:10px;transform:translateX(-50%)}.vhpetme{position:absolute;left:33%;bottom:8px}
+.vhome .in{padding-top:0}.vhroom{position:relative;height:auto;aspect-ratio:4/3;flex:none;min-height:200px;margin:0 -14px 10px;border-bottom:4px solid #3A2418;overflow:hidden}
+.vhroom{background:#F6E3C4 url(img/village/room.jpg) center bottom/cover no-repeat;image-rendering:pixelated}.vhme{position:absolute;left:50%;bottom:10px;transform:translateX(-50%)}.vhpetme{position:absolute;left:33%;bottom:8px}
 .gic{width:48px;height:48px;flex:none;background:url(img/village/gear.png) 0 0/192px 144px no-repeat}.gic.none{opacity:.35;filter:grayscale(1)}
 .vhwall{position:absolute;inset:0 0 38%;background:repeating-linear-gradient(90deg,#F6E3C4 0 22px,#F1D9B4 22px 24px);border-bottom:6px solid #B98A57}
 .vhwall span{position:absolute;font-size:30px;top:30%}.vhwall .w1{left:12%}.vhwall .w2{left:44%;font-size:38px;top:20%}.vhwall .w3{right:12%;animation:vbob 1.6s ease-in-out infinite}
