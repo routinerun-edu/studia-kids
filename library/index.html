@@ -1243,15 +1243,18 @@ function enVoices(){ try{ return speechSynthesis.getVoices().filter(v=>/^en/i.te
 try{ speechSynthesis.onvoiceschanged=()=>{}; speechSynthesis.getVoices(); }catch(e){}
 let enAud=null, enPack=null;
 function loadEnPack(){ if(!enPack) enPack=Promise.all([fetch('voice/en.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }), fetch('voice/en.mp3').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); })]).catch(()=>null); return enPack; }
+let enSayId=0, enSayLast={w:'',t:0};
 function speakEn(w){ const k=w.replace(/\(.*?\)/g,'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+ const now=performance.now(); if(enSayLast.w===k && now-enSayLast.t<250) return; enSayLast={w:k,t:now}; /* 같은 단어가 한꺼번에 두 번 불리면 한 번만 */
+ const id=++enSayId; /* 가장 마지막에 누른 단어만 소리 내요 */
  try{ speechSynthesis.cancel(); }catch(e){} if(enAud){ enAud.pause(); enAud=null; }
- const t0=performance.now();
- loadEnPack().then(pk=>{ const e=pk&&pk[0][k]; if(!e || performance.now()-t0>6000) return speakTTS(w);
+ loadEnPack().then(pk=>{ if(id!==enSayId) return; const e=pk&&pk[0][k]; if(!e || performance.now()-now>6000) return speakTTS(w);
    const url=URL.createObjectURL(new Blob([pk[1].slice(e[0],e[0]+e[1])],{type:'audio/mpeg'}));
-   if(enAud) enAud.pause(); enAud=new Audio(url); enAud.onended=()=>URL.revokeObjectURL(url); enAud.play().catch(()=>speakTTS(w)); });
+   if(enAud) enAud.pause(); const au=enAud=new Audio(url); au.onended=()=>URL.revokeObjectURL(url);
+   au.play().catch(err=>{ if(id!==enSayId || enAud!==au || (err&&err.name==='AbortError')) return; speakTTS(w); }); }); /* 녹음이 멈춰진 거면 기계 목소리로 다시 읽지 않아요 */
 }
 function speakTTS(w){ try{ const u=new SpeechSynthesisUtterance(w.replace(/\(.*?\)/g,'')); u.lang='en-US'; u.rate=.9; const V=enVoices(); const v=V.find(x=>x.name===enVoiceName)||V[0]; if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b){ e.stopPropagation(); speakEn(b.dataset.say); } },true);
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b){ e.stopImmediatePropagation(); speakEn(b.dataset.say); } },true);
 const enS=shell('#17142a','#8C7B6A','#4A4466',18,12), enr=enS.sc, ENP=[];
 enS.sc.children.forEach(o=>{ if(o.isHemisphereLight) o.intensity=.75; });
 lamp(enr,-4,.5,3.8,'#FFE6C4'); lamp(enr,4,.5,3.8,'#FFE6C4');
@@ -2063,7 +2066,7 @@ LF.units.museum={title:'📖 박물관 오늘의 배움',noBand:1,list:[[['pre',
 LF.units.en={title:'📖 영어방 오늘의 배움',noBand:1,list:[['1','🐣'],['2','🐥'],['3','🦅']].map(([lv,ic])=>({k:'lv'+lv,ic,t:`영어 ${lv}단계`,items:()=>ENG[lv+'단계']||[],
   card:w=>`<div style="text-align:center"><div style="font:700 40px sans-serif">${w[0]} <button class="opt" data-say="${w[0]}" style="font-size:18px;padding:4px 10px">🔊</button></div><div style="font-size:20px;margin-top:6px">${w[1]}</div></div>`,
   ask:(w,all)=>({q:`<span style="font:700 34px sans-serif">${w[0]}</span><br>뜻은?`,a:w[1],o:[w[1],...uniq(shuf(all.filter(y=>y!==w)).map(y=>y[1])).filter(v=>v!==w[1]).slice(0,3)],say:w[0]})}))};
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b&&typeof speakEn==='function'){ e.stopPropagation(); speakEn(b.dataset.say); } },true);
+/* 🔊 [data-say] 클릭은 영어방 쪽 한 곳에서만 처리해요 (두 번 붙어 있으면 소리가 겹쳐요) */
 /* 방 안 오른쪽 위 '📖 오늘의 배움' 버튼 (단원이 있는 방에서만 보여요) */
 { const b=document.createElement('button'); b.id='lfBtn'; b.textContent='📖 오늘의 배움'; b.style.cssText='position:fixed;right:16px;top:150px;z-index:12;display:none;padding:9px 14px;border-radius:999px;border:0;background:#8C2F39;color:#FFF1C9;font:700 15px "Gowun Dodum",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer';
   b.onclick=()=>lfOpen(st.place); document.body.appendChild(b); setInterval(()=>{ b.style.display=LF.units[st.place]&&!document.querySelector('.modal.on')?'block':'none'; },400); }
