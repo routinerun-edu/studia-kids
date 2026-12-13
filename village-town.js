@@ -55,7 +55,7 @@ function gptGround(){const K=GK,[c,g]=cv(WW*K,WH*K);g.imageSmoothingEnabled=true
   {const im=gptSheet(null).pond,[x,y,rx]=POND,w=rx*T*2,h=w*im.height/im.width;g.drawImage(im,x*T-w/2,y*T-h/2,w,h)}
   c.k=K;return c}
 /* ---------- 픽셀 모드 (아카데미아식): 16px 체크 타일 + GPT 그림을 월드 크기 픽셀로 줄여 또렷하게 ---------- */
-const PX=/[?&]px=1/.test(location.search)||!!V.px;V.PX=PX;
+const PX=!/[?&]px=0/.test(location.search);  /* 12/13 사용자 승인: 픽셀 모드 기본 (?px=0 이면 예전 그림) */V.PX=PX;
 function pxify(src,w,h){const [c,g]=cv(w,h);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,h);const d=g.getImageData(0,0,w,h),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>110?255:0;g.putImageData(d,0,0);c.hi=0;return c}
 function pxSheet(S){const O_={};Object.keys(S).forEach(k=>{const im=S[k];O_[k]=pxify(im,Math.round(WI(im)),Math.round(HI(im)))});return O_}
 V._pxify=pxify;

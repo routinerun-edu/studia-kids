@@ -378,6 +378,7 @@ window.dgOpen=function(o){const S=SKAPP.S,c=S.char||{},day=SK.dayKey(),me=SKAPP.
   const names=[o.name+'의 졸개들',o.name+'의 부하 대장',o.name];const now=Date.now();
   const R=MR.dgCreate(o.rid,names[0],o.spr,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:c.job,en:E.en,fav:E.fav},now);
   base('bot',{id:R.id,lb:R.lb,be:R.be,boss:R.boss},true,{kind:'d',practice,pid:'dg-'+o.rid,en:E.en,raw:E.raw});M.R=R;M.me=me;
+  try{const A_=$m('#mra'),bg=SK.VIL&&SK.VIL.caveBg&&SK.VIL.PX?SK.VIL.caveBg():'';if(A_&&bg){A_.style.background=`linear-gradient(180deg,rgba(20,14,40,.15),rgba(20,14,40,.55)),url(${bg}) 0 0/64px 64px`;A_.style.imageRendering='pixelated'}}catch(e){}
   M.dg={rid:o.rid,inst:o.inst,o,names,floor:1,next:0,k:0,zones:[],zq:0,tap:null,stun:0,slip:0,push:0,ok:0,pct:E.pct};
   try{SKSound.bgm('r:'+o.rid);SKSound.level(0)}catch(e){}
   M.bot=setInterval(botTick,250);botTick();

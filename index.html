@@ -15,16 +15,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.13-2248"></script>
-<script src="game-data.js?v=2026.12.13-2248"></script>
-<script src="sound.js?v=2026.12.13-2248"></script>
-<script src="raid-engine.js?v=2026.12.13-2248"></script>
-<script src="raid.js?v=2026.12.13-2248"></script>
-<script src="village.js?v=2026.12.13-2248"></script>
-<script src="village-town.js?v=2026.12.13-2248"></script>
-<script src="village-field.js?v=2026.12.13-2248"></script>
+<script src="config.js?v=2026.12.13-1349"></script>
+<script src="game-data.js?v=2026.12.13-1349"></script>
+<script src="sound.js?v=2026.12.13-1349"></script>
+<script src="raid-engine.js?v=2026.12.13-1349"></script>
+<script src="raid.js?v=2026.12.13-1349"></script>
+<script src="village.js?v=2026.12.13-1349"></script>
+<script src="village-town.js?v=2026.12.13-1349"></script>
+<script src="village-field.js?v=2026.12.13-1349"></script>
 <script>
-window.RR_VERSION='2026.12.13-2248';
+window.RR_VERSION='2026.12.13-1349';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -1243,7 +1243,7 @@ function dgTry(r,practice,el){const x=dgState(r);
   else{if(x.lock){dgWarn('⚠️ 아직은 입장할 수 없어요! 공부 달성률 '+x.E.pct+'% → '+x.gate+'%부터 열려요',el);return false}
     if(x.used){dgWarn('오늘 던전은 이미 다녀왔어요. 내일 또 와요!',el);return false}
     if(!x.key)toast('🧪 테스트: 열쇠 없이 들어가요')}
-  dgOpen({rid:r.id,inst:x.I.id,name:r.n,spr:r.id,title:r.title,practice});return true}
+  {const go=()=>dgOpen({rid:r.id,inst:x.I.id,name:r.n,spr:r.id,title:r.title,practice});if(SK.VIL&&SK.VIL.dgWalk)SK.VIL.dgWalk(r.n).then(go);else go()}return true}
 /* 던전 반 랭킹: 이번 달 정식 입장으로 보스에게 준 데미지 합계 (서버 roster의 board.dg, 내 기록은 이 기기 최신값) */
 function dgMine(mk){let n=0,win=0,dmg=0;(S.dgn||[]).forEach(x=>{if(x&&String(x.day||'').slice(0,7)===mk){n++;if(x.win)win++;dmg+=+x.dmg||0}});return n?{n,win,dmg:Math.round(dmg)}:null}
 function dgRank(){const mk=TODAY().slice(0,7),me=UID||'me',L=[];

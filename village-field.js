@@ -49,11 +49,16 @@ function build(){if(V.PX)return buildPx();const tk=V._tk,[c,g]=tk.cv(FW*K,FH*K);
   pr.forEach(p=>p.z=p.y<FH*.3);GROUND=c;PROPS=pr}
 
 /* ---------- 들판 화면 ---------- */
+/* 던전 입구: 그늘 동굴 길을 걸어 보스 방 문까지 → 그다음 원래 던전 판(규칙 그대로) */
+V.dgWalk=function(name){if(!V.PX||!V._tk||!V._tk.gv()||!V.can||!V.can())return Promise.resolve();const S=A().S;if(S.vil&&S.vil.off)return Promise.resolve();
+  return V.fieldRun([{ty:'door',i:0}],async()=>null,{theme:'cave',title:'🏰 '+E(name)+' 던전 입구',hello:'그늘 동굴이야. 길 끝 보라빛 문이 보스 방이야! 땅을 톡 누르면 걸어가.'})};
+/* 던전 판 바닥: 픽셀 동굴 타일 */
+V.caveBg=(()=>{let u='';return ()=>{if(u)return u;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?'#4A4560':'#514B69';g.fillRect(x*16,y*16,16,16)}g.fillStyle='#3E3956';[[3,5],[20,9],[9,22],[26,27],[14,13]].forEach(([x,y])=>{g.fillRect(x,y,2,1);g.fillRect(x+1,y-1,1,1)});g.fillStyle='#9FE3FF';g.fillRect(24,4,1,1);g.fillRect(6,27,1,1);return u=c.toDataURL()}})();
 V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
   const a=A(),S=a.S,tk=V._tk;tk.stopTown();tk.ensure(S);if(!GROUND||(GROUND.th||'')!==(opt.theme||'')){THEME=opt.theme||'';build()}const SH=tk.sheet();
   const box=document.createElement('div');box.className='vfield';
   box.innerHTML=`<div class="vfin"><canvas></canvas>
-   <div class="vfhud"><b>${opt.title||'🗺️ 숲 가장자리 길'}</b><span id="vfdots">${evs.map(e=>`<i data-ty="${e.ty}">${{mob:'👾',chest:'🎁',item:'✨',story:'📜'}[e.ty]}</i>`).join('')}</span></div>
+   <div class="vfhud"><b>${opt.title||'🗺️ 숲 가장자리 길'}</b><span id="vfdots">${evs.map(e=>`<i data-ty="${e.ty}">${{mob:'👾',chest:'🎁',item:'✨',story:'📜',door:'🚪'}[e.ty]}</i>`).join('')}</span></div>
    <div class="vtalk" id="vftalk" hidden></div>
    <div class="vjoy" id="vfjoy"><i></i></div>
    <div class="vfbat" id="vfbat" hidden><div class="vfnm"><b id="vfname"></b><span id="vfhpn"></span></div><div class="vfhp"><i id="vfhp"></i></div><button type="button" id="vfhit">⚔️ 공격!</button></div>
@@ -64,7 +69,7 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
   const sheet=tk.charSheet(S.char),Pt=a.partner&&a.partner();
   const me={x:RP[4][0],y:RP[4][1]+18,dir:3,f:0,ft:0,route:null,lunge:0,trail:[]};
   /* 만날 것들: 길 위 1/5 ~ 4/5 사이에 고르게 */
-  const n=evs.length,ents=evs.map((e,k)=>{const f=.2+.6*(n>1?k/(n-1):.5),[x,y]=roadAt(f);const o={ty:e.ty,i:e.i,x,y,k,st:'wait',t:0,fl:0,kb:0};
+  const n=evs.length,ents=evs.map((e,k)=>{const f=e.ty==='door'?.93:.2+.6*(n>1?k/(n-1):.5),[x,y]=roadAt(f);const o={ty:e.ty,i:e.i,x,y,k,st:'wait',t:0,fl:0,kb:0};
     if(e.ty==='mob'){const M=e.mob;o.spr=M.k;o.name=M.n;o.hp=o.hp0=M.hp;o.pow=e.pow||1;o.crit=e.crit||.15}return o});
   let cur=0,mode='walk',W=0,H=0,Z=2,DPR=1,camX=0,camY=FH,run=true,last=performance.now(),jv=null,talkT=0,fx=[],free=[],shake=0,finished=false;
   let SC=1;function size(){const r=wrap.getBoundingClientRect();W=wrap.clientWidth||r.width;H=wrap.clientHeight||r.height;SC=(r.width/W)||1;DPR=Math.min(2,window.devicePixelRatio||1)*Math.max(1,SC);c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.style.width=W+'px';c.style.height=H+'px';Z=Math.max(1.6,Math.min(H/13,W/11)/T)}
@@ -95,6 +100,7 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
       bat.hidden=false;box.querySelector('#vfname').textContent='👾 '+en.name;upd(en);return}
     if(en.ty==='item'){V.snd('item');burst(en.x,en.y-6,'#FFE27A',14);en.st='gone';await reward(en);return}
     if(en.ty==='chest'){act.textContent='🎁 상자 열기';act.hidden=false;act.onclick=async()=>{act.hidden=true;en.st='open';en.t=0;V.snd('magic');burst(en.x,en.y-10,'#FFD84A',18);await new Promise(r=>setTimeout(r,500));await reward(en)};return}
+    if(en.ty==='door'){V.snd('magic');burst(en.x,en.y-14,'#C9A8FF',24);say('보스 방이다! 들어가자!',1500);setTimeout(()=>end(),900);return}
     if(en.ty==='story'){en.st='glow';burst(en.x,en.y-14,'#FFE9A6',16);V.snd('magic');await new Promise(r=>setTimeout(r,500));await reward(en)}}
   function upd(en){box.querySelector('#vfhp').style.width=(en.hp/en.hp0*100)+'%';box.querySelector('#vfhpn').textContent=en.hp+' / '+en.hp0}
   function hit(){const en=ents[cur];if(mode!=='fight'||!en||en.hp<=0)return;const cr=Math.random()<(en.crit||.15),dm=en.pow*(cr?2:1);en.hp=Math.max(0,en.hp-dm);
@@ -143,6 +149,7 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
         else if(o.ty==='chest'){const P_=pic(o.st==='open'?'chestOpen':'chest','chest'),w=P_.w*1.2,h=P_.h*1.2;if(o.st==='open'){g.save();g.globalCompositeOperation='lighter';const r=26*s,gr=g.createRadialGradient(X(o.x),Y(o.y-10),0,X(o.x),Y(o.y-10),r);gr.addColorStop(0,'rgba(255,220,120,.7)');gr.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=gr;g.fillRect(X(o.x)-r,Y(o.y-10)-r,r*2,r*2);g.restore()}
           g.imageSmoothingEnabled=!!P_.smooth;g.drawImage(P_.im,X(o.x-w/2),Y(o.y-h)-(o.st==='open'?0:Math.abs(Math.sin(o.t*3))*2*DPR),w*s,h*s)}
         else if(o.ty==='item'){const im=tk.sprC('v_gem'),k=s*1.1,bo=Math.sin(o.t*3)*2;g.drawImage(im,X(o.x)-im.width*k/2,Y(o.y-4+bo)-im.height*k,im.width*k,im.height*k);g.fillStyle='rgba(255,240,160,.95)';for(let j=0;j<3;j++){const an=o.t*2+j*2.1;g.fillRect(X(o.x+Math.cos(an)*9)-DPR,Y(o.y-10+Math.sin(an)*6)-DPR,2.5*DPR,2.5*DPR)}}
+        else if(o.ty==='door'){const r=(22+Math.sin(o.t*3)*2)*s,cx=X(o.x),cy=Y(o.y-14);g.fillStyle='#2A2140';g.beginPath();g.ellipse(cx,cy+4*s,16*s,20*s,0,Math.PI,0);g.lineTo(cx+16*s,cy+16*s);g.lineTo(cx-16*s,cy+16*s);g.fill();const gr=g.createRadialGradient(cx,cy+6*s,0,cx,cy+6*s,r);gr.addColorStop(0,'rgba(200,150,255,.95)');gr.addColorStop(1,'rgba(120,70,220,0)');g.fillStyle=gr;g.beginPath();g.ellipse(cx,cy+6*s,13*s,16*s,0,0,7);g.fill();g.fillStyle='#fff';g.font=`900 ${9*s/2}px sans-serif`;g.textAlign='center';g.lineWidth=3*DPR;g.strokeStyle=O;g.strokeText('보스 방',cx,cy-20*s);g.fillText('보스 방',cx,cy-20*s)}
         else if(o.ty==='story'){const st_=fs('stone'),im=st_||SH.rock,w=st_?26:26,h=w*HI(im)/WI(im);if(o.st==='glow'||o.k===cur){g.save();g.globalCompositeOperation='lighter';const r=(20+Math.sin(o.t*3)*3)*s,gr=g.createRadialGradient(X(o.x),Y(o.y-8),0,X(o.x),Y(o.y-8),r);gr.addColorStop(0,'rgba(255,225,140,.55)');gr.addColorStop(1,'rgba(255,225,140,0)');g.fillStyle=gr;g.fillRect(X(o.x)-r,Y(o.y-8)-r,r*2,r*2);g.restore()}
           g.imageSmoothingEnabled=true;g.drawImage(im,X(o.x-w/2),Y(o.y-h),w*s,h*s);g.font=`${10*s/2}px sans-serif`;g.textAlign='center';if(!st_)g.fillText('📜',X(o.x),Y(o.y-h-2+Math.sin(o.t*2)*1.5))}
         g.imageSmoothingEnabled=true}});
