@@ -219,7 +219,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-1401"></script>
+<script src="../config.js?v=2026.12.13-2309"></script>
 <script>/* 도서관 오류 기록 (서버 k23 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
    기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
 window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
@@ -245,15 +245,15 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.13-1401';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.13-2309';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-1401"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-1401"></script>
-<script src="world/w4-build.js?v=2026.12.13-1401"></script>
-<script src="world/w4-assets.js?v=2026.12.13-1401"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-1401"></script>
+<script src="world/w4-palette.js?v=2026.12.13-2309"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-2309"></script>
+<script src="world/w4-build.js?v=2026.12.13-2309"></script>
+<script src="world/w4-assets.js?v=2026.12.13-2309"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-2309"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1532,14 +1532,18 @@ $('#flChip').onclick=()=>openShop();
 let MASTER=null;
 { const g=new THREE.Group(); g.position.set(0,0,-4.9); room.add(g); add(B(2.2,.8,.9),M('#5B3A24'),g,0,.4,0); add(B(2.4,.08,1.05),M('#7A4E30'),g,0,.84,0);
   add(new THREE.CylinderGeometry(.07,.07,.4,6),M('#C9A45C'),g,.8,1.08,0); add(new THREE.OctahedronGeometry(.16),M('#F2E06B',{emissive:'#F2C14E',emissiveIntensity:.8}),g,.8,1.4,0);
-  /* 단상: 선생님이 책상 뒤에 숨지 않게 높이 올려 세워요 (사용자 요청) */
-  add(B(2.6,.9,1),M('#7A4E30'),g,0,.45,-1.02); add(B(2.7,.07,1.08),M('#C9A45C'),g,0,.935,-1.02); add(B(1.5,.03,.6),M('#B23A48'),g,0,.985,-1.02);
-  for(const y of[.25,.6]) add(B(2.62,.04,.02),M('#C9A45C'),g,0,y,-.51);
-  const t=critter('#C9B8E8',{face:'smile',acc:'none'}); t.scale.setScalar(1.3); t.position.set(0,.99,-1.02); g.add(t); g.userData.master=t;
+  const l=label('⭐ 별빛 마스터 책상',{bg:'#2C3140',fg:'#F7E7B4',size:30}); l.position.set(0,1.75,.2); g.add(l); }
+/* 별빛 마스터(선생님)는 열람실 왼쪽 앞 단상 위에서 웃으며 맞아 줘요 (사용자 요청: 책상 뒤 말고 왼쪽) */
+const MPOD={x:-7.1,z:4.6,rot:Math.PI*.3};
+{ const g=new THREE.Group(); g.position.set(MPOD.x,0,MPOD.z); g.rotation.y=MPOD.rot; room.add(g);
+  add(new THREE.CylinderGeometry(1.05,1.15,.7,8),M('#7A4E30'),g,0,.35,0); add(new THREE.CylinderGeometry(1.12,1.12,.07,8),M('#C9A45C'),g,0,.735,0); add(new THREE.CylinderGeometry(.8,.8,.03,8),M('#B23A48'),g,0,.785,0);
+  add(B(1,.32,.3),M('#7A4E30'),g,0,.16,1.2); add(B(1.05,.04,.34),M('#C9A45C'),g,0,.34,1.2);
+  for(let k=0;k<8;k++){ const a=k/8*Math.PI*2; add(new THREE.SphereGeometry(.05,8,6),M('#F2C14E',{emissive:'#F2C14E',emissiveIntensity:.6}),g,Math.sin(a)*1.08,.74,Math.cos(a)*1.08); }
+  const t=critter('#C9B8E8',{face:'smile',acc:'none'}); t.scale.setScalar(1.3); t.position.set(0,.79,0); g.add(t);
   { const f=t.userData.face, mm=new THREE.Mesh(new THREE.CircleGeometry(.1,18,Math.PI,Math.PI),M('#8A2E3B',{side:THREE.DoubleSide})); mm.position.set(0,.45,.445); f.add(mm);
     const tg=new THREE.Mesh(new THREE.CircleGeometry(.05,14,Math.PI,Math.PI),M('#F27A8A',{side:THREE.DoubleSide})); tg.position.set(0,.385,.447); f.add(tg);
     for(const s of[-1,1]) add(new THREE.SphereGeometry(.075,10,8),M('#F59AAE',{flatShading:false}),f,s*.27,.47,.37).scale.z=.4; }
-  const l=label('⭐ 별빛 마스터 · 선생님',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,2.95,-.6); g.add(l); MASTER=t; }
+  const l=label('⭐ 별빛 마스터 · 선생님',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,2.75,0); g.add(l); MASTER=t; }
 /* ---------- 💌 마스터에게 한마디 · 📒 열람실 방명록 (서버 k25: libNotes·libNote·libNoteDel) ----------
    마스터(선생님)에게: 스티커+한마디 → 선생님 화면에서 읽고 답장 → 여기 '💌 답장'으로 보여요.
    방명록: "나 왔다감ㅋㅋ" 같은 한 줄 + 스티커, 날짜·시간은 서버가 찍어요. 혼자 모드는 이 기기에만 남아요. */
@@ -1557,9 +1561,9 @@ async function ntLoad(force){ if(!LINK){ NT.guest=ntSoloGet(); ntBoard(); return
   catch(e){ NT.err=e.code==='bad_action'?'need':(e.message||'불러오지 못했어요'); }
   ntBoard(); ntMark(); if($('#mnote').classList.contains('on')) ntDraw(); }
 /* 3D: 마스터 머리 위 '💌' 표시 + 클릭, 열람실 방명록 게시판 */
-const ntMaster=hitBox(room,1.6,2.2,1.6,0,1.1,-5.3,()=>ntGo('master'),picks); ntMaster.userData.lbl='💌 마스터에게 한마디';
+const ntMaster=hitBox(room,2.2,2.6,2.2,MPOD.x,1.3,MPOD.z,()=>ntGo('master'),picks); ntMaster.userData.lbl='💌 마스터에게 한마디';
 let ntTag=null; function ntMark(){ const n=ntNewReply(); if(ntTag){ room.remove(ntTag); ntTag=null; }
-  ntTag=label(n?`💌 마스터 답장·하트가 ${n}개 왔어요!`:'💌 한마디 남기기',{bg:n?'#E8644A':'#6B5BA8',fg:'#FFF8EA',size:30}); ntTag.position.set(0,3.55,-5.5); room.add(ntTag); }
+  ntTag=label(n?`💌 마스터 답장·하트가 ${n}개 왔어요!`:'💌 한마디 남기기',{bg:n?'#E8644A':'#6B5BA8',fg:'#FFF8EA',size:30}); ntTag.position.set(MPOD.x,3.35,MPOD.z); room.add(ntTag); }
 const GB={x:7.3,z:5.3}; const gbG=new THREE.Group(); gbG.position.set(GB.x,0,GB.z); gbG.rotation.y=-Math.PI/5; room.add(gbG);
 add(B(.12,1.5,.12),woodM,gbG,-1.05,.75,0); add(B(.12,1.5,.12),woodM,gbG,1.05,.75,0); add(B(2.5,1.75,.12),M('#7A4E30'),gbG,0,2.05,0);
 const gbC=document.createElement('canvas'); gbC.width=640; gbC.height=440; const gbT=new THREE.CanvasTexture(gbC);
@@ -1578,7 +1582,7 @@ function ntBoard(){ const g=gbC.getContext('2d'); g.fillStyle='#C89B6A'; g.fillR
     g.fillStyle='#8A7766'; g.font='18px "Gowun Dodum",sans-serif'; g.fillText(ntWhen(n.at),16,188); g.restore(); });
   gbT.needsUpdate=true; }
 ntBoard(); ntMark();
-function ntGo(k){ if(k==='master') walkTo(route(0,-3.7),()=>{ me.lookAt(0,me.position.y,-5); ntOpen('master'); }); else walkTo(route(GB.x-1.6,GB.z+.2),()=>ntOpen('guest')); }
+function ntGo(k){ if(k==='master') walkTo(route(MPOD.x+1.9,MPOD.z-.3),()=>{ me.lookAt(MPOD.x,me.position.y,MPOD.z); ntOpen('master'); }); else walkTo(route(GB.x-1.6,GB.z+.2),()=>ntOpen('guest')); }
 /* 창 */
 { const css=document.createElement('style'); css.textContent=`#mnote .card{width:min(600px,100%);gap:12px}
 #mnote .nbub{display:flex;gap:12px;align-items:flex-start;background:#2C3140;color:#F6EFE0;border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.55}
@@ -2604,6 +2608,34 @@ jnSave();
 /* ===== 6단계: 그래픽 모드 (✨ 고운 / 🪶 가벼운: 그림자 끄고 해상도 낮춰 휴대폰·저사양 기기를 덜 무겁게) 기록: lib3d-gfx ===== */
 { const b=document.createElement('button'); b.className='tool'; b.id='gfxBtn'; b.textContent=GFX==='lite'?'🪶 가볍게':'✨ 고화질'; b.title='누르면 그래픽 모드를 바꾸고 다시 열어요'; $('#decoBtn').after(b);
   b.onclick=()=>{ try{ localStorage.setItem('lib3d-gfx',GFX==='lite'?'std':'lite'); }catch(e){} flash(GFX==='lite'?'✨ 고운 그래픽으로 바꿔요. 잠깐만요…':'🪶 가벼운 그래픽으로 바꿔요. 휴대폰이 덜 무거워져요…'); setTimeout(()=>location.reload(),900); }; }
+/* ---------- 🖼️ 배움터 위인 소개 액자 (사용자 요청: 세종대왕·최석정·헐버트·장영실을 기억할 수 있게) ----------
+   방 뒷벽 왼쪽에 걸린 액자. 누르면 더 자세한 이야기. 내용은 널리 알려진 역사 사실만. */
+const HEROES={
+ jip:{sc:()=>jip,picks:()=>JPP,ic:'👑',n:'세종대왕',y:'1397~1450 · 조선 제4대 임금',c:'#7A2A20',
+  l:['백성이 쉽게 배우는 글자','훈민정음(한글)을 만들었어요','(1443년 창제 · 1446년 반포)','집현전 학자들과 함께 연구'],
+  more:'<p>세종대왕은 조선의 넷째 임금이에요. 글을 몰라 억울한 일을 당하는 백성을 안타깝게 여겨 <b>1443년 훈민정음</b>을 만들고 <b>1446년</b> 널리 알렸어요. 지금 우리가 쓰는 <b>한글</b>이에요.</p><p>집현전에 뛰어난 학자들을 모아 함께 공부했고, 장영실 같은 과학자를 아껴 <b>측우기·해시계(앙부일구)·물시계(자격루)</b>를 만들게 했어요. 농사 책 『농사직설』도 펴냈어요.</p><p>💡 기억해요: 한글날(10월 9일)은 훈민정음을 널리 알린 날을 기념해요.</p>'},
+ obs:{sc:()=>obs,picks:()=>OBP,ic:'📐',n:'최석정',y:'1646~1715 · 조선 숙종 때 영의정',c:'#2A2F66',
+  l:['나랏일을 하면서도','수학을 사랑한 학자','수학책 『구수략』을 쓰고','9×9 마방진을 남겼어요'],
+  more:'<p>최석정은 조선 숙종 때 가장 높은 벼슬인 <b>영의정</b>을 여러 번 지낸 학자예요. 바쁜 나랏일 속에서도 수학을 연구했어요.</p><p>그가 쓴 수학책 <b>『구수략』</b>에는 가로·세로의 합이 같아지게 수를 늘어놓는 <b>9×9 마방진(직교 라틴 방진)</b>이 실려 있어요. 서양의 수학자 오일러가 비슷한 연구를 한 것보다 <b>60년쯤 앞서</b> 있어서 지금도 세계 수학자들이 놀라워해요.</p><p>💡 천문대의 <b>마방진 놀이</b>가 바로 최석정 선생님의 연구에서 왔어요.</p>'},
+ en:{sc:()=>enr,picks:()=>ENP,ic:'📘',n:'호머 헐버트',y:'1863~1949 · 미국에서 온 선생님',c:'#3A4E7A',
+  l:['조선 학생에게 영어를 가르치고','한글 교과서 『사민필지』를 쓴','한글을 사랑한 외국인','독립을 도운 우리 편 친구'],
+  more:'<p>호머 헐버트는 미국 사람이에요. <b>1886년</b> 조선의 새 학교 <b>육영공원</b>에 선생님으로 와서 학생들에게 영어와 세계 지식을 가르쳤어요.</p><p>한글이 배우기 쉽고 훌륭한 글자라는 것을 알고, <b>1891년</b> 한글로 된 세계 지리 교과서 <b>『사민필지』</b>를 썼어요. 한글의 우수성을 세계에 알리는 글도 많이 썼어요.</p><p>나라가 어려울 때는 고종 임금을 도와 우리나라의 독립을 세계에 호소했어요. 그래서 우리나라는 그에게 <b>건국훈장 독립장</b>을 드렸어요. 한국 땅에 묻히고 싶다는 뜻대로 서울 <b>양화진</b>에 잠들어 있어요.</p><p>💡 영어를 배우는 우리처럼, 헐버트 선생님은 한글을 배우고 사랑했어요.</p>'},
+ sci:{sc:()=>lab,picks:()=>SCP,ic:'⚙️',n:'장영실',y:'15세기 · 세종 때 과학자',c:'#2F5A4E',
+  l:['신분은 낮았지만 재주가 뛰어나','세종대왕이 알아보고 뽑은 과학자','스스로 시각을 알리는 물시계','자격루를 만들었어요'],
+  more:'<p>장영실은 조선 세종 때의 과학자예요. 신분이 낮았지만 손재주와 생각이 뛰어나서 <b>세종대왕이 직접 알아보고</b> 궁궐에서 일하게 했어요.</p><p>시간이 되면 인형이 종과 북을 쳐서 스스로 시각을 알려 주는 물시계 <b>자격루(1434년)</b>를 만들었고, 해 그림자로 시간을 재는 <b>앙부일구</b>, 비의 양을 재는 <b>측우기</b>, 하늘을 관측하는 <b>혼천의</b> 만들기에도 힘을 보탰어요.</p><p>💡 과학실의 실험처럼, 장영실은 관찰하고 만들어 보며 답을 찾았어요.</p>'}};
+function heroFrame(k){ const H=HEROES[k], sc=H.sc(), cp=cplane(2.5,3.1,500,620,.28), g=cp.g;
+  g.fillStyle='#5B3A24'; g.fillRect(0,0,500,620); g.fillStyle='#F6EAD0'; g.fillRect(18,18,464,584);
+  g.fillStyle=H.c; g.fillRect(18,18,464,150); g.textAlign='center'; g.fillStyle='#FFE7A8'; g.font='64px serif'; g.fillText(H.ic,250,96);
+  g.font='700 46px "Gowun Batang",serif'; g.fillText(H.n,250,150);
+  g.fillStyle='#8A6A4A'; g.font='22px "Gowun Dodum",sans-serif'; g.fillText(H.y,250,208);
+  g.fillStyle='#3B2A1E'; g.font='700 27px "Gowun Dodum",sans-serif'; H.l.forEach((t,i)=>g.fillText(t,250,268+i*52));
+  g.strokeStyle='#C9A45C'; g.lineWidth=3; g.beginPath(); g.moveTo(80,490); g.lineTo(420,490); g.stroke();
+  g.fillStyle='#B23A48'; g.font='700 24px "Gowun Dodum",sans-serif'; g.fillText('👆 눌러서 더 알아보기',250,548); cp.t.needsUpdate=true;
+  /* 왼쪽 옆벽(x=-9) 눈높이: 위 메뉴·등불에 가리지 않게 */
+  const x=-8.85+.06, z=1.5, y=2.05; cp.m.rotation.y=Math.PI/2; cp.m.scale.setScalar(.9); cp.m.position.set(x,y,z); sc.add(cp.m); add(B(.08,3,2.4),M("#C9A45C"),sc,x-.05,y,z);
+  const h=hitBox(sc,.8,2.7,2.2,x+.3,y,z,()=>heroOpen(k),H.picks()); h.userData.lbl=`${H.ic} ${H.n} 이야기 보기`; }
+function heroOpen(k){ const H=HEROES[k]; $('#infoT').textContent=`${H.ic} ${H.n}`; $('#infoB').innerHTML=`<div style="color:var(--muted);font-size:14px;margin-top:-6px">${H.y}</div><div style="font-size:16px;line-height:1.75">${H.more}</div>`; $('#info').classList.add('on'); SFX.pop(); }
+for(const k in HEROES) heroFrame(k);
 const PL={
  yard:{name:'입구와 산책로',sc:yard,spawn:[0,33.6],rot:Math.PI,view:{pitch:.5,dist:20},tg:[1,1,2.5],hint:'바닥을 누르면 걸어가요 · 건물을 누르면 들어가요 · 연못에서 낚시 · 나갈 땐 정문으로!'},
  room:{name:'열람실 · 모두 함께',sc:room,yardDoor:[0,LZ+5.8],spawn:[0,4.6],rot:Math.PI,view:{pitch:.8,dist:13.5},tg:[.5,1.2,2.6],hint:'빈자리를 누르면 앉아요 · 오른쪽 아래 스티커를 고르고 친구를 눌러 응원해요'},
@@ -2959,7 +2991,7 @@ function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.
 async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
   try{ omPvpShow(await lbCall('libOmMove',{t:OMP2.t,i})); }catch(e){ $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; if(j) setTimeout(()=>omPvpShow(j),1200); } }
 function omPvpLeave(){ if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2};
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
@@ -3384,7 +3416,7 @@ function nearAct(){ if(intro.on||!document.body.classList.contains('in')) return
     cand(SHOPSPOT[0],SHOPSPOT[1],2.8,'🌸 꽃집 들어가기',()=>shopHit.userData.go());
     for(const n of NPCS) if(n.lines) cand(n.g.position.x,n.g.position.z,2.2,`💬 ${n.name}에게 말 걸기${n===giftWho()&&GIFT.d!==today()?' 🎁':''}`,()=>npcTalk(n));
   }
-  else if(st.place==='room'){ if(!st.sitting) for(const se of seats){ if(se.who) continue; cand(se.x,se.z+se.side*1,1.8,'🪑 앉아서 공부 시작하기',()=>{ walkTo(route(se.x,se.z+se.side*1),()=>sit(se)); }); } if(!st.sitting){ cand(0,-3.7,2.2,'💌 마스터에게 한마디',()=>ntGo('master')); cand(GB.x-1.6,GB.z+.2,2.2,'📒 방명록 쓰기',()=>ntGo('guest')); } }
+  else if(st.place==='room'){ if(!st.sitting) for(const se of seats){ if(se.who) continue; cand(se.x,se.z+se.side*1,1.8,'🪑 앉아서 공부 시작하기',()=>{ walkTo(route(se.x,se.z+se.side*1),()=>sit(se)); }); } if(!st.sitting){ cand(MPOD.x+1.9,MPOD.z-.3,2.2,'💌 마스터에게 한마디',()=>ntGo('master')); cand(GB.x-1.6,GB.z+.2,2.2,'📒 방명록 쓰기',()=>ntGo('guest')); } }
   else if(!st.seat2&&!(fs.mode&&fs.mode!=='idle')){ const P=PL[st.place]; for(const h of P.picks){ if(!h.userData.act||!h.geometry||!h.geometry.parameters||h.geometry.parameters.height<.7) continue;
       if(!h.userData.bb) h.userData.bb=new THREE.Box3().setFromObject(h); const bb=h.userData.bb;
       const dx=Math.max(bb.min.x-p.x,0,p.x-bb.max.x), dz=Math.max(bb.min.z-p.z,0,p.z-bb.max.z), d=Math.hypot(dx,dz)+.001; if(d>1.4||d>=bd) continue;
