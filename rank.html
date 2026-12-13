@@ -8,11 +8,11 @@
 <title>스터디아 왕국 키즈 랭킹</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.13-0735';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.13-0737';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.13-0735"></script>
-<script src="game-data.js?v=2026.12.13-0735"></script>
-<script src="raid-engine.js?v=2026.12.13-0735"></script>
+<script src="config.js?v=2026.12.13-0737"></script>
+<script src="game-data.js?v=2026.12.13-0737"></script>
+<script src="raid-engine.js?v=2026.12.13-0737"></script>
 <style>
 :root{--sky:#46B1D8;--sky2:#86D9F0;--paper:#FFF4D6;--paper2:#FFFBEA;--ink:#2B1D16;--muted:#6E5844;--red:#E2453C;--gold:#F7C531;--night:#2E2440;--night2:#3A2A20;--blue:#5BC0EB;--purple:#8C5BD6;--green:#3E9B4B;
   --px:0 -3px 0 0 #2B1D16,0 3px 0 0 #2B1D16,-3px 0 0 0 #2B1D16,3px 0 0 0 #2B1D16,0 7px 0 0 rgba(43,29,22,.3);--px2:0 -2px 0 #2B1D16,0 2px 0 #2B1D16,-2px 0 0 #2B1D16,2px 0 0 #2B1D16;
@@ -114,10 +114,12 @@ function podium(){const all=Object.keys(D||{}).map(id=>({id,...D[id]})).filter(p
 function lwPodium(){const all=Object.keys(D||{}).map(id=>({id,...D[id]})).filter(p=>p.char);const wk=keysOf('lastweek'),pw=wk.map(d=>addDays(d,-7));
   const rank=k=>all.map(p=>({p,v:sum(p,k)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);const L=rank(wk),Q=rank(pw);if(!L.length)return '';const T=L.slice(0,3);
   const me=TOK&&TOK.id,mine=L.find(x=>x.p.id===me),r=mine?1+L.filter(x=>x.v>mine.v).length:0,qm=Q.find(x=>x.p.id===me),qr=qm?1+Q.filter(x=>x.v>qm.v).length:0;
-  const g=all.map(p=>({p,a:sum(p,pw),b:sum(p,wk)})).filter(x=>x.a>0).map(x=>({...x,g:x.b-x.a})).sort((x,y)=>y.g-x.g)[0];
+  const AW=SK.weekAwards(all.map(p=>({id:p.id,p,v:sum(p,wk),pv:sum(p,pw),days:wk.filter(k=>p.daily&&p.daily[k]&&p.daily[k].r>0).length})));/* 꾸준상·성장상: 선생님 화면 [주간 랭킹]과 같은 기준 */
+  const nm=x=>`<b>${esc(x.p.char.name)}</b>`;
   return `<div class="card"><h2>🏅 지난주 시상대 <span class="tiny muted">${SK.fmt(wk[0])}~${SK.fmt(wk[6])} · 이번 주가 끝날 때까지</span></h2><div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:flex-end">${[1,0,2].map(i=>T[i]?`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:${i?0:20}px"><span class="medal">${MEDAL[i]}</span>${av(T[i].p,i?3:4)}<b>${esc(T[i].p.char.name)}</b><span class="tiny">${T[i].v}점</span></div>`:'').join('')}</div>
    ${r?`<p class="small" style="text-align:center;background:#FFF6D6;color:#5a4300;border-radius:10px;padding:6px 10px">📜 나의 지난주 순위 <b>${r<=3?MEDAL[r-1]+' ':''}${r}등</b> (${L.length}명 중) · ${mine.v}점${qr&&qr!==r?` · 그 전주보다 ${qr>r?'▲':'▼'}${Math.abs(qr-r)}`:''}</p>`:''}
-   ${g&&g.g>0?`<p class="small">🚀 지난주 성장왕 <b>${esc(g.p.char.name)}</b> · 그 전주보다 +${g.g}점</p>`:''}</div>`}
+   ${AW.steady.length?`<p class="small">📅 지난주 꾸준상 ${AW.steady.map(nm).join(' · ')} <span class="tiny muted">${AW.steadyDays}일 공부</span></p>`:''}
+   ${AW.grow.length?`<p class="small">🚀 지난주 성장상 ${AW.grow.map(x=>nm(x)+` +${x.v-x.pv}점`).join(' · ')} <span class="tiny muted">그 전주보다</span></p>`:''}</div>`}
 function petRank(){const L=Object.keys(D||{}).map(id=>({id,...D[id]})).filter(p=>p.char&&p.v1&&(p.v1.pet||p.v1.full)).sort((a,b)=>(b.v1.full-a.v1.full)||((b.v1.pet?b.v1.pet.lv:0)-(a.v1.pet?a.v1.pet.lv:0)));
   return `<div class="card"><h2>🐾 펫 랭킹</h2><p class="small muted">다 키운 펫(4단계) 수 → 데리고 다니는 펫 레벨 순서예요.</p>${L.slice(0,10).map((p,i)=>{const t=p.v1.pet;return `<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #E5D5B8"><span class="medal">${MEDAL[i]||(i+1)}</span>${t?`<span data-spr="pet_${t.id}" data-sc="3"></span>`:''}<b>${esc(p.char.name)}</b><span class="small">${t?esc((t.st>=4?'전설의 ':'')+SK.EGGS[t.id].n[Math.max(0,Math.min(3,t.st)-1)])+' Lv.'+t.lv:''} · 다 키운 펫 ${p.v1.full}마리</span></div>`}).join('')||'<p class="small muted">펫 기록은 새 서버 코드를 붙인 뒤부터 보여요.</p>'}</div>`}
 function dmSum(p,from,to){const d=p.daily||{};return Object.keys(d).reduce((a,k)=>a+(k>=from&&k<=to?(d[k].dm||0):0),0)}
