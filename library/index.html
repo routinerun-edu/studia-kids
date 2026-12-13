@@ -219,7 +219,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-2335"></script>
+<script src="../config.js?v=2026.12.13-2344"></script>
 <script>/* 도서관 오류 기록 (서버 k23 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
    기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
 window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
@@ -245,15 +245,15 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.13-2335';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.13-2344';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-2335"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-2335"></script>
-<script src="world/w4-build.js?v=2026.12.13-2335"></script>
-<script src="world/w4-assets.js?v=2026.12.13-2335"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-2335"></script>
+<script src="world/w4-palette.js?v=2026.12.13-2344"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-2344"></script>
+<script src="world/w4-build.js?v=2026.12.13-2344"></script>
+<script src="world/w4-assets.js?v=2026.12.13-2344"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-2344"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1436,10 +1436,10 @@ function lbStore(){ try{ localStorage.setItem(SD_KEY,JSON.stringify({lib:LB,dirt
 function saveSA(){ lbStore(); lbView(); drawFlowers(); petSync(); if(LINK){ LBdirty=true; lbStore(); clearTimeout(lbT); lbT=setTimeout(lbPush,1500); } }
 async function lbCall(action,data){ const r=await fetch(SK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,token:SK_AUTH.token},data||{}))}); const j=await r.json(); if(!j.ok){ const e=new Error(j.error||'오류'); e.code=j.code; throw e; } return j; }
 async function lbPush(){ if(!LINK||lbBusy) return; lbBusy=true; const seq=++lbSeq;
-  try{ const j=await lbCall('libSave',{lib:LB}); LBcls=+j.cls||LBcls; if(seq===lbSeq){ LB=j.lib; LBdirty=false; } lbStore(); lbView(); drawFlowers(); petSync(); if($('#info').classList.contains('on')&&$('#infoT').textContent.includes('꽃집')) shopDraw(); }
+  try{ const j=await lbCall('libSave',{lib:LB}); LBcls=+j.cls||LBcls; if(seq===lbSeq){ LB=j.lib; LBdirty=false; } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbStore(); lbView(); drawFlowers(); petSync(); if($('#info').classList.contains('on')&&$('#infoT').textContent.includes('꽃집')) shopDraw(); }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); else if(e.code==='lib_short'){ LBdirty=false; lbPull(); } }
   finally{ lbBusy=false; if(LBdirty&&seq!==lbSeq) lbPush(); } }
-async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad'); LBcls=+j.cls||0; if(j.plan&&typeof skqSet==='function') skqSet(j.plan); if(LBdirty){ lbPush(); } else { LB=j.lib; lbStore(); } lbView(); drawFlowers(); petSync(); if(j.name&&!saved.name){ st.name=j.name; const i=$('#inName'); if(i&&!i.value) i.value=j.name; } }
+async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad'); LBcls=+j.cls||0; if(j.plan&&typeof skqSet==='function') skqSet(j.plan); if(LBdirty){ lbPush(); } else { LB=j.lib; lbStore(); } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbView(); drawFlowers(); petSync(); if(j.name&&!saved.name){ st.name=j.name; const i=$('#inName'); if(i&&!i.value) i.value=j.name; } }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); } }
 function lbLost(){ flash('스터디아 로그인이 끝났어요. 스터디아에서 다시 로그인하면 꽃이 이어서 저장돼요'); }
 function lbEarn(){ const d=today(), n=+LB.earn[d]||0; if(LINK&&n>=RULE.earnDay){ setTimeout(()=>flash(`오늘 받을 수 있는 꽃 ${RULE.earnDay}송이를 다 모았어요! 내일 또 만나요`),2600); return false; } LB.earn[d]=n+1; return true; }
@@ -3131,6 +3131,42 @@ async function rrOpen(){ await rrLoad(true); const D=RRK.d, me=D?D.me:{c:rrMyWee
   else h+=`<div class="lesson" style="text-align:left">${LINK?'랭킹을 잠깐 못 불러왔어요. 조금 뒤에 다시 눌러 주세요.':'혼자 모드라 내 기록만 보여요. 스터디아로 들어오면 반 친구들과 랭킹을 겨뤄요.'}<br><b>나</b>: 이번 주 ${me.c}번</div>`;
   $('#infoT').textContent='이번 주 열람실 집중 랭킹'; $('#infoB').innerHTML=h; $('#info').classList.add('on'); }
 rrDraw(); setInterval(()=>{ if(st.place==='room'&&!document.hidden) rrLoad(false); },15000);
+/* ===== 🥚 숲속 책알 조각 (서버 k30 libBook_, 12-13 사용자 확정) =====
+   열람실 25분 완주(하루 4번까지)를 한 주에 10번 하면 조각 1개, 지난주 집중 랭킹 1~3등이면 +1, 한 주 최대 2개, 조각 3개 = 책알 1개.
+   책알은 스터디아 키즈 [가방]으로 가서 품고 깨워요(무슨 펫인지는 키즈가 정해요). 혼자 모드는 조각까지만 모여요.
+   그림은 이모지 대신 직접 그린 SVG(사용자: 너무 클로드스럽지 않게). */
+const BKR={per:10,wkMax:2,egg:3};
+function bkSvg(k,px){ px=px||28; const egg='M32 6C20 6 11 24 11 38c0 12 9 20 21 20s21-8 21-20C53 24 44 6 32 6z';
+  const body=k==='egg'?`<path d="${egg}" fill="#F6E7C8" stroke="#6B4E2E" stroke-width="3"/><path d="M17 33h30M15 41h34" stroke="#7FA86A" stroke-width="4" stroke-linecap="round"/><path d="M26 18c3-5 9-6 12-2-4 1-7 3-9 7z" fill="#7FA86A"/><circle cx="25" cy="28" r="2.2" fill="#6B4E2E"/><circle cx="39" cy="28" r="2.2" fill="#6B4E2E"/>`
+   :k==='pc'?`<g transform="translate(-6 8) scale(1.2)"><path d="M32 6C22 6 14 20 12 33l9-4 6 6 7-7 7 6 6-4 6 3C51 20 42 6 32 6z" fill="#F6E7C8" stroke="#6B4E2E" stroke-width="3" stroke-linejoin="round"/><path d="M22 20c3-4 8-5 11-2" stroke="#7FA86A" stroke-width="4" fill="none" stroke-linecap="round"/></g>`
+   :`<g transform="translate(-6 8) scale(1.2)"><path d="M32 6C22 6 14 20 12 33l9-4 6 6 7-7 7 6 6-4 6 3C51 20 42 6 32 6z" fill="none" stroke="#B9AC95" stroke-width="3" stroke-dasharray="5 4" stroke-linejoin="round"/></g>`;
+  return `<svg viewBox="0 0 64 64" width="${px}" height="${px}" style="vertical-align:middle;flex:none">${body}</svg>`; }
+function bkMon(d){ const [y,m,dd]=d.split('-').map(Number), a=new Date(y,m-1,dd); a.setDate(dd-(a.getDay()+6)%7); return a.getFullYear()+'-'+String(a.getMonth()+1).padStart(2,'0')+'-'+String(a.getDate()).padStart(2,'0'); }
+function bkState(){ const c=rrMyWeek(), W=rrWeek()[0];
+  if(LINK){ const B=LB.bk||{}, w=(B.wk||{})[W]||{c:0,r:0}; return {c,pc:+B.pc||0,made:+B.made||0,sent:+B.sent||0,wk:(+w.c||0)+(+w.r||0)}; }
+  const wk={}; for(const d in (LB.g||{})){ const m=bkMon(d); wk[m]=(wk[m]||0)+Math.min(RULE.gDay,+LB.g[d]||0); }
+  let pc=0; for(const m in wk) pc+=Math.min(BKR.wkMax,Math.floor(wk[m]/BKR.per)); return {c,pc:Math.min(BKR.egg,pc),made:0,sent:0,wk:Math.min(BKR.wkMax,Math.floor(c/BKR.per)),solo:1}; }
+function bkSlots(pc,px){ let h=''; for(let i=0;i<BKR.egg;i++) h+=bkSvg(i<pc?'pc':'empty',px); return h; }
+function bkChip(){ let c=$('#bkChip'); if(!c){ c=document.createElement('button'); c.id='bkChip'; c.className='chip'; c.style.cssText='border:0;cursor:pointer;display:none;align-items:center;gap:6px'; c.onclick=()=>bkOpen(); const m=$('#meChip'); m&&m.parentNode.insertBefore(c,m.nextSibling); }
+  const on=st.place==='room'; c.style.display=on?'inline-flex':'none'; if(!on) return; const S=bkState();
+  c.innerHTML=`${bkSvg('egg',22)} 이번 주 <b>${Math.min(S.c,BKR.per*BKR.wkMax)}/${S.wk>=BKR.wkMax?BKR.per*BKR.wkMax:(S.wk+1)*BKR.per}</b> · 조각 <b>${S.pc}/${BKR.egg}</b>`; }
+function bkOpen(){ const S=bkState(), full=S.wk>=BKR.wkMax, next=(S.wk+1)*BKR.per, pct=full?1:Math.min(1,(S.c-S.wk*BKR.per)/BKR.per);
+  let h=`<div style="display:flex;gap:14px;align-items:center">${bkSvg('egg',72)}<div style="font-size:14px;line-height:1.7">열람실에서 <b>25분을 끝까지</b> 하면 숲이 책알 조각을 맡겨요.<br>한 주에 <b>10번</b>마다 조각 1개 · 조각 <b>3개</b>면 책알 1개!</div></div>`
+   +`<div class="lesson" style="text-align:left;margin-top:10px"><b>이번 주</b> 25분 완주 <b>${S.c}번</b> (하루 4번까지 세요)`
+   +`<div style="background:#E6DCCB;border-radius:10px;height:14px;margin:8px 0;overflow:hidden"><div style="background:#7FA86A;height:100%;width:${Math.round(pct*100)}%"></div></div>`
+   +(full?'이번 주 조각은 다 모았어요! (한 주 최대 2개) 다음 주 월요일에 다시 시작해요.':`${next-S.c}번만 더 하면 조각 하나를 받아요.`)+`</div>`
+   +`<div class="lesson" style="text-align:left;margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>모은 조각</b> ${bkSlots(S.pc,34)} <b>${S.pc}/${BKR.egg}</b></div>`;
+  if(LINK) h+=`<div class="exp" style="margin-top:8px">${S.made?`지금까지 만든 책알 <b>${S.made}개</b>${S.made>S.sent?` · <b>${S.made-S.sent}개</b>가 스터디아 [가방]에서 기다려요`:''}<br>`:''}지난주 집중 랭킹 1~3등이면 월요일에 조각을 하나 더 받아요. 책알은 스터디아에서 품으면 깨어나요.</div>`;
+  else h+=`<div class="exp" style="margin-top:8px">혼자 모드라 조각까지만 모여요. <b>스터디아 왕국 통행증</b>으로 들어오면 조각 3개가 책알이 되고, 스터디아에서 깨워 숲속 친구를 만날 수 있어요.</div>`;
+  $('#infoT').textContent='숲속 책알'; $('#infoB').innerHTML=h; $('#info').classList.add('on'); }
+function bkNotify(ev){ if(!ev||!ev.length) return; const egg=ev.some(e=>e.t==='egg'), r=ev.some(e=>e.t==='pc'&&e.why==='r'), S=bkState();
+  setTimeout(()=>{ const h=egg?`<div style="text-align:center">${bkSvg('egg',96)}</div><div class="lesson" style="margin-top:8px"><b>책알이 스터디아 가방으로 날아갔어요!</b><br>스터디아 [가방]에서 책알을 품어 주세요. 공부한 날이 쌓이면 숲속 친구가 깨어나요.</div>`
+      :`<div style="text-align:center">${bkSvg('pc',84)}</div><div class="lesson" style="margin-top:8px"><b>숲이 책알 조각을 맡겼어요!</b><br>${r?'지난주 열람실 집중 랭킹 3등 안에 들어서 받은 선물 조각이에요.':'이번 주 25분 완주 10번을 해냈어요.'}</div><div style="display:flex;justify-content:center;gap:6px;margin-top:8px">${bkSlots(S.pc,40)}</div><div style="text-align:center;font-size:14px;color:var(--muted);margin-top:4px">조각 ${S.pc}/${BKR.egg} · 3개 모이면 책알이 돼요</div>`;
+    $('#infoT').textContent='숲속 책알'; $('#infoB').innerHTML=h; $('#info').classList.add('on'); if(typeof sfx==='function') try{ sfx('ding'); }catch(e){} }, ev.some(e=>e.why==='c')?3800:600); }
+/* 혼자 모드: 조각이 늘면 이 기기에서 알려요 */
+function bkSoloCheck(){ if(LINK) return; const S=bkState(), k='lib3d-bk-seen', was=+(localStorage.getItem(k)||0); if(S.pc>was){ try{ localStorage.setItem(k,S.pc); }catch(e){}
+  setTimeout(()=>{ $('#infoT').textContent='숲속 책알'; $('#infoB').innerHTML=`<div style="text-align:center">${bkSvg('pc',84)}</div><div class="lesson" style="margin-top:8px"><b>숲이 책알 조각을 맡겼어요!</b> 조각 ${S.pc}/${BKR.egg}</div>${S.pc>=BKR.egg?'<div class="exp" style="margin-top:8px">조각 3개를 다 모았어요! <b>스터디아 왕국 통행증</b>으로 들어오면 책알로 깨울 수 있어요.</div>':''}`; $('#info').classList.add('on'); },3800); } }
+setInterval(bkChip,1000);
 /* ===== ⚫ 오목 정자 사람끼리 대전 (서버 k27 libOm*) — 스터디아로 들어온 친구끼리, 상 4개 = 동시에 4판 =====
    혼자 모드는 지금처럼 AI·연습 친구와 둬요. 앉으면 그 상의 판에 들어가고, 친구가 반대편에 앉으면 시작(먼저 앉은 사람이 검은 돌). */
 const OMP2={t:0,me:0,ver:0,timer:0,st:null,busy:false,list:null};
@@ -3154,7 +3190,7 @@ function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.
 async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
   try{ omPvpShow(await lbCall('libOmMove',{t:OMP2.t,i})); }catch(e){ $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; if(j) setTimeout(()=>omPvpShow(j),1200); } }
 function omPvpLeave(){ if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen};
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
@@ -3211,7 +3247,7 @@ $('#start').onclick=()=>{
 $('#done').onclick=()=>{
   SFX.stamp(); if(typeof jnStudy==='function') jnStudy(Math.round((TIMES[st.time][1]?TIMES[st.time][1]-st.left:st.up)/60));
   st.studying=false; $('#timer').classList.remove('on'); setBubble(false); st.stamps++; setTag(); pop(me.position.clone().setY(2.9),'🎉');
-  lbEarn(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof skqFocus==='function') skqFocus(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof xpAdd==='function'){ const n=xpFocusN(); if(n<4) xpAdd('focus'+n,20); } if(TIMES[st.time][1]>=25*60&&!st.left&&typeof evGift==='function') evGift('focus'); if(TIMES[st.time][1]===25*60&&!st.left&&lbGauge()){ setTimeout(()=>flash(LINK?'⏱️ 25분 집중 완주! 스터디아 궁극기 게이지 +20% · 공부 체크는 스터디아에서 직접 해 주세요':'⏱️ 25분 집중 완주!'),2400); } saveSA();
+  lbEarn(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof skqFocus==='function') skqFocus(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof xpAdd==='function'){ const n=xpFocusN(); if(n<4) xpAdd('focus'+n,20); } if(TIMES[st.time][1]>=25*60&&!st.left&&typeof evGift==='function') evGift('focus'); if(TIMES[st.time][1]===25*60&&!st.left&&lbGauge()){ setTimeout(()=>flash(LINK?'⏱️ 25분 집중 완주! 스터디아 궁극기 게이지 +20% · 공부 체크는 스터디아에서 직접 해 주세요':'⏱️ 25분 집중 완주!'),2400);  if(typeof bkSoloCheck==='function') bkSoloCheck(); } saveSA();
   $('#toast').classList.add('on'); setTimeout(()=>$('#toast').classList.remove('on'),2200);
 };
 function tick(){ const s=st.left?st.left:st.up, m=String(Math.floor(s/60)).padStart(2,'0'), ss=String(s%60).padStart(2,'0'); $('#clock').textContent=(st.left||!TIMES[st.time][1])?`${m}:${ss}${st.left?'':' 지남'}`:'끝!'; }
