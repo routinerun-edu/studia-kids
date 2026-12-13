@@ -1124,7 +1124,9 @@ function isActive_(row) { return String(row[A.active]) !== 'N'; }
  * 랭킹 점수·보호자 리포트·하루 점수에는 절대 들어가지 않아요.
  * 기록 칸(JSON): { earn:{날짜:꽃}, ck:쿠키로 바꾼 개수, egg:[{d:날짜,p:10}], acc:펫장식, g:{날짜:25분 완주 횟수}, given:반 목표에 보탠 꽃 }
  */
-var LIB = { start: 3, earnDay: 8, gDay: 4, sqDay: 3, usDay: 2, ckCost: 3, eggCost: 10, gaugePer: 20, classGoal: 150, acc: { none: 0, flower: 5, ribbon: 5, crown: 8 } };
+var LIB = { start: 3, earnDay: 8, gDay: 4, sqDay: 3, usDay: 2, ckCost: 3, eggCost: 10, gaugePer: 20, classGoal: 150, acc: { none: 0, flower: 5, ribbon: 5, crown: 8 },
+  /* k25: 꽃집 '내 꾸미기'·'집 가구' (도서관 index.html ITEMS와 같은 값) */
+  item: { headphone: 6, moonband: 6, strawhat: 8, leaf: 4, starpin: 5, scarf: 7, bed: 8, shelf: 6, plant: 3, rug: 4, lamp: 5, sofa: 8, desk: 6, scope: 10, bowl: 7, piano: 12 } };
 function libRead_(id) {
   var rs = rows_('lib');
   for (var i = 0; i < rs.length; i++) if (String(rs[i][0]) === id) { var L = {}, G = null; try { L = JSON.parse(rs[i][2] || '{}'); } catch (e) {} try { G = rs[i][3] ? JSON.parse(rs[i][3]) : null; } catch (e) {} return { lib: L, gr: G, rowNo: i + 2 }; }
@@ -1132,7 +1134,7 @@ function libRead_(id) {
 }
 function libClean_(L) {
   L = L || {};
-  var out = { earn: {}, ck: 0, egg: [], acc: 'none', accOwn: {}, g: {}, given: 0, sq: {}, us: {} };
+  var out = { earn: {}, ck: 0, egg: [], acc: 'none', accOwn: {}, own: {}, g: {}, given: 0, sq: {}, us: {} };
   var re = /^\d{4}-\d{2}-\d{2}$/;
   Object.keys(L.earn || {}).forEach(function (d) { if (re.test(d)) out.earn[d] = Math.max(0, Math.min(LIB.earnDay, Math.floor(Number(L.earn[d]) || 0))); });
   Object.keys(L.g || {}).forEach(function (d) { if (re.test(d)) out.g[d] = Math.max(0, Math.min(LIB.gDay, Math.floor(Number(L.g[d]) || 0))); });
@@ -1142,6 +1144,7 @@ function libClean_(L) {
   out.ck = Math.max(0, Math.floor(Number(L.ck) || 0));
   out.given = Math.max(0, Math.floor(Number(L.given) || 0));
   Object.keys(L.accOwn || {}).forEach(function (k) { if (LIB.acc[k] != null) out.accOwn[k] = 1; });
+  Object.keys(L.own || {}).forEach(function (k) { if (LIB.item[k] != null) out.own[k] = 1; });
   out.acc = LIB.acc[L.acc] != null && (L.acc === 'none' || out.accOwn[L.acc]) ? L.acc : 'none';
   return out;
 }
@@ -1149,6 +1152,7 @@ function libSum_(L) {
   var earned = LIB.start; Object.keys(L.earn).forEach(function (d) { earned += L.earn[d]; });
   var spent = L.ck * LIB.ckCost + L.egg.length * LIB.eggCost + L.given;
   Object.keys(L.accOwn).forEach(function (k) { spent += LIB.acc[k]; });
+  Object.keys(L.own || {}).forEach(function (k) { spent += LIB.item[k] || 0; });
   var g = 0; Object.keys(L.g).forEach(function (d) { g += L.g[d]; });
   var sq = 0; Object.keys(L.sq || {}).forEach(function (d) { sq += L.sq[d]; });
   var us = 0; Object.keys(L.us || {}).forEach(function (d) { us += L.us[d]; });
@@ -1213,6 +1217,7 @@ function libSave_(b) {
     if (N.given < P.given) N.given = P.given;
     if (N.egg.length < P.egg.length) N.egg = P.egg;
     Object.keys(P.accOwn).forEach(function (k) { N.accOwn[k] = 1; });
+    Object.keys(P.own || {}).forEach(function (k) { N.own[k] = 1; });
     var S = libSum_(N);
     if (S.fl < 0) fail_('꽃이 모자라요', 'lib_short');
     var raw = JSON.stringify(N), sh = sheet_('lib');
