@@ -1275,10 +1275,10 @@ AREA.forEach(([k,t,c],i)=>{ const x=i%2?4.2:-4.2, z=i<2?-1.2:3; const tb=new THR
   if(k==='ear'){ add(new THREE.SphereGeometry(.32,20,14),M('#4F86C6',{flatShading:false}),tb,-.3,1.45,0); add(new THREE.CylinderGeometry(.03,.12,.2,10),M('#8A5A38'),tb,-.3,1.06,0); add(new THREE.SphereGeometry(.12,12,10),M('#D9D2C4',{flatShading:false}),tb,.6,1.2,0); }
   const l=label(t,{bg:c,fg:'#1d2a24',size:38}); l.position.set(x,2.3,z); lab.add(l);
   hitBox(lab,3.2,2.2,1.8,x,1,z,()=>walkTo([[x,z+1.6]],()=>{ me.rotation.y=Math.PI; pickSci(k); }),SCP); });
-const scRB=cplane(3.4,2.1,680,420,.3); scRB.m.position.set(0,2.8,-5.8); lab.add(scRB.m); let scCat='sci-mov';
+const scRB=cplane(3.4,2.1,680,420,.3); scRB.m.position.set(5.4,2.8,-5.8); lab.add(scRB.m); let scCat='sci-mov';
 function drawScRank(){ const {g,t}=scRB, L=RK[scCat], A=AREA.find(a=>'sci-'+a[0]===scCat); g.fillStyle='#1d2e28'; g.fillRect(0,0,680,420); g.strokeStyle='#8FCB9B'; g.lineWidth=8; g.strokeRect(8,8,664,404); g.fillStyle='#CFF5E0'; g.textAlign='center'; g.font='700 40px "Gowun Dodum", sans-serif'; g.fillText(`🏆 ${A[1]} 랭킹`,340,66);
   g.font='700 36px "Gowun Dodum", sans-serif'; L.slice(0,4).forEach((f,i)=>{ g.fillStyle=i?'#E6F7EE':'#FFE08A'; g.textAlign='left'; g.fillText(`${i+1}. ${f.n}${i?'':' 🦋'}`,70,145+i*70); g.textAlign='right'; g.fillText(`${f.s}점`,610,145+i*70); }); t.needsUpdate=true; }
-drawScRank(); hitBox(lab,3.6,2.2,.4,0,2.8,-5.6,()=>showRank('sci',scCat),SCP);
+drawScRank(); hitBox(lab,3.6,2.2,.4,5.4,2.8,-5.6,()=>showRank('sci',scCat),SCP);
 function pickSci(k){ scCat='sci-'+k; drawScRank(); const A=AREA.find(a=>a[0]===k); $('#qzT').textContent=`${A[1]} · 학년 고르기`; $('#qzS').hidden=true; $('#qz').classList.add('on');
   $('#qzB').innerHTML=`<div style="font-size:15px">2022 개정 교육과정 초등 과학 개념 퀴즈예요. 몇 학년 문제에 도전할까요?</div><div class="grid2">${[3,4,5,6].map(g=>`<button class="ch" data-sg="${k}${g}">${g}학년</button>`).join('')}<button class="ch" data-sg="${k}0" style="grid-column:1/-1">3~6학년 섞기</button><button class="ch" data-scard="${k}" style="grid-column:1/-1">📖 개념 카드로 공부하기</button></div>`; }
 function sciQuiz(k,g){ const A=AREA.find(a=>a[0]===k); const bank=g?SCI[k+g]:[3,4,5,6].flatMap(x=>SCI[k+x]); runQuiz({title:`${A[1]} · ${g?g+'학년':'3~6학년'}`,bank,n:g?8:10,timed:true,end:(sc)=>{ const r=rkAdd('sci-'+k,sc); drawScRank(); return `<div>「${A[1]}」 랭킹 <b>${r}위</b>!${r===1?' 나비 날개를 달았어요 🦋':''}</div>${rkList(RK['sci-'+k])}<button class="ghost" id="scPick" data-k="${k}">다른 학년 고르기</button>`; }}); }
@@ -2145,8 +2145,8 @@ function tchNpc(sc,place,o,pos,list,talk){ const G=tchModel(o); G.position.set(p
   const l=label(o.tag,{bg:o.tagBg,fg:'#FFE7A8',size:36}); l.position.set(pos[0],3.9,pos[1]+.5); sc.add(l);
   hitBox(sc,1.8,2.8,1.6,pos[0],1.4,pos[1]+(o.hz||0),()=>walkTo([[pos[0],pos[1]+1.7]],()=>{ me.rotation.y=Math.PI; talk(); G.userData.wave=1.6; }),list).userData.lbl=o.lbl;
   const n={G,place,blink:0,met:0}; G.userData.n=n; TNPC.push(n); return G; }
-const JYS=tchNpc(lab,'sci',{robe:'#3F7A6A',hem:'#2E5C50',belt:'#B23A2E',hat:'samo',beard:1,dais:'#3F5A50',tag:'🔭 장영실 선생님 · 말을 걸어 보세요',tagBg:'#24443A',lbl:'🔭 장영실 선생님과 이야기하기'},[-2.6,-3.6],SCP,jysTalk);
-{ const rg=new THREE.Group(); rg.position.set(-1.3,.25,-3.7); lab.add(rg); add(new THREE.CylinderGeometry(.22,.24,.12,14),M('#8C8C96'),rg,0,.06,0); add(new THREE.CylinderGeometry(.14,.14,.5,14),M('#B9BCC6'),rg,0,.37,0); } // 작은 측우기
+const JYS=tchNpc(lab,'sci',{robe:'#3F7A6A',hem:'#2E5C50',belt:'#B23A2E',hat:'samo',beard:1,dais:'#3F5A50',tag:'🔭 장영실 선생님 · 말을 걸어 보세요',tagBg:'#24443A',lbl:'🔭 장영실 선생님과 이야기하기'},[0,-3.6],SCP,jysTalk);
+{ const rg=new THREE.Group(); rg.position.set(1.3,.25,-3.7); lab.add(rg); add(new THREE.CylinderGeometry(.22,.24,.12,14),M('#8C8C96'),rg,0,.06,0); add(new THREE.CylinderGeometry(.14,.14,.5,14),M('#B9BCC6'),rg,0,.37,0); } // 작은 측우기
 const HLB=tchNpc(enr,'en',{robe:'#2B2A3A',hem:'#1E1D2A',suit:1,hair:'#7A5134',mus:1,glasses:1,hz:.5,dais:'#5B4F7A',tag:'🎩 헐버트 선생님 · 말을 걸어 보세요',tagBg:'#3B2F5C',lbl:'🎩 헐버트 선생님과 이야기하기'},[0,-4.3],ENP,hlbTalk);
 const JYSL=['어서 오너라, 꼬마 발명가! 궁금하면 직접 재어 보고 만들어 보는 게 과학이란다.','물방울이 똑똑 떨어지는 것만 보고도 시간을 알 수 있단다. 작은 것도 자세히 살펴보렴.','한 번에 잘 안 돼도 괜찮다. 나도 고치고 또 고쳐서 만들었단다.'];
 const HLBL=['Hello! 반가워요. 영어도 한 단어씩 소리 내어 읽으면 금방 친해져요.','나는 한글을 처음 배우고 깜짝 놀랐어요. 이렇게 쉽고 똑똑한 글자가 있다니!','틀려도 괜찮아요. Practice makes perfect! 연습하면 잘하게 돼요.'];
@@ -2700,7 +2700,7 @@ const PL={
  seodang:{name:'서당 · 한자 겨루기',sc:seod,fl:sdS.fl,picks:SD.picks,bounds:[-8,8,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.75,dist:14},tg:[.5,1.2,2.4],yardDoor:BDOOR.seodang,hint:'앞쪽 방석은 퀴즈 자리, 뒤쪽 책상은 공부 자리예요 · 오른쪽 판은 급수 랭킹'},
  omok:{name:'오목 정자',sc:omS,fl:omF,picks:OMP,bounds:[-7.4,7.4,-5.4,5.4],spawn:[0,5],rot:Math.PI,view:{pitch:.8,dist:13},tg:[.5,1,2],yardDoor:PAVDOOR,hint:'빈 방석을 누르면 앉아요 · 상대가 없으면 AI와 둬요 (쉬움·보통·고수)'},
  museum:{name:'역사박물관',sc:mus,fl:msS.fl,picks:MSP,bounds:[-8.5,8.5,-5.5,8],spawn:[0,7],rot:Math.PI,view:{pitch:.6,dist:14},tg:[.5,1.4,3],yardDoor:BDOOR.museum,hint:'가운데 책상에서 어휘 카드·시대 정리표 공부 · 유물을 누르면 설명 · 퀴즈 책상에서 한국사 퀴즈 · 명예의 전당에 이름을 올려요'},
- sci:{name:'과학실험실',sc:lab,fl:scS.fl,picks:SCP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.sci,hint:'장영실 선생님께 말을 걸어 보세요 · 실험대를 눌러 분야를 고르고, 학년을 골라 개념 퀴즈를 풀어요 · 칠판은 랭킹'},
+ sci:{name:'과학실험실',sc:lab,fl:scS.fl,picks:SCP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.sci,hint:'장영실 선생님께 말을 걸어 보세요 · 실험대를 눌러 분야를 고르고, 학년을 골라 개념 퀴즈를 풀어요 · 오른쪽 칠판은 랭킹'},
  en:{name:'영어 스터디룸',sc:enr,fl:enS.fl,picks:ENP,bounds:[-8,8,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.72,dist:14},tg:[.5,1.2,2.4],yardDoor:BDOOR.en,hint:'뒤쪽 책상은 공부 자리(발음 듣기), 앞쪽 탁자는 퀴즈 자리 · 헐버트 선생님께 말을 걸어 보세요 · 오른쪽 판은 랭킹'},
  hall:{name:'별빛 명예의 전당',sc:hall,fl:hlS.fl,picks:HLP,bounds:[-6.6,6.6,-5.6,8],spawn:[0,5.6],rot:Math.PI,view:{pitch:.34,dist:11},tg:[.5,1.4,3],yardDoor:BDOOR.hall,hint:'진열장에는 이번 주 과목별 1~3등이 전시돼요 · 정면 게시판은 종합 주간·월간 랭킹 · 오른쪽 안쪽은 지난 전시실'},
  jip:{name:'집현전 말글방',sc:jip,fl:jpS.fl,picks:JPP,bounds:[-8,8,-2.4,8],spawn:[0,7],rot:Math.PI,view:{pitch:.42,dist:12.5},tg:[.5,1.3,2.6],hint:'세종대왕님께 말을 걸어 보세요 · 네 책상에서 한글 블록·맞춤법 두더지·속담 구슬·훈민정음 미션 · 모두 해내면 집현전 학자 도장'},
