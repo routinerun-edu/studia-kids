@@ -697,7 +697,8 @@ function eggBonus(e,st){st=st||S;const cw=Object.entries(st.coopWins||{}).filter
   const emoP=(SK.EMO_EGG||0)*Object.keys(st.emo||{}).filter(d=>d>=e.start&&!st.emo[d].demo).length+(SK.EMO_BOX?SK.EMO_BOX.weekEgg*emoWeekGifts(st,wkMon(e.start)).length:0);
   const egA=Object.keys(st.logs||{}).reduce((a,k)=>a+adjOf(st.logs[k],'egg').filter(()=>k>=e.start||(f&&f.id===e.id&&f.start===e.start)).reduce((b,x)=>b+(+x.pts||0),0),0);/* 선생님 '🥚 알 부화 점수' (랭킹·점수엔 안 들어가요) */
   const loot=Object.keys(st.loot||{}).filter(d=>d>=e.start).reduce((a,d)=>a+(st.loot[d]||[]).filter(x=>x==='e').length*5,0);/* 보물 두더지 🥚 */
-  return cw+gift+emoP+egA+loot}
+  const lib=((st.libSrv&&st.libSrv.egg)||[]).filter(x=>x&&x.d>=e.start).reduce((a,x)=>a+(+x.p||0),0);/* 밤의 공부 마을 달빛알: 🌸10 = 10점 = 하루 */
+  return cw+gift+emoP+egA+loot+lib}
 /* 알 성장 = 알을 고른 날부터 공부한 날 수 + 🥚 알 부화 점수 bonusPer점마다 하루 + 달토끼 덤 (SK.EGG_GROW) */
 function eggXp(e,st){st=st||S;const G=SK.EGG_GROW;const days=Object.keys(st.logs||{}).filter(k=>k>=e.start&&hasStudy(st.logs[k])).length;
   const moon=e.id==='moon'?0:Math.floor(Object.keys(st.moonD||{}).filter(d=>d>=e.start).reduce((a,d)=>a+1/(+st.moonD[d]||3),0)+1e-9);
@@ -877,6 +878,13 @@ function mergeServer(j){let ch=false,m1=false,mqNew=false,mlNew=false;if(j&&j.cf
   if(Array.isArray(j.ml)&&JSON.stringify(j.ml)!==JSON.stringify(S.mlSrv||[])){const old=new Set((S.mlSrv||[]).map(x=>x.uid+x.time));mlNew=!!S.char&&j.ml.some(x=>!old.has(x.uid+x.time));S.mlSrv=j.ml;ch=true}
   if(Array.isArray(j.mq)&&JSON.stringify(j.mq)!==JSON.stringify(S.mqSrv||[])){const old=new Set((S.mqSrv||[]).map(x=>x.uid));mqNew=!!S.char&&j.mq.some(x=>!old.has(x.uid)&&x.to>=TODAY());S.mqSrv=j.mq;ch=true}
   if(typeof j.ebs==='string'&&j.ebs!==SRV_EBS){SRV_EBS=j.ebs;ch=true}
+  /* 밤의 공부 마을(3D 도서관) 요약: 쿠키·알 부화 점수·25분 완주·스터디아 퀘스트·단원 도장 횟수 → 궁극기 게이지 (랭킹 점수엔 안 들어가요. 공부 기록은 보호자 리포트에 따로) */
+  if(j&&j.lib&&JSON.stringify(j.lib)!==JSON.stringify(S.libSrv||null)){S.libSrv=j.lib;ch=true}
+  if(S.libSrv&&S.char&&!READONLY){const Lb=S.libSrv,why=[];let add=0;
+    const g=+Lb.g||0,was=+S.libG||0;if(g>was){add+=20*(g-was);S.libG=g;why.push('25분 집중')}
+    const q=+Lb.sq||0,wq=+S.libSQ||0;if(q>wq){add+=10*(q-wq);S.libSQ=q;why.push('스터디아 퀘스트')}
+    const u=+Lb.us||0,wu=+S.libUS||0;if(u>wu){add+=5*(u-wu);S.libUS=u;why.push('단원 도장')}
+    if(add){S.gauge=Math.min(100,(S.gauge||0)+add);ch=true;setTimeout(()=>toast(`🌙 밤의 공부 마을 ${why.join('·')}! 궁극기 게이지 +${add}%`),600)}}
   if(typeof j.zone==='number'&&j.zone>=1&&j.zone<=4&&S.char){const u=S.zoneU=S.zoneU||{};SK.AREAS.forEach(Z=>{if(Z.z<2)return;if(Z.z<=j.zone&&!u[Z.z]){u[Z.z]=TODAY();ch=true}else if(Z.z>j.zone&&u[Z.z]){delete u[Z.z];ch=true}})}
   if(typeof j.m1==='number'&&j.m1!==SRV_M1&&j.m1>=0&&j.m1<=10){SRV_M1=j.m1;ch=true}
   if(typeof j.m1w==='number'&&j.m1w!==SRV_M1W&&(j.m1w===1||j.m1w===2)){SRV_M1W=j.m1w;ch=true}
@@ -1163,7 +1171,7 @@ function questRow(q,i,L,k){const A=ACT[q.a];if(q.a==='ebs'&&!q.done&&ebsMode()==
     <button class="check" data-i="${i}" aria-label="${esc(A.n)} ${q.done?'완료 취소':'완료하고 공격'}" ${(wf||closed)&&!q.done||closed?'disabled':''}>${q.done?'✓':'공격!'}</button></div>`}
 /* ---------- v1.0 미리보기 (test로 시작하는 아이디, 또는 주소 뒤 ?v1=1) ---------- */
 const V1QS=new URLSearchParams(location.search);
-let PARENT_ID='';
+let PARENT_ID='',PARENT_LIB=null;
 function V1(){return UID==='kidstest'||V1QS.has('v1')||V1QS.has('raidtest')||V1QS.has('bosstest')||SK.v1For(UID)||SK.v1For(PARENT_ID)}/* 공개 범위는 선생님 화면에서 (test만 / 고른 학생 / 모두) */
 /* 보스전·레이드 위의 두 칸 스위치 */
 function segBar(){const t=UI.tab;const it=t==='boss'?[['subj','📚 과목 보스'],['solo','⚔️ 주간·월간 보스']]:[['month','🌑 월말 레이드'],['charge','⚡ 충전 레이드']];
@@ -1337,6 +1345,7 @@ function petCookies(){const C=SK.PET,f=C.from,c=C.cookie;let n=0;
   Object.values(S.mqGot||{}).forEach(x=>{n+=+x.ck||0});/* 마스터 의뢰 완수 선물 */
   if(SK.ML)n+=Object.keys(S.mlGot||{}).length*SK.ML.cookie;/* 마스터의 편지: 날짜마다 1번 */
   Object.values(S.loot||{}).forEach(L=>{n+=3*(L||[]).filter(x=>x==='ck').length});/* 보물 두더지 */
+  n+=+((S.libSrv||{}).ck)||0;/* 밤의 공부 마을 꽃집: 🌸3 → 🍪1 */
   if((S.dexAt||{}).b2)n+=SK.DEX.b2.cookie;n+=(S.hidExtra||0)*SK.HID.extraCookie;/* 도감 수집 보상 · 히든 알 다 모은 뒤 조각 */
   Object.keys(S.logs||{}).forEach(k=>adjOf(S.logs[k],'cookie').forEach(x=>{n+=+x.pts||0}));/* 선생님 '🍪 쿠키 선물' */
   return Math.max(0,n-petSt().spent)}
@@ -1393,6 +1402,7 @@ function renderToday(){
   let emoH='';  if(S.emo&&!(S.emo[k]&&!S.emo[k].demo))emoH=`<button class="card evcard" id="emoNudge" type="button" style="background:linear-gradient(180deg,#FFE3EC,#fff)"><div class="row" style="gap:10px"><span style="font-size:30px">🎁</span><div style="flex:1"><b>${SK.seoulHour()>=SK.EMO_BOX.nudgeHour?'공부 다 했으면 오늘 마무리하자!':'오늘 마무리 상자가 기다려!'}</b><div class="tiny">마음 체크 톡톡 고르면 🎁 ⚡+${SK.EMO_BOX.gauge}% · 🍪+${SK.EMO_BOX.cookie} · 🥚+${SK.EMO_EGG||1}</div><div class="tiny">이번 주 ${emoWeekN()}/${SK.EMO_BOX.week}번 → 주간 선물 🥚+${SK.EMO_BOX.weekEgg}</div></div><span class="pill">마무리하기</span></div></button>`;
   if(emoH&&SK.seoulHour()>=SK.EMO_BOX.nudgeHour&&hasStudy(L)){h+=emoH.replace('id="emoNudge"','id="emoNudge" data-top="1"');emoH=' '}
   h+=mlEnvHTML()+mqCardHTML()+(V1()?newsHTML():'');
+  if(V1())h+=libTodayHTML()+libCardHTML()+libPlanHTML();
   if(V1()){h+=(emoH.trim()?emoH:emoH?'':`<button class="card evcard" id="emoNudge" type="button" style="padding:10px 14px"><div class="row between"><b class="small">💗 오늘 마음 체크 완료!</b><span class="tiny muted">다시 하기 ›</span></div></button>`)+petTopHTML()}
   if(WIN&&k>=WIN.nov+'-26'&&k<=WIN.hidTo){const nl=SUBJ_KEYS.filter(x=>!bossLeft(x,WIN.nov)).length,WH=winterHid(),RI=raidInst(RAIDS.find(r=>r.id==='winter'));
     h+=`<button class="card evcard" id="evc" type="button"><div class="row between"><b>❄ 겨울 이벤트</b><span class="tiny">크리스마스까지</span></div>
@@ -2018,6 +2028,23 @@ function checkHidEgg(){if(READONLY||!S.char||UI.mode!=='student'||document.query
   phone.appendChild(m);hydrate(m);if(window.SKSound){SKSound.play('kill');SKSound.buzz([60,40,60,40,160])}
   m.querySelector('#hok').onclick=()=>{m.remove();if(!incubating()){(S.eggs=S.eggs||[]).push({id,start:TODAY()});save();toast(E.egg+'을(를) 품었어!')}render()};return true}
 /* [오늘] 📣 오늘 소식: 반 친구가 히든 알을 찾으면 3일 동안 떠요 + 아직 숨은 히든 알 */
+/* 🌙 밤의 공부 마을(3D 도서관) 가기 — 같은 아이디로 들어가요 */
+/* 도서관 25분 완주는 스터디아 체크로 자동 연결하지 않아요. 오늘 몇 번 완주했는지 안내만 해요 */
+function libTodayN(){const k=TODAY();let n=0;try{const c=JSON.parse(localStorage.getItem('lib3d-sk:'+UID)||'null');n=+(((c||{}).lib||{}).g||{})[k]||0}catch(e){}const L=S.libSrv||{};if(L.day===k)n=Math.max(n,+L.td||0);return n}
+function libTodayHTML(){const n=libTodayN();if(!n)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef0ff,#fff);border:1px solid #c9cdf5"><b class="small">🌙 오늘 밤의 공부 마을에서 25분 집중을 ${n}번 완주했어요!</b><p class="tiny muted" style="margin:4px 0 0">도서관 공부는 자동으로 체크되지 않아요. 그 시간에 한 공부가 있으면 아래 퀘스트에서 직접 체크해 주세요.</p></div>`}
+/* 스터디아 ↔ 도서관 연결 1: 오늘 공부 계획(+고른 큰 묶음)을 도서관 '🌙 스터디아 퀘스트'로. 같은 기기면 바로, 다른 기기면 서버(libLoad plan)로 가요 */
+const LIBPK={m:['수학',[['num','수와 자릿값'],['pm','덧셈·뺄셈'],['md','곱셈·나눗셈'],['fr','분수·소수']]],k:['국어',[['spell','맞춤법'],['prov','속담'],['idiom4','사자성어']]],e:['영어',[['lv1','1단계'],['lv2','2단계'],['lv3','3단계']]],b:['EBS·과학',[['mov','운동과 에너지'],['mat','물질'],['bio','생명'],['ear','지구와 우주']]]};
+function libPick(){const k=TODAY(),P=S.libPick;return P&&P.d===k?Object.assign({},P):{d:k}}
+function libPlanSync(){try{if(!UID||READONLY)return;const k=TODAY(),L=S.logs[k],acts=[],seen={};((L&&L.q)||[]).forEach(q=>{const A=ACT[q.a],sb=A&&!A.life&&A.s;if(!sb)return;if(seen[sb]){if(!q.done)seen[sb].done=0;return}seen[sb]={s:sb,done:q.done?1:0};acts.push(seen[sb])});
+  if(!acts.length)['m','e','k','b','w'].forEach(sb=>acts.push({s:sb,done:0}));const P=libPick(),pick={};Object.keys(LIBPK).forEach(sb=>{if(P[sb])pick[sb]=P[sb]});localStorage.setItem('lib3d-skq-plan:'+UID,JSON.stringify({day:k,acts,pick}))}catch(e){}}
+function libPlanHTML(){libPlanSync();const P=libPick(),L=S.libSrv||{},on=L.day===TODAY()&&+L.qn>0;
+  return `<div class="card" style="border:1px solid #c9cdf5"><div class="row between"><b class="small">🌙 오늘의 도서관 퀘스트</b>${on?`<span class="pill">${+L.qd||0}/${L.qn} 완료</span>`:''}</div>
+   ${on&&Array.isArray(L.ql)?L.ql.map(x=>`<p class="small" style="margin:4px 0">${x.done?'✅':'🌙'} ${esc(x.t)}</p>`).join(''):`<p class="tiny muted" style="margin:4px 0">오늘 공부 계획이 도서관에서 퀘스트로 떠요. 배울 묶음을 고르면 그 단원으로 바로 안내해요 (안 골라도 돼요).</p>`}
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${Object.keys(LIBPK).map(sb=>`<label class="tiny" style="display:flex;flex-direction:column;gap:2px">${LIBPK[sb][0]}<select data-libpick="${sb}" style="width:100%;padding:4px;border-radius:8px"><option value="">골고루</option>${LIBPK[sb][1].map(([v,t])=>`<option value="${v}" ${P[sb]===v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')}</div>
+   <p class="tiny muted" style="margin:6px 0 0">도서관 퀘스트를 끝내면 ⚡ 궁극기 게이지 +10% (하루 3번), 단원 도장은 +5% (하루 2번), 25분 완주는 +20% (하루 4번). 랭킹 점수는 지금처럼 직접 체크한 것만 쳐요.</p></div>`}
+document.addEventListener('change',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-libpick]');if(!t||READONLY||!S||!S.char)return;const P=libPick();if(t.value)P[t.dataset.libpick]=t.value;else delete P[t.dataset.libpick];S.libPick=P;save();libPlanSync();toast('🌙 도서관 퀘스트에 반영했어요')});
+function libCardHTML(){const L=S.libSrv||{},fl=L.fl!=null?L.fl:null;
+  return `<a class="card" href="library/?v=${encodeURIComponent(typeof RR_VERSION!=='undefined'?RR_VERSION:'')}" style="display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,#1d2350,#3b3f7a);color:#fff"><h3 style="margin:0 0 4px">🌙 밤의 공부 마을 가기</h3><p class="small" style="margin:0;opacity:.9">햇살 마을 뒤편 달빛 문 · 2구역 속삭이는 숲 입구의 도서관은 누구나 들어가요${fl!=null?` · 내 꽃 🌸${fl}`:''}</p><p class="tiny" style="margin:4px 0 0;opacity:.75">모은 꽃은 쿠키·알·펫 꾸미기에 써요 (랭킹 점수엔 안 들어가요)</p></a>`}
 function newsHTML(){const k=TODAY(),from=addDays(k,-2),items=[],found=new Set();let n=0;
   roster().forEach(p=>{const v=v1Of(p),pt=v&&v.pet,nm=(p.d.char||{}).name||'친구';if(!pt||!pt.hat)return;Object.keys(pt.hat).forEach(id=>{const E=SK.EGGS[id];if(!E)return;n++;found.add(id);const d=String(pt.hat[id]);if(d>=from)items.push({d,me:p.id===UID||p.id==='me',t:`🧩 <b>${esc(nm)}</b>(이)가 히든 알 <b>[${esc(E.egg)}]</b>을 찾았어요!`})})});
   items.sort((a,b)=>a.d<b.d?1:-1);const left=SK.HID_KEYS.filter(x=>!found.has(x)).length;
@@ -2207,7 +2234,22 @@ function renderParentReport(){const k=TODAY(),y=addDays(k,-1),DL=computeDaily(S)
      <div class="rpleg"><span><i style="background:#7A5AF8"></i>정서지수 (0~100)</span><span><i style="background:var(--accent);opacity:.25"></i>그날 공부 점수</span><span><i style="background:#E8484A"></i>불안·걱정·무관심</span></div>
      <p class="tiny muted">정서지수 = 컨디션(너무 힘들어 0 · 조금 힘들어 25 · 보통 50 · 괜찮아 75 · 쌩쌩 100) + 마음 칸(몰입·각성·통제 +10, 불안·걱정·무관심 −10).</p>
      ${moodRows?`<details><summary class="small muted">날짜별 표 보기</summary><div class="tscroll"><table class="rptbl"><thead><tr><th>날짜</th><th>컨디션</th><th>마음 칸</th><th>정서지수</th><th>점수</th></tr></thead><tbody>${moodRows}</tbody></table></div></details>`:''}</div>
+   ${rpLibHTML()}
    <p class="tiny muted">다른 아이와의 순위는 보호자 화면에 보이지 않아요. 걱정되는 신호가 이어지면 선생님이 먼저 연락드려요.</p>`}
+/* 보호자 리포트: 달빛 숲속 도서관 공부 기록 (12-13 결정: 집중·단원 도장·정답률·다시 볼 문제는 넣고, 경험치·레벨·보석·정원·낚시·오목 승패는 빼요) */
+function rpLibHTML(){const L=PARENT_LIB;if(!L)return'';const pc=(a,b)=>b?Math.round(a/b*100):null,lines=[];
+  if(L.qn)lines.push(`오늘 공부 계획으로 만든 도서관 퀘스트 <b>${L.qn}개 중 ${L.qd}개</b>를 했어요.`);
+  lines.push(L.fW?`이번 주 열람실에서 25분 집중을 <b>${L.fW}번</b> 했어요${L.fT?` (오늘 ${L.fT}번)`:''}.`:'이번 주에는 아직 25분 집중 기록이 없어요.');
+  if((L.stW||[]).length)lines.push(`이번 주 <b>${L.stW.slice(0,4).map(esc).join(', ')}</b>${L.stW.length>4?` 외 ${L.stW.length-4}개`:''} 단원 도장을 받았어요.`);
+  const up=(L.acc||[]).filter(a=>a.n>=5&&a.pn>=5&&pc(a.ok,a.n)>pc(a.pok,a.pn)).sort((a,b)=>(pc(b.ok,b.n)-pc(b.pok,b.pn))-(pc(a.ok,a.n)-pc(a.pok,a.pn)))[0];
+  if(up)lines.push(`${esc(up.s)} 정답률이 지난주 ${pc(up.pok,up.pn)}%에서 이번 주 <b>${pc(up.ok,up.n)}%</b>로 올랐어요.`);
+  if((L.wr||[]).length)lines.push(`${L.wr.slice(0,2).map(([n,c])=>`${esc(n)} ${c}개`).join(', ')}를 다시 복습하면 좋아요.`);
+  const rows=(L.acc||[]).map(a=>`<tr><td>${esc(a.s)}</td><td>${a.n?pc(a.ok,a.n)+'% <span class="tiny muted">('+a.ok+'/'+a.n+')</span>':'-'}</td><td>${a.pn?pc(a.pok,a.pn)+'%':'-'}</td></tr>`).join('');
+  return `<div class="card"><div class="row between"><h3>🌙 달빛 숲속 도서관 공부</h3><span class="tiny muted">이번 주</span></div>
+   ${lines.map(t=>`<p class="small rpfind" style="margin:4px 0">${t}</p>`).join('')}
+   <div class="rpduo"><div><span class="tiny muted">25분 집중</span><b>${L.fW||0}번</b></div><div><span class="tiny muted">집중 시간</span><b>${rpHM(L.mW||0)}</b></div><div><span class="tiny muted">단원 도장</span><b>${L.stN||0}개</b></div><div><span class="tiny muted">다시 볼 문제</span><b>${L.wrN||0}개</b></div></div>
+   ${rows?`<div class="tscroll"><table class="rptbl"><thead><tr><th>과목</th><th>이번 주 정답률</th><th>지난주</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}
+   <p class="tiny muted">도서관에서 실제로 한 공부만 보여요. 경험치·레벨·보석 같은 게임 기록은 리포트에 넣지 않아요.</p></div>`}
 function renderParent(){
   const t=UI.parentTab,k=TODAY();let h=`<div><p class="tiny muted">보호자 리포트 · ${esc(S.char.name)} (${KINGDOMS[S.char.kingdom].n})</p>`;
   if(t==='report'){h+=renderParentReport();scr.innerHTML=h;hydrate(scr);return}
@@ -2294,7 +2336,7 @@ function canRerender(){return !document.querySelector('.sheet')&&!document.query
 function setFoot(){const f=document.getElementById('foot');if(!f)return;
   f.textContent=PARENT_CODE?'보호자 화면 · 읽기 전용':NEED_LOGIN?'':!API?'서버 주소(config.js)가 없어 이 기기에만 저장돼요.':
    ({ok:'기록은 자동으로 저장돼요 ✓',saving:'저장 중...',wait:'곧 저장돼요',fail:'저장 대기 중 · 인터넷이 되면 자동으로 올라가요',offline:'서버에 연결하지 못해 이 기기에 보관 중이에요',loading:'기록을 불러오는 중...'}[SYNC]||'')}
-async function loadParent(){try{const j=await api('parent',{code:PARENT_CODE});PARENT_ID=String(j.id||'');if(j.cfg)SK.applyCfg(j.cfg);S=j.state?JSON.parse(j.state):freshState();if(S.logs)Object.keys(S.logs).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))delete S.logs[k]});PARENT_ERR=''}catch(e){if(!S.char){S=freshState();PARENT_ERR=e.message}}LOADING=false;setFoot();render()}
+async function loadParent(){try{const j=await api('parent',{code:PARENT_CODE});PARENT_ID=String(j.id||'');PARENT_LIB=j.lib||null;if(j.cfg)SK.applyCfg(j.cfg);S=j.state?JSON.parse(j.state):freshState();if(S.logs)Object.keys(S.logs).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))delete S.logs[k]});PARENT_ERR=''}catch(e){if(!S.char){S=freshState();PARENT_ERR=e.message}}LOADING=false;setFoot();render()}
 /* ---------- 시작 화면 (보호자 링크가 아닐 때, 브라우저를 열 때마다 한 번) ---------- */
 (function(){const sp=document.getElementById('splash');if(!sp)return;
   let seen=false;try{seen=sessionStorage.getItem('sk-splash')==='1'}catch(e){}
