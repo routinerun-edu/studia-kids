@@ -3,7 +3,7 @@
  * 이 파일을 고치면 ./sync-raid.sh 를 실행해서 Code.gs 안의 사본도 같이 바꿔요.
  * 옛 문법(ES5)으로 써요: 구글 Apps Script에서도 그대로 돌아가야 해서요.
  *
- * 일정: 매월 마지막 토요일 밤 10시(서울). 대기실 3분 → 전투 10분 → 결과(그날 밤 12시까지 보기)
+ * 일정: 매월 마지막 토요일 밤 10시(서울). 2027년 1월부터 밤 9시 30분(C.hourFrom). 대기실 3분 → 전투 10분 → 결과(그날 밤 12시까지 보기)
  * 에너지: 그 달 1일~레이드 날 과목 공부 데미지 ÷ 10 (= 공부 포인트, 크리 포함). 에너지가 곧 공격력이에요:
  *   스킬 데미지 = 기본 데미지 × 에너지 ÷ 100 (최대 500까지 셈). 스킬은 다시 쓰기 시간만 지나면 계속 쓸 수 있어요.
  * 보스 체력: 입장한 친구들 (에너지 ÷ 100) 합 × 5,000 (최소 1명분). 전투 중에 들어오면 남은 시간 비율만큼 더해져요. */
@@ -11,6 +11,7 @@ var MR = (function () {
   var C = {
     from: '2026-12',            /* 첫 회가 있는 달 */
     hour: 22, lobbyMin: 3, battleMin: 10,
+    hourFrom: { '2027-01': 21.5 }, /* 이 달부터 시작 시각 바꿈 (21.5 = 밤 9시 30분, 선생님 결정 12/13: 12/26은 밤 10시, 1월부터 9시 30분) */
     skip: {},                   /* 예: {'2027-02':1} 이 달은 쉬어요 */
     move: {},                   /* 예: {'2027-01':'2027-01-23'} 이 달은 이 날로 옮겨요 */
     hpK: 5000, enCap: 500, hearts: 5,
@@ -79,7 +80,13 @@ var MR = (function () {
   var H = 3600000, D = 86400000;
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function kst(ms) { var t = new Date(ms + 9 * H); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours(), mi: t.getUTCMinutes(), key: t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()) }; }
-  function msOf(day, hour) { var p = day.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2], hour - 9, 0, 0); }
+  function msOf(day, hour) { var p = day.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2], 0, Math.round((hour - 9) * 60), 0); }
+  /* 시각 글자: 21.5 → '밤 9시 30분', 22 → '밤 10시' (lobby: 대기실 뒤 전투 시작) */
+  function hm(hour, addMin) { var m = Math.round(hour * 60) + (addMin || 0), h = Math.floor(m / 60) % 24, mi = m % 60; return (h >= 18 ? '밤 ' : h >= 12 ? '오후 ' : '') + (h > 12 ? h - 12 : h) + '시' + (mi ? ' ' + mi + '분' : ''); }
+  function hourOf(day) { var h = C.hour, mk = String(day || '').slice(0, 7); Object.keys(C.hourFrom || {}).sort().forEach(function (m) { if (mk >= m) h = C.hourFrom[m]; }); return h; }
+  function nd(day) { if (day) return day; var N = next(Date.now()); return N ? N.day : ''; }
+  function timeTxt(day) { return hm(hourOf(nd(day))); }
+  function fightTxt(day) { return hm(hourOf(nd(day)), C.lobbyMin); }
   function lastSat(y, m) { var t = new Date(Date.UTC(y, m, 0)); while (t.getUTCDay() !== 6) t = new Date(t.getTime() - D); return y + '-' + pad(m) + '-' + pad(t.getUTCDate()); }
   /* 그 달(YYYY-MM)의 레이드 날. 쉬는 달이나 첫 회 전이면 null */
   function dayOf(mk) { if (mk < C.from || C.skip[mk]) return null; return C.move[mk] || lastSat(+mk.slice(0, 4), +mk.slice(5, 7)); }
@@ -90,7 +97,7 @@ var MR = (function () {
     var k = kst(now), y = k.y, m = k.m;
     for (var i = 0; i < 14; i++) {
       var mk = y + '-' + pad(m), day = dayOf(mk);
-      if (day && msOf(day, 24) > now) return info(day, msOf(day, C.hour), false);
+      if (day && msOf(day, 24) > now) return info(day, msOf(day, hourOf(day)), false);
       m++; if (m > 12) { m = 1; y++; }
     }
     return null;
@@ -337,6 +344,6 @@ var MR = (function () {
   function reward(res, id) { if (!res) return 0; var g = res.win ? C.egg : Math.round(res.pct / 100 * C.egg);
     if (res.rank) res.rank.forEach(function (r, i) { if (r.id === id) g += C.rankEgg[i]; }); else if (res.top && res.top.id === id) g += C.mvpEgg;
     ['last', 'cheer', 'dodge', 'slime'].forEach(function (k) { if (res[k] && res[k].id === id) g += C.mvpEgg; }); return g; }
-  return { C: C, kst: kst, msOf: msOf, lastSat: lastSat, dayOf: dayOf, boss: boss, info: info, next: next, live: live, energy: energy, create: create, join: join, recharge: recharge, step: step, act: act, view: view, line: line, dmgOf: dmgOf, enOf: enOf, pw: pw, reward: reward, score: score, weekFrom: weekFrom, addDay: addDay, soloPeriod: soloPeriod, soloBoss: soloBoss, soloEnergy: soloEnergy, soloCreate: soloCreate, soloCap: soloCap, dgCreate: dgCreate };
+  return { C: C, kst: kst, msOf: msOf, hourOf: hourOf, hm: hm, timeTxt: timeTxt, fightTxt: fightTxt, lastSat: lastSat, dayOf: dayOf, boss: boss, info: info, next: next, live: live, energy: energy, create: create, join: join, recharge: recharge, step: step, act: act, view: view, line: line, dmgOf: dmgOf, enOf: enOf, pw: pw, reward: reward, score: score, weekFrom: weekFrom, addDay: addDay, soloPeriod: soloPeriod, soloBoss: soloBoss, soloEnergy: soloEnergy, soloCreate: soloCreate, soloCap: soloCap, dgCreate: dgCreate };
 })();
 if (typeof window !== 'undefined') window.MR = MR;

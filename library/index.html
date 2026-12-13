@@ -208,16 +208,16 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-0555"></script>
-<script>window.PAGE_VERSION='2026.12.13-0555';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.13-0735"></script>
+<script>window.PAGE_VERSION='2026.12.13-0735';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-0555"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-0555"></script>
-<script src="world/w4-build.js?v=2026.12.13-0555"></script>
-<script src="world/w4-assets.js?v=2026.12.13-0555"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-0555"></script>
+<script src="world/w4-palette.js?v=2026.12.13-0735"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-0735"></script>
+<script src="world/w4-build.js?v=2026.12.13-0735"></script>
+<script src="world/w4-assets.js?v=2026.12.13-0735"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-0735"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1351,7 +1351,10 @@ async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad');
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); } }
 function lbLost(){ flash('스터디아 로그인이 끝났어요. 스터디아에서 다시 로그인하면 꽃이 이어서 저장돼요'); }
 function lbEarn(){ const d=today(), n=+LB.earn[d]||0; if(LINK&&n>=RULE.earnDay){ setTimeout(()=>flash(`오늘 받을 수 있는 꽃 ${RULE.earnDay}송이를 다 모았어요! 내일 또 만나요`),2600); return false; } LB.earn[d]=n+1; return true; }
-function lbGauge(){ const d=today(), n=+LB.g[d]||0; if(LINK&&n>=RULE.gDay) return false; LB.g[d]=n+1; return true; }
+/* 키즈 학생: 궁극기 게이지(달빛 보상)는 밤 11시(23:00)까지만 인정해요. 23:00~새벽 5시는 공부 기록만 남아요 */
+const LB_END=23; function lbLate(){ const h=new Date().getHours(); return LINK&&(h>=LB_END||h<5); }
+function lbLateMsg(){ setTimeout(()=>flash('🌙 밤 11시가 지나서 오늘 궁극기 게이지는 쉬어요. 공부 기록은 남아요!'),4200); }
+function lbGauge(){ const d=today(), n=+LB.g[d]||0; if(LINK&&n>=RULE.gDay) return false; if(lbLate()){ lbLateMsg(); return false; } LB.g[d]=n+1; return true; }
 addEventListener('pagehide',()=>{ if(LINK&&LBdirty){ try{ fetch(SK_API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'libSave',token:SK_AUTH.token,lib:LB})}); }catch(e){} } });
 const EGG_HATCH=4, EGG_GROW=10, CLASS_GOAL=150;
 function eggStage(){ return SA.eggDay>=EGG_GROW?2:SA.eggDay>=EGG_HATCH?1:0; }
@@ -2744,10 +2747,10 @@ function skqGo(id){ const q=SKQ.st.list.find(x=>x.id===id); if(!q) return; $('#i
 function skqClick(e){ const b=e.target.closest('[data-skq]'); if(b) skqGo(b.dataset.skq); }
 function skqHit(h,uk){ if(!skqOn()) return; skqRoll(); const S=SKQ.st;
   S.list.forEach(q=>{ if(S.done[q.id]||q.h!==h||(q.u&&q.u!==uk)) return; S.done[q.id]=1; skqSave(); skqReward(q); }); qDraw(); }
-function skqReward(q){ setTimeout(()=>flash(`🌙 스터디아 퀘스트 완료! ${q.t}`+(LINK?' · 궁극기 게이지 +10%':'')),3800);
+function skqReward(q){ setTimeout(()=>flash(`🌙 스터디아 퀘스트 완료! ${q.t}`+(LINK?(lbLate()?' · 밤 11시가 지나 게이지는 내일부터':' · 궁극기 게이지 +10%'):'')),3800);
   xpAdd('sq:'+q.id,15); if(typeof gdSeed==='function') gdSeed(1,'스터디아 퀘스트');
-  if(LINK){ const d=today(); LB.sq=LB.sq||{}; if((+LB.sq[d]||0)<SKQ_SQ){ LB.sq[d]=(+LB.sq[d]||0)+1; saveSA(); } } }
-function skqStamp(h,uk){ skqHit(h,uk); if(!LINK) return; const d=today(); LB.us=LB.us||{}; if((+LB.us[d]||0)<SKQ_US){ LB.us[d]=(+LB.us[d]||0)+1; saveSA(); } }
+  if(LINK&&!lbLate()){ const d=today(); LB.sq=LB.sq||{}; if((+LB.sq[d]||0)<SKQ_SQ){ LB.sq[d]=(+LB.sq[d]||0)+1; saveSA(); } } }
+function skqStamp(h,uk){ skqHit(h,uk); if(!LINK||lbLate()) return; const d=today(); LB.us=LB.us||{}; if((+LB.us[d]||0)<SKQ_US){ LB.us[d]=(+LB.us[d]||0)+1; saveSA(); } }
 function skqFocus(){ skqHit('room',''); }
 skqRoll(); skqLocal();
 if(SKQ_DEMO) skqSet({day:today(),acts:[{s:'m',done:0},{s:'k',done:0},{s:'w',done:0}],pick:{m:'fr',k:'spell'}});
