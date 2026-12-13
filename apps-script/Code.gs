@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.13-k22';  // k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.13-k23';  // k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -34,6 +34,7 @@ var SHEETS = {
   ml:   { name: '편지', head: ['아이디', '날짜', '도장', '한마디', '시각', '선생님', '번호'] },
   mq:   { name: '의뢰', head: ['아이디', '시작', '마감', '내용', '만든시각', '선생님', '번호'] },
   lib:  { name: '도서관', head: ['아이디', '저장시각', '기록', '성장'] },
+  lerr: { name: '도서관오류', head: ['시각', '아이디', '이름', '기기', '구분', '종류', '장소', '근처', 'x', 'z', '내용', '버전', '브라우저', '닉네임', '확인'] },
   boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지'] }
 };
 var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13, zone: 14, coach: 15, cname: 16 };  // cname: 선생님이 바꿔 준 캐릭터 이름 (빈칸 = 아이가 만든 이름 그대로)
@@ -121,6 +122,9 @@ var ROUTES = {
   libSave: libSave_,
   libGrLoad: libGrLoad_,
   libGrSave: libGrSave_,
+  libErr: libErr_,
+  adminLibErr: adminLibErr_,
+  adminLibErrDone: adminLibErrDone_,
   load: load_,
   save: save_,
   savePrivate: savePrivate_,
@@ -431,7 +435,8 @@ function parent_(b) {
     if (String(accs[i][A.code]) === code && accs[i][A.role] === 'student' && isActive_(accs[i])) {
       var rec = readState_(accs[i][A.id]);
       var lib = null; try { lib = libParent_(String(accs[i][A.id])); } catch (e) {}
-      return { state: rec ? rec.state : null, name: accs[i][A.name], id: String(accs[i][A.id]), zone: zoneOf_(accs[i]), cfg: cfg_(), lib: lib };
+      var lerr = null; try { lerr = libErrParent_(String(accs[i][A.id])); } catch (e) {}
+      return { state: rec ? rec.state : null, name: accs[i][A.name], id: String(accs[i][A.id]), zone: zoneOf_(accs[i]), cfg: cfg_(), lib: lib, libErr: lerr };
     }
   }
   fail_('이 링크에 연결된 학생을 찾지 못했어요', 'no_student');
@@ -1281,6 +1286,84 @@ function libParent_(id) {
     wrN: wrN, wr: wr.slice(0, 5), qn: Q.n, qd: Q.d, ql: Q.list };
 }
 
+/* ===================== 도서관 오류 기록 (k23) =====================
+ * 도서관 화면이 자동으로 남기는 기록(끼임·흔들림·입장 실패·화면 오류·느려짐)과 학생이 누른 '오류 신고'.
+ * 로그인 안 한 혼자 모드도 받아요(아이디 칸은 비우고 기기 번호·닉네임만). 기기마다 10분에 60건까지. */
+var LERR_MAX = 8000;
+var LERR_KIND = { stuck: 1, shake: 1, enter: 1, slow: 1, js: 1, pos: 1, etc: 1 };
+function libErr_(b) {
+  var id = '', name = '';
+  try { if (b.token) { var u = verifyToken_(b.token); id = u.id; var f = findAccount_(id); if (f) name = String(f.row[A.name] || ''); } } catch (x) { id = ''; }
+  var dev = cut_(String(b.dev || '').replace(/[^a-z0-9]/gi, ''), 12) || '?';
+  var list = Array.isArray(b.list) ? b.list.slice(0, 20) : [];
+  if (!list.length) return { n: 0 };
+  var cache = CacheService.getScriptCache(), key = 'lerr:' + (id || dev), n = Number(cache.get(key) || 0);
+  if (n >= 60) return { dropped: true };
+  cache.put(key, String(n + list.length), 600);
+  var now = new Date(), ua = cut_(b.ua, 200);
+  var rows = list.map(function (e) {
+    e = e || {}; var at = new Date(e.at); if (isNaN(at.getTime()) || at > now || now - at > 7 * 864e5) at = now;
+    var w = LERR_KIND[e.w] ? e.w : 'etc', k = e.k === 'report' ? '신고' : '자동';
+    var x = Number(e.x), z = Number(e.z);
+    return [at, id, cut_(name, 20), dev, k, w, cut_(e.p, 16), cut_(e.n, 24), isFinite(x) ? Math.round(x * 10) / 10 : '', isFinite(z) ? Math.round(z * 10) / 10 : '', cut_(e.m, 300), cut_(e.v, 20), ua, cut_(e.nick, 12), ''];
+  });
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = sheet_('lerr'), last = sh.getLastRow();
+    sh.getRange(last + 1, 1, rows.length, rows[0].length).setValues(rows);
+    if (last + rows.length > LERR_MAX + 1) sh.deleteRows(2, 1000);
+  } finally { lock.releaseLock(); }
+  return { n: rows.length };
+}
+function lerrRow_(r, rowNo) {
+  return { row: rowNo, at: iso_(r[0]), id: String(r[1] || ''), name: String(r[2] || ''), dev: String(r[3] || ''), k: String(r[4] || ''), w: String(r[5] || ''), p: String(r[6] || ''), n: String(r[7] || ''), x: r[8] === '' ? null : Number(r[8]), z: r[9] === '' ? null : Number(r[9]), m: String(r[10] || ''), v: String(r[11] || ''), ua: String(r[12] || ''), nick: String(r[13] || ''), done: r[14] ? iso_(r[14]) : '' };
+}
+/** 선생님 화면: 최근 기록 (기본 30일, 최대 1500건, 최신순) */
+function adminLibErr_(b) {
+  auth_(b, 'admin');
+  var days = Math.max(1, Math.min(90, Number(b.days) || 30)), since = new Date(Date.now() - days * 864e5);
+  var sh = sheet_('lerr'), last = sh.getLastRow(), out = [];
+  if (last > 1) {
+    var from = Math.max(2, last - 2999), vals = sh.getRange(from, 1, last - from + 1, SHEETS.lerr.head.length).getValues();
+    for (var i = vals.length - 1; i >= 0 && out.length < 1500; i--) {
+      var at = vals[i][0] instanceof Date ? vals[i][0] : new Date(vals[i][0]);
+      if (at < since) break;
+      out.push(lerrRow_(vals[i], from + i));
+    }
+  }
+  return { list: out, days: days, total: Math.max(0, last - 1) };
+}
+/** 선생님이 '확인함'(고침) 표시: rows = [{row, at}] (시각이 맞는 줄만 바꿔요) */
+function adminLibErrDone_(b) {
+  var u = auth_(b, 'admin');
+  var rows = Array.isArray(b.rows) ? b.rows.slice(0, 500) : [], undo = !!b.undo, n = 0;
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = sheet_('lerr'), last = sh.getLastRow(), col = SHEETS.lerr.head.length;
+    rows.forEach(function (x) {
+      var r = Number(x && x.row); if (!(r >= 2 && r <= last)) return;
+      var at = sh.getRange(r, 1).getValue(); if (iso_(at) !== String(x.at)) return;
+      sh.getRange(r, col).setValue(undo ? '' : new Date()); n++;
+    });
+  } finally { lock.releaseLock(); }
+  return { n: n };
+}
+/** 보호자 링크: 그 아이 기록만 (최근 30일, 최대 30건) — 좌표·브라우저 정보는 빼요 */
+function libErrParent_(id) {
+  if (!id) return null;
+  var sh = sheet_('lerr'), last = sh.getLastRow(), out = [], since = new Date(Date.now() - 30 * 864e5);
+  if (last < 2) return { list: [] };
+  var from = Math.max(2, last - 2999), vals = sh.getRange(from, 1, last - from + 1, SHEETS.lerr.head.length).getValues();
+  for (var i = vals.length - 1; i >= 0 && out.length < 30; i--) {
+    var at = vals[i][0] instanceof Date ? vals[i][0] : new Date(vals[i][0]);
+    if (at < since) break;
+    if (String(vals[i][1]) !== id) continue;
+    var r = lerrRow_(vals[i], 0);
+    out.push({ at: r.at, k: r.k, w: r.w, n: r.n, m: r.k === '신고' ? r.m : '', done: r.done ? 1 : 0 });
+  }
+  return { list: out };
+}
+
 /* ===================== 도우미 ===================== */
 function ensureSheets_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1291,7 +1374,7 @@ function ensureSheets_() {
       sh.getRange(1, 1, 1, def.head.length).setValues([def.head]).setFontWeight('bold');
       sh.setFrozenRows(1);
       // 아이디·날짜·코드가 숫자나 날짜로 바뀌지 않게 글자 형식으로 고정
-      var textCols = { lib: 'A:A', acc: 'A:G', st: 'A:A', ap: 'A:B', adj: 'A:G', err: 'B:B', boss: 'B:F' }[k];
+      var textCols = { lerr: 'B:D', lib: 'A:A', acc: 'A:G', st: 'A:A', ap: 'A:B', adj: 'A:G', err: 'B:B', boss: 'B:F' }[k];
       if (textCols) sh.getRange(textCols).setNumberFormat('@');
       if (k === 'acc') sh.getRange('L:L').setNumberFormat('@');
       if (k === 'mq' || k === 'ml') sh.getRange('A:C').setNumberFormat('@');

@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.13-1150">
-<script src="../game-data.js?v=2026.12.13-1150"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.13-2057">
+<script src="../game-data.js?v=2026.12.13-2057"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-13',title:'🛠️ 도서관 오류 신고 · 분수대 고침 · 퀴즈 크게 늘었어요',
+  body:'<p>달빛 숲속 도서관 광장 <b>⛲ 분수대</b>에서 캐릭터가 멈추거나 떨리던 문제를 고쳤고, 분수대에 물이 가득 찼어요. 문제가 생기면 오른쪽 <b>🛠️ 오류 신고</b>로 알려 주세요(끼었을 땐 빈 곳으로 옮겨 줘요). 멈춤·떨림은 자동으로 선생님께 기록되고, 보호자 리포트에도 보여요.</p><p>도서관 퀴즈도 늘었어요: 과학·한국사·국어·AI·훈민정음 새 문제, 수학은 1~6학년 단원마다 숫자가 바뀌는 문제. 최근에 푼 문제는 뒤로 미뤄요.</p>'},
  {type:'notice',date:'2026-12-13',title:'🚶 햇살 마을을 직접 걸어 다녀요 (test 계정 먼저)',
   body:'<p>마을이 <b>버섯 집과 동화 성이 있는 깔끔한 동화 마을</b>로 바뀌었어요. 성 지붕·내 집·꽃나무 색은 <b>내 캐릭터 색</b>을 따라가요. 조이스틱이나 톡 누르기로 내 캐릭터가 걸어 다니고, 건물 앞에서 <b>[들어가기]</b>를 누르면 들어가요. 광장의 별빛 마스터, 돌아다니는 반 친구들, 따라오는 펫도 만나 보세요. 밤 7시부터는 가로등이 켜져요.</p>'},
 {type:'event',date:'2026-12-13',start:'2026-12-13',end:'2027-01-03',title:'🏘️ 햇살 마을 오픈 (12/27 일)',
@@ -166,6 +168,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.13-1150"></script>
+<script src="site.js?v=2026.12.13-2057"></script>
 </body>
 </html>
