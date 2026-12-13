@@ -3524,7 +3524,7 @@ function frame(){
   requestAnimationFrame(frame);
 }
 /* ⚙️ 장영실의 실험 공방 (world/w4-scilab.js): 과학실 뒤쪽 왼편 실험 책상 */
-if(window.W4LAB) W4LAB({lab,SCP,add,B,label,hitBox,walkTo,me,SFX,xpAdd,qGem});
+if(window.W4LAB) W4LAB({lab,SCP,add,B,label,hitBox,walkTo,me,SFX,xpAdd,qGem,questEv,jnEv});
 const ro=new ResizeObserver(()=>{ const w=stage.clientWidth,h=stage.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }); ro.observe(stage);
 frame();
 }
