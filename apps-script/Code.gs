@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.13-k24';  // k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.13-k25';  // k25: 도서관 '마스터에게 한마디'(학생 → 선생님, 스티커+글, 선생님 답장)·열람실 방명록(날짜·시간 자동, 같이 보는 게시판) — '도서관한마디' 탭, libNotes·libNote·libNoteDel, adminNotes·adminNoteReply·adminNoteHide, 고운 말 거르기(서버·화면 둘 다), 하루 한마디 5번·방명록 5번 · k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -34,6 +34,7 @@ var SHEETS = {
   ml:   { name: '편지', head: ['아이디', '날짜', '도장', '한마디', '시각', '선생님', '번호'] },
   mq:   { name: '의뢰', head: ['아이디', '시작', '마감', '내용', '만든시각', '선생님', '번호'] },
   lib:  { name: '도서관', head: ['아이디', '저장시각', '기록', '성장'] },
+  note: { name: '도서관한마디', head: ['시각', '종류', '아이디', '이름', '닉네임', '스티커', '내용', '답장', '답장시각', '숨김'] },
   lerr: { name: '도서관오류', head: ['시각', '아이디', '이름', '기기', '구분', '종류', '장소', '근처', 'x', 'z', '내용', '버전', '브라우저', '닉네임', '확인'] },
   boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지', '추가'] }
 };
@@ -125,6 +126,12 @@ var ROUTES = {
   libErr: libErr_,
   adminLibErr: adminLibErr_,
   adminLibErrDone: adminLibErrDone_,
+  libNotes: libNotes_,
+  libNote: libNote_,
+  libNoteDel: libNoteDel_,
+  adminNotes: adminNotes_,
+  adminNoteReply: adminNoteReply_,
+  adminNoteHide: adminNoteHide_,
   load: load_,
   save: save_,
   savePrivate: savePrivate_,
@@ -1372,6 +1379,115 @@ function libErrParent_(id) {
   return { list: out };
 }
 
+/* ===================== 도서관 한마디 · 열람실 방명록 (k25) =====================
+ * 종류 master: 열람실 '별빛 마스터'에게 남기는 한마디 → 선생님만 봐요, 선생님이 답장하면 그 아이 화면에 '💌 답장'.
+ * 종류 guest : 열람실 방명록 → 로그인한 친구들이 함께 봐요(닉네임·스티커·글·시각). 자기 글은 지울 수 있어요.
+ * 고운 말 거르기는 화면과 서버 둘 다. 선생님은 숨기기(되돌리기 가능)로 지워요. 하루에 한마디 5번·방명록 5번. */
+var NOTE = { max: { master: 80, guest: 40 }, day: { master: 5, guest: 5 }, keep: 6000,
+  stk: { heart: 1, star: 1, flower: 1, flame: 1, smile: 1, crown: 1, sparkle: 1, moon: 1 } };
+var NOTE_BAD = ['씨발', '시발', '씨바', '시바ㄹ', 'ㅅㅂ', 'ㅆㅂ', 'ㅅ ㅂ', '병신', '븅신', '빙신', 'ㅂㅅ', '좆', '존나', '졸라', 'ㅈㄴ', '개새', '개색', '개세', '새끼', '색기', 'ㅅㄲ', '미친', '미쳤', 'ㅁㅊ', '닥쳐', '닥치', '꺼져', '지랄', 'ㅈㄹ', '염병', '엿먹', '뒤져', '뒈져', '죽어', '죽을래', '죽여', '등신', '멍청', '찐따', '느금', '니애미', '니엄마', '애미', '애비', '패드립', 'fuck', 'shit', 'bitch', 'sex', '섹스', '야동'];
+function noteBad_(t) {
+  var s = String(t || '').toLowerCase().replace(/[\s.,!?~^*_\-+=()\[\]{}'"`|\\/:;<>@#$%&0-9ㅋㅎㅠㅜ]/g, '');
+  for (var i = 0; i < NOTE_BAD.length; i++) if (s.indexOf(NOTE_BAD[i].replace(/\s/g, '')) >= 0) return true;
+  if (/\d[\d\s-]{7,}\d/.test(String(t)) || /https?:|www\.|\.com|\.kr|카톡아이디|오픈채팅/i.test(String(t))) return true;  // 전화번호·링크 같은 개인 정보
+  return false;
+}
+function noteRow_(r, rowNo) {
+  return { row: rowNo, at: iso_(r[0]), k: String(r[1] || ''), id: String(r[2] || ''), name: String(r[3] || ''), nick: String(r[4] || ''), s: String(r[5] || ''), t: String(r[6] || ''), re: String(r[7] || ''), reAt: r[8] ? iso_(r[8]) : '', hide: r[9] ? 1 : 0, by: String(r[9] || '') };
+}
+function noteVals_(maxRows) {
+  var sh = sheet_('note'), last = sh.getLastRow();
+  if (last < 2) return { sh: sh, from: 2, vals: [] };
+  var from = Math.max(2, last - (maxRows || 3000) + 1);
+  return { sh: sh, from: from, vals: sh.getRange(from, 1, last - from + 1, SHEETS.note.head.length).getValues() };
+}
+/** 학생: 방명록(최근 30개, 숨김 빼고) + 내 한마디(최근 20개, 답장 포함) */
+function libNotes_(b) {
+  var u = auth_(b, 'student');
+  var V = noteVals_(3000), guest = [], mine = [];
+  for (var i = V.vals.length - 1; i >= 0; i--) {
+    var r = V.vals[i], k = String(r[1]);
+    if (k === 'guest' && !r[9] && guest.length < 30) { var g = noteRow_(r, V.from + i); guest.push({ row: g.row, at: g.at, nick: g.nick, s: g.s, t: g.t, me: g.id === u.id ? 1 : 0 }); }
+    else if (k === 'master' && String(r[2]) === u.id && mine.length < 20) { var m = noteRow_(r, V.from + i); mine.push({ row: m.row, at: m.at, s: m.s, t: m.t, re: m.hide ? '' : m.re, reAt: m.hide ? '' : m.reAt, hide: m.hide }); }
+    if (guest.length >= 30 && mine.length >= 20) break;
+  }
+  var used = { master: 0, guest: 0 }, today = dayKey_(0);
+  V.vals.forEach(function (r) { if (String(r[2]) === u.id && used[r[1]] != null && Utilities.formatDate(r[0] instanceof Date ? r[0] : new Date(r[0]), TZ, 'yyyy-MM-dd') === today) used[r[1]]++; });
+  return { guest: guest, mine: mine, left: { master: Math.max(0, NOTE.day.master - used.master), guest: Math.max(0, NOTE.day.guest - used.guest) }, rule: { max: NOTE.max, day: NOTE.day } };
+}
+/** 학생: 남기기 { k:'master'|'guest', s:스티커, t:글, nick:도서관 닉네임 } — 시각은 서버가 찍어요 */
+function libNote_(b) {
+  var u = auth_(b, 'student');
+  var k = b.k === 'guest' ? 'guest' : 'master';
+  var t = String(b.t || '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, NOTE.max[k]);
+  var s = NOTE.stk[b.s] ? b.s : '';
+  if (!t && !s) fail_('한마디나 스티커를 골라 주세요', 'empty');
+  if (noteBad_(t)) fail_('고운 말로 다시 써 볼까요? 🌱', 'bad_word');
+  var nick = String(b.nick || '').replace(/[<>]/g, '').trim().slice(0, 10);
+  if (noteBad_(nick)) nick = '';
+  var name = cnameOf_(u.row) || String(u.row[A.name] || u.id);
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var V = noteVals_(1500), today = dayKey_(0), n = 0;
+    V.vals.forEach(function (r) { if (String(r[2]) === u.id && String(r[1]) === k && Utilities.formatDate(r[0] instanceof Date ? r[0] : new Date(r[0]), TZ, 'yyyy-MM-dd') === today) n++; });
+    if (n >= NOTE.day[k]) fail_(k === 'guest' ? '방명록은 하루에 ' + NOTE.day.guest + '번까지 남길 수 있어요. 내일 또 와 주세요!' : '마스터에게는 하루에 ' + NOTE.day.master + '번까지 남길 수 있어요. 내일 또 들려 주세요!', 'limit');
+    var now = new Date(), sh = V.sh, last = sh.getLastRow();
+    sh.getRange(last + 1, 1, 1, SHEETS.note.head.length).setValues([[now, k, u.id, cut_(name, 20), nick || name.slice(0, 10), s, t, '', '', '']]);
+    if (last + 1 > NOTE.keep + 1) sh.deleteRows(2, 500);
+  } finally { lock.releaseLock(); }
+  return { at: now.toISOString(), left: NOTE.day[k] - n - 1 };
+}
+/** 학생: 내 방명록 글 지우기 (숨김으로 표시) */
+function libNoteDel_(b) {
+  var u = auth_(b, 'student');
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = sheet_('note'), r = Number(b.row), last = sh.getLastRow();
+    if (!(r >= 2 && r <= last)) fail_('이미 없어진 글이에요', 'gone');
+    var v = sh.getRange(r, 1, 1, SHEETS.note.head.length).getValues()[0];
+    if (iso_(v[0]) !== String(b.at) || String(v[2]) !== u.id) fail_('내 글만 지울 수 있어요', 'forbidden');
+    sh.getRange(r, 10).setValue('본인');
+  } finally { lock.releaseLock(); }
+  return { n: 1 };
+}
+/** 선생님 화면: 최근 한마디·방명록 (기본 30일, 최대 1000건, 최신순) */
+function adminNotes_(b) {
+  auth_(b, 'admin');
+  var days = Math.max(1, Math.min(120, Number(b.days) || 30)), since = new Date(Date.now() - days * 864e5);
+  var V = noteVals_(4000), out = [];
+  for (var i = V.vals.length - 1; i >= 0 && out.length < 1000; i--) {
+    var at = V.vals[i][0] instanceof Date ? V.vals[i][0] : new Date(V.vals[i][0]);
+    if (at < since) break;
+    out.push(noteRow_(V.vals[i], V.from + i));
+  }
+  return { list: out, days: days };
+}
+function noteFind_(sh, x) {
+  var r = Number(x && x.row), last = sh.getLastRow();
+  if (!(r >= 2 && r <= last)) fail_('그 글을 찾지 못했어요. 새로 고침해 주세요', 'gone');
+  if (iso_(sh.getRange(r, 1).getValue()) !== String(x.at)) fail_('그 사이 시트가 바뀌었어요. 새로 고침해 주세요', 'gone');
+  return r;
+}
+/** 선생님 답장 { row, at, re } (빈 글이면 답장 지우기) */
+function adminNoteReply_(b) {
+  auth_(b, 'admin');
+  var re = String(b.re || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200);
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { var sh = sheet_('note'), r = noteFind_(sh, b); sh.getRange(r, 8, 1, 2).setValues([[re, re ? new Date() : '']]); } finally { lock.releaseLock(); }
+  return { reAt: re ? new Date().toISOString() : '' };
+}
+/** 선생님 숨기기·되돌리기 { rows:[{row,at}], undo } — 나쁜 말이 있으면 친구들 화면에서 바로 사라져요 */
+function adminNoteHide_(b) {
+  auth_(b, 'admin');
+  var rows = Array.isArray(b.rows) ? b.rows.slice(0, 300) : [], n = 0;
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = sheet_('note');
+    rows.forEach(function (x) { try { var r = noteFind_(sh, x); sh.getRange(r, 10).setValue(b.undo ? '' : '선생님'); n++; } catch (e) {} });
+  } finally { lock.releaseLock(); }
+  return { n: n };
+}
+
 /* ===================== 도우미 ===================== */
 function ensureSheets_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1382,7 +1498,7 @@ function ensureSheets_() {
       sh.getRange(1, 1, 1, def.head.length).setValues([def.head]).setFontWeight('bold');
       sh.setFrozenRows(1);
       // 아이디·날짜·코드가 숫자나 날짜로 바뀌지 않게 글자 형식으로 고정
-      var textCols = { lerr: 'B:D', lib: 'A:A', acc: 'A:G', st: 'A:A', ap: 'A:B', adj: 'A:G', err: 'B:B', boss: 'B:F' }[k];
+      var textCols = { note: 'B:E', lerr: 'B:D', lib: 'A:A', acc: 'A:G', st: 'A:A', ap: 'A:B', adj: 'A:G', err: 'B:B', boss: 'B:F' }[k];
       if (textCols) sh.getRange(textCols).setNumberFormat('@');
       if (k === 'acc') sh.getRange('L:L').setNumberFormat('@');
       if (k === 'mq' || k === 'ml') sh.getRange('A:C').setNumberFormat('@');

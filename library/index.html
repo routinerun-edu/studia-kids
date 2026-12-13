@@ -1466,6 +1466,105 @@ $('#flChip').onclick=()=>openShop();
   add(new THREE.CylinderGeometry(.07,.07,.4,6),M('#C9A45C'),g,.8,1.08,0); add(new THREE.OctahedronGeometry(.16),M('#F2E06B',{emissive:'#F2C14E',emissiveIntensity:.8}),g,.8,1.4,0);
   const t=critter('#C9B8E8',{face:'smile',acc:'glasses'}); t.position.set(0,.05,-.9); g.add(t);
   const l=label('⭐ 별빛 마스터 자리 · 선생님',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,1.95,.2); g.add(l); }
+/* ---------- 💌 마스터에게 한마디 · 📒 열람실 방명록 (서버 k25: libNotes·libNote·libNoteDel) ----------
+   마스터(선생님)에게: 스티커+한마디 → 선생님 화면에서 읽고 답장 → 여기 '💌 답장'으로 보여요.
+   방명록: "나 왔다감ㅋㅋ" 같은 한 줄 + 스티커, 날짜·시간은 서버가 찍어요. 혼자 모드는 이 기기에만 남아요. */
+const NT={guest:[],mine:[],left:{master:5,guest:5},rule:{max:{master:80,guest:40},day:{master:5,guest:5}},k:'master',s:'heart',busy:false,loaded:0,err:''};
+const NT_BAD=['씨발','시발','씨바','ㅅㅂ','ㅆㅂ','병신','븅신','빙신','ㅂㅅ','좆','존나','졸라','ㅈㄴ','개새','개색','개세','새끼','색기','ㅅㄲ','미친','미쳤','ㅁㅊ','닥쳐','닥치','꺼져','지랄','ㅈㄹ','염병','엿먹','뒤져','뒈져','죽어','죽을래','죽여','등신','멍청','찐따','느금','니애미','니엄마','애미','애비','패드립','fuck','shit','bitch','sex','섹스','야동'];
+function ntBad(t){ const s=String(t||'').toLowerCase().replace(/[\s.,!?~^*_\-+=()\[\]{}'"`|\\/:;<>@#$%&0-9ㅋㅎㅠㅜ]/g,''); if(NT_BAD.some(w=>s.includes(w))) return true; return /\d[\d\s-]{7,}\d/.test(String(t))||/https?:|www\.|\.com|\.kr|카톡아이디|오픈채팅/i.test(String(t)); }
+function ntWhen(iso){ const d=new Date(iso); if(isNaN(d)) return ''; const h=d.getHours(), ap=h<12?'오전':'오후', hh=h%12||12; return `${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]}) ${ap} ${hh}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function ntSoloGet(){ try{ return JSON.parse(localStorage.getItem('lib3d-gb')||'[]'); }catch(e){ return []; } }
+function ntSoloPut(a){ try{ localStorage.setItem('lib3d-gb',JSON.stringify(a.slice(0,30))); }catch(e){} }
+function ntSeen(){ return +localStorage.getItem('lib3d-note-seen')||0; }
+function ntNewReply(){ return NT.mine.filter(m=>m.re&&m.reAt&&new Date(m.reAt).getTime()>ntSeen()).length; }
+async function ntLoad(force){ if(!LINK){ NT.guest=ntSoloGet(); ntBoard(); return; } if(!force&&Date.now()-NT.loaded<20000) return;
+  try{ const j=await lbCall('libNotes'); NT.guest=j.guest||[]; NT.mine=j.mine||[]; if(j.left) NT.left=j.left; if(j.rule) NT.rule=j.rule; NT.loaded=Date.now(); NT.err=''; }
+  catch(e){ NT.err=e.code==='bad_action'?'need':(e.message||'불러오지 못했어요'); }
+  ntBoard(); ntMark(); if($('#mnote').classList.contains('on')) ntDraw(); }
+/* 3D: 마스터 머리 위 '💌' 표시 + 클릭, 열람실 방명록 게시판 */
+const ntMaster=hitBox(room,1.6,2.2,1.6,0,1.1,-5.3,()=>ntGo('master'),picks); ntMaster.userData.lbl='💌 마스터에게 한마디';
+let ntTag=null; function ntMark(){ const n=ntNewReply(); if(ntTag){ room.remove(ntTag); ntTag=null; }
+  ntTag=label(n?`💌 답장이 ${n}개 왔어요!`:'💌 한마디 남기기',{bg:n?'#E8644A':'#6B5BA8',fg:'#FFF8EA',size:30}); ntTag.position.set(0,2.75,-5.5); room.add(ntTag); }
+const GB={x:7.3,z:5.3}; const gbG=new THREE.Group(); gbG.position.set(GB.x,0,GB.z); gbG.rotation.y=-Math.PI/5; room.add(gbG);
+add(B(.12,1.5,.12),woodM,gbG,-1.05,.75,0); add(B(.12,1.5,.12),woodM,gbG,1.05,.75,0); add(B(2.5,1.75,.12),M('#7A4E30'),gbG,0,2.05,0);
+const gbC=document.createElement('canvas'); gbC.width=640; gbC.height=440; const gbT=new THREE.CanvasTexture(gbC);
+{ const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.58),new THREE.MeshBasicMaterial({map:gbT})); pl.position.set(0,2.05,.065); gbG.add(pl);
+  const hb=hitBox(room,2.6,3,1.2,GB.x,1.5,GB.z,()=>ntGo('guest'),picks); hb.rotation.y=gbG.rotation.y; hb.userData.lbl='📒 방명록 쓰기';
+  const tg=label('📒 열람실 방명록',{bg:'#2C3140',fg:'#F7E7B4',size:32}); tg.position.set(0,3.25,0); gbG.add(tg); }
+function ntBoard(){ const g=gbC.getContext('2d'); g.fillStyle='#C89B6A'; g.fillRect(0,0,640,440); g.fillStyle='rgba(90,58,36,.18)'; for(let i=0;i<260;i++) g.fillRect((i*97)%640,(i*53)%440,3,3);
+  const L=(NT.guest||[]).slice(0,4); const pc=['#FFF8EA','#FCEFD2','#EAF3E2','#F1EAFB'];
+  if(!L.length){ g.fillStyle='#FFF8EA'; g.save(); g.translate(320,220); g.rotate(-.03); g.fillRect(-230,-70,460,140); g.fillStyle='#4A3428'; g.font='700 34px "Gowun Dodum",sans-serif'; g.textAlign='center'; g.fillText('첫 번째로 남겨 볼까요?',0,-8); g.font='26px "Gowun Dodum",sans-serif'; g.fillText('"나 왔다감ㅋㅋ" ✏️',0,36); g.restore(); }
+  L.forEach((n,i)=>{ const x=20+(i%2)*310, y=18+Math.floor(i/2)*212; g.save(); g.translate(x+150,y+100); g.rotate((i%2?.025:-.03)); g.translate(-150,-100);
+    g.shadowColor='rgba(0,0,0,.3)'; g.shadowBlur=6; g.shadowOffsetY=3; g.fillStyle=pc[i%4]; g.fillRect(0,0,295,196); g.shadowColor='transparent';
+    g.fillStyle='#E8644A'; g.beginPath(); g.arc(148,10,8,0,7); g.fill();
+    if(W4STK.by[n.s]){ g.save(); g.translate(8,22); W4STK.draw(g,n.s,72,false); g.restore(); }
+    g.fillStyle='#4A3428'; g.textAlign='left'; g.font='700 26px "Gowun Dodum",sans-serif'; g.fillText(String(n.nick||'친구').slice(0,8),86,56);
+    g.font='24px "Gowun Dodum",sans-serif'; const t=String(n.t||''); g.fillText(t.slice(0,12),16,128); if(t.length>12) g.fillText(t.slice(12,24)+(t.length>24?'…':''),16,160);
+    g.fillStyle='#8A7766'; g.font='18px "Gowun Dodum",sans-serif'; g.fillText(ntWhen(n.at),16,188); g.restore(); });
+  gbT.needsUpdate=true; }
+ntBoard(); ntMark();
+function ntGo(k){ if(k==='master') walkTo(route(0,-3.7),()=>{ me.lookAt(0,me.position.y,-5); ntOpen('master'); }); else walkTo(route(GB.x-1.6,GB.z+.2),()=>ntOpen('guest')); }
+/* 창 */
+{ const css=document.createElement('style'); css.textContent=`#mnote .card{width:min(600px,100%);gap:12px}
+#mnote .nbub{display:flex;gap:12px;align-items:flex-start;background:#2C3140;color:#F6EFE0;border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.55}
+#mnote .nbub b{color:#F7E7B4}
+#mnote .nbub img{width:48px;height:48px;flex:none}
+#mnote .nstk{display:flex;flex-wrap:wrap;gap:6px}
+#mnote .nstk button{width:62px;height:70px;border-radius:14px;border:2px solid #E2D6C2;background:#FFF8EA;cursor:pointer;padding:2px;display:flex;flex-direction:column;align-items:center;font:700 12px "Gowun Dodum",sans-serif;color:#4A3428}
+#mnote .nstk button img{width:40px;height:40px}
+#mnote .nstk button[aria-pressed=true]{background:#FFE7A8;border-color:#C99A2E;transform:translateY(-2px)}
+#mnote textarea{width:100%;min-height:64px;border-radius:14px;border:2px solid #E2D6C2;padding:10px 12px;font:16px "Gowun Dodum",sans-serif;resize:none;background:#fff;color:#2B2A33;box-sizing:border-box}
+#mnote .nchips{display:flex;flex-wrap:wrap;gap:6px}
+#mnote .nchips button{border:1px dashed #C9A45C;background:#FFF8EA;border-radius:999px;padding:6px 12px;font:14px "Gowun Dodum",sans-serif;color:#4A3428;cursor:pointer}
+#mnote .nrule{font-size:12px;color:#9A8B7A;margin-top:-4px}
+#mnote .nmeta{display:flex;justify-content:space-between;font-size:13px;color:#8A7766}
+#mnote .nlist{display:flex;flex-direction:column;gap:8px;max-height:min(40vh,340px);overflow:auto;padding:2px}
+#mnote .nit{display:flex;gap:10px;background:#fff;border:1px solid #EADFCC;border-radius:14px;padding:10px 12px;align-items:flex-start}
+#mnote .nit img{width:42px;height:42px;flex:none}
+#mnote .nit .tx{flex:1;min-width:0;word-break:break-all;font-size:15px;color:#2B2A33}
+#mnote .nit .wh{font-size:12px;color:#8A7766;margin-top:2px}
+#mnote .nre{margin-top:8px;background:#F1EAFB;border-left:4px solid #B5A5D9;border-radius:10px;padding:8px 10px;font-size:14px;color:#3B2F5C}
+#mnote .nre.wait{background:#F6F1E7;border-color:#E2D6C2;color:#8A7766}
+#mnote .nnew{display:inline-block;background:#E8644A;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px}
+#mnote .ndel{border:0;background:none;color:#B0A090;cursor:pointer;font-size:13px}
+#mnote .ntab{display:flex;gap:6px}#mnote .ntab button{flex:1;border-radius:12px;border:2px solid #E2D6C2;background:#FFF8EA;padding:8px;font:700 15px "Gowun Dodum",sans-serif;color:#4A3428;cursor:pointer}#mnote .ntab button[aria-pressed=true]{background:#2C3140;color:#F7E7B4;border-color:#2C3140}`; document.head.appendChild(css);
+  const m=document.createElement('div'); m.className='modal'; m.id='mnote'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-labelledby','ntT');
+  m.innerHTML='<div class="card"><h2 id="ntT"></h2><div id="ntB" style="display:flex;flex-direction:column;gap:12px"></div><div class="row"><button class="go" data-close="mnote">닫기</button></div></div>'; document.body.appendChild(m); }
+function ntOpen(k){ NT.k=k; NT.err=NT.err==='need'?'need':''; ntDraw(); $('#mnote').classList.add('on'); SFX.pop(); ntLoad(true).then(()=>{ if(k==='master'&&ntNewReply()){ setTimeout(()=>{ try{ localStorage.setItem('lib3d-note-seen',Date.now()); }catch(e){} ntMark(); },1500); } }); }
+function ntDraw(){ const k=NT.k, max=NT.rule.max[k], left=LINK?NT.left[k]:99, im=s=>W4STK.by[s]?`<img src="${W4STK.url(s)}" alt="${W4STK.by[s].w} 스티커">`:'<span style="width:42px"></span>';
+  $('#ntT').textContent=k==='master'?'⭐ 별빛 마스터에게 한마디':'📒 열람실 방명록';
+  let h=`<div class="ntab"><button data-ntk="master" aria-pressed="${k==='master'}">💌 마스터에게 한마디${ntNewReply()?'<span class="nnew">답장 '+ntNewReply()+'</span>':''}</button><button data-ntk="guest" aria-pressed="${k==='guest'}">📒 방명록</button></div>`;
+  h+=k==='master'?`<div class="nbub">${im('moon')}<div><b>별빛 마스터</b><br>어서 와! 오늘 공부는 어땠니? 궁금한 것, 자랑하고 싶은 것, 힘들었던 것 무엇이든 남겨 주렴. 마스터가 꼭 읽고 답장해 줄게 🌙</div></div>`
+    :`<div class="nbub">${im('sparkle')}<div><b>열람실 방명록</b><br>열람실에 다녀간 흔적을 남겨요. "나 왔다감ㅋㅋ"처럼 짧게! 날짜와 시간은 저절로 찍혀요.</div></div>`;
+  if(LINK&&NT.err==='need') h+=`<div class="nrule" style="font-size:14px;color:#B24A3A">선생님이 서버를 새로 올리면 쓸 수 있어요. 조금만 기다려 주세요!</div>`;
+  else if(!LINK&&k==='master') h+=`<div class="nre wait">🔑 <b>왕국 통행증</b>(스터디아 로그인)으로 들어오면 마스터에게 한마디가 전해지고 답장도 받을 수 있어요.</div>`;
+  else { h+=`<div><div class="nrule" style="margin:0 0 6px;font-size:13px;color:#4A3428;font-weight:700">스티커 고르기</div><div class="nstk">${W4STK.list.map(s=>`<button data-nts="${s.k}" aria-pressed="${NT.s===s.k}" aria-label="${s.w} 스티커"><img src="${W4STK.url(s.k)}" alt="">${s.w}</button>`).join('')}</div></div>`;
+    if(k==='guest') h+=`<div class="nchips">${['나 왔다감ㅋㅋ','오늘도 열공!','같이 공부해요~','25분 완주했다!','내일 또 올게'].map(t=>`<button data-ntc="${t}">${t}</button>`).join('')}</div>`;
+    h+=`<textarea id="ntIn" maxlength="${max}" placeholder="${k==='master'?'마스터에게 하고 싶은 말 (예: 오늘 분수 문제 다 맞혔어요!)':'나 왔다감ㅋㅋ'}" aria-label="${k==='master'?'마스터에게 남길 말':'방명록에 남길 말'}"></textarea>
+      <div class="nmeta"><span id="ntCnt">0 / ${max}자</span><span>${LINK?`오늘 ${left}번 더 남길 수 있어요`:'혼자 모드: 이 기기에만 남아요'}</span></div>
+      <div class="nrule">🌱 욕설·나쁜 말·친구 흉은 남기지 않아요. ${k==='master'?'마스터(선생님)가 모두 읽어요.':'친구들이 함께 보고, 선생님도 읽어요.'} 전화번호·주소는 쓰지 않아요.</div>
+      <div class="row" style="margin:0"><button class="go" id="ntSend" ${NT.busy||left<=0?'disabled':''}>${NT.busy?'보내는 중…':k==='master'?'💌 마스터에게 보내기':'✏️ 방명록에 남기기'}</button></div>`; }
+  if(k==='master'&&LINK){ h+=`<div style="font-weight:700;color:#4A3428">📮 내가 남긴 한마디</div><div class="nlist">${NT.mine.length?NT.mine.map(m=>{ const nw=m.re&&new Date(m.reAt).getTime()>ntSeen();
+      return `<div class="nit">${im(m.s)}<div class="tx">${esc(m.t||'')}<div class="wh">${ntWhen(m.at)}</div>${m.re?`<div class="nre">⭐ <b>마스터의 답장</b>${nw?'<span class="nnew">NEW</span>':''}<br>${esc(m.re)}<div class="wh">${ntWhen(m.reAt)}</div></div>`:`<div class="nre wait">🌙 마스터가 곧 읽을 거예요</div>`}</div></div>`; }).join(''):'<div class="nre wait">아직 남긴 한마디가 없어요. 첫 한마디를 보내 볼까요?</div>'}</div>`; }
+  if(k==='guest'){ h+=`<div style="font-weight:700;color:#4A3428">📒 다녀간 친구들</div><div class="nlist">${NT.guest.length?NT.guest.map((n,i)=>`<div class="nit">${im(n.s)}<div class="tx"><b>${esc(n.nick||'친구')}</b> ${esc(n.t||'')}<div class="wh">🕒 ${ntWhen(n.at)}</div></div>${n.me?`<button class="ndel" data-ntd="${i}" aria-label="내 글 지우기">지우기</button>`:''}</div>`).join(''):'<div class="nre wait">아직 아무도 안 남겼어요. 첫 번째 친구가 되어 볼까요?</div>'}</div>`; }
+  $('#ntB').innerHTML=h; const inp=$('#ntIn'); if(inp){ inp.oninput=()=>{ $('#ntCnt').textContent=`${inp.value.length} / ${max}자`; }; } }
+$('#mnote').addEventListener('click',async e=>{ const t=e.target.closest('button'); if(!t) return;
+  if(t.dataset.ntk){ NT.k=t.dataset.ntk; ntDraw(); if(NT.k==='master'&&ntNewReply()) setTimeout(()=>{ try{ localStorage.setItem('lib3d-note-seen',Date.now()); }catch(x){} ntMark(); },1500); return; }
+  if(t.dataset.nts){ NT.s=t.dataset.nts; const v=$('#ntIn')?$('#ntIn').value:''; ntDraw(); if($('#ntIn')){ $('#ntIn').value=v; $('#ntIn').oninput(); } SFX.pop(); return; }
+  if(t.dataset.ntc){ const i=$('#ntIn'); i.value=t.dataset.ntc; i.oninput(); i.focus(); return; }
+  if(t.dataset.ntd!=null){ const n=NT.guest[+t.dataset.ntd]; if(!n) return; if(!LINK){ NT.guest.splice(+t.dataset.ntd,1); ntSoloPut(NT.guest); ntDraw(); ntBoard(); return; }
+    try{ await lbCall('libNoteDel',{row:n.row,at:n.at}); NT.guest.splice(+t.dataset.ntd,1); ntDraw(); ntBoard(); }catch(x){ flash('⚠️ '+x.message); } return; }
+  if(t.id==='ntSend'){ const txt=$('#ntIn').value.replace(/\s+/g,' ').trim(), k=NT.k;
+    if(!txt&&!NT.s) return; if(!txt){ $('#ntIn').focus(); $('#ntIn').placeholder='한마디를 써 주세요 ✏️'; return; }
+    if(ntBad(txt)){ const i=$('#ntIn'); i.style.borderColor='#E8644A'; $('#ntCnt').textContent='🌱 고운 말로 다시 써 볼까요?'; return; }
+    if(!LINK){ NT.guest.unshift({at:new Date().toISOString(),nick:st.name||'나',s:NT.s,t:txt,me:1}); ntSoloPut(NT.guest); ntDraw(); ntBoard(); pop(me.position.clone().setY(me.position.y+2.9),NT.s,room); return; }
+    NT.busy=true; ntDraw(); $('#ntIn').value=txt;
+    try{ const j=await lbCall('libNote',{k,s:NT.s,t:txt,nick:st.name||''}); NT.busy=false; NT.left[k]=Math.max(0,j.left);
+      if(k==='guest') NT.guest.unshift({at:j.at,nick:(st.name||'나').slice(0,10),s:NT.s,t:txt,me:1}); else NT.mine.unshift({at:j.at,s:NT.s,t:txt,re:''});
+      ntDraw(); ntBoard(); pop(me.position.clone().setY(me.position.y+2.9),NT.s,room); flash(k==='master'?'💌 마스터에게 전했어요! 답장이 오면 마스터 머리 위에 알려 줄게요':'📒 방명록에 남겼어요!'); setTimeout(()=>ntLoad(true),1500); }
+    catch(x){ NT.busy=false; ntDraw(); $('#ntIn').value=txt; $('#ntIn').oninput(); $('#ntCnt').textContent='⚠️ '+(x.code==='bad_action'?'선생님이 서버를 새로 올려야 보낼 수 있어요':x.message); } } });
+setInterval(()=>{ if(st.place==='room'&&!document.hidden) ntLoad(false); },60000);
+setTimeout(()=>ntLoad(false),2500);
 /* ---------- 마당 친구들 (만나면 이모티콘을 주고받아요) ---------- */
 const NPCS=[];
 function addNpc(name,col,look,opt={}){ const g=opt.model||critter(col,look); yard.add(g); const n={g,name,t:null,wait:Math.random()*3,last:0,bench:null,spot:0};
@@ -2437,7 +2536,7 @@ function goPlace(p,instant){ if(p==='en') loadEnPack();
   const doIt=()=>{
     try{ history.replaceState(null,'','#'+p); }catch(e){}
     if(st.fishing) stopFishing(); if(st.sitting){ standUp(); } leaveSeat2();
-    const from=st.place; st.place=p; setTimeout(parkAuto,0); st.path=[]; st.arrive=null; const P=PL[p]; if(p==='hall') hBuild();
+    const from=st.place; st.place=p; if(p==='room') ntLoad(false); setTimeout(parkAuto,0); st.path=[]; st.arrive=null; const P=PL[p]; if(p==='hall') hBuild();
     P.sc.add(me); P.sc.add(marker); marker.visible=false;
     const sp=(p==='yard'&&PL[from]&&PL[from].yardDoor)||P.spawn; me.position.set(sp[0],0,sp[1]); me.position.y=BY(); me.rotation.y=P.rot; Object.assign(view,{yaw:0},P.view);
     $('#place').textContent=P.name; $('#hint').textContent=P.hint; $('#back').hidden=(p==='yard'||p==='room');
@@ -2645,7 +2744,7 @@ const ERRN={stuck:'끼임',shake:'흔들림',enter:'입장 실패',slow:'느려�
     LIBERR.add({k:'report',w:pick,m:memo}); m.classList.remove('on');
     if(pick==='stuck'&&st.place==='yard'&&!st.bench){ const [x,z]=freeSpot(me.position.x,me.position.z,.6); me.position.x=x; me.position.z=z; st.path=[]; st.arrive=null; marker.visible=false; me.position.y=BY(); }
     flash(pick==='stuck'?'알려 줘서 고마워요! 캐릭터를 빈 곳으로 옮겼어요.':'알려 줘서 고마워요! 선생님께 전해졌어요.'); }); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS};
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
@@ -3028,7 +3127,7 @@ function nearAct(){ if(intro.on||!document.body.classList.contains('in')) return
     if(!(fs.mode&&fs.mode!=='idle')) cand(9.75,12,3,'🎣 낚시하기',()=>walkTo([[9.75,12]],startFishing));
     cand(SHOPSPOT[0],SHOPSPOT[1],2.8,'🌸 꽃집 들어가기',()=>shopHit.userData.go());
   }
-  else if(st.place==='room'){ if(!st.sitting) for(const se of seats){ if(se.who) continue; cand(se.x,se.z+se.side*1,1.8,'🪑 앉아서 공부 시작하기',()=>{ walkTo(route(se.x,se.z+se.side*1),()=>sit(se)); }); } }
+  else if(st.place==='room'){ if(!st.sitting) for(const se of seats){ if(se.who) continue; cand(se.x,se.z+se.side*1,1.8,'🪑 앉아서 공부 시작하기',()=>{ walkTo(route(se.x,se.z+se.side*1),()=>sit(se)); }); } if(!st.sitting){ cand(0,-3.7,2.2,'💌 마스터에게 한마디',()=>ntGo('master')); cand(GB.x-1.6,GB.z+.2,2.2,'📒 방명록 쓰기',()=>ntGo('guest')); } }
   else if(!st.seat2&&!(fs.mode&&fs.mode!=='idle')){ const P=PL[st.place]; for(const h of P.picks){ if(!h.userData.act||!h.geometry||!h.geometry.parameters||h.geometry.parameters.height<.7) continue;
       if(!h.userData.bb) h.userData.bb=new THREE.Box3().setFromObject(h); const bb=h.userData.bb;
       const dx=Math.max(bb.min.x-p.x,0,p.x-bb.max.x), dz=Math.max(bb.min.z-p.z,0,p.z-bb.max.z), d=Math.hypot(dx,dz)+.001; if(d>1.4||d>=bd) continue;
