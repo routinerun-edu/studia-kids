@@ -130,11 +130,12 @@ function homeSheet(tab){const a=adv(),P=A.partner&&A.partner(),eggs=(A.eggs?A.eg
   const pow=1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0),crit=15+2*(a.eq.c||0);
   const sh=document.createElement('div');sh.className='sheet vhome';
   const eqHTML=['w','s','c'].map(k=>{const lv=a.eq[k]||0,mx=lv>=V.eqMax,cost=V.upCost(lv),ok=!mx&&a.pcs>=cost;
-    return `<div class="vheq"><span class="ic">${V.eq[k].ic}</span><span class="tx"><b>${V.eq[k].n} · ${V.gname(lv)}</b><small>${k==='c'?'공격력 +1 · 크리 확률 +2%':'공격력 +1'} (Lv마다)</small><i class="bar"><i style="width:${lv/V.eqMax*100}%"></i></i></span>
+    const tier=lv>=10?3:lv>=7?2:lv>=4?1:0,row={w:0,s:1,c:2}[k];
+    return `<div class="vheq"><span class="gic${lv?'':' none'}" style="background-position:-${tier*48}px -${row*48}px"></span><span class="tx"><b>${V.eq[k].n} · ${V.gname(lv)}</b><small>${k==='c'?'공격력 +1 · 크리 확률 +2%':'공격력 +1'} (Lv마다)</small><i class="bar"><i style="width:${lv/V.eqMax*100}%"></i></i></span>
      <button type="button" class="vhup${ok?'':' off'}" data-up="${k}">${mx?'최고!':`강화<br><small>🧩 ${cost}</small>`}</button></div>`}).join('');
   const petHTML=eggs.length?`<div class="vhpets">${eggs.map(e=>`<button type="button" class="vhpet${P&&P.id===e.id?' on':''}" data-pet="${e.id}"><span data-spr="pet_${e.id}" data-sc="4"></span><b>${E(A.petName(e))}</b><small>${P&&P.id===e.id?'함께하는 중':'데려가기'}</small></button>`).join('')}</div>`:'<p class="small muted">아직 부화한 펫이 없어요. 펫 둥지에서 알을 키워 봐요!</p>';
-  sh.innerHTML=`<div class="in"><div class="vhroom"><div class="vhwall"><span class="w1">🖼️</span><span class="w2">🪟</span><span class="w3">🏮</span></div>
-     <div class="vhfloor"><span class="vhme">${SK.heroTag(A.S.char,3)}</span>${P?`<span class="vhpetme" data-spr="pet_${P.id}" data-sc="3"></span>`:''}<span class="vhbox">🧰</span><span class="vhbed">🛏️</span></div>
+  sh.innerHTML=`<div class="in"><div class="vhroom">
+     <span class="vhme">${SK.heroTag(A.S.char,3)}</span>${P?`<span class="vhpetme" data-spr="pet_${P.id}" data-sc="3"></span>`:''}
      <button class="chip vhx" id="x" type="button">나가기 🚪</button><b class="vhtitle">🏠 ${E(A.S.char.name)}의 집</b></div>
    <div class="vhstat"><span>💪 공격력 <b>${pow}</b></span><span>✨ 크리 <b>${crit}%</b></span><span>🧩 조각 <b>${a.pcs}</b></span></div>
    <div class="vhtabs">${[['eq','🎒 장비 강화'],['pet','🐾 펫'],['me','🏆 랭킹·내 정보']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>
@@ -259,11 +260,13 @@ V.bindMe=function(root){const rp=root.querySelector('#vreplay');if(rp)rp.onclick
 
 /* ---------- 모양 ---------- */
 const css=`.vtown,.vadv{display:flex;flex-direction:column;gap:8px}
-.vhome .in{padding-top:0}.vhroom{position:relative;height:200px;margin:0 -14px 10px;border-bottom:4px solid #3A2418;overflow:hidden}
+.vhome .in{padding-top:0}.vhroom{position:relative;height:220px;margin:0 -14px 10px;border-bottom:4px solid #3A2418;overflow:hidden}
+.vhroom{background:#F6E3C4 url(img/village/room.jpg) center 80%/cover no-repeat;image-rendering:pixelated}.vhme{position:absolute;left:50%;bottom:10px;transform:translateX(-50%)}.vhpetme{position:absolute;left:33%;bottom:8px}
+.gic{width:48px;height:48px;flex:none;background:url(img/village/gear.png) 0 0/192px 144px no-repeat}.gic.none{opacity:.35;filter:grayscale(1)}
 .vhwall{position:absolute;inset:0 0 38%;background:repeating-linear-gradient(90deg,#F6E3C4 0 22px,#F1D9B4 22px 24px);border-bottom:6px solid #B98A57}
 .vhwall span{position:absolute;font-size:30px;top:30%}.vhwall .w1{left:12%}.vhwall .w2{left:44%;font-size:38px;top:20%}.vhwall .w3{right:12%;animation:vbob 1.6s ease-in-out infinite}
 .vhfloor{position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(90deg,#C68E5A 0 46px,#B47D4B 46px 48px);}
-.vhme{position:absolute;left:44%;bottom:18px;animation:vbob 1.2s ease-in-out infinite}.vhpetme{position:absolute;left:30%;bottom:14px}.vhbox{position:absolute;right:28%;bottom:16px;font-size:30px}.vhbed{position:absolute;right:6%;bottom:10px;font-size:44px}
+.vhbox{position:absolute;right:28%;bottom:16px;font-size:30px}.vhbed{position:absolute;right:6%;bottom:10px;font-size:44px}
 .vhx{position:absolute;right:10px;top:10px}.vhtitle{position:absolute;left:12px;top:12px;background:rgba(43,29,22,.85);color:#fff;border-radius:10px;padding:5px 10px;font-size:14px}
 .vhstat{display:flex;gap:6px;justify-content:space-between;margin-bottom:8px}.vhstat span{flex:1;text-align:center;background:#FFF7E0;border:2px solid #E7D2A4;border-radius:12px;padding:6px 2px;font-size:12.5px}.vhstat b{font-size:16px;display:block}
 .vhtabs{display:flex;gap:4px;margin-bottom:8px}.vhtabs button{flex:1;border:2px solid #3A2418;border-radius:12px;padding:8px 2px;font:inherit;font-size:13px;font-weight:800;background:#fff;cursor:pointer}.vhtabs button.on{background:linear-gradient(#FFE27A,#F7A531);box-shadow:0 3px 0 #3A2418}
