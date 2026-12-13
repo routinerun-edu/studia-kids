@@ -24,6 +24,7 @@ const GK=3,GTS=144,GTILES=["grass", "flower", "dirt", "stone", "water", "snow", 
 let GIMG=null,GT=null,GV=0;
 (function(){const v=typeof RR_VERSION!=='undefined'?RR_VERSION:'';let n=0;const a=new Image(),t=new Image();const ok=()=>{if(++n<2)return;GIMG=a;GT=t;GV=1};
   a.onload=ok;t.onload=ok;a.src='img/village/atlas.png?v='+v;t.src='img/village/tiles.png?v='+v})();
+V.gspr=GSPR;V.gtiles=GTILES;
 const WI=im=>im.ww||im.width,HI=im=>im.wh||im.height;
 function gptSheet(roof){const S={};Object.keys(GSPR).forEach(k=>{const [x,y,w,h,ww,wh]=GSPR[k];const [c,g]=cv(w,h);g.drawImage(GIMG,x,y,w,h,0,0,w,h);c.ww=ww;c.wh=wh;c.hi=1;S[k]=c});
   if(roof){Object.keys(S).forEach(k=>{if(k!=='home'&&k!=='mush')theme(S[k],roof,312,357)});theme(S.home,roof,255,357,285)}
@@ -239,6 +240,17 @@ const BUILD=[
  {k:'home',n:'내 집',      spr:'home',x:23, y:30.4,foot:[21,26,5,4],door:[23,31.4]},
  {k:'rank',n:'달리기 광장',spr:'rank',x:15, y:38.2,foot:[13,36,4,2],door:[15,35.2]}];
 V.TB=BUILD;
+/* 별빛 마스터의 마을 안내 (처음 한 번, [나]에서 다시 보기) */
+V.tourLines=[['board','여기는 등불 게시판이야. 오늘 할 공부가 적혀 있어. 공부를 체크할 때마다 마을 등불이 하나씩 켜진단다.'],
+ ['adv','등불 꼬불길이야. 궁극기 게이지가 모이면 숲으로 나가서 그늘 군단을 물리치고 이야기 조각을 찾아와.'],
+ ['raid','망루 성문! 매달 마지막 토요일 밤엔 반 친구들이 다 같이 모여 큰 보스와 싸워.'],
+ ['boss','기사단 훈련장에선 주간 보스·월간 보스와 겨뤄. 내 기록이 반 랭킹에 올라가.'],
+ ['moon','달빛 문 너머엔 달빛도서관이 있어. 책을 읽고 기록하면 빛이 모인단다.'],
+ ['pet','습관 알 둥지야. 공부하면 알이 부화하고, 모은 쿠키로 펫을 키워.'],
+ ['post','깃털 우체국엔 내가 보내는 편지가 도착해. 빨간 숫자가 보이면 들러 줘.'],
+ ['home','여기가 너의 집, 등불지기의 집! 오늘 공부를 다 하면 여기서 금빛 수호의 빛이 퍼져 나가.'],
+ ['rank','새벽 달리기 광장에선 반 친구들과 점수 달리기를 해. 친구들도 마을을 돌아다니고 있지?']];
+let TOUR=null;
 let GROUND=null,BLOCK=null,PROPS=null;
 function onRoad(tx,ty){return ROADS.some(([x,y,w,h])=>tx>=x&&tx<x+w&&ty>=y&&ty<y+h)||(Math.hypot(tx+.5-PLAZA[0],ty+.5-PLAZA[1])<PLAZA[2])||(tx>=5&&tx<7&&ty<10)}
 function buildGround(){const R=rng(1227),[c,g]=cv(WW,WH);const {px,rect,ell}=kit(g);const snow=SNOW();
@@ -323,10 +335,11 @@ V.renderTown=function(){const a=A(),S=a.S,v=V.st(),t=a.TODAY(),c=V.todo();if(c.o
   start(c);
   const nb=a.scr.querySelector('#vnext');if(nb&&nx)nb.onclick=()=>{V.snd('confirm');const k=stepBuilding(nx.k);goTo(k,true)};
   const bb=a.scr.querySelector('#vboard');if(bb)bb.onclick=()=>goTo('board',true);
-  if(!v.hello){v.hello=1;setTimeout(()=>V.hello(ms),300)}};
+  if(!v.hello){v.hello=1;setTimeout(()=>V.intro(ms,go=>{if(go&&TOUR)TOUR()}),300)}};
 function stepBuilding(k){return {check:'board',emo:'board',pet:'pet',post:'post',adv:'adv'}[k]||'board'}
 function enter(k){const a=A();const map={adv:'adv',raid:'raid',boss:'boss',pet:'pet',home:'me',rank:'rank'};V.lastAt=k;V.snd('confirm');
   if(k==='board'){const c=V.todo();if(c.on&&c.next&&(c.next.k==='check'||c.next.k==='emo')){c.next.go();a.render();window.scrollTo&&window.scrollTo(0,0);return}return V.board()}
+  if(k==='home'&&V.home){V.home();return}
   if(k==='post'){if(a.mlAll().length)a.mlOpen(true);else a.toast('📮 아직 편지가 없어요. 별빛 마스터의 편지를 기다려 봐요!');return}
   if(k==='moon'){location.href='library/?v='+encodeURIComponent(window.RR_VERSION||'');return}
   a.UI.tab=map[k];a.render();window.scrollTo&&window.scrollTo(0,0)}
@@ -357,10 +370,15 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
   const friends=[];try{(a.roster?a.roster():[]).filter(p=>p.id!==a.UID&&p.id!=='me'&&p.d&&p.d.char).slice(0,6).forEach((p,i)=>{const sp=[[6,22],[24,22],[10,32],[20,32],[15,24],[15,11]][i];friends.push({c:p.d.char,n:p.d.char.name,x:sp[0]*T+8,y:sp[1]*T+8,dir:0,f:0,ft:0,path:null,wait:1+Math.random()*3,sh:charSheet(p.d.char)})})}catch(e){}
   const master={x:18.6*T,y:18.2*T,n:SK.MASTER.name};
   const arrowK=course.next?stepBuilding(course.next.k):null;
-  let W=0,H=0,Z=2,DPR=1,camX=0,camY=0,near=null,run=true,last=performance.now(),jv=null,talkT=0;
+  let camF=null,tourOn=false,tourK=null,W=0,H=0,Z=2,DPR=1,camX=0,camY=0,near=null,run=true,last=performance.now(),jv=null,talkT=0;
   function size(){const r=wrap.getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.style.width=W+'px';c.style.height=H+'px';Z=Math.max(2.1,W/(11*T))}
   size();const ro=window.ResizeObserver?new ResizeObserver(size):null;if(ro)ro.observe(wrap);
-  function say(txt,ms){talk.innerHTML=`<b>${E(SK.MASTER.name)}</b>${E(txt)}`;talk.hidden=false;talkT=performance.now()+(ms||5000)}
+  function say(txt,ms){if(camF)return;talk.innerHTML=`<b>${E(SK.MASTER.name)}</b>${E(txt)}`;talk.hidden=false;talkT=performance.now()+(ms||5000)}
+  TOUR=function(){let i=0;const L=V.tourLines;tourOn=true;me.path=null;joy.style.visibility='hidden';ent.hidden=true;
+    const show=()=>{const [k,txt]=L[i],b=BUILD.find(x=>x.k===k),im=SHEET[b.spr];camF=[b.x*T,b.y*T-HI(im)/2+10];tourK=k;V.snd('click');
+      talk.innerHTML=`<b>${E(SK.MASTER.name)} · ${E((V.storyName&&V.storyName[k])||b.n)} <span style="float:right;color:#A08C7A">${i+1}/${L.length}</span></b>${E(V.fill(txt))}<div class="vtnav"><button type="button" data-x>그만 보기</button><button type="button" data-n>${i===L.length-1?'끝! 🏮':'다음 ▶'}</button></div>`;
+      talk.hidden=false;talkT=0;talk.querySelector('[data-n]').onclick=()=>{i++;if(i<L.length)show();else fin()};talk.querySelector('[data-x]').onclick=fin};
+    const fin=()=>{camF=null;tourK=null;joy.style.visibility='';talk.hidden=true;say(course.next?`자, 이제 노란 화살표를 따라 첫 등불을 켜 보자! 다음은 "${course.next.n}"!`:'오늘도 멋졌어! 마을을 마음껏 둘러보렴.',6000)};show()};
   goTo=function(k,auto){const b=BUILD.find(x=>x.k===k);if(!b)return;const p=path(me.x,me.y,b.door[0]*T,b.door[1]*T+4);if(p){me.path=p;me.goal=k;me.auto=!!auto}else{me.goal=k}};
   /* 첫 인사 */
   {const nx=course.next,ST=V.shadeTalk||{stage:[],light:[]};const l1=nx?(course.on?`${a.S.char.name}, 노란 화살표를 따라가 보렴. 다음은 "${nx.n}"!`:`오늘은 "${nx.n}"부터 해 볼까? 노란 화살표가 있는 곳이야.`):'오늘 할 일을 다 했구나! 모험 길에서 더 놀아도 좋아.';
@@ -385,16 +403,16 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
     if(ok(nx,o.y))o.x=nx;if(ok(o.x,ny))o.y=ny;if(Math.abs(dx)>Math.abs(dy))o.dir=dx<0?1:2;else o.dir=dy<0?3:0;o.ft+=dt;if(o.ft>.14){o.ft=0;o.f=o.f===1?2:1}}
   function follow(o,dt,sp){if(!o.path||!o.path.length)return false;const [tx,ty]=o.path[0];const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<2){o.path.shift();return true}move(o,dx/d,dy/d,dt,sp);return true}
   function step(now){if(!run)return;if(!document.body.contains(c)){stop();return}const dt=Math.min(.05,(now-last)/1000);last=now;
-    let moving=false;const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ky=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
-    if(jv){move(me,jv[0],jv[1],dt,78);moving=true}else if(kx||ky){const d=Math.hypot(kx,ky);move(me,kx/d,ky/d,dt,78);moving=true;me.path=null}else moving=follow(me,dt,84);
+    let moving=false;const kx=camF?0:(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ky=camF?0:(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
+    if(camF){}else if(jv){move(me,jv[0],jv[1],dt,78);moving=true}else if(kx||ky){const d=Math.hypot(kx,ky);move(me,kx/d,ky/d,dt,78);moving=true;me.path=null}else moving=follow(me,dt,84);
     if(!moving)me.f=0;
     me.trail.push([me.x,me.y,me.dir]);if(me.trail.length>14)me.trail.shift();
     if(me.goal&&(!me.path||!me.path.length)){const b=BUILD.find(x=>x.k===me.goal);const g0=me.goal;me.goal=null;if(me.auto&&b){me.auto=false;setTimeout(()=>enter(g0),250)}}
     friends.forEach(f=>{if(follow(f,dt,40))return;f.f=0;f.wait-=dt;if(f.wait<0){f.wait=2+Math.random()*4;for(let i=0;i<8;i++){const tx=1+Math.floor(Math.random()*(COLS-2)),ty=8+Math.floor(Math.random()*24);if(walk(tx,ty)&&onRoad(tx,ty)){f.path=path(f.x,f.y,tx*T+8,ty*T+8);break}}}});
-    near=null;let nd=1e9;BUILD.forEach(b=>{const d=Math.hypot(me.x-b.door[0]*T,me.y-(b.door[1]*T+4));if(d<T*1.6&&d<nd){nd=d;near=b.k}});
+    near=null;let nd=1e9;if(!camF)BUILD.forEach(b=>{const d=Math.hypot(me.x-b.door[0]*T,me.y-(b.door[1]*T+4));if(d<T*1.6&&d<nd){nd=d;near=b.k}});
     if(near){const b=BUILD.find(x=>x.k===near);ent.hidden=false;ent.querySelector('small').textContent=(V.storyName&&V.storyName[b.k])||b.n}else ent.hidden=true;
-    if(talkT&&now>talkT){talk.hidden=true;talkT=0}
-    camX=Math.max(0,Math.min(WW-W/Z,me.x-W/Z/2));camY=Math.max(0,Math.min(WH-H/Z,me.y-H/Z/2));if(W/Z>WW)camX=(WW-W/Z)/2;
+    if(talkT&&now>talkT&&!camF){talk.hidden=true;talkT=0}
+    {const fx=camF?camF[0]:me.x,fy=camF?camF[1]:me.y,tx=Math.max(0,Math.min(WW-W/Z,fx-W/Z/2)),ty=Math.max(0,Math.min(WH-H/Z,fy-H/Z/2));if(camF||tourOn){const k=Math.min(1,dt*4);camX+=(tx-camX)*k;camY+=(ty-camY)*k;if(!camF&&Math.abs(tx-camX)<1&&Math.abs(ty-camY)<1)tourOn=false}else{camX=tx;camY=ty}if(W/Z>WW)camX=(WW-W/Z)/2}
     draw(now);requestAnimationFrame(step)}
   function tag(x,y,txt,col,bd){g.font=`700 ${11*DPR}px sans-serif`;const w=g.measureText(txt).width+10*DPR,h=16*DPR;const X=Math.round(x-w/2),Y=Math.round(y);g.fillStyle=col||'rgba(43,29,22,.82)';round(X,Y,w,h,6*DPR);g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,X+5*DPR,Y+h/2+1);
     if(bd){g.font=`800 ${10*DPR}px sans-serif`;const bw=g.measureText(bd).width+8*DPR;g.fillStyle=bd==='✓'?'#2E7D32':'#E2453C';round(X+w-4*DPR,Y-6*DPR,bw,14*DPR,7*DPR);g.fillStyle='#fff';g.fillText(bd,X+w,Y+1*DPR)}}
@@ -422,6 +440,8 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
     /* 밤: 어둡게 + 등불·창문 빛 */
     if(night){g.fillStyle='rgba(30,26,80,.38)';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='lighter';PROPS.forEach(p=>{if(!p.lamp&&!p.b)return;const x=(p.x-camX)*s,y=(p.y-camY-(p.lamp?20:24))*s;if(x<-200||y<-200||x>c.width+200||y>c.height+200)return;const r=(p.lamp?26:34)*s/2;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,214,120,.38)');gr.addColorStop(1,'rgba(255,214,120,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)});g.globalCompositeOperation='source-over'}
     if(night&&SHV.light===3){g.fillStyle='rgba(255,210,110,.09)';g.fillRect(0,0,c.width,c.height)}
+    /* 안내 중인 건물: 금빛 고리 */
+    if(tourK){const b=BUILD.find(x=>x.k===tourK),im=SHEET[b.spr],ph=(now/900)%1;const x=(b.x*T-camX)*s,y=(b.y*T-camY)*s;g.strokeStyle=`rgba(255,205,80,${.9-ph*.6})`;g.lineWidth=3*DPR;g.beginPath();g.ellipse(x,y-2*s,(WI(im)/2+6+ph*8)*s,(10+ph*4)*s,0,0,7);g.stroke()}
     /* 이름표 */
     BUILD.forEach(b=>{const im=SHEET[b.spr];const x=(b.x*T-camX)*s,y=(b.y*T-HI(im)-camY-14)*s;if(x<-100||x>c.width+100||y<-60||y>c.height+60)return;tag(x,y,b.n,null,V.badge(b.k))});
     tag((master.x-camX)*s,(master.y-camY-30)*s,master.n,'rgba(107,79,216,.9)');friends.forEach(f=>tag((f.x-camX)*s,(f.y-camY-36)*s,f.n,'rgba(43,29,22,.6)'));tag((me.x-camX)*s,(me.y-camY-38)*s,a.S.char.name,'rgba(240,122,140,.95)');
@@ -430,6 +450,8 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
       if(off){x=Math.max(24*DPR,Math.min(c.width-24*DPR,x));y=Math.max(24*DPR,Math.min(c.height-24*DPR,y))}g.fillStyle='#FFD84A';g.strokeStyle=O;g.lineWidth=2*DPR;g.beginPath();const k=9*DPR;g.moveTo(x-k,y-k);g.lineTo(x+k,y-k);g.lineTo(x,y+k*.6);g.closePath();g.fill();g.stroke()}}
   function stop(){run=false;if(ro)ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku)}
   RUN={stop};requestAnimationFrame(step)}
+/* 모험 들판(village-field.js)이 쓰는 도구 */
+V._tk={cv,rng,charSheet,petSheet,sprC,gptTile,sleepy,ensure:S=>ensure(S),sheet:()=>SHEET,gv:()=>GV,stopTown:()=>{if(RUN)RUN.stop()},T};
 /* 시안용: 마을 전체 그림 */
 V._overview=function(eff){const a=A();ensure(a.S);const k=2,[c,g]=cv(WW*k,WH*k),SL=sleepSet(eff||0);g.imageSmoothingEnabled=true;g.drawImage(GROUND,0,0,WW*k,WH*k);PROPS.slice().sort((p,q)=>p.y-q.y).forEach(p=>{const im=SL.has(p)?sleepy(p.s):SHEET[p.s];if(im)g.drawImage(im,Math.round((p.x-WI(im)/2)*k),Math.round((p.y-HI(im))*k),WI(im)*k,HI(im)*k)});
   if(eff){const fa=[0,.05,.15,.22,.32][eff],f=[26,26,34,52,90][eff]*k;[[0,0,f,0,0,0,f,WH*k],[WW*k,0,WW*k-f,0,WW*k-f,0,f,WH*k],[0,0,0,f,0,0,WW*k,f],[0,WH*k,0,WH*k-f,0,WH*k-f,WW*k,f]].forEach(([a1,b1,a2,b2,rx,ry,rw,rh])=>{const gr=g.createLinearGradient(a1,b1,a2,b2);gr.addColorStop(0,`rgba(150,140,175,${fa})`);gr.addColorStop(1,'rgba(150,140,175,0)');g.fillStyle=gr;g.fillRect(rx,ry,rw,rh)})}
@@ -444,6 +466,8 @@ const css=`.vworld{position:relative;width:100%;height:min(64vh,560px);min-heigh
 .venter b{font-size:15px;color:#3A2418}.venter small{font-size:10px;color:#6B4A2A;max-width:76px;line-height:1.1;text-align:center}
 @keyframes vpop{from{transform:scale(.6)}}
 .vtalk{position:absolute;left:10px;right:10px;top:10px;background:rgba(255,250,240,.96);border:2px solid #6B4FD8;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 3px 0 rgba(58,36,24,.25)}
-.vtalk b{display:block;color:#6B4FD8;font-size:12px}`;
+.vtalk b{display:block;color:#6B4FD8;font-size:12px}
+.vtnav{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}.vtnav button{border:2px solid #3A2418;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;background:#FFF7E0;cursor:pointer}.vtnav button[data-n]{background:linear-gradient(#FFE27A,#F7A531);box-shadow:0 2px 0 #3A2418}
+.vworld .vtalk{pointer-events:auto}`;
 const tagEl=document.createElement('style');tagEl.textContent=css;document.head.appendChild(tagEl);
 })();

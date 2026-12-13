@@ -15,15 +15,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.13-2233"></script>
-<script src="game-data.js?v=2026.12.13-2233"></script>
-<script src="sound.js?v=2026.12.13-2233"></script>
-<script src="raid-engine.js?v=2026.12.13-2233"></script>
-<script src="raid.js?v=2026.12.13-2233"></script>
-<script src="village.js?v=2026.12.13-2233"></script>
-<script src="village-town.js?v=2026.12.13-2233"></script>
+<script src="config.js?v=2026.12.13-1335"></script>
+<script src="game-data.js?v=2026.12.13-1335"></script>
+<script src="sound.js?v=2026.12.13-1335"></script>
+<script src="raid-engine.js?v=2026.12.13-1335"></script>
+<script src="raid.js?v=2026.12.13-1335"></script>
+<script src="village.js?v=2026.12.13-1335"></script>
+<script src="village-town.js?v=2026.12.13-1335"></script>
+<script src="village-field.js?v=2026.12.13-1335"></script>
 <script>
-window.RR_VERSION='2026.12.13-2233';
+window.RR_VERSION='2026.12.13-1335';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -987,7 +988,7 @@ const scr=$('#screen'),nav=$('#nav'),phone=$('#phone');
 /* 월말 보스 레이드 화면(raid.js)이 앱 상태를 쓰는 다리 */
 window.SKAPP={rerender:()=>render(),get S(){return S},get UID(){return UID},get MODE_DB(){return MODE_DB},api:(...x)=>api(...x),toast:t=>toast(t),save:()=>save(),computeDaily:st=>computeDaily(st),syncBgm:()=>syncBgm(),phone};
 /* 햇살 마을(village.js)에 앱 상태·함수를 넘겨 줘요 */
-if(SK.VIL&&SK.VIL.bind)SK.VIL.bind({get S(){return S},get UI(){return UI},get READONLY(){return READONLY},get UID(){return UID},render:()=>render(),save:()=>save(),TODAY:()=>TODAY(),hasStudy:L=>hasStudy(L),mlUnread:()=>mlUnread(),mlOpen:a=>mlOpen(a),mlAll:()=>mlAll(),partner:()=>partner(),petName:e=>petName(e),monthScoreRaw:()=>monthScoreRaw(),hydrate:r=>hydrate(r),toast:t=>toast(t),V1:()=>V1(),roster:()=>roster(),cookies:()=>petCookies(),shade:()=>shadeInfo(),scr,phone});
+if(SK.VIL&&SK.VIL.bind)SK.VIL.bind({get S(){return S},get UI(){return UI},get READONLY(){return READONLY},get UID(){return UID},render:()=>render(),save:()=>save(),TODAY:()=>TODAY(),hasStudy:L=>hasStudy(L),mlUnread:()=>mlUnread(),mlOpen:a=>mlOpen(a),mlAll:()=>mlAll(),partner:()=>partner(),petName:e=>petName(e),eggs:()=>eggList().filter(e=>e.stage>=1),setPartner:id=>{S.partner=id;save()},monthScoreRaw:()=>monthScoreRaw(),hydrate:r=>hydrate(r),toast:t=>toast(t),V1:()=>V1(),roster:()=>roster(),cookies:()=>petCookies(),shade:()=>shadeInfo(),scr,phone});
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;phone.appendChild(el);setTimeout(()=>el.remove(),2400)}
 function subjDot(s){return s?`var(--${s})`:'var(--gold)'}
 const ICONS={
