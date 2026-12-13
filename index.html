@@ -15,15 +15,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.13-2057"></script>
-<script src="game-data.js?v=2026.12.13-2057"></script>
-<script src="sound.js?v=2026.12.13-2057"></script>
-<script src="raid-engine.js?v=2026.12.13-2057"></script>
-<script src="raid.js?v=2026.12.13-2057"></script>
-<script src="village.js?v=2026.12.13-2057"></script>
-<script src="village-town.js?v=2026.12.13-2057"></script>
+<script src="config.js?v=2026.12.13-1200"></script>
+<script src="game-data.js?v=2026.12.13-1200"></script>
+<script src="sound.js?v=2026.12.13-1200"></script>
+<script src="raid-engine.js?v=2026.12.13-1200"></script>
+<script src="raid.js?v=2026.12.13-1200"></script>
+<script src="village.js?v=2026.12.13-1200"></script>
+<script src="village-town.js?v=2026.12.13-1200"></script>
 <script>
-window.RR_VERSION='2026.12.13-2057';
+window.RR_VERSION='2026.12.13-1200';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -688,6 +688,13 @@ function shieldState(st){st=st||S;const t=TODAY(),SH=SK.SHIELD||{every:0,max:0};
   for(let k=J;k<=t;k=addDays(k,1)){if(hasDone(st.logs[k])){n++;if(ev&&n%ev===0&&sh<SH.max){sh++;got.push(k)}}else if(k<t){if(sh>0){sh--;used.push(k)}else n=0}}
   return {n,shields:sh,used,got}}
 function streak(st){return shieldState(st).n}
+/* 그늘 번짐 · 오늘의 빛 (햇살 마을 그림만 바뀌어요. 점수·펫·랭킹·보호자 리포트엔 영향 없음)
+ * n = 어제부터 거꾸로 공부 안 한 날 수 (일요일·방패 쓴 날은 세지 않음) → 그늘 0~4단계
+ * 오늘 체크 0/1/2개+ → 빛 0/1/2, 올클리어면 수호의 빛(3) */
+function shadeInfo(){const t=TODAY(),used=new Set(shieldState().used),J=joinDay(S)||t;let n=0;
+  for(let k=addDays(t,-1),i=0;k>=J&&i<40;k=addDays(k,-1),i++){if(hasDone(S.logs[k]))break;if(parseDay(k).getDay()===0||used.has(k))continue;n++}
+  const stage=n<=0?0:n===1?1:n===2?2:n<=4?3:4,L=S.logs[t];const c=L?(L.q.filter(q=>q.done).length+adjOf(L,'check').length+(miniOn(L)?1:0)):0;const guard=allClear(S,t);
+  return {n,stage,c,light:guard?3:c>=2?2:c>=1?1:0}}
 /* ---------- 알 부화 ---------- */
 /* 마음 체크 마무리 상자: 주(월~일)별 마음 체크 횟수와 주간 선물 */
 function emoDays(st){st=st||S;return Object.keys(st.emo||{}).filter(d=>!st.emo[d].demo&&/^\d{4}-\d{2}-\d{2}$/.test(d))}
@@ -978,7 +985,7 @@ const scr=$('#screen'),nav=$('#nav'),phone=$('#phone');
 /* 월말 보스 레이드 화면(raid.js)이 앱 상태를 쓰는 다리 */
 window.SKAPP={rerender:()=>render(),get S(){return S},get UID(){return UID},get MODE_DB(){return MODE_DB},api:(...x)=>api(...x),toast:t=>toast(t),save:()=>save(),computeDaily:st=>computeDaily(st),syncBgm:()=>syncBgm(),phone};
 /* 햇살 마을(village.js)에 앱 상태·함수를 넘겨 줘요 */
-if(SK.VIL&&SK.VIL.bind)SK.VIL.bind({get S(){return S},get UI(){return UI},get READONLY(){return READONLY},get UID(){return UID},render:()=>render(),save:()=>save(),TODAY:()=>TODAY(),hasStudy:L=>hasStudy(L),mlUnread:()=>mlUnread(),mlOpen:a=>mlOpen(a),mlAll:()=>mlAll(),partner:()=>partner(),petName:e=>petName(e),monthScoreRaw:()=>monthScoreRaw(),hydrate:r=>hydrate(r),toast:t=>toast(t),V1:()=>V1(),roster:()=>roster(),cookies:()=>petCookies(),scr,phone});
+if(SK.VIL&&SK.VIL.bind)SK.VIL.bind({get S(){return S},get UI(){return UI},get READONLY(){return READONLY},get UID(){return UID},render:()=>render(),save:()=>save(),TODAY:()=>TODAY(),hasStudy:L=>hasStudy(L),mlUnread:()=>mlUnread(),mlOpen:a=>mlOpen(a),mlAll:()=>mlAll(),partner:()=>partner(),petName:e=>petName(e),monthScoreRaw:()=>monthScoreRaw(),hydrate:r=>hydrate(r),toast:t=>toast(t),V1:()=>V1(),roster:()=>roster(),cookies:()=>petCookies(),shade:()=>shadeInfo(),scr,phone});
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;phone.appendChild(el);setTimeout(()=>el.remove(),2400)}
 function subjDot(s){return s?`var(--${s})`:'var(--gold)'}
 const ICONS={
