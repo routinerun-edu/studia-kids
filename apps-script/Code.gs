@@ -2188,7 +2188,6 @@ function libRoomRank_(b) {
   var mine = i >= 0 ? L[i] : { c: 0, p: 0, r: 0 };
   return { wk: R.wk, top: top, me: { c: mine.c, p: mine.p, r: mine.r }, up: mine.r > 1 && i > 0 ? pub(L[i - 1]) : null, down: mine.r > 0 && i + 1 < L.length && L[i + 1].c > 0 ? pub(L[i + 1]) : null, sum: R.sum, goal: R.goal, cap: LIB.gDay };
 }
-=======
 /* k30: 오늘의 오목 '빨리 이기기' 랭킹 — 판마다(초보 0·중수 1·고수 2·친구 대국 p) 학생마다 가장 빠른 승리 하나, 상위 10명.
  * 스크립트 속성 'omr:날짜'(하루 지나면 지워요) + 캐시 사본. 오늘 1등 아이디는 캐시 'omr1:날짜'(친구 보기 왕관 확인용). */
 var OMR_TABS = ['0', '1', '2', 'p'];
