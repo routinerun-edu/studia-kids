@@ -1674,7 +1674,26 @@ function evGift(k){ const E=EVG[k]; if(!E||EVS[k]===today()) return; EVS[k]=toda
   const d=n=>{ const x=new Date(); x.setDate(x.getDate()-n); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
   const last=EVS.streak?Math.round((new Date(t)-new Date(EVS.streak))/864e5):99;
   if([0,1,2].every(n=>V.includes(d(n)))&&last>=3) setTimeout(()=>{ const w=setInterval(()=>{ if(!intro.on&&document.body.classList.contains('in')){ clearInterval(w); evGift('streak'); } },2000); },4000); })();
-function npcTalk(n){ n.g.lookAt(me.position.x,n.g.position.y,me.position.z); n.last=clock.elapsedTime; botSay(n);
+/* ===== 💗 친구 호감도 (12-13 사용자 요청) =====
+   친구(마당 친구·열람실 연습 친구)를 누르거나 말을 걸면 호감도 +1 (같은 친구는 20초에 한 번, 하루 5번까지).
+   5·10·20·30·40·50이 되면 그 친구가 응원 한마디를 해 줘요. 이름이 같은 친구는 호감도를 함께 써요. 기록: lib3d-love */
+const LOVE_AT=[5,10,20,30,40,50];
+const LOVE_L={5:'{이름}, 우리 이제 친구지? 네가 와서 정말 기뻐! 오늘도 딱 한 걸음만 해 보자.',10:'벌써 열 번이나 만났어! 꾸준히 오는 너, 진짜 멋져.',
+ 20:'{이름}은 포기하지 않는 사람이야. 어제의 너보다 오늘의 네가 더 자랐어.',30:'너랑 있으면 나도 공부하고 싶어져. 넌 친구들에게 힘을 주는 사람이야!',
+ 40:'어려운 문제도 끝까지 해내는 너를 봤어. 난 네가 정말 자랑스러워.',50:'우리 이제 단짝이야! 💗 {이름}은 무엇이든 배울 수 있는 사람이야. 언제나 응원할게!'};
+let LOVE={}; try{ LOVE=JSON.parse(localStorage.getItem('lib3d-love')||'{}'); }catch(e){}
+function loveOf(nm){ return (LOVE[nm]&&LOVE[nm].p)||0; }
+function loveAdd(nm,at){ if(!nm) return; const t=today(), now=Date.now(), L=LOVE[nm]=LOVE[nm]||{p:0,d:'',n:0,t:0};
+  if(L.d!==t){ L.d=t; L.n=0; } if(now-L.t<20000) return; if(L.n>=5) return flash(`💗 ${nm}와는 오늘 충분히 친해졌어요. 내일 또 만나요!`);
+  L.t=now; L.n++; L.p++; try{ localStorage.setItem('lib3d-love',JSON.stringify(LOVE)); }catch(e){}
+  if(at) pop(at.clone().setY(at.y+.4),'💗',PL[st.place].sc,true);
+  const nx=LOVE_AT.find(x=>x>L.p);
+  if(LOVE_L[L.p]){ setTimeout(()=>{ if($('#info').classList.contains('on')) return flash(`💗 ${nm} 호감도 ${L.p}! "${LOVE_L[L.p].replace('{이름}',st.name||'친구')}"`);
+      $('#infoT').textContent=`💗 ${nm}와 호감도 ${L.p}`;
+      $('#infoB').innerHTML=`<div style="text-align:center;font-size:44px">💗</div><div class="lesson">“${LOVE_L[L.p].replace('{이름}',st.name||'친구')}”</div><div class="exp" style="margin-top:8px">${nx?`다음 응원은 호감도 ${nx}에서 들을 수 있어요.`:'최고 단계예요. 이제 둘은 단짝!'}</div>`;
+      $('#info').classList.add('on'); SFX.stamp&&SFX.stamp(); },900); }
+  else flash(`💗 ${nm} 호감도 ${L.p}${nx?` · ${nx}이 되면 응원 한마디!`:''}`); }
+function npcTalk(n){ n.g.lookAt(me.position.x,n.g.position.y,me.position.z); n.last=clock.elapsedTime; botSay(n); setTimeout(()=>loveAdd(n.name,n.g.position.clone().setY(n.g.position.y+2.2)),1200);
   if(n===giftWho()&&GIFT.d!==today()){ try{ localStorage.setItem('lib3d-npcgift',today()); }catch(e){} giftDraw();
     setTimeout(()=>{ n.lines0=n.lines; n.lines=['오늘의 선물은 바로 너한테! 🎁 내일은 다른 친구가 줄 거야']; botSay(n); n.lines=n.lines0; SFX.stamp&&SFX.stamp(); pop(me.position.clone().setY(me.position.y+2.6),'🎁',yard);
       xpAdd('npcgift:'+today(),20); if(typeof gdSeed==='function') gdSeed(1,n.name+'의 선물'); flash(`🎁 ${n.name}에게 오늘의 선물을 받았어요! 경험치 +20 · 🌱 씨앗 +1`); },1600); } }
@@ -3101,7 +3120,7 @@ function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.
 async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
   try{ omPvpShow(await lbCall('libOmMove',{t:OMP2.t,i})); }catch(e){ $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; if(j) setTimeout(()=>omPvpShow(j),1200); } }
 function omPvpLeave(){ if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen};
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
@@ -3474,7 +3493,7 @@ function route(x,z){ const p=me.position; if(Math.sign(z)!==Math.sign(p.z)&&Math
 function BY(){ return st.place==='omok'?.4:st.place==='yard'?HYP(me.position.x,me.position.z):0; }
 function walkTo(path,arrive){ if(st.bench){ st.bench=false; me.position.y=BY(); } if(st.place==='yard') path=hillRoute(riverRoute(path.map(([x,z])=>freeSpot(x,z)))).map(([x,z])=>freeSpot(x,z)); st.path=path.slice(); st.arrive=arrive||null; const [x,z]=path[path.length-1]; marker.position.set(x,.06+(st.place==='yard'?HYP(x,z):BY()),z); marker.visible=true; }
 function pop(pos,emo,sc,quiet){ if(!quiet) SFX.pop(); const t=W4STK.by[emo]?W4STK.sprite(emo):label(emo,{bg:'rgba(0,0,0,0)',fg:'#000',size:64,k:.008}); t.position.copy(pos); (sc||PL[st.place].sc).add(t); thumbs.push({t,life:1.2,sc:t.parent,base:t.scale.x}); }
-function cheer(seat){ pop(new THREE.Vector3(seat.x+(Math.random()-.5)*.4,3.2,seat.z),st.emo,room); }
+function cheer(seat){ pop(new THREE.Vector3(seat.x+(Math.random()-.5)*.4,3.2,seat.z),st.emo,room); if(seat.who&&seat.who.name&&typeof loveAdd==='function') loveAdd(seat.who.name,new THREE.Vector3(seat.x,2.6,seat.z)); }
 
 /* ---------- 움직임 ---------- */
 const clock=new THREE.Clock(), tgt=new THREE.Vector3();
