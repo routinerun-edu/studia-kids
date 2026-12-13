@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.13-k19';  // k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.13-k20';  // k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -458,6 +458,7 @@ function adminOverview_(b) {
   var approved = {};
   rows_('ap').forEach(function (r) { approved[r[0] + '|' + dstr_(r[1])] = true; });
   var students = [], pending = [];
+  var libB = {}; try { libB = libGrBriefAll_(); } catch (e) {}
   rows_('acc').forEach(function (r) {
     if (!r[A.id]) return;
     var s = states[r[A.id]] || {};
@@ -482,7 +483,7 @@ function adminOverview_(b) {
       consent: iso_(r[A.consent]), ebs: String(r[A.ebs] || ''), m1: m1Plan_(r[A.m1]).p, m1w: m1Plan_(r[A.m1]).n, alerts: alerts,
       coach: coachOf_(r), mq: sum.mq || null,
       v1: sum.v1 || null, board: sum.board || null,
-      cname: cnameOf_(r),
+      cname: cnameOf_(r), lib: libB[r[A.id]] || null,
       zone: zoneOf_(r), zr: sum.v1 && sum.v1.ready && Number(sum.v1.area || 1) >= zoneOf_(r) && zoneOf_(r) < 4 ? 1 : 0
     });
   });
@@ -1200,6 +1201,23 @@ function libGrSave_(b) {
     else sh.appendRow([u.id, new Date(), '{}', raw]);
     return { gr: G };
   } finally { lock.releaseLock(); }
+}
+
+/* 선생님 화면용 도서관 요약 (성장 칸에서 계산): 레벨 경험치, 최근 7일 공부 시간·오늘의 배움·퀴즈·오답 복습, 완료 단원, 첫 시도 정답률, 학자 도장·조각 */
+function libGrBriefAll_() {
+  var out = {}, d7 = dayKey_(-6);
+  rows_('lib').forEach(function (r) {
+    if (!r[0] || !r[3]) return;
+    try {
+      var G = JSON.parse(r[3]), lg = G['lib3d-log'] || {}, days = lg.days || {}, w = { m: 0, l: 0, q: 0, ok: 0, n: 0, rv: 0 }, rvAll = 0, last = '';
+      Object.keys(days).forEach(function (k) { var D = days[k] || {}; rvAll += Number(D.rv) || 0; if ((D.m || D.l || D.q || D.rv) && k > last) last = k; if (k >= d7) ['m', 'l', 'q', 'ok', 'n', 'rv'].forEach(function (f) { w[f] += Number(D[f]) || 0; }); });
+      var fa = 0, fb = 0; Object.keys(lg.first || {}).forEach(function (k) { var x = lg.first[k] || []; fa += Number(x[0]) || 0; fb += Number(x[1]) || 0; });
+      var g4 = G['lib3d-g4'] || {}, lf = G['lib3d-lf'] || {};
+      out[String(r[0])] = { xp: Math.max(0, Number((G['lib3d-xp'] || {}).xp) || 0), w: w, rvAll: rvAll, units: Object.keys(lf.stamp || {}).length, tot: Number(lg.tot) || 0,
+        first: fb ? Math.round(fa / fb * 100) : null, sc: Object.keys(g4.sc || {}).length, fr: Object.keys(g4.fr || {}).length, last: last };
+    } catch (e) {}
+  });
+  return out;
 }
 
 /* ===================== 도우미 ===================== */

@@ -1996,7 +1996,7 @@ function lfLearn(h,u){ const U=LF.units[h]; (U.need?f=>qbNeed(U.need,f):f=>f(nul
   draw(); $('#jgB').onclick=e=>{ if(e.target.closest('[data-lfp]')&&i>0){ i--; draw(); } else if(e.target.closest('[data-lfn]')){ i++; draw(); } else if(e.target.closest('[data-lfq]')){ xpAdd('learn:'+h+':'+u.k,10); lfQuiz(h,u,cards,all); } }; }); }
 function lfQuiz(h,u,cards,all){ const U=LF.units[h], extra=shuf(all.filter(x=>!cards.includes(x))).slice(0,1), bank=[...cards,...extra].map(it=>u.ask(it,all));
   jgClose(); runQuiz({lf:1,title:`${u.ic} ${u.t} · 확인 퀴즈`,bank,n:5,onWrong:q=>{ const w=lfWrong(h); if(!w.some(x=>x.q===q.q&&x.a===q.a)) w.unshift(Object.assign({u:u.k},q)); if(w.length>60) w.length=60; lfSave(); },
-    end:(sc,ok)=>{ const key=h+':'+u.k, first=!LF.st.stamp[key]; LF.st.best[key]=Math.max(LF.st.best[key]||0,ok); let msg=''; if(ok) xpAdd('quiz:'+key,Math.min(20,ok*4));
+    end:(sc,ok)=>{ const key=h+':'+u.k, first=!LF.st.stamp[key]; LF.st.best[key]=Math.max(LF.st.best[key]||0,ok); if(typeof jnQuiz==='function') jnQuiz(key,ok,Math.min(5,bank.length)); let msg=''; if(ok) xpAdd('quiz:'+key,Math.min(20,ok*4));
       if(ok>=4){ LF.st.stamp[key]=new Date().toISOString().slice(0,10); msg=first?`<div class="exp">🎖️ <b>${u.t}</b> 단원 도장을 받았어요!</div>`:'<div class="exp">🎖️ 오늘도 도장을 찍었어요!</div>'; SFX.stamp&&SFX.stamp(); if(U.onStamp) U.onStamp(u,ok); if(typeof g4Stamp==='function') g4Stamp(h); }
       else msg='<div class="exp">4문제 이상 맞히면 단원 도장을 받아요. 오답 노트로 복습하고 다시 도전해 봐요!</div>';
       lfSave(); setTimeout(()=>{ const a=$('#qzAgain'); if(a){ a.textContent='📕 오답 노트 보기'; a.onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); lfNote(h); }; a.insertAdjacentHTML('afterend','<button class="opt" id="lfBack">← 단원 목록</button>'); $('#lfBack').onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); }; } },0);
@@ -2009,7 +2009,7 @@ function lfNote(h){ const U=LF.units[h], w=lfWrong(h); $('#jgS').textContent='�
   $('#jgB').onclick=e=>{ if(e.target.closest('[data-lfback]')) return lfMenu(h);
     if(e.target.closest('[data-lfr]')){ const pick=w.slice(0,5).map(q=>Object.assign({},q)); const wrongNow=new Set(); jgClose();
       runQuiz({lf:1,title:'📕 오답 다시 풀기',bank:pick,n:pick.length,onWrong:q=>wrongNow.add(q.q+'|'+q.a),
-        end:(sc,ok)=>{ LF.st.wr[h]=lfWrong(h).filter(q=>!pick.some(p=>p.q===q.q&&p.a===q.a)||wrongNow.has(q.q+'|'+q.a)); lfSave(); if(ok) xpAdd('note:'+h,15); const left=LF.st.wr[h].length;
+        end:(sc,ok)=>{ if(typeof jnRev==='function') jnRev(); LF.st.wr[h]=lfWrong(h).filter(q=>!pick.some(p=>p.q===q.q&&p.a===q.a)||wrongNow.has(q.q+'|'+q.a)); lfSave(); if(ok) xpAdd('note:'+h,15); const left=LF.st.wr[h].length;
           setTimeout(()=>{ const a=$('#qzAgain'); if(a){ a.textContent='← 단원 목록'; a.onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); }; } },0);
           return `<div class="exp">맞힌 ${ok}문제는 노트에서 지웠어요. 남은 오답 ${left}개</div>`; }}); } }; }
 
@@ -2094,7 +2094,7 @@ const XP={st:(()=>{ let s; try{ s=JSON.parse(localStorage.getItem('lib3d-xp')||'
 function xpSave(){ try{ localStorage.setItem('lib3d-xp',JSON.stringify(XP.st)); }catch(e){} }
 function xpLv(x){ let i=0; while(i<LVL.length-1&&x>=LVL[i+1][0]) i++; return i; }
 function xpRoll(){ const t=xpToday(); if(XP.st.d!==t){ XP.st.d=t; XP.st.dx=0; XP.st.got={}; } }
-function xpAdd(key,n,what){ xpRoll(); if(typeof questEv==='function'&&!key.startsWith('dq:')) questEv(key,n); const S=XP.st; if(S.got[key]) return 0; n=Math.min(n,XPDAY-S.dx); if(n<=0){ setTimeout(()=>flash('오늘 경험치는 다 모았어요! 내일 또 만나요 🌙'),2600); return 0; }
+function xpAdd(key,n,what){ xpRoll(); if(typeof jnEv==='function') jnEv(key); if(typeof questEv==='function'&&!key.startsWith('dq:')) questEv(key,n); const S=XP.st; if(S.got[key]) return 0; n=Math.min(n,XPDAY-S.dx); if(n<=0){ setTimeout(()=>flash('오늘 경험치는 다 모았어요! 내일 또 만나요 🌙'),2600); return 0; }
   const before=xpLv(S.xp); S.got[key]=1; S.xp+=n; S.dx+=n; xpSave(); xpDraw(); treeGrow();
   setTimeout(()=>{ pop(me.position.clone().setY(me.position.y+3),`+${n} XP`,PL[st.place].sc,true); },300);
   const after=xpLv(S.xp); if(after>before){ const L=LVL[after]; if(typeof qGem==='function') qGem(after-before,'레벨 업'); setTimeout(()=>{ SFX.stamp&&SFX.stamp(); pop(me.position.clone().setY(me.position.y+3.2),'✨',PL[st.place].sc); flash(`${L[1]} 레벨 업! LV.${after+1} ${L[2]}가 되었어요. 지혜의 나무가 더 자랐어요!`); },900); }
@@ -2303,11 +2303,12 @@ function g4Bag(){ const S=G4.st;
    ${S.kb.length?`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:50vh;overflow:auto">${S.kb.map((it,i)=>{ const c=kbCard(it), B=G4B.find(b=>b[0]===it.h); return c?`<button class="ch" data-g4k="${i}" style="text-align:left;line-height:1.45;font-size:13px">${B?B[1]:''} <b>${c.u.t}</b><br><span style="color:var(--muted)">${it.d.slice(5).replace('-','/')} 낚음</span></button>`:''; }).join('')}</div>`:'<div class="exp">아직 낚은 유리병이 없어요. 연못에서 낚시를 해 봐요! 🎣</div>'}
    <button class="ghost" data-g4="grow" style="margin-top:8px;width:100%">← 나의 성장으로</button>`;
   $('#infoB').onclick=g4Click; $('#info').classList.add('on'); }
-function g4Click(e){ const a=e.target.closest('[data-g4]'); if(a){ const v=a.dataset.g4; if(v==='close') return g4Close(); if(v==='story') return g4StoryList(); if(v==='stamp') return g4StampBook(); if(v==='bag') return g4Bag(); if(v==='grow') return xpOpen(); }
+function g4Click(e){ const a=e.target.closest('[data-g4]'); if(a){ const v=a.dataset.g4; if(v==='close') return g4Close(); if(v==='story') return g4StoryList(); if(v==='stamp') return g4StampBook(); if(v==='bag') return g4Bag(); if(v==='grow') return xpOpen(); if(v==='log') return jnOpen(); }
   const s=e.target.closest('[data-g4s]'); if(s&&!s.disabled) return g4StoryOpen(s.dataset.g4s,false);
   const k=e.target.closest('[data-g4k]'); if(k){ const it=G4.st.kb[+k.dataset.g4k]; if(it) g4KbShow(it,false); } }
 /* 나의 성장 창 아래에 세 칸을 붙여요 */
-function g4Extra(){ $('#infoB').insertAdjacentHTML('beforeend',`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">
+function g4Extra(){ $('#infoB').insertAdjacentHTML('beforeend',`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px">
+   <button class="ch" data-g4="log" style="line-height:1.4">📔 모험 일지<br><small>이번 주 공부 기록</small></button>
    <button class="ch" data-g4="stamp" style="line-height:1.4">🎖️ 학자 도장첩<br><small>${g4ScN()}/8</small></button>
    <button class="ch" data-g4="story" style="line-height:1.4">📜 지식의 조각<br><small>${g4N()}/8${G4B.some(b=>G4.st.fr[b[0]]&&!G4.st.seen[b[0]])?' · 새 이야기!':''}</small></button>
    <button class="ch" data-g4="bag" style="line-height:1.4">🫙 지식 주머니<br><small>${G4.st.kb.length}장</small></button></div>`); $('#infoB').onclick=g4Click; }
@@ -2325,14 +2326,14 @@ g4Check(true);
 /* ===== 성장 기록 서버 저장 (스터디아로 로그인했을 때만) =====
    경험치·퀘스트·별빛 보석·정원·단원 도장·학자 도장·조각·물고기 도감·지식 주머니를 '도서관' 탭 '성장' 칸에 저장해요.
    다른 기기에서 들어와도 이어서 해요. 오답 노트는 기기에만 남아요. 서버: libGrLoad·libGrSave (k19) */
-const GRK=['lib3d-xp','lib3d-quest','lib3d-garden','lib3d-lf','lib3d-jip','lib3d-obs','lib3d-dex','lib3d-g4'];
+const GRK=['lib3d-xp','lib3d-quest','lib3d-garden','lib3d-lf','lib3d-jip','lib3d-obs','lib3d-dex','lib3d-g4','lib3d-log'];
 function grPack(){ const o={}; for(const k of GRK){ try{ const v=localStorage.getItem(k); if(!v) continue; let j=JSON.parse(v); if(k==='lib3d-lf'&&j){ j=Object.assign({},j); delete j.wr; } o[k]=j; }catch(e){} } return o; }
 function grApply(o,fresh){ o=o||{}; if(fresh) LF.st.wr={};
   for(const k of GRK){ try{ let v=o[k]; if(k==='lib3d-lf'){ v=Object.assign({stamp:{},best:{},band:'34'},v||{},{wr:LF.st.wr||{}}); } if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   const put=(obj,v,def)=>{ for(const k of Object.keys(obj)) delete obj[k]; Object.assign(obj,def,v||{}); };
   put(XP.st,o['lib3d-xp'],{xp:0,d:'',dx:0,got:{}}); put(Q.st,o['lib3d-quest'],{d:'',dp:{},dd:{},db:[],w:'',wp:{},wd:{},wb:[],gem:0}); put(GD.st,o['lib3d-garden'],{seed:3,plots:Array(9).fill(null),cape:'none',capes:[]});
   { const wr=LF.st.wr; put(LF.st,o['lib3d-lf'],{stamp:{},best:{},band:'34'}); LF.st.wr=wr||{}; }
-  put(JP,o['lib3d-jip'],{done:{},best:{},stamp:0}); put(OB,o['lib3d-obs'],{done:{},best:{},stamp:0,g:'12'}); put(dex,o['lib3d-dex'],{}); put(G4.st,o['lib3d-g4'],{fr:{},sc:{},fin:'',kb:[],seen:{}});
+  put(JP,o['lib3d-jip'],{done:{},best:{},stamp:0}); put(OB,o['lib3d-obs'],{done:{},best:{},stamp:0,g:'12'}); put(dex,o['lib3d-dex'],{}); put(G4.st,o['lib3d-g4'],{fr:{},sc:{},fin:'',kb:[],seen:{}}); if(typeof JN!=='undefined') put(JN.st,o['lib3d-log'],{days:{},first:{},tot:0});
   xpRoll(); xpDraw(); treeGrow(); qDraw(); gdBuild(); gdCape(); g4Ring(); }
 let grLast=null, grBusy=false;
 const grXP=o=>o&&o['lib3d-xp']?+o['lib3d-xp'].xp||0:-1;
@@ -2348,6 +2349,29 @@ async function grTick(){ if(!LINK||grLast==null||grBusy) return; const o=grPack(
   finally{ grBusy=false; } }
 if(LINK){ setTimeout(grPull,1200); setInterval(grTick,6000);
   addEventListener('pagehide',()=>{ if(grLast==null) return; const o=grPack(), s=JSON.stringify(o); if(s===grLast) return; try{ fetch(SK_API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'libGrSave',token:SK_AUTH.token,gr:o})}); }catch(e){} }); }
+/* ===== 5단계: 📔 모험 일지 =====
+   공부 시간(열람실 타이머)·오늘의 배움·확인 퀴즈·첫 시도 정답률·오답 복습을 날짜별로 모아요(최근 60일).
+   선생님 화면 '🌙 도서관' 칸이 이 기록을 읽어요(서버 성장 칸). 기록: lib3d-log */
+const JN={st:(()=>{ let s; try{ s=JSON.parse(localStorage.getItem('lib3d-log')||'{}'); }catch(e){ s={}; } return Object.assign({days:{},first:{},tot:0},s); })()};
+function jnSave(){ const S=JN.st, ks=Object.keys(S.days).sort(); while(ks.length>60) delete S.days[ks.shift()]; S.tot=G4B.reduce((a,b)=>a+g4Units(b[0]).length,0); try{ localStorage.setItem('lib3d-log',JSON.stringify(S)); }catch(e){} }
+function jnDay(d){ d=d||xpToday(); return JN.st.days[d]||(JN.st.days[d]={m:0,l:0,q:0,ok:0,n:0,rv:0}); }
+function jnEv(key){ if(String(key).startsWith('learn:')){ jnDay().l++; jnSave(); } }
+function jnQuiz(key,ok,n){ const D=jnDay(); D.q++; D.ok+=ok; D.n+=n; if(JN.st.first[key]==null) JN.st.first[key]=[ok,n]; jnSave(); }
+function jnRev(){ jnDay().rv++; jnSave(); }
+function jnStudy(min){ if(min>0){ jnDay().m+=Math.min(min,180); jnSave(); } }
+function jnFirst(){ let a=0,b=0; for(const k in JN.st.first){ a+=JN.st.first[k][0]; b+=JN.st.first[k][1]; } return b?Math.round(a/b*100):null; }
+function jnWeek(){ const out=[]; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); out.push([k,JN.st.days[k]||{m:0,l:0,q:0,ok:0,n:0,rv:0},'일월화수목금토'[d.getDay()]]); } return out; }
+function jnOpen(){ const W=jnWeek(), sum=f=>W.reduce((a,x)=>a+(x[1][f]||0),0), mx=Math.max(25,...W.map(x=>x[1].m)), qn=sum('n'), units=Object.keys(LF.st.stamp).length, tot=JN.st.tot||G4B.reduce((a,b)=>a+g4Units(b[0]).length,0), fp=jnFirst();
+  let allRv=0; for(const k in JN.st.days) allRv+=JN.st.days[k].rv||0;
+  const box=(ic,t,v,s)=>`<div class="exp" style="margin:0;text-align:center;padding:8px 4px"><div style="font-size:13px;color:var(--muted)">${ic} ${t}</div><div style="font:700 22px 'Gowun Batang',serif">${v}</div>${s?`<div style="font-size:11px;color:var(--muted)">${s}</div>`:''}</div>`;
+  $('#infoT').textContent='📔 나의 모험 일지';
+  $('#infoB').innerHTML=`<div style="font-size:14px;color:var(--muted);margin-bottom:6px">최근 7일 동안 도서관에서 한 공부예요.</div>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${box('⏱️','공부 시간',sum('m')+'분','열람실 타이머')}${box('📖','오늘의 배움',sum('l')+'번')}${box('✏️','퀴즈 정답률',qn?Math.round(sum('ok')/qn*100)+'%':'-',qn?sum('ok')+'/'+qn+'문제':'아직 없어요')}${box('📕','오답 복습',sum('rv')+'번','지금까지 '+allRv+'번')}${box('🎖️','완료 단원',units+'/'+tot,'단원 도장')}${box('🎯','첫 시도 정답률',fp==null?'-':fp+'%','단원마다 처음 푼 퀴즈')}</div>
+   <div style="display:flex;align-items:flex-end;gap:6px;height:120px;margin:12px 4px 0;padding-top:16px">${W.map(([k,D,dw],i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end"><span style="font-size:11px;color:var(--muted)">${D.m?D.m+'분':''}</span><i style="display:block;width:70%;border-radius:6px 6px 2px 2px;background:${i===6?'#F2B544':'#B5A5D9'};height:${Math.max(3,D.m/mx*80)}px"></i><span style="font-size:12px;${i===6?'font-weight:700':''}">${dw}</span><span style="font-size:11px;height:14px">${D.l?'📖'.repeat(Math.min(3,D.l)):''}</span></div>`).join('')}</div>
+   <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:4px">막대는 날마다 공부한 시간, 📖는 그날 한 오늘의 배움이에요</div>
+   <button class="ghost" data-g4="grow" style="margin-top:8px;width:100%">← 나의 성장으로</button>`;
+  $('#infoB').onclick=g4Click; $('#info').classList.add('on'); }
+jnSave();
 const PL={
  yard:{name:'입구와 산책로',sc:yard,spawn:[0,33.6],rot:Math.PI,view:{pitch:.5,dist:20},tg:[1,1,2.5],hint:'바닥을 누르면 걸어가요 · 건물을 누르면 들어가요 · 연못에서 낚시 · 나갈 땐 정문으로!'},
  room:{name:'열람실 · 모두 함께',sc:room,yardDoor:[0,LZ+5.8],spawn:[0,4.6],rot:Math.PI,view:{pitch:.8,dist:13.5},tg:[.5,1.2,2.6],hint:'빈자리를 누르면 앉아요 · 오른쪽 아래 스티커를 고르고 친구를 눌러 응원해요'},
@@ -2557,7 +2581,7 @@ $('#start').onclick=()=>{
   $('#tlabel').textContent=`${MIS[st.mis][0]} ${MIS[st.mis][1]} · ${TIMES[st.time][0]}`; tick(); $('#timer').classList.add('on');
 };
 $('#done').onclick=()=>{
-  SFX.stamp();
+  SFX.stamp(); if(typeof jnStudy==='function') jnStudy(Math.round((TIMES[st.time][1]?TIMES[st.time][1]-st.left:st.up)/60));
   st.studying=false; $('#timer').classList.remove('on'); setBubble(false); st.stamps++; setTag(); pop(me.position.clone().setY(2.9),'🎉');
   lbEarn(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof xpAdd==='function'){ const n=xpFocusN(); if(n<4) xpAdd('focus'+n,20); } if(TIMES[st.time][1]===25*60&&!st.left&&lbGauge()){ setTimeout(()=>flash(LINK?'⏱️ 25분 집중 완주! 스터디아 궁극기 게이지 +20% · 공부 체크는 스터디아에서 직접 해 주세요':'⏱️ 25분 집중 완주!'),2400); } saveSA();
   $('#toast').classList.add('on'); setTimeout(()=>$('#toast').classList.remove('on'),2200);
