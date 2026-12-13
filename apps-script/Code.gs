@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.02-k16';  // k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.13-k22';  // k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -33,6 +33,7 @@ var SHEETS = {
   raid: { name: '레이드', head: ['레이드', '끝난시각', '테스트', '결과', '깎은%', '참가', '최다딜러', '막타', '응원왕', '보스체력', '친구별(아이디:데미지:응원)'] },
   ml:   { name: '편지', head: ['아이디', '날짜', '도장', '한마디', '시각', '선생님', '번호'] },
   mq:   { name: '의뢰', head: ['아이디', '시작', '마감', '내용', '만든시각', '선생님', '번호'] },
+  lib:  { name: '도서관', head: ['아이디', '저장시각', '기록', '성장'] },
   boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지'] }
 };
 var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13, zone: 14, coach: 15, cname: 16 };  // cname: 선생님이 바꿔 준 캐릭터 이름 (빈칸 = 아이가 만든 이름 그대로)
@@ -116,6 +117,10 @@ function doPost(e) {
 var ROUTES = {
   ping: function () { return { version: SERVER_VERSION }; },
   login: login_,
+  libLoad: libLoad_,
+  libSave: libSave_,
+  libGrLoad: libGrLoad_,
+  libGrSave: libGrSave_,
   load: load_,
   save: save_,
   savePrivate: savePrivate_,
@@ -175,7 +180,7 @@ function load_(b) {
   return {
     id: u.id, name: u.row[A.name], parentCode: u.row[A.code],
     state: rec ? rec.state : null, rev: rec ? rec.rev : 0,
-    priv: rec ? rec.priv : null, approved: approvedDates_(u.id), adj: adjList_(u.id), ebs: String(u.row[A.ebs] || ''), m1: m1Plan_(u.row[A.m1]).p, m1w: m1Plan_(u.row[A.m1]).n, zone: zoneOf_(u.row), mq: mqList_(u.id), ml: mlList_(u.id), coach: coachOf_(u.row), cname: cnameOf_(u.row), cfg: cfg_()
+    priv: rec ? rec.priv : null, approved: approvedDates_(u.id), adj: adjList_(u.id), ebs: String(u.row[A.ebs] || ''), m1: m1Plan_(u.row[A.m1]).p, m1w: m1Plan_(u.row[A.m1]).n, zone: zoneOf_(u.row), mq: mqList_(u.id), ml: mlList_(u.id), coach: coachOf_(u.row), cname: cnameOf_(u.row), cfg: cfg_(), lib: libSummary_(u.id)
   };
 }
 
@@ -425,7 +430,8 @@ function parent_(b) {
   for (var i = 0; i < accs.length; i++) {
     if (String(accs[i][A.code]) === code && accs[i][A.role] === 'student' && isActive_(accs[i])) {
       var rec = readState_(accs[i][A.id]);
-      return { state: rec ? rec.state : null, name: accs[i][A.name], id: String(accs[i][A.id]), zone: zoneOf_(accs[i]), cfg: cfg_() };
+      var lib = null; try { lib = libParent_(String(accs[i][A.id])); } catch (e) {}
+      return { state: rec ? rec.state : null, name: accs[i][A.name], id: String(accs[i][A.id]), zone: zoneOf_(accs[i]), cfg: cfg_(), lib: lib };
     }
   }
   fail_('이 링크에 연결된 학생을 찾지 못했어요', 'no_student');
@@ -453,6 +459,7 @@ function adminOverview_(b) {
   var approved = {};
   rows_('ap').forEach(function (r) { approved[r[0] + '|' + dstr_(r[1])] = true; });
   var students = [], pending = [];
+  var libB = {}; try { libB = libGrBriefAll_(); } catch (e) {}
   rows_('acc').forEach(function (r) {
     if (!r[A.id]) return;
     var s = states[r[A.id]] || {};
@@ -477,7 +484,7 @@ function adminOverview_(b) {
       consent: iso_(r[A.consent]), ebs: String(r[A.ebs] || ''), m1: m1Plan_(r[A.m1]).p, m1w: m1Plan_(r[A.m1]).n, alerts: alerts,
       coach: coachOf_(r), mq: sum.mq || null,
       v1: sum.v1 || null, board: sum.board || null,
-      cname: cnameOf_(r),
+      cname: cnameOf_(r), lib: libB[r[A.id]] || null,
       zone: zoneOf_(r), zr: sum.v1 && sum.v1.ready && Number(sum.v1.area || 1) >= zoneOf_(r) && zoneOf_(r) < 4 ? 1 : 0
     });
   });
@@ -1090,6 +1097,190 @@ function findAccount_(id) {
 
 function isActive_(row) { return String(row[A.active]) !== 'N'; }
 
+
+/* ===================== 밤의 공부 마을 (3D 도서관) =====================
+ * 도서관에서 모은 꽃 🌸 은 게임 안에서만 써요: 🍪 쿠키, 🥚 알 부화 점수, 펫 꾸미기, 반 꽃 목표(달빛 응원).
+ * 랭킹 점수·보호자 리포트·하루 점수에는 절대 들어가지 않아요.
+ * 기록 칸(JSON): { earn:{날짜:꽃}, ck:쿠키로 바꾼 개수, egg:[{d:날짜,p:10}], acc:펫장식, g:{날짜:25분 완주 횟수}, given:반 목표에 보탠 꽃 }
+ */
+var LIB = { start: 3, earnDay: 8, gDay: 4, sqDay: 3, usDay: 2, ckCost: 3, eggCost: 10, gaugePer: 20, classGoal: 150, acc: { none: 0, flower: 5, ribbon: 5, crown: 8 } };
+function libRead_(id) {
+  var rs = rows_('lib');
+  for (var i = 0; i < rs.length; i++) if (String(rs[i][0]) === id) { var L = {}, G = null; try { L = JSON.parse(rs[i][2] || '{}'); } catch (e) {} try { G = rs[i][3] ? JSON.parse(rs[i][3]) : null; } catch (e) {} return { lib: L, gr: G, rowNo: i + 2 }; }
+  return { lib: {}, gr: null, rowNo: 0 };
+}
+function libClean_(L) {
+  L = L || {};
+  var out = { earn: {}, ck: 0, egg: [], acc: 'none', accOwn: {}, g: {}, given: 0, sq: {}, us: {} };
+  var re = /^\d{4}-\d{2}-\d{2}$/;
+  Object.keys(L.earn || {}).forEach(function (d) { if (re.test(d)) out.earn[d] = Math.max(0, Math.min(LIB.earnDay, Math.floor(Number(L.earn[d]) || 0))); });
+  Object.keys(L.g || {}).forEach(function (d) { if (re.test(d)) out.g[d] = Math.max(0, Math.min(LIB.gDay, Math.floor(Number(L.g[d]) || 0))); });
+  Object.keys(L.sq || {}).forEach(function (d) { if (re.test(d)) out.sq[d] = Math.max(0, Math.min(LIB.sqDay, Math.floor(Number(L.sq[d]) || 0))); });
+  Object.keys(L.us || {}).forEach(function (d) { if (re.test(d)) out.us[d] = Math.max(0, Math.min(LIB.usDay, Math.floor(Number(L.us[d]) || 0))); });
+  (Array.isArray(L.egg) ? L.egg : []).forEach(function (x) { if (x && re.test(String(x.d))) out.egg.push({ d: String(x.d), p: LIB.eggCost }); });
+  out.ck = Math.max(0, Math.floor(Number(L.ck) || 0));
+  out.given = Math.max(0, Math.floor(Number(L.given) || 0));
+  Object.keys(L.accOwn || {}).forEach(function (k) { if (LIB.acc[k] != null) out.accOwn[k] = 1; });
+  out.acc = LIB.acc[L.acc] != null && (L.acc === 'none' || out.accOwn[L.acc]) ? L.acc : 'none';
+  return out;
+}
+function libSum_(L) {
+  var earned = LIB.start; Object.keys(L.earn).forEach(function (d) { earned += L.earn[d]; });
+  var spent = L.ck * LIB.ckCost + L.egg.length * LIB.eggCost + L.given;
+  Object.keys(L.accOwn).forEach(function (k) { spent += LIB.acc[k]; });
+  var g = 0; Object.keys(L.g).forEach(function (d) { g += L.g[d]; });
+  var sq = 0; Object.keys(L.sq || {}).forEach(function (d) { sq += L.sq[d]; });
+  var us = 0; Object.keys(L.us || {}).forEach(function (d) { us += L.us[d]; });
+  return { earned: earned, spent: spent, fl: earned - spent, g: g, sq: sq, us: us };
+}
+function libClass_() {
+  var c = CacheService.getScriptCache(), hit = c.get('libClass');
+  if (hit) return Number(hit) || 0;
+  var n = 0; rows_('lib').forEach(function (r) { try { n += Math.max(0, Number(JSON.parse(r[2] || '{}').given) || 0); } catch (e) {} });
+  c.put('libClass', String(n), 60);
+  return n;
+}
+/* 스터디아 앱이 load 때 받는 요약: 쿠키·알 부화 점수·게이지 충전 횟수(25분 g·스터디아 퀘스트 sq·단원 도장 us), 오늘 스터디아 퀘스트 현황(qd/qn) */
+function libSummary_(id) {
+  try {
+    var R = libRead_(id), L = libClean_(R.lib), S = libSum_(L); var day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    var Q = libSkq_(R.gr, day);
+    return { ck: L.ck, egg: L.egg, g: S.g, sq: S.sq, us: S.us, fl: S.fl, cls: libClass_(), goal: LIB.classGoal, day: day, td: L.g[day] || 0, qn: Q.n, qd: Q.d, ql: Q.list };
+  } catch (e) { return null; }
+}
+/* 도서관 성장 기록 속 오늘의 스터디아 퀘스트: 몇 개 중 몇 개 끝냈는지 */
+function libSkq_(G, day) {
+  var q = (G || {})['lib3d-skq'] || {}, n = 0, d = 0;
+  if (q.d === day && Array.isArray(q.list)) q.list.forEach(function (x) { n++; if (x && (q.done || {})[x.id]) d++; });
+  return { n: n, d: d, list: q.d === day && Array.isArray(q.list) ? q.list.map(function (x) { return { t: String(x.t || '').slice(0, 60), done: (q.done || {})[x.id] ? 1 : 0 }; }) : [] };
+}
+/* 스터디아 오늘 공부 계획 → 도서관 '스터디아 퀘스트' 재료. 과목은 앱의 ACT 표와 같아요 (m 수학 e 영어 k 국어 b EBS w 숙제 r 책) */
+var LIB_ACT_S = { math: 'm', eng: 'e', kor: 'k', ebs: 'b', m1: 'w', m2: 'w', school: 'w', book: 'r', z2a: 'm', z2b: 'e', z3a: 'm', z3b: 'b', z3c: 'k', z4a: 'm', z4b: 'k', z4c: 'b', z4d: 'e' };
+function libPlan_(id) {
+  try {
+    var day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'), rec = readState_(id), S = rec && rec.state ? JSON.parse(rec.state) : {};
+    var L = (S.logs || {})[day] || {}, acts = [], seen = {};
+    (L.q || []).forEach(function (q) { var s = q && LIB_ACT_S[q.a]; if (!s) return; if (seen[s]) { if (!q.done) seen[s].done = 0; return; } seen[s] = { s: s, done: q.done ? 1 : 0 }; acts.push(seen[s]); });
+    if (!acts.length) ['m', 'e', 'k', 'b', 'w'].forEach(function (s) { acts.push({ s: s, done: 0 }); });
+    var P = S.libPick && S.libPick.d === day ? S.libPick : {}, pick = {};
+    ['m', 'e', 'k', 'b'].forEach(function (s) { if (P[s] && /^[a-z0-9]{1,8}$/.test(String(P[s]))) pick[s] = String(P[s]); });
+    return { day: day, acts: acts, pick: pick };
+  } catch (e) { return null; }
+}
+function libLoad_(b) {
+  var u = auth_(b, 'student');
+  var L = libClean_(libRead_(u.id).lib);
+  return { lib: L, sum: libSum_(L), cls: libClass_(), rule: LIB, name: cnameOf_(u.row) || String(u.row[A.name] || u.id), plan: libPlan_(u.id) };
+}
+function libSave_(b) {
+  var u = auth_(b, 'student');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var prev = libRead_(u.id), P = libClean_(prev.lib), N = libClean_(b.lib);
+    var today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    // 지난 날짜 기록은 서버 값을 지켜요 (오늘 것만 바뀔 수 있음). 쓴 기록(쿠키·알·장식·보탠 꽃)은 줄어들지 않아요.
+    Object.keys(N.earn).forEach(function (d) { if (d !== today) N.earn[d] = P.earn[d] || 0; });
+    Object.keys(P.earn).forEach(function (d) { if (N.earn[d] == null) N.earn[d] = P.earn[d]; });
+    Object.keys(N.g).forEach(function (d) { if (d !== today) N.g[d] = P.g[d] || 0; });
+    Object.keys(P.g).forEach(function (d) { if (N.g[d] == null) N.g[d] = P.g[d]; });
+    ['sq', 'us'].forEach(function (f) {
+      Object.keys(N[f]).forEach(function (d) { if (d !== today) N[f][d] = P[f][d] || 0; });
+      Object.keys(P[f]).forEach(function (d) { if (N[f][d] == null) N[f][d] = P[f][d]; });
+    });
+    if (N.ck < P.ck) N.ck = P.ck;
+    if (N.given < P.given) N.given = P.given;
+    if (N.egg.length < P.egg.length) N.egg = P.egg;
+    Object.keys(P.accOwn).forEach(function (k) { N.accOwn[k] = 1; });
+    var S = libSum_(N);
+    if (S.fl < 0) fail_('꽃이 모자라요', 'lib_short');
+    var raw = JSON.stringify(N), sh = sheet_('lib');
+    if (prev.rowNo) sh.getRange(prev.rowNo, 2, 1, 2).setValues([[new Date(), raw]]);
+    else sh.appendRow([u.id, new Date(), raw]);
+    if (N.given !== P.given) CacheService.getScriptCache().remove('libClass');
+    return { lib: N, sum: S, cls: libClass_() };
+  } finally { lock.releaseLock(); }
+}
+
+/* 도서관 성장 기록 (경험치·레벨·퀘스트·💎 별빛 보석·나만의 정원·단원/학자 도장·지식의 조각·물고기 도감·지식 주머니)
+ * 게임 안에서만 쓰고 랭킹·보호자 리포트에는 넣지 않아요. '도서관' 탭 4번째 칸 '성장'에 JSON으로 저장.
+ * 다른 기기의 옛 기록이 새 기록을 덮지 않도록, 경험치가 줄어드는 저장은 받지 않고 서버 기록을 돌려줘요. */
+var LIBGR_MAX = 45000;
+function libGrRead_(id) {
+  var rs = rows_('lib');
+  for (var i = 0; i < rs.length; i++) if (String(rs[i][0]) === id) { var G = null; try { G = rs[i][3] ? JSON.parse(rs[i][3]) : null; } catch (e) {} return { gr: G, rowNo: i + 2 }; }
+  return { gr: null, rowNo: 0 };
+}
+function libGrXp_(G) { try { return Math.max(0, Number(G['lib3d-xp'].xp) || 0); } catch (e) { return -1; } }
+function libGrLoad_(b) {
+  var u = auth_(b, 'student');
+  return { gr: libGrRead_(u.id).gr };
+}
+function libGrSave_(b) {
+  var u = auth_(b, 'student');
+  var G = b.gr;
+  if (!G || typeof G !== 'object' || Array.isArray(G)) fail_('기록 형식이 맞지 않아요', 'bad_gr');
+  var raw = JSON.stringify(G);
+  if (raw.length > LIBGR_MAX) fail_('성장 기록이 너무 커요', 'gr_big');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var prev = libGrRead_(u.id);
+    if (prev.gr && libGrXp_(G) < libGrXp_(prev.gr)) return { gr: prev.gr, kept: 1 };
+    var sh = sheet_('lib');
+    if (!sh.getRange(1, 4).getValue()) sh.getRange(1, 4).setValue('성장').setFontWeight('bold');
+    if (prev.rowNo) { sh.getRange(prev.rowNo, 2).setValue(new Date()); sh.getRange(prev.rowNo, 4).setValue(raw); }
+    else sh.appendRow([u.id, new Date(), '{}', raw]);
+    return { gr: G };
+  } finally { lock.releaseLock(); }
+}
+
+/* 선생님 화면용 도서관 요약 (성장 칸에서 계산): 레벨 경험치, 최근 7일 공부 시간·오늘의 배움·퀴즈·오답 복습, 완료 단원, 첫 시도 정답률, 학자 도장·조각 */
+function libGrBriefAll_() {
+  var out = {}, d7 = dayKey_(-6);
+  rows_('lib').forEach(function (r) {
+    if (!r[0] || !r[3]) return;
+    try {
+      var G = JSON.parse(r[3]), lg = G['lib3d-log'] || {}, days = lg.days || {}, w = { m: 0, l: 0, q: 0, ok: 0, n: 0, rv: 0 }, rvAll = 0, last = '';
+      Object.keys(days).forEach(function (k) { var D = days[k] || {}; rvAll += Number(D.rv) || 0; if ((D.m || D.l || D.q || D.rv) && k > last) last = k; if (k >= d7) ['m', 'l', 'q', 'ok', 'n', 'rv'].forEach(function (f) { w[f] += Number(D[f]) || 0; }); });
+      var fa = 0, fb = 0; Object.keys(lg.first || {}).forEach(function (k) { var x = lg.first[k] || []; fa += Number(x[0]) || 0; fb += Number(x[1]) || 0; });
+      var g4 = G['lib3d-g4'] || {}, lf = G['lib3d-lf'] || {};
+      out[String(r[0])] = { xp: Math.max(0, Number((G['lib3d-xp'] || {}).xp) || 0), w: w, rvAll: rvAll, units: Object.keys(lf.stamp || {}).length, tot: Number(lg.tot) || 0,
+        first: fb ? Math.round(fa / fb * 100) : null, sc: Object.keys(g4.sc || {}).length, fr: Object.keys(g4.fr || {}).length, last: last };
+    } catch (e) {}
+  });
+  return out;
+}
+
+/* 보호자 리포트용 도서관 공부 기록 (12-13 결정: 공부 기록은 넣고 게임 기록은 빼요)
+ * 25분 집중 완주(오늘·이번 주), 단원 도장(이번 주 받은 것·모두), 과목별 정답률(이번 주·지난주), 다시 볼 문제(단원별 개수), 오늘 스터디아 퀘스트.
+ * 경험치·레벨·보석·정원·낚시·오목 승패·스티커는 넣지 않아요. */
+var LIB_SUBJ = { obs: '수학', jip: '국어', en: '영어', sci: '과학', museum: '한국사', seodang: '한자', ai: 'AI' };
+var LIB_UNIT = { 'obs:num': '수와 자릿값', 'obs:pm': '덧셈·뺄셈·혼합 계산', 'obs:md': '곱셈과 나눗셈', 'obs:fr': '분수와 소수', 'jip:spell': '맞춤법', 'jip:prov': '속담', 'jip:idiom4': '사자성어',
+  'en:lv1': '영어 1단계', 'en:lv2': '영어 2단계', 'en:lv3': '영어 3단계', 'sci:mov': '운동과 에너지', 'sci:mat': '물질', 'sci:bio': '생명', 'sci:ear': '지구와 우주',
+  'museum:pre': '고대 낱말', 'museum:gor': '고려 낱말', 'museum:jos': '조선 낱말', 'museum:mod': '근현대 낱말', 'seodang:8급': '한자 8급', 'seodang:7급': '한자 7급', 'seodang:6급': '한자 6급', 'seodang:준5급': '한자 준5급',
+  'ai:know': 'AI 알아보기', 'ai:check': '똑똑하게 확인하기', 'ai:safe': '안전하고 바르게' };
+function libUnitName_(k) { var h = String(k).split(':')[0]; return LIB_UNIT[k] ? (LIB_SUBJ[h] && LIB_UNIT[k].indexOf(LIB_SUBJ[h]) < 0 ? LIB_SUBJ[h] + ' ' : '') + LIB_UNIT[k] : null; }
+function libParent_(id) {
+  var R = libRead_(id); if (!R.rowNo) return null;
+  var L = libClean_(R.lib), G = R.gr || {}, day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  var dt = new Date(); dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); var wk = Utilities.formatDate(dt, TZ, 'yyyy-MM-dd');
+  dt.setDate(dt.getDate() - 7); var pw = Utilities.formatDate(dt, TZ, 'yyyy-MM-dd');
+  var fT = L.g[day] || 0, fW = 0; Object.keys(L.g).forEach(function (d) { if (d >= wk) fW += L.g[d]; });
+  var lg = G['lib3d-log'] || {}, days = lg.days || {}, acc = {}, mW = 0;
+  Object.keys(days).forEach(function (d) {
+    var D = days[d] || {}, w = d >= wk ? 0 : d >= pw ? 1 : -1; if (w < 0) return; if (!w) mW += Number(D.m) || 0;
+    Object.keys(D.s || {}).forEach(function (h) { if (!LIB_SUBJ[h]) return; var a = acc[h] || (acc[h] = [0, 0, 0, 0]), x = D.s[h] || []; a[w * 2] += Number(x[0]) || 0; a[w * 2 + 1] += Number(x[1]) || 0; });
+  });
+  var lf = G['lib3d-lf'] || {}, stW = [], stN = 0;
+  Object.keys(lf.stamp || {}).forEach(function (k) { var nm = libUnitName_(k); if (!nm) return; stN++; if (String(lf.stamp[k]) >= wk) stW.push(nm); });
+  var wr = [], wrN = 0; Object.keys(lf._wrN || {}).forEach(function (k) { var n = Number(lf._wrN[k]) || 0, nm = libUnitName_(k); if (!n || !nm) return; wrN += n; wr.push([nm, n]); });
+  wr.sort(function (a, b) { return b[1] - a[1]; });
+  var Q = libSkq_(G, day);
+  return { day: day, fT: fT, fW: fW, mW: mW, stW: stW, stN: stN, acc: Object.keys(acc).map(function (h) { var a = acc[h]; return { s: LIB_SUBJ[h], ok: a[0], n: a[1], pok: a[2], pn: a[3] }; }).filter(function (x) { return x.n || x.pn; }),
+    wrN: wrN, wr: wr.slice(0, 5), qn: Q.n, qd: Q.d, ql: Q.list };
+}
+
 /* ===================== 도우미 ===================== */
 function ensureSheets_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1100,7 +1291,7 @@ function ensureSheets_() {
       sh.getRange(1, 1, 1, def.head.length).setValues([def.head]).setFontWeight('bold');
       sh.setFrozenRows(1);
       // 아이디·날짜·코드가 숫자나 날짜로 바뀌지 않게 글자 형식으로 고정
-      var textCols = { acc: 'A:G', st: 'A:A', ap: 'A:B', adj: 'A:G', err: 'B:B', boss: 'B:F' }[k];
+      var textCols = { lib: 'A:A', acc: 'A:G', st: 'A:A', ap: 'A:B', adj: 'A:G', err: 'B:B', boss: 'B:F' }[k];
       if (textCols) sh.getRange(textCols).setNumberFormat('@');
       if (k === 'acc') sh.getRange('L:L').setNumberFormat('@');
       if (k === 'mq' || k === 'ml') sh.getRange('A:C').setNumberFormat('@');
@@ -1181,13 +1372,15 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 
 
 
+
+
 /* ==MR-ENGINE-START (raid-engine.js 사본, 직접 고치지 말고 ./sync-raid.sh) == */
 /* ===== 월말 보스 레이드 엔진 (MR) =====
  * 학생 앱(index.html)과 서버(apps-script/Code.gs)가 똑같은 코드를 써요.
  * 이 파일을 고치면 ./sync-raid.sh 를 실행해서 Code.gs 안의 사본도 같이 바꿔요.
  * 옛 문법(ES5)으로 써요: 구글 Apps Script에서도 그대로 돌아가야 해서요.
  *
- * 일정: 매월 마지막 토요일 밤 10시(서울). 대기실 3분 → 전투 10분 → 결과(그날 밤 12시까지 보기)
+ * 일정: 매월 마지막 토요일 밤 10시(서울). 2027년 1월부터 밤 9시 30분(C.hourFrom). 대기실 3분 → 전투 10분 → 결과(그날 밤 12시까지 보기)
  * 에너지: 그 달 1일~레이드 날 과목 공부 데미지 ÷ 10 (= 공부 포인트, 크리 포함). 에너지가 곧 공격력이에요:
  *   스킬 데미지 = 기본 데미지 × 에너지 ÷ 100 (최대 500까지 셈). 스킬은 다시 쓰기 시간만 지나면 계속 쓸 수 있어요.
  * 보스 체력: 입장한 친구들 (에너지 ÷ 100) 합 × 5,000 (최소 1명분). 전투 중에 들어오면 남은 시간 비율만큼 더해져요. */
@@ -1195,6 +1388,7 @@ var MR = (function () {
   var C = {
     from: '2026-12',            /* 첫 회가 있는 달 */
     hour: 22, lobbyMin: 3, battleMin: 10,
+    hourFrom: { '2027-01': 21.5 }, /* 이 달부터 시작 시각 바꿈 (21.5 = 밤 9시 30분, 선생님 결정 12/13: 12/26은 밤 10시, 1월부터 9시 30분) */
     skip: {},                   /* 예: {'2027-02':1} 이 달은 쉬어요 */
     move: {},                   /* 예: {'2027-01':'2027-01-23'} 이 달은 이 날로 옮겨요 */
     hpK: 5000, enCap: 500, hearts: 5,
@@ -1263,7 +1457,13 @@ var MR = (function () {
   var H = 3600000, D = 86400000;
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function kst(ms) { var t = new Date(ms + 9 * H); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours(), mi: t.getUTCMinutes(), key: t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()) }; }
-  function msOf(day, hour) { var p = day.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2], hour - 9, 0, 0); }
+  function msOf(day, hour) { var p = day.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2], 0, Math.round((hour - 9) * 60), 0); }
+  /* 시각 글자: 21.5 → '밤 9시 30분', 22 → '밤 10시' (lobby: 대기실 뒤 전투 시작) */
+  function hm(hour, addMin) { var m = Math.round(hour * 60) + (addMin || 0), h = Math.floor(m / 60) % 24, mi = m % 60; return (h >= 18 ? '밤 ' : h >= 12 ? '오후 ' : '') + (h > 12 ? h - 12 : h) + '시' + (mi ? ' ' + mi + '분' : ''); }
+  function hourOf(day) { var h = C.hour, mk = String(day || '').slice(0, 7); Object.keys(C.hourFrom || {}).sort().forEach(function (m) { if (mk >= m) h = C.hourFrom[m]; }); return h; }
+  function nd(day) { if (day) return day; var N = next(Date.now()); return N ? N.day : ''; }
+  function timeTxt(day) { return hm(hourOf(nd(day))); }
+  function fightTxt(day) { return hm(hourOf(nd(day)), C.lobbyMin); }
   function lastSat(y, m) { var t = new Date(Date.UTC(y, m, 0)); while (t.getUTCDay() !== 6) t = new Date(t.getTime() - D); return y + '-' + pad(m) + '-' + pad(t.getUTCDate()); }
   /* 그 달(YYYY-MM)의 레이드 날. 쉬는 달이나 첫 회 전이면 null */
   function dayOf(mk) { if (mk < C.from || C.skip[mk]) return null; return C.move[mk] || lastSat(+mk.slice(0, 4), +mk.slice(5, 7)); }
@@ -1274,7 +1474,7 @@ var MR = (function () {
     var k = kst(now), y = k.y, m = k.m;
     for (var i = 0; i < 14; i++) {
       var mk = y + '-' + pad(m), day = dayOf(mk);
-      if (day && msOf(day, 24) > now) return info(day, msOf(day, C.hour), false);
+      if (day && msOf(day, 24) > now) return info(day, msOf(day, hourOf(day)), false);
       m++; if (m > 12) { m = 1; y++; }
     }
     return null;
@@ -1521,7 +1721,7 @@ var MR = (function () {
   function reward(res, id) { if (!res) return 0; var g = res.win ? C.egg : Math.round(res.pct / 100 * C.egg);
     if (res.rank) res.rank.forEach(function (r, i) { if (r.id === id) g += C.rankEgg[i]; }); else if (res.top && res.top.id === id) g += C.mvpEgg;
     ['last', 'cheer', 'dodge', 'slime'].forEach(function (k) { if (res[k] && res[k].id === id) g += C.mvpEgg; }); return g; }
-  return { C: C, kst: kst, msOf: msOf, lastSat: lastSat, dayOf: dayOf, boss: boss, info: info, next: next, live: live, energy: energy, create: create, join: join, recharge: recharge, step: step, act: act, view: view, line: line, dmgOf: dmgOf, enOf: enOf, pw: pw, reward: reward, score: score, weekFrom: weekFrom, addDay: addDay, soloPeriod: soloPeriod, soloBoss: soloBoss, soloEnergy: soloEnergy, soloCreate: soloCreate, soloCap: soloCap, dgCreate: dgCreate };
+  return { C: C, kst: kst, msOf: msOf, hourOf: hourOf, hm: hm, timeTxt: timeTxt, fightTxt: fightTxt, lastSat: lastSat, dayOf: dayOf, boss: boss, info: info, next: next, live: live, energy: energy, create: create, join: join, recharge: recharge, step: step, act: act, view: view, line: line, dmgOf: dmgOf, enOf: enOf, pw: pw, reward: reward, score: score, weekFrom: weekFrom, addDay: addDay, soloPeriod: soloPeriod, soloBoss: soloBoss, soloEnergy: soloEnergy, soloCreate: soloCreate, soloCap: soloCap, dgCreate: dgCreate };
 })();
 if (typeof window !== 'undefined') window.MR = MR;
 /* ==MR-ENGINE-END== */

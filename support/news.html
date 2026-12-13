@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.13-0731">
-<script src="../game-data.js?v=2026.12.13-0731"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.13-0737">
+<script src="../game-data.js?v=2026.12.13-0737"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,10 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'event',date:'2026-12-13',start:'2026-12-13',end:'2027-01-03',title:'🏘️ 햇살 마을 오픈 (12/27 일)',
+  body:'<p>첫 화면이 <b>햇살 마을 지도</b>로 바뀌어요! 건물을 누르면 캐릭터가 걸어가요. 왼쪽 위 <b>🗺️ 모험 길</b>에서는 궁극기 게이지 30%로 3칸 모험: 상자·몬스터·아이템·이야기가 기다려요. 이번 주는 test 계정으로 시범, <b>12/27(일)</b>부터 모두 열려요. 12월 점수는 그대로 가지고 가요.</p>'},
+ {type:'notice',date:'2026-12-13',title:'📅 1월부터 월말 레이드는 밤 9시 30분 · 달빛 보상은 밤 11시까지',
+  body:'<p>12/26(토) 첫 월말 레이드는 그대로 <b>밤 10시</b>, <b>2027년 1월부터는 밤 9시 30분</b>에 열려요. 달빛 도서관 궁극기 게이지 보상은 밤 11시까지 인정돼요. 마스터의 의뢰서는 끝났어요(받은 칭호·장식은 그대로).</p>'},
 {type:'notice',date:'2026-12-13',title:'🏆 매주 "주간 랭킹 그림" — 공부 왕·꾸준상·성장상',
   body:'<p>매주 월요일쯤 선생님이 지난주(월~일) 기록으로 한 장짜리 그림을 보내 드려요. <b>🏆 공부 왕 TOP 3</b>(한 주 점수), <b>📅 꾸준상</b>(공부한 날이 가장 많은 친구 모두), <b>🚀 성장상</b>(그 전주보다 점수가 오른 친구), 그리고 그 주에 공부한 친구 모두의 이름이 나와요. 이름은 캐릭터 이름이에요.</p><p>[랭킹] 화면 지난주 시상대에도 꾸준상·성장상이 같이 보여요.</p>'},
 {type:'notice',date:'2026-12-13',title:'🎬 매주 일요일, 우리 아이만의 "나의 한 주" 영상',
@@ -34,6 +38,10 @@ var NEWS=[
   body:'<video src="media/home-icon-galaxy.mp4" poster="media/home-icon-galaxy.jpg" controls playsinline preload="none" style="display:block;width:100%;max-width:300px;aspect-ratio:886/1920;margin:0 auto;border-radius:12px;background:#FFF4D6"></video><p>폰·태블릿 바탕화면에 스터디아 아이콘을 까는 방법을 영상으로 만들었어요. <a href="home-icon.html">홈 화면 아이콘 만들기</a>에서 <b>아이폰·아이패드</b>, <b>갤럭시·안드로이드·갤럭시탭</b> 순서를 글로도 볼 수 있어요.</p><p class="small">12/11 전에 예전 주소로 만든 아이콘은 열리지 않으니 지우고 새로 만들어 주세요. [🔗 이 안내 링크 보내기]로 다른 보호자께도 보낼 수 있어요.</p>'},
 {type:'notice',date:'2026-12-13',title:'🏆 주간 랭킹 영상이 생겼어요 (매주 새로)',
   body:'<video src="media/weekly-rank.mp4?s=2026-11-30" poster="media/weekly-rank.jpg?s=2026-11-30" controls playsinline preload="none" style="display:block;width:100%;max-width:360px;aspect-ratio:9/16;margin:0 auto;border-radius:12px;background:#FFF4D6"></video><p>지난주(월~일) 우리 반 합계, <b>TOP 3</b>, 특별상(꾸준왕·공부 체크왕·성장왕), 모두 칭찬, 이번 주 레이스를 40초 세로 영상으로 보여 줘요. 첫 영상은 <b>12월 1주차</b>(11/30~12/6)예요.</p><p class="small">늘 같은 주소 <a href="weekly.html">주간 랭킹 영상</a>에서 최신 영상이 나오고, [🔗 링크 보내기]로 카톡에 바로 보낼 수 있어요. 이름은 캐릭터 이름만 나와요.</p>'},
+{type:'notice',date:'2026-12-12',title:'🌙 도서관 25분 완주 안내가 [오늘]에 떠요 (test 계정 먼저)',
+  body:'<p>집현전에 <b>📖 오늘의 배움</b>(카드→5문제 퀴즈→오답 노트→단원 도장)이 생기고, 마당 건물 사이가 넓어졌어요. 밤의 공부 마을에서 25분 집중을 끝내면 [오늘] 화면에 <b>오늘 몇 번 완주했는지</b> 안내가 떠요. 공부 체크는 자동으로 되지 않으니, 그 시간에 한 공부를 직접 체크해 주세요. 도서관 마당에는 곡선 오솔길·언덕 돌계단·경사로·달빛 폭포가 생겼어요.</p>'},
+{type:'notice',date:'2026-12-11',title:'🌙 밤의 공부 마을(3D 도서관)이 스터디아와 이어져요 (test 계정 먼저)',
+  body:'<p>[오늘] 화면의 <b>🌙 밤의 공부 마을 가기</b>를 누르면 같은 아이디로 3D 도서관에 들어가요. 공부를 마칠 때마다 받는 🌸 꽃은 마당의 달빛 꽃집에서 써요: <b>🌸3 → 🍪1</b>(펫 쿠키), <b>🌸10 → 알 하루</b>(품는 알이 더 자라요), 펫 꾸미기, 반 꽃 목표 150.</p><p>⏱️ 25분 집중을 끝까지 하면 궁극기 게이지 +20%(하루 4번). 꽃은 하루 8송이까지 모여요.</p><p class="small">꽃과 아이템은 게임 안에서만 쓰여요. 랭킹 점수·보호자 리포트에는 들어가지 않아요. 스터디아를 안 쓰는 친구도 도서관만 따로 쓸 수 있어요.</p>'},
 {type:'notice',date:'2026-12-11',title:'🎬🔊 주간·월간 보스 소개 영상 (34초)',
   body:'<video src="media/boss-intro.mp4?s=1" poster="media/boss-intro.jpg" controls playsinline preload="none" style="display:block;width:100%;max-width:360px;aspect-ratio:9/16;margin:0 auto;border-radius:12px;background:#0E0A1F"></video><p><b>월~목</b>은 공부 체크로 공격력(이번 주 공부 달성률)을 모으고, 달성률 <b>70%</b>를 넘기면 <b>금요일부터</b> 주간 보스 정식 도전! 잡으면 🏅 뱃지, 최고 점수로 반 랭킹에 올라가요. 한 달 꾸준히 하면 👑 월간 대왕과 5분 대결도 기다려요.</p>'},
 {type:'notice',date:'2026-12-11',title:'👪 보호자 리포트: 지난주·이번 주를 하루씩 볼 수 있어요',
@@ -156,6 +164,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.13-0731"></script>
+<script src="site.js?v=2026.12.13-0737"></script>
 </body>
 </html>

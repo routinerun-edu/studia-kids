@@ -1,6 +1,6 @@
 /* ===== 월말 보스 레이드 화면 (학생 앱) =====
  * 규칙·계산은 raid-engine.js(MR), 이 파일은 그리기와 서버 주고받기만 해요.
- * 정기 레이드: 매월 마지막 토요일 밤 10시. 테스트: 선생님 화면 [테스트 레이드 열기] 또는 주소 뒤 ?raidtest=1 (혼자, 가짜 친구 12명) */
+ * 정기 레이드: 매월 마지막 토요일 밤 10시, 2027년 1월부터 밤 9시 30분(MR.C.hourFrom). 테스트: 선생님 화면 [테스트 레이드 열기] 또는 주소 뒤 ?raidtest=1 (혼자, 가짜 친구 12명) */
 (function(){
 const QS=new URLSearchParams(location.search);
 const BOT_TEST=QS.has('raidtest');
@@ -31,12 +31,12 @@ window.mrCardHTML=function(o){o=o||{};const S=window.SKAPP&&SKAPP.S;if(!window.M
   const dd=Math.ceil((MR.msOf(N.day,0)-MR.msOf(SK.dayKey(),0))/864e5),en=myEnergy(SK.dayKey()<N.day?SK.dayKey():N.day).en;
   const md=N.day.slice(5).replace('-','/');
   if(now>=N.t0){h+=`<button class="card evcard mrcard" data-mr="live" type="button"><b>${now<N.lb?'🌑 월말 레이드 대기실 열림!':now<N.be?'🌑 월말 보스 레이드 진행 중!':'🌑 월말 보스 레이드 끝!'}</b><div class="tiny">${e_(N.boss.n)} · 내 에너지 ⚡${en}</div><span class="mrgo">${now<N.be?'⚔️ 입장하기 ▶':'결과 보기 ▶'}</span></button>`;return h}
-  const hint=dd>=6?'정체를 알 수 없는 그림자가 다가와요…':dd>=4?`보스 이름: ${N.boss.n}`:dd>=2?`지금까지 모은 내 에너지 ⚡${en} (공부할수록 스킬이 세져요)`:'오늘 밤 10시! 대기실은 10시, 전투는 10시 3분부터';
+  const hint=dd>=6?'정체를 알 수 없는 그림자가 다가와요…':dd>=4?`보스 이름: ${N.boss.n}`:dd>=2?`지금까지 모은 내 에너지 ⚡${en} (공부할수록 스킬이 세져요)`:`오늘 ${MR.timeTxt()}! 대기실은 ${MR.timeTxt().replace('밤 ','')}, 전투는 ${MR.fightTxt().replace('밤 ','')}부터`;
   /* 아직 시간이 안 됐으면 [입장하기]는 회색: 누르면 경고음과 함께 언제 열리는지 알려 줘요 */
-  h+=`<div class="card evcard mrcard mrinfo"><b>🌑 월말 보스 레이드 ${dd>0?'D-'+dd:'오늘'} · ${md}(토) 밤 10시</b><div class="tiny">${e_(hint)}</div><div class="sbgo" style="display:flex;gap:6px;margin-top:8px"><button class="btn off" type="button" data-mr="soon" data-md="${md}" data-dd="${dd}">🔒 입장하기 · ${dd>0?'D-'+dd:'밤 10시'}</button><button class="btn ghost" type="button" data-mr="info">📜 규칙 보기</button></div></div>`;return h};
-window.mrBind=function(root){root.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{const k=b.dataset.mr;if(k==='bot')openBot();else if(k==='sw'||k==='sm')soloModal(k.slice(1));else if(k==='test')openLive(testInfo());else if(k==='live')openLive(MR.live(Date.now()));else if(k==='soon'){snd('warn');buzz([60,40,60]);toast2('🔒 아직 열리지 않았어요! '+b.dataset.md+'(토) 밤 10시에 대기실이 열려요'+(+b.dataset.dd>0?' (D-'+b.dataset.dd+')':''));b.animate&&b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240})}else infoModal()})};
+  h+=`<div class="card evcard mrcard mrinfo"><b>🌑 월말 보스 레이드 ${dd>0?'D-'+dd:'오늘'} · ${md}(토) ${MR.timeTxt()}</b><div class="tiny">${e_(hint)}</div><div class="sbgo" style="display:flex;gap:6px;margin-top:8px"><button class="btn off" type="button" data-mr="soon" data-md="${md}" data-dd="${dd}">🔒 입장하기 · ${dd>0?'D-'+dd:MR.timeTxt()}</button><button class="btn ghost" type="button" data-mr="info">📜 규칙 보기</button></div></div>`;return h};
+window.mrBind=function(root){root.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{const k=b.dataset.mr;if(k==='bot')openBot();else if(k==='sw'||k==='sm')soloModal(k.slice(1));else if(k==='test')openLive(testInfo());else if(k==='live')openLive(MR.live(Date.now()));else if(k==='soon'){snd('warn');buzz([60,40,60]);toast2('🔒 아직 열리지 않았어요! '+b.dataset.md+'(토) '+MR.timeTxt()+'에 대기실이 열려요'+(+b.dataset.dd>0?' (D-'+b.dataset.dd+')':''));b.animate&&b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240})}else infoModal()})};
 function infoModal(){const N=MR.next(Date.now());if(!N)return;const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="card" style="max-width:380px"><h3>🌑 월말 보스 레이드</h3><p class="small">${N.day.slice(5).replace('-','/')}(토) 밤 10시 대기실 → 10시 3분 전투 10분. 반 친구들과 같이 ${e_(N.boss.n)}을(를) 쓰러뜨려요.</p>
+  m.innerHTML=`<div class="card" style="max-width:380px"><h3>🌑 월말 보스 레이드</h3><p class="small">${N.day.slice(5).replace('-','/')}(토) ${MR.timeTxt()} 대기실 → ${MR.fightTxt().replace('밤 ','')} 전투 10분. 반 친구들과 같이 ${e_(N.boss.n)}을(를) 쓰러뜨려요.</p>
   <ul class="small" style="padding-left:18px;margin:6px 0"><li>이번 달 공부 포인트가 <b>에너지(공격력)</b>가 돼요. 지금 내 에너지 ⚡${myEnergy(SK.dayKey()<N.day?SK.dayKey():N.day).en}</li><li>스킬 4개: ${MR.C.skills.map(s=>s.ic+' '+s.n).join(', ')}</li><li>보스가 반격해서 하트가 줄면 기절해요. 친구가 💖로 응원하면 일어나요</li><li>레이드는 점수·랭킹을 깎지 않아요</li></ul><button class="btn" type="button">알겠어요</button></div>`;
   (SKAPP.phone||document.body).appendChild(m);m.querySelector('button').onclick=()=>m.remove();m.onclick=ev=>{if(ev.target===m)m.remove()}}
 
