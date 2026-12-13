@@ -187,7 +187,7 @@ function render(){
   const newErr=D.errors.filter(e=>new Date(e.time).getTime()>LAST_ERR_SEEN).length;
   let h=`<div class="top"><h1>스터디아 선생님</h1><span class="pill">${fmt(today)}</span><span class="sp"></span>
     <span class="tiny muted" id="upd">방금 새로 고침</span><a class="btn ghost sm" href="support/" target="_blank" rel="noopener" style="text-decoration:none">지원센터</a><a class="btn ghost sm" href="rank.html" target="_blank" rel="noopener" style="text-decoration:none">랭킹 사이트</a><button class="btn ghost sm" id="rf">새로 고침</button><button class="btn ghost sm" id="lo">로그아웃</button></div>
-  <div class="tabs">${[['home','현황'],['sites','사이트·새 기능'],['adjust','점수 조정'],['patrol','🔦 오늘의 순찰'],['master','🧙 마스터 의뢰'],['lib','🌙 도서관'],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
+  <div class="tabs">${[['home','현황'],['sites','사이트·새 기능'],['adjust','점수 조정'],['patrol','🔦 오늘의 순찰'],['master','🧙 마스터 의뢰'],['lib','🌙 도서관'],['liberr','🛠️ 도서관 오류'+(LE&&LE.newN?' ('+LE.newN+')':'')],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
   if(TAB==='home'){
     const PR=perRange(today);const act=stu.filter(s=>s.active);
     const cells={};stu.forEach(s=>PR.days.forEach(k=>{const e=dayOf(s,k);if(e&&e.cell)cells[e.cell]=(cells[e.cell]||0)+1}));
@@ -361,6 +361,7 @@ function render(){
       return `<tr><td>${esc(s.name)}</td><td>${LVL[i][1]} LV.${i+1} <span class="tiny muted">${LVL[i][2]}</span></td><td class="r">${w.m||0}분</td><td class="r">${w.l||0}번</td><td class="r">${w.n?Math.round(w.ok/w.n*100)+'%':'-'}</td><td class="r">${w.rv||0}번 <span class="tiny muted">(누적 ${b.rvAll||0})</span></td><td class="r">${b.units}${b.tot?'/'+b.tot:''}</td><td class="r">${b.first==null?'-':b.first+'%'}</td><td class="tiny">🎖️ ${b.sc}/8 · ✨ ${b.fr}/8</td><td class="tiny">${b.last?fmt(b.last):'-'}</td></tr>`}).join('')}
     </tbody></table></div></div>`;
   }
+  if(TAB==='liberr') h+=leTab(stu);
   if(TAB==='students'){
     h+=`<div class="card"><h2>학생 계정</h2><p class="small muted"><b>EBS</b> 칸: 닫힘(앱에 EBS가 안 보여요) · 평일만(토·일은 체크 못 해요) · 매일. EBS는 주 4번까지예요. 비밀번호는 시트에 암호화돼 저장되어 선생님도 원래 비밀번호를 볼 수 없어요. 잊었다면 [새 비밀번호]로 다시 발급하세요. [삭제]는 계정과 기록을 모두 지우고 되돌릴 수 없어요. 잠깐 쉬게 하려면 [멈추기]를 쓰세요.</p>
     <div class="tscroll"><table><thead><tr><th>이름</th><th>아이디</th><th>상태</th><th>캐릭터</th><th>보호자 동의</th><th>마지막 접속</th><th>EBS</th><th>히든미션</th><th>구역</th><th>펫</th><th>메모</th><th></th></tr></thead><tbody>
@@ -389,8 +390,60 @@ function render(){
     LAST_ERR_SEEN=Date.now();localStorage.setItem(KEY+':errseen',LAST_ERR_SEEN);
   }
   {const need=SERVER_NEED,sv=D.serverVersion||'';h+=`<p class="tiny muted" style="text-align:center;margin-top:8px">서버(Code.gs) 버전 ${esc(sv||'알 수 없음')} ${sv>=need?'✓ 최신':`<span class="pill bad">새 Code.gs 배포 필요 (${need})</span>`}</p>`}
-  app.innerHTML=h;if(SK.hydrate)SK.hydrate(app);bind();if(document.getElementById('mrbox'))mrAdmin();
+  app.innerHTML=h;if(SK.hydrate)SK.hydrate(app);bind();if(TAB==='liberr')leBind();if(document.getElementById('mrbox'))mrAdmin();
 }
+/* ---------- 🛠️ 도서관 오류 (서버 k22: adminLibErr·adminLibErrDone) ----------
+   도서관이 자동으로 남긴 기록(끼임·흔들림·입장 실패·화면 오류·느려짐)과 학생이 직접 누른 '오류 신고'를 모아 봐요. */
+let LE=null;const LEF={days:30,w:'',k:'',n:'',who:'',open:false};
+const LEW={stuck:['🧱','끼임'],shake:['📳','흔들림'],enter:['🚪','입장 실패'],slow:['🐢','느려짐'],js:['💥','화면 오류'],pos:['❔','위치 사라짐'],etc:['❓','기타']};
+const LEC={stuck:'#D2504A',shake:'#F08A4B',enter:'#7A4FD0',slow:'#3E7FB8',js:'#3A2C22',pos:'#8A7766',etc:'#8A7766'};
+async function leLoad(){LE=Object.assign(LE||{},{loading:true,err:''});try{const j=await api('adminLibErr',{days:LEF.days});const seen=+localStorage.getItem(KEY+':leseen')||0;LE={list:j.list,total:j.total,days:j.days,newN:j.list.filter(e=>new Date(e.at).getTime()>seen&&!e.done).length}}catch(e){LE={list:[],err:e.code==='bad_action'?'need':e.message}}if(TAB==='liberr'||LE.newN)render()}
+function leWho(e){return e.name?e.name:(e.nick?e.nick+' (혼자 모드)':'기기 '+e.dev)}
+function leFilt(){return(LE&&LE.list||[]).filter(e=>(!LEF.w||e.w===LEF.w)&&(!LEF.k||e.k===LEF.k)&&(!LEF.n||e.n===LEF.n)&&(!LEF.who||leWho(e)===LEF.who)&&(!LEF.open||!e.done))}
+function leMap(L){const W=300,S=W/84,P=(x,z)=>[W/2+x*S,W/2+(z+2)*S];const pts=L.filter(e=>e.p==='yard'&&e.x!=null&&isFinite(e.x)).slice(0,400);
+  const lm=[[0,-10,'⛲ 분수대'],[0,33,'🚪 정문'],[0,-33,'🌳 나무 도서관'],[-12,-14,'집현전'],[12,-14,'천문대'],[13,12,'🎣 연못']];
+  let river='';for(let x=-50;x<=50;x+=4){const[a,b]=P(x,-.4+Math.sin(x*.085)*1.8+Math.sin(x*.19+1.3)*.7);river+=(x===-50?'M':'L')+a.toFixed(1)+' '+b.toFixed(1)}
+  return `<svg viewBox="0 0 ${W} ${W}" width="300" height="300" role="img" aria-label="마당 지도 위 오류 위치" style="background:#EAF1E4;border-radius:50%;border:2px solid var(--line);flex:none">
+   <path d="${river}" stroke="#9CC9DE" stroke-width="7" fill="none"/>${(()=>{const[a,b]=P(0,-10);return `<circle cx="${a}" cy="${b}" r="${7.5*S}" fill="#fff" fill-opacity=".5" stroke="#9CC9DE" stroke-dasharray="3 3"/>`})()}
+   ${lm.map(([x,z,t])=>{const[a,b]=P(x,z);return `<text x="${a}" y="${b+14}" font-size="10" text-anchor="middle" fill="#6b5e4f">${t}</text>`}).join('')}
+   ${pts.map(e=>{const[a,b]=P(e.x,e.z);return `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${e.k==='신고'?4.5:3.2}" fill="${LEC[e.w]||'#888'}" fill-opacity=".75" stroke="#fff" stroke-width="${e.k==='신고'?1.5:.6}"><title>${esc((LEW[e.w]||['',''])[1]+' · '+leWho(e)+' · '+e.n)}</title></circle>`}).join('')}</svg>`}
+function leTab(stu){
+  if(!LE||(!LE.list&&!LE.loading)){if(!LE||!LE.loading)leLoad();return '<div class="card"><h2>🛠️ 도서관 오류</h2><p class="small muted">불러오는 중...</p></div>'}
+  if(LE.loading)return '<div class="card"><h2>🛠️ 도서관 오류</h2><p class="small muted">불러오는 중...</p></div>';
+  if(LE.err==='need')return '<div class="card"><h2>🛠️ 도서관 오류</h2><p class="small"><span class="pill bad">서버 업데이트 필요</span> 이 칸은 서버 k22부터 보여요. 앱스크립트에 새 Code.gs를 붙여 넣고 재배포해 주세요.</p></div>';
+  if(LE.err)return `<div class="card"><h2>🛠️ 도서관 오류</h2><p class="small" style="color:var(--bad)">${esc(LE.err)}</p><button class="btn ghost sm" id="leRe">다시 불러오기</button></div>`;
+  const all=LE.list,L=leFilt(),cnt=(arr,f)=>{const m={};arr.forEach(e=>{const k=f(e);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const nearC=cnt(all,e=>e.n||'(모름)'),kindC=cnt(all,e=>e.w),whoC=cnt(all,leWho),open=all.filter(e=>!e.done).length,rep=all.filter(e=>e.k==='신고').length;
+  const fu=all.filter(e=>/분수대/.test(e.n)).length,maxN=nearC.length?nearC[0][1]:1;
+  const sel=(id,v,opts,ph)=>`<select id="${id}" style="max-width:200px"><option value="">${ph}</option>${opts.map(([k,l])=>`<option value="${esc(k)}" ${v===k?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const txt=L.slice(0,200).map(e=>[new Date(e.at).toLocaleString('ko-KR'),leWho(e),e.k,(LEW[e.w]||['',e.w])[1],e.p,e.n,e.x!=null?`(${e.x},${e.z})`:'',e.m,e.v,e.ua].join(' | ')).join('\n');
+  return `<div class="card"><div class="row"><h2 style="flex:1">🛠️ 도서관 오류 기록</h2>${sel('leD',String(LEF.days),[['7','최근 7일'],['30','최근 30일'],['90','최근 90일']],'기간').replace('<option value="">기간</option>','')}<button class="btn ghost sm" id="leRe">새로 고침</button></div>
+   <p class="small muted">달빛 숲속 도서관에서 학생 화면에 문제가 생기면 자동으로 기록돼요(🧱 끼임 · 📳 흔들림 · 🚪 입장 실패 · 💥 화면 오류 · 🐢 느려짐). 학생이 화면 오른쪽 <b>🛠️ 오류 신고</b>를 누르면 <b>신고</b>로 표시돼요. 구글 시트 [도서관오류] 탭에도 쌓여요. 고친 뒤엔 [확인]을 눌러 두면 보호자 화면에도 "선생님이 확인했어요"로 보여요.</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0">
+    <div class="stat"><span class="tiny muted">전체</span><b>${all.length}건</b></div><div class="stat"><span class="tiny muted">학생 신고</span><b>${rep}건</b></div><div class="stat ${open?'alert':''}"><span class="tiny muted">확인 안 함</span><b>${open}건</b></div><div class="stat"><span class="tiny muted">⛲ 분수대 주변</span><b>${fu}건</b></div><div class="stat"><span class="tiny muted">겪은 학생·기기</span><b>${whoC.length}명</b></div></div>
+   <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">${leMap(L)}
+    <div style="flex:1;min-width:240px"><h3 style="margin:0 0 6px">많이 생기는 곳</h3>${nearC.slice(0,8).map(([n,c])=>`<button class="btn ghost sm" data-len="${esc(n)}" style="display:flex;width:100%;gap:8px;align-items:center;margin:3px 0;${LEF.n===n?'border-color:var(--accent)':''}"><span style="width:110px;text-align:left">${esc(n)}</span><span style="flex:1;height:10px;background:var(--soft);border-radius:5px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(c/maxN*100)}%;background:var(--accent)"></i></span><b style="width:40px;text-align:right">${c}</b></button>`).join('')||'<p class="small muted">아직 기록이 없어요.</p>'}
+     <h3 style="margin:10px 0 6px">종류</h3><div class="row" style="flex-wrap:wrap;gap:4px">${kindC.map(([w,c])=>`<button class="btn ghost sm" data-lew="${w}" aria-pressed="${LEF.w===w}" style="${LEF.w===w?'border-color:var(--accent);background:var(--soft)':''}">${(LEW[w]||['❓',w]).join(' ')} ${c}</button>`).join('')}</div></div></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px">${sel('leK',LEF.k,[['자동','자동 기록'],['신고','학생 신고']],'자동+신고')}${sel('leN',LEF.n,nearC.map(([n])=>[n,n]),'모든 장소')}${sel('leW',LEF.who,whoC.map(([n])=>[n,n]),'모든 학생')}<label class="small"><input type="checkbox" id="leO" ${LEF.open?'checked':''}> 확인 안 한 것만</label><span style="flex:1"></span>${L.some(e=>!e.done)?'<button class="btn sm" id="leAll">보이는 것 모두 확인</button>':''}<button class="btn ghost sm" data-copy="${encodeURIComponent(txt)}" title="Claude에게 고쳐 달라고 할 때 붙여 넣어요">목록 복사</button></div>
+   <p class="tiny muted" style="margin:6px 0">보이는 기록 ${L.length}건${L.length>300?' (위에서 300건만 표로 보여요)':''}</p>
+   <div class="tscroll"><table><thead><tr><th>시각</th><th>학생</th><th>구분</th><th>종류</th><th>어디서</th><th>내용</th><th>기기·버전</th><th></th></tr></thead><tbody>
+   ${L.slice(0,300).map(e=>`<tr style="${e.done?'opacity:.55':''}"><td class="tiny">${new Date(e.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(leWho(e))}</td><td>${e.k==='신고'?'<span class="pill" style="background:#EDE3FA;color:var(--purple)">신고</span>':'<span class="pill">자동</span>'}</td><td>${(LEW[e.w]||['❓',e.w]).join(' ')}</td><td class="small">${esc(e.n||e.p)}${e.x!=null&&e.p==='yard'?`<br><span class="tiny muted">(${e.x}, ${e.z})</span>`:''}</td><td class="small" style="max-width:280px;word-break:break-all">${esc(e.m)}</td><td class="tiny muted" style="max-width:180px">${esc(leUA(e.ua))}<br>${esc(e.v)}</td><td>${e.done?`<button class="btn ghost sm" data-leu="${e.row}" data-at="${esc(e.at)}" title="확인 취소">✓ 확인함</button>`:`<button class="btn sm" data-led="${e.row}" data-at="${esc(e.at)}">확인</button>`}</td></tr>`).join('')||'<tr><td colspan="8" class="small muted">조건에 맞는 기록이 없어요.</td></tr>'}
+   </tbody></table></div></div>`}
+function leUA(u){u=String(u||'');const os=/iPhone|iPad/.test(u)?'아이폰·아이패드':/Android/.test(u)?'안드로이드':/Windows/.test(u)?'윈도우 PC':/Mac/.test(u)?'맥':/CrOS/.test(u)?'크롬북':'';const br=/SamsungBrowser/.test(u)?'삼성 인터넷':/KAKAOTALK/.test(u)?'카톡 안':/Whale/.test(u)?'웨일':/Edg\//.test(u)?'엣지':/CriOS|Chrome/.test(u)?'크롬':/Safari/.test(u)?'사파리':'';return [os,br].filter(Boolean).join(' · ')||u.slice(0,40)}
+async function leDone(rows,undo){try{await api('adminLibErrDone',{rows,undo:!!undo});const set=new Set(rows.map(r=>r.row));LE.list.forEach(e=>{if(set.has(e.row))e.done=undo?'':new Date().toISOString()});render()}catch(e){alert(e.message)}}
+function leBind(){localStorage.setItem(KEY+':leseen',Date.now());if(LE&&LE.newN){LE.newN=0}
+  const g=id=>document.getElementById(id);
+  if(g('leRe'))g('leRe').onclick=()=>{LE=null;render()};
+  if(g('leD'))g('leD').onchange=e=>{LEF.days=+e.target.value||30;LE=null;render()};
+  if(g('leK'))g('leK').onchange=e=>{LEF.k=e.target.value;render()};
+  if(g('leN'))g('leN').onchange=e=>{LEF.n=e.target.value;render()};
+  if(g('leW'))g('leW').onchange=e=>{LEF.who=e.target.value;render()};
+  if(g('leO'))g('leO').onchange=e=>{LEF.open=e.target.checked;render()};
+  app.querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{LEF.n=LEF.n===b.dataset.len?'':b.dataset.len;render()});
+  app.querySelectorAll('[data-lew]').forEach(b=>b.onclick=()=>{LEF.w=LEF.w===b.dataset.lew?'':b.dataset.lew;render()});
+  app.querySelectorAll('[data-led]').forEach(b=>b.onclick=()=>{b.disabled=true;leDone([{row:+b.dataset.led,at:b.dataset.at}])});
+  app.querySelectorAll('[data-leu]').forEach(b=>b.onclick=()=>{b.disabled=true;leDone([{row:+b.dataset.leu,at:b.dataset.at}],true)});
+  if(g('leAll'))g('leAll').onclick=()=>{const r=leFilt().filter(e=>!e.done).map(e=>({row:e.row,at:e.at}));if(r.length&&confirm(r.length+'건을 확인함으로 표시할까요?'))leDone(r)}}
 /* ---------- [현황] 주간·월간 보스와 던전 학생별 표 (서버 k14) ---------- */
 function soloCard(stu,today){const SB=D.sb,mk=today.slice(0,7),act=stu.filter(s=>s.active&&s.char);
   if(!SB)return `<div class="card"><h2>⚔️ 주간·월간 보스 · 🏰 던전 (학생별)</h2><p class="small muted">새 Code.gs(k14)를 붙여 넣으면 학생마다 이번 주·이번 달 기록이 여기에 보여요.</p></div>`;

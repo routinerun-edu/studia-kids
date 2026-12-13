@@ -209,6 +209,31 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
 <script src="../config.js?v=2026.12.13-0555"></script>
+<script>/* 도서관 오류 기록 (서버 k22 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
+   기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
+window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
+  function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||'null'); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
+  function dev(){ var d=null; try{ d=localStorage.getItem('lib3d-dev'); if(!d){ d=Math.random().toString(36).slice(2,10); localStorage.setItem('lib3d-dev',d); } }catch(e){} return d||'?'; }
+  function auth(){ try{ var a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null'); return a&&a.token&&a.id?a:null; }catch(e){ return null; } }
+  function api(){ return (window.RR_CONFIG&&window.RR_CONFIG.API_URL)||''; }
+  var ctx=function(){ return {}; };
+  function add(e){ try{ var c=ctx()||{}, now=Date.now();
+      var r={at:new Date().toISOString(), k:e.k||'auto', w:String(e.w||'etc').slice(0,12), p:String(e.p||c.p||'').slice(0,16), n:String(e.n||c.n||'').slice(0,24), x:e.x!=null?e.x:c.x, z:e.z!=null?e.z:c.z, m:String(e.m||'').slice(0,300), nick:String(c.nick||'').slice(0,12), v:window.PAGE_VERSION||''};
+      var key=r.k+r.w+r.p+r.n+r.m.slice(0,40); if(r.k==='auto'&&seen[key]&&now-seen[key]<60000) return null; seen[key]=now;   // 같은 자동 기록은 1분에 한 번만
+      var q=ls(Q)||[]; q.push(r); if(q.length>40) q=q.slice(-40); ls(Q,q);
+      var h=ls(H)||[]; h.push(r); if(h.length>30) h=h.slice(-30); ls(H,h);
+      setTimeout(flush,r.k==='report'?0:4000); return r; }catch(x){ return null; } }
+  function flush(keep){ var q=ls(Q)||[]; if(!q.length||busy||!api()) return; var a=auth();
+    var body=JSON.stringify({action:'libErr', token:a?a.token:'', dev:dev(), ua:navigator.userAgent.slice(0,200), list:q.slice(0,20)});
+    if(keep){ try{ fetch(api(),{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}); ls(Q,q.slice(20)); }catch(e){} return; }
+    busy=true; fetch(api(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).then(function(r){ return r.json(); }).then(function(j){ if(j&&j.ok){ var n=ls(Q)||[]; ls(Q,n.slice(Math.min(20,q.length))); } }).catch(function(){}).then(function(){ busy=false; }); }
+  window.addEventListener('error',function(e){ if(!e.filename&&e.message==='Script error.') return; add({w:'js', m:e.message+' @'+String(e.filename||'').split('/').pop().split('?')[0]+':'+e.lineno}); });
+  window.addEventListener('unhandledrejection',function(e){ var r=e.reason; if(r&&r.code) return; add({w:'js', m:'Promise: '+String(r&&r.message||r).slice(0,200)}); });
+  window.addEventListener('pagehide',function(){ flush(true); });
+  window.addEventListener('online',function(){ flush(); });
+  setTimeout(flush,8000);
+  return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
+})();</script>
 <script>window.PAGE_VERSION='2026.12.13-0555';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1443,8 +1468,8 @@ function npcEmo(n){ if(n.lines){ botSay(n); n.g.lookAt(me.position.x,n.g.positio
 function npcTarget(g){ const north=g&&g.position.z<RIVZ(g.position.x); for(let k=0;k<30;k++){ const x=(Math.random()-.5)*56, z=north?-6-Math.random()*16:4+Math.random()*26; if(Math.hypot(x-13,z-12)>4 && Math.abs(z-RIVZ(x))>2.4 && !COLL.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+.6)) return [x,z]; } return north?[0,-7]:[0,6]; }
 function npcFrame(dt,T){ for(const n of NPCS){ const g=n.g;
     if(!n.bench){ if(!n.t){ n.wait-=dt; if(n.wait<=0) n.t=npcTarget(g); }
-      else { const dx=n.t[0]-g.position.x, dz=n.t[1]-g.position.z, d=Math.hypot(dx,dz); if(d<.1){ n.t=null; n.wait=2+Math.random()*5; g.position.y=HYP(g.position.x,g.position.z); }
-        else { const sp=Math.min(d,1.3*dt); g.position.x+=dx/d*sp; g.position.z+=dz/d*sp; g.rotation.y=Math.atan2(dx,dz); g.position.y=HYP(g.position.x,g.position.z)+Math.abs(Math.sin(T*9))*.08; } } }
+      else { const dx=n.t[0]-g.position.x, dz=n.t[1]-g.position.z, d=Math.hypot(dx,dz); if(d<.1){ n.t=null; n.tt=0; n.wait=2+Math.random()*5; g.position.y=HYP(g.position.x,g.position.z); }
+        else { const sp=Math.min(d,1.3*dt); g.position.x+=dx/d*sp; g.position.z+=dz/d*sp; collOut(g.position); if(Math.hypot(dx,dz)>.5&&(n.tt=(n.tt||0)+dt)>25){ n.t=null; n.tt=0; n.wait=1; } g.rotation.y=Math.atan2(dx,dz); g.position.y=HYP(g.position.x,g.position.z)+Math.abs(Math.sin(T*9))*.08; } } }
     const md=Math.hypot(me.position.x-g.position.x,me.position.z-g.position.z);
     if(md<3.2 && T-n.last>9){ n.last=T; if(!n.t) g.lookAt(me.position.x,g.position.y,me.position.z); if(n.lines) botSay(n); }
     if(n.bub){ n.bub.position.set(g.position.x,g.position.y+2.2,g.position.z); n.bubT-=dt; if(n.bubT<=0){ yard.remove(n.bub); n.bub.material.map.dispose(); n.bub=null; } }
@@ -2549,6 +2574,60 @@ function yardCollide(){ if(st.place!=='yard'||st.bench) return; const p=me.posit
     if(c.box){ if(d>=c.r) continue; const [hw,hd,ro]=c.box, cs=Math.cos(ro), sn=Math.sin(ro), lx=dx*cs-dz*sn, lz=dx*sn+dz*cs; if(Math.abs(lx)>=hw||Math.abs(lz)>=hd) continue; let nx=lx, nz=lz; if(hw-Math.abs(lx)<hd-Math.abs(lz)) nx=Math.sign(lx||1)*hw; else nz=Math.sign(lz||1)*hd; p.x=c.x+nx*cs+nz*sn; p.z=c.z-nx*sn+nz*cs; continue; }
     if(d<c.r&&d>.001){ let ux=dx/d, uz=dz/d; if(st.path.length){ const t=st.path[0], side=(t[0]-c.x)*uz-(t[1]-c.z)*ux>0?1:-1; ux+=-uz*side*.35; uz+=ux*side*.35; const n=Math.hypot(ux,uz); ux/=n; uz/=n; } p.x=c.x+ux*c.r; p.z=c.z+uz*c.r; } }
   if(HY(p.x,p.z)<-.3&&!onBridge(p.x,p.z)&&!st.path.length){ const rc=RIVZ(p.x); p.z=p.z>rc?rc+1.7:rc-1.7; } }
+/* ---------- 오류 기록 + 분수대 끼임 고침 (12-13) ----------
+   원인: 분수대(광장 가운데)는 눌러도 땅이 잡혀서 물 안쪽이 목적지가 됐어요. 충돌 때문에 영영 닿지 못해 제자리에서 덜덜 떨고(흔들림),
+   가는 길의 건물에도 못 들어갔어요(입장 실패). 그래서 ① 목적지·돌아가는 점을 막힌 곳 밖으로 옮기고 ② 1.6초 동안 못 가면 멈추고 기록,
+   ③ 마당 친구(NPC)도 분수대를 통과하지 않게 해요. */
+function freeSpot(x,z,pad){ pad=pad==null?.35:pad; for(let it=0;it<3;it++){ let moved=false;
+    for(const c of COLL){ const dx=x-c.x, dz=z-c.z, d=Math.hypot(dx,dz);
+      if(c.box){ if(d>=c.r+pad) continue; const [hw0,hd0,ro]=c.box, hw=hw0+pad*.5, hd=hd0+pad*.5, cs=Math.cos(ro), sn=Math.sin(ro), lx=dx*cs-dz*sn, lz=dx*sn+dz*cs; if(Math.abs(lx)>=hw||Math.abs(lz)>=hd) continue;
+        let nx=lx, nz=lz; if(hw-Math.abs(lx)<hd-Math.abs(lz)) nx=Math.sign(lx||1)*hw; else nz=Math.sign(lz||1)*hd; x=c.x+nx*cs+nz*sn; z=c.z-nx*sn+nz*cs; moved=true; continue; }
+      if(d<c.r+pad){ let ux=dx, uz=dz; if(d<.001){ ux=me.position.x-c.x; uz=me.position.z-c.z; if(Math.hypot(ux,uz)<.001){ ux=0; uz=1; } } const k=Math.hypot(ux,uz); x=c.x+ux/k*(c.r+pad); z=c.z+uz/k*(c.r+pad); moved=true; } }
+    if(!moved) break; }
+  return [x,z]; }
+function collOut(p){ for(const c of COLL){ if(c.box) continue; const dx=p.x-c.x, dz=p.z-c.z, d=Math.hypot(dx,dz); if(d<c.r&&d>.001){ p.x=c.x+dx/d*c.r; p.z=c.z+dz/d*c.r; } } }
+const NEARS=(()=>{ const L=[[[0,-10],'분수대',7.5],[[0,34],'정문',6],[[BRX,(BRS()+BRN())/2],'나무다리',4.5],[[0,(W4T.ST.z0+W4T.ST.z1)/2],'언덕 돌계단',4],[[W4T.WF.x,W4T.WF.z],'폭포',6],[[13,12],'낚시 연못',5],[SHOPSPOT,'꽃집',4],[GPOS,'나만의 정원',4],[PAVDOOR,'오목 정자',4],[[0,LZ+5.4],'나무 도서관',6]];
+  const BN={seodang:'서당',museum:'박물관',ai:'AI방',sci:'과학실',en:'영어방',hall:'명예의 전당',jip:'집현전',obs:'천문대'}; for(const k in BN){ const d=BDOOR[k]||(PL[k]&&PL[k].yardDoor); if(d) L.push([d,BN[k],4.5]); } return L; })();
+function nearName(x,z){ if(st.place!=='yard') return (PL[st.place]&&PL[st.place].name||st.place).split(' · ')[0]; let best=null, bd=1e9; for(const [[a,b],n,r] of NEARS){ const d=Math.hypot(x-a,z-b); if(d<r&&d<bd){ bd=d; best=n; } } return best?best+' 주변':'마당'; }
+LIBERR.setCtx(()=>({p:st.place, n:nearName(me.position.x,me.position.z), x:Math.round(me.position.x*10)/10, z:Math.round(me.position.z*10)/10, nick:st.name}));
+/* 못 가고 있으면 멈추기 · 덜덜 떨림 · 위치 이상 · 느려짐 */
+const WD={wp:null,d:0,t:0,win:0,trav:0,sx:0,sz:0,lx:0,lz:0,fr:0,ft:performance.now(),slow:false};
+function watchFrame(dt){ const p=me.position;
+  if(!isFinite(p.x)||!isFinite(p.z)||!isFinite(p.y)){ LIBERR.add({w:'pos',m:'캐릭터 위치가 사라짐',x:0,z:0}); const s=PL[st.place].spawn; p.set(s[0],0,s[1]); p.y=BY(); st.path=[]; st.arrive=null; return; }
+  if(st.path.length){ const wp=st.path[0], d=Math.hypot(wp[0]-p.x,wp[1]-p.z);
+    if(WD.wp!==wp){ WD.wp=wp; WD.d=d; WD.t=0; }
+    else if(d<WD.d-.15){ WD.d=d; WD.t=0; }
+    else if((WD.t+=dt)>1.6){ const a=st.arrive, last=st.path.length===1; WD.wp=null;
+      LIBERR.add({w:a?'enter':'stuck', m:(a?'들어가려던 곳 앞에서 막힘':'걸어가다 막혀서 멈춤')+' · 남은 거리 '+d.toFixed(1)});
+      if(!last){ st.path.shift(); }
+      else { st.path=[]; st.arrive=null; marker.visible=false; p.y=BY(); if(a&&d<3) a(); else flash('그쪽은 막혀 있어요. 조금 옆을 눌러 볼까요?'); } } }
+  else WD.wp=null;
+  const moving=st.path.length||JOY.on||KEYS.u||KEYS.d||KEYS.l||KEYS.r;
+  if(moving){ if(!WD.win){ WD.sx=p.x; WD.sz=p.z; WD.trav=0; } else WD.trav+=Math.hypot(p.x-WD.lx,p.z-WD.lz); WD.win+=dt;
+    if(WD.win>1){ const net=Math.hypot(p.x-WD.sx,p.z-WD.sz); if(WD.trav>1.2&&net<.3) LIBERR.add({w:'shake',m:'제자리에서 덜덜 떨림 · 1초 이동 '+WD.trav.toFixed(1)+' / 실제 '+net.toFixed(2)}); WD.win=0; } }
+  else WD.win=0;
+  WD.lx=p.x; WD.lz=p.z;
+  if(!document.hidden&&!WD.slow){ WD.fr++; const now=performance.now(), el=now-WD.ft; if(el>8000){ const fps=WD.fr*1000/el; if(fps<14&&st.place==='yard'&&!intro.on){ WD.slow=true; LIBERR.add({w:'slow',m:'화면이 느려요 · 초당 '+fps.toFixed(0)+'장 · '+(localStorage.getItem('lib3d-gfx')||'auto')}); } WD.fr=0; WD.ft=now; } } else { WD.fr=0; WD.ft=performance.now(); } }
+/* 학생 '오류 신고' 버튼 */
+const ERRK=[['stuck','🧱','몸이 끼어서 못 움직여요'],['shake','📳','화면이나 캐릭터가 덜덜 떨려요'],['enter','🚪','건물에 안 들어가져요'],['slow','🐢','너무 느리거나 멈춰요'],['etc','❓','다른 문제가 있어요']];
+const ERRN={stuck:'끼임',shake:'흔들림',enter:'입장 실패',slow:'느려짐',js:'화면 오류',pos:'위치 사라짐',etc:'기타'};
+{ const b=document.createElement('button'); b.id='errBtn'; b.textContent='🛠️ 오류 신고'; b.setAttribute('aria-label','오류 신고하기'); document.body.appendChild(b);
+  const m=document.createElement('div'); m.className='modal'; m.id='errM'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
+  m.innerHTML=`<div class="card" style="width:min(460px,100%)"><h2>🛠️ 어떤 문제가 생겼나요?</h2><p style="margin:0;color:var(--muted);font-size:14px">알려 주면 선생님이 보고 고쳐요. 지금 있는 곳도 함께 보내져요.</p>
+   <div id="errK" style="display:grid;gap:8px">${ERRK.map(([k,ic,t])=>`<button class="ch" data-ek="${k}" aria-pressed="false" style="text-align:left;min-height:46px;font-size:16px">${ic} ${t}</button>`).join('')}</div>
+   <textarea id="errMemo" maxlength="200" rows="2" placeholder="(써도 되고 안 써도 돼요) 예: 분수대 옆에서 멈췄어요" style="width:100%;box-sizing:border-box;border-radius:12px;border:2px solid #e3d6bd;padding:10px;font:inherit;font-size:15px;background:#FFFDF8;color:#3A2C22"></textarea>
+   <div class="row"><button class="ghost" data-close="errM">닫기</button><button class="go" id="errGo" disabled>보내기</button></div></div>`;
+  document.body.appendChild(m);
+  const css=document.createElement('style'); css.textContent='#errBtn{display:none;position:fixed;right:22px;top:334px;z-index:5;font:700 13px "Gowun Dodum",sans-serif;min-height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(44,49,64,.88);color:#F6EFE0;cursor:pointer;box-shadow:0 2px 8px #0005}body.in #errBtn{display:block}body.notyard #errBtn{top:150px}body.mob #errBtn{right:14px;top:204px;font-size:12px;min-height:30px}body.mob.notyard #errBtn{top:100px}body.mob.notyard #errBtn{top:64px}#errK [aria-pressed=true]{border-color:var(--amber);background:#FFF3D6}';
+  document.head.appendChild(css);
+  let pick=null;
+  b.addEventListener('click',e=>{ e.stopPropagation(); pick=null; m.querySelectorAll('[data-ek]').forEach(x=>x.setAttribute('aria-pressed','false')); $('#errGo').disabled=true; $('#errMemo').value=''; m.classList.add('on'); });
+  m.addEventListener('click',e=>{ const k=e.target.closest('[data-ek]'); if(!k) return; pick=k.dataset.ek; m.querySelectorAll('[data-ek]').forEach(x=>x.setAttribute('aria-pressed',String(x===k))); $('#errGo').disabled=false; });
+  $('#errGo').addEventListener('click',()=>{ if(!pick) return; const memo=$('#errMemo').value.trim();
+    LIBERR.add({k:'report',w:pick,m:memo}); m.classList.remove('on');
+    if(pick==='stuck'&&st.place==='yard'&&!st.bench){ const [x,z]=freeSpot(me.position.x,me.position.z,.6); me.position.x=x; me.position.z=z; st.path=[]; st.arrive=null; marker.visible=false; me.position.y=BY(); }
+    flash(pick==='stuck'?'알려 줘서 고마워요! 캐릭터를 빈 곳으로 옮겼어요.':'알려 줘서 고마워요! 선생님께 전해졌어요.'); }); }
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
@@ -2877,7 +2956,7 @@ function click(e){
 }
 function route(x,z){ const p=me.position; if(Math.sign(z)!==Math.sign(p.z)&&Math.abs(p.x)<6.6){ const ex=(x+p.x)/2<0?-7:7; return [[ex,p.z],[ex,z],[x,z]]; } return [[x,z]]; }
 function BY(){ return st.place==='omok'?.4:st.place==='yard'?HYP(me.position.x,me.position.z):0; }
-function walkTo(path,arrive){ if(st.bench){ st.bench=false; me.position.y=BY(); } if(st.place==='yard') path=hillRoute(riverRoute(path)); st.path=path.slice(); st.arrive=arrive||null; const [x,z]=path[path.length-1]; marker.position.set(x,.06+(st.place==='yard'?HYP(x,z):BY()),z); marker.visible=true; }
+function walkTo(path,arrive){ if(st.bench){ st.bench=false; me.position.y=BY(); } if(st.place==='yard') path=hillRoute(riverRoute(path.map(([x,z])=>freeSpot(x,z)))).map(([x,z])=>freeSpot(x,z)); st.path=path.slice(); st.arrive=arrive||null; const [x,z]=path[path.length-1]; marker.position.set(x,.06+(st.place==='yard'?HYP(x,z):BY()),z); marker.visible=true; }
 function pop(pos,emo,sc,quiet){ if(!quiet) SFX.pop(); const t=W4STK.by[emo]?W4STK.sprite(emo):label(emo,{bg:'rgba(0,0,0,0)',fg:'#000',size:64,k:.008}); t.position.copy(pos); (sc||PL[st.place].sc).add(t); thumbs.push({t,life:1.2,sc:t.parent,base:t.scale.x}); }
 function cheer(seat){ pop(new THREE.Vector3(seat.x+(Math.random()-.5)*.4,3.2,seat.z),st.emo,room); }
 
@@ -2959,7 +3038,7 @@ function frame(){
   const dt=Math.min(clock.getDelta(),.05), T=clock.elapsedTime;
   if(st.place==='yard') for(const L of LAMPS){ const f=(.92+Math.sin(T*2.3+L.ph)*.05+Math.sin(T*5.1+L.ph*2)*.03)*TOD.lamp; L.sp.material.opacity=.85*f; L.gd.material.opacity=.5*f; if(L.pl) L.pl.intensity=.9*f; }
   if(st.place==='yard') npcFrame(dt,T);
-  joyFrame(dt,T); yardCollide(); actFrame(dt); petFrame(dt,T); sjFrame(dt,T); csFrame(dt,T); wfFrame(dt,T); mapFrame(dt);
+  joyFrame(dt,T); yardCollide(); watchFrame(dt); actFrame(dt); petFrame(dt,T); sjFrame(dt,T); csFrame(dt,T); wfFrame(dt,T); mapFrame(dt);
   if(st.path.length){
     const [x,z]=st.path[0], dx=x-me.position.x, dz=z-me.position.z, d=Math.hypot(dx,dz);
     if(d<.08){ st.path.shift(); if(!st.path.length){ marker.visible=false; me.position.y=BY(); const a=st.arrive; st.arrive=null; a&&a(); } }

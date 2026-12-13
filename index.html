@@ -1171,7 +1171,7 @@ function questRow(q,i,L,k){const A=ACT[q.a];if(q.a==='ebs'&&!q.done&&ebsMode()==
     <button class="check" data-i="${i}" aria-label="${esc(A.n)} ${q.done?'완료 취소':'완료하고 공격'}" ${(wf||closed)&&!q.done||closed?'disabled':''}>${q.done?'✓':'공격!'}</button></div>`}
 /* ---------- v1.0 미리보기 (test로 시작하는 아이디, 또는 주소 뒤 ?v1=1) ---------- */
 const V1QS=new URLSearchParams(location.search);
-let PARENT_ID='',PARENT_LIB=null;
+let PARENT_ID='',PARENT_LIB=null,PARENT_LERR=null;
 function V1(){return UID==='kidstest'||V1QS.has('v1')||V1QS.has('raidtest')||V1QS.has('bosstest')||SK.v1For(UID)||SK.v1For(PARENT_ID)}/* 공개 범위는 선생님 화면에서 (test만 / 고른 학생 / 모두) */
 /* 보스전·레이드 위의 두 칸 스위치 */
 function segBar(){const t=UI.tab;const it=t==='boss'?[['subj','📚 과목 보스'],['solo','⚔️ 주간·월간 보스']]:[['month','🌑 월말 레이드'],['charge','⚡ 충전 레이드']];
@@ -2234,7 +2234,7 @@ function renderParentReport(){const k=TODAY(),y=addDays(k,-1),DL=computeDaily(S)
      <div class="rpleg"><span><i style="background:#7A5AF8"></i>정서지수 (0~100)</span><span><i style="background:var(--accent);opacity:.25"></i>그날 공부 점수</span><span><i style="background:#E8484A"></i>불안·걱정·무관심</span></div>
      <p class="tiny muted">정서지수 = 컨디션(너무 힘들어 0 · 조금 힘들어 25 · 보통 50 · 괜찮아 75 · 쌩쌩 100) + 마음 칸(몰입·각성·통제 +10, 불안·걱정·무관심 −10).</p>
      ${moodRows?`<details><summary class="small muted">날짜별 표 보기</summary><div class="tscroll"><table class="rptbl"><thead><tr><th>날짜</th><th>컨디션</th><th>마음 칸</th><th>정서지수</th><th>점수</th></tr></thead><tbody>${moodRows}</tbody></table></div></details>`:''}</div>
-   ${rpLibHTML()}
+   ${rpLibHTML()}${rpLibErrHTML()}
    <p class="tiny muted">다른 아이와의 순위는 보호자 화면에 보이지 않아요. 걱정되는 신호가 이어지면 선생님이 먼저 연락드려요.</p>`}
 /* 보호자 리포트: 달빛 숲속 도서관 공부 기록 (12-13 결정: 집중·단원 도장·정답률·다시 볼 문제는 넣고, 경험치·레벨·보석·정원·낚시·오목 승패는 빼요) */
 function rpLibHTML(){const L=PARENT_LIB;if(!L)return'';const pc=(a,b)=>b?Math.round(a/b*100):null,lines=[];
@@ -2250,6 +2250,16 @@ function rpLibHTML(){const L=PARENT_LIB;if(!L)return'';const pc=(a,b)=>b?Math.ro
    <div class="rpduo"><div><span class="tiny muted">25분 집중</span><b>${L.fW||0}번</b></div><div><span class="tiny muted">집중 시간</span><b>${rpHM(L.mW||0)}</b></div><div><span class="tiny muted">단원 도장</span><b>${L.stN||0}개</b></div><div><span class="tiny muted">다시 볼 문제</span><b>${L.wrN||0}개</b></div></div>
    ${rows?`<div class="tscroll"><table class="rptbl"><thead><tr><th>과목</th><th>이번 주 정답률</th><th>지난주</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}
    <p class="tiny muted">도서관에서 실제로 한 공부만 보여요. 경험치·레벨·보석 같은 게임 기록은 리포트에 넣지 않아요.</p></div>`}
+/* 보호자 리포트: 도서관에서 생긴 문제 (서버 k22 libErr, 최근 30일). 자동 기록과 아이가 직접 보낸 신고, 선생님 확인 여부만 보여요 */
+function rpLibErrHTML(){const E=PARENT_LERR;if(!E)return'';const L=E.list||[];
+  const W={stuck:['🧱','몸이 끼어 멈췄어요'],shake:['📳','화면이 덜덜 떨렸어요'],enter:['🚪','건물에 들어가지 못했어요'],slow:['🐢','화면이 느렸어요'],js:['💥','화면 오류가 났어요'],pos:['❔','캐릭터 위치가 사라졌어요'],etc:['❓','다른 문제']};
+  if(!L.length)return `<div class="card"><h3>🛠️ 도서관에서 생긴 문제</h3><p class="small muted" style="margin:4px 0">최근 30일 동안 도서관에서 기록된 문제가 없어요.</p></div>`;
+  const rep=L.filter(e=>e.k==='신고').length,done=L.filter(e=>e.done).length;
+  const rows=L.slice(0,10).map(e=>{const w=W[e.w]||W.etc,d=new Date(e.at);return `<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #0001"><span style="font-size:20px;line-height:1.2">${w[0]}</span><div style="flex:1;min-width:0"><div class="small"><b>${w[1]}</b>${e.k==='신고'?' <span class="tiny muted">· 아이가 직접 알림</span>':''}</div><div class="tiny muted">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${e.n?' · '+esc(e.n):''}</div>${e.m?`<div class="tiny" style="margin-top:2px">"${esc(e.m)}"</div>`:''}</div><span class="tiny" style="white-space:nowrap;${e.done?'color:#3E9B6B':'color:#8A7766'}">${e.done?'✓ 선생님 확인':'확인 중'}</span></div>`}).join('');
+  return `<div class="card"><div class="row between"><h3>🛠️ 도서관에서 생긴 문제</h3><span class="tiny muted">최근 30일</span></div>
+   <p class="small" style="margin:4px 0">도서관을 쓰다가 생긴 문제가 <b>${L.length}건</b> 기록됐어요${rep?` (아이가 직접 알린 것 ${rep}건)`:''}. 선생님이 <b>${done}건</b>을 확인했어요.</p>
+   <div style="margin-top:6px">${rows}</div>${L.length>10?`<p class="tiny muted">최근 10건만 보여요.</p>`:''}
+   <p class="tiny muted">공부 기록과는 상관없어요. 같은 문제가 계속되면 선생님께 알려 주세요.</p></div>`}
 function renderParent(){
   const t=UI.parentTab,k=TODAY();let h=`<div><p class="tiny muted">보호자 리포트 · ${esc(S.char.name)} (${KINGDOMS[S.char.kingdom].n})</p>`;
   if(t==='report'){h+=renderParentReport();scr.innerHTML=h;hydrate(scr);return}
@@ -2336,7 +2346,7 @@ function canRerender(){return !document.querySelector('.sheet')&&!document.query
 function setFoot(){const f=document.getElementById('foot');if(!f)return;
   f.textContent=PARENT_CODE?'보호자 화면 · 읽기 전용':NEED_LOGIN?'':!API?'서버 주소(config.js)가 없어 이 기기에만 저장돼요.':
    ({ok:'기록은 자동으로 저장돼요 ✓',saving:'저장 중...',wait:'곧 저장돼요',fail:'저장 대기 중 · 인터넷이 되면 자동으로 올라가요',offline:'서버에 연결하지 못해 이 기기에 보관 중이에요',loading:'기록을 불러오는 중...'}[SYNC]||'')}
-async function loadParent(){try{const j=await api('parent',{code:PARENT_CODE});PARENT_ID=String(j.id||'');PARENT_LIB=j.lib||null;if(j.cfg)SK.applyCfg(j.cfg);S=j.state?JSON.parse(j.state):freshState();if(S.logs)Object.keys(S.logs).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))delete S.logs[k]});PARENT_ERR=''}catch(e){if(!S.char){S=freshState();PARENT_ERR=e.message}}LOADING=false;setFoot();render()}
+async function loadParent(){try{const j=await api('parent',{code:PARENT_CODE});PARENT_ID=String(j.id||'');PARENT_LIB=j.lib||null;PARENT_LERR=j.libErr||null;if(j.cfg)SK.applyCfg(j.cfg);S=j.state?JSON.parse(j.state):freshState();if(S.logs)Object.keys(S.logs).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))delete S.logs[k]});PARENT_ERR=''}catch(e){if(!S.char){S=freshState();PARENT_ERR=e.message}}LOADING=false;setFoot();render()}
 /* ---------- 시작 화면 (보호자 링크가 아닐 때, 브라우저를 열 때마다 한 번) ---------- */
 (function(){const sp=document.getElementById('splash');if(!sp)return;
   let seen=false;try{seen=sessionStorage.getItem('sk-splash')==='1'}catch(e){}
