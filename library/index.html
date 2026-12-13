@@ -1656,6 +1656,24 @@ const GIFT={get d(){ try{ return localStorage.getItem('lib3d-npcgift')||''; }cat
 function giftWho(){ const L=NPCS.filter(n=>n.lines); if(!L.length) return null; const d=new Date(), k=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5); return L[(k*3+1)%L.length]; }
 function giftDraw(){ const w=giftWho(), done=GIFT.d===today(); if(GIFT.mark&&GIFT.mark.parent) GIFT.mark.parent.remove(GIFT.mark); GIFT.mark=null; if(!w||done) return;
   GIFT.mark=label('🎁 오늘의 선물',{bg:'#F2B544',fg:'#2B2A33',size:30}); GIFT.mark.position.y=2.05; w.g.add(GIFT.mark); }
+/* ===== 🎉 이벤트 선물 친구 (12-13 사용자 요청) =====
+   '오늘의 선물'(돌아가며 한 명)과 별개로, 정해진 일을 해내면 그 일을 맡은 친구가 선물을 줘요. 하루(출석은 3일)에 한 번.
+   보상은 도서관 안에서만(경험치·씨앗·별빛 보석). 기록: lib3d-evgift, 방문 날짜 lib3d-visit */
+const EVG={
+ focus:['부엉박사','🦉','부엉! 오늘 처음으로 25분을 끝까지 해냈구나. 집중한 너에게 주는 선물이야.','🌱 씨앗 2개',()=>gdSeed(2,'부엉박사의 집중 선물')],
+ quest:['삐약대장','🐥','삐약! 오늘의 퀘스트 3개를 모두 끝냈다! 대장이 주는 특별 선물!','경험치 20',()=>xpAdd('evq:'+today(),20)],
+ streak:['꼬리살랑','🦊','3일 연속으로 와 줬네! 꾸준한 너에게 주는 출석 선물이야.','💎 별빛 보석 1개',()=>qGem(1,'꼬리살랑의 출석 선물')]};
+let EVS={}; try{ EVS=JSON.parse(localStorage.getItem('lib3d-evgift')||'{}'); }catch(e){}
+function evGift(k){ const E=EVG[k]; if(!E||EVS[k]===today()) return; EVS[k]=today(); try{ localStorage.setItem('lib3d-evgift',JSON.stringify(EVS)); }catch(e){}
+  try{ E[4](); }catch(e){}
+  setTimeout(()=>{ if($('#info').classList.contains('on')||$('#qz')&&$('#qz').classList.contains('on')) return flash(`🎉 ${E[0]}의 선물: ${E[3]}`);
+    $('#infoT').textContent=`🎉 ${E[0]}의 깜짝 선물`;
+    $('#infoB').innerHTML=`<div style="text-align:center;font-size:56px">${E[1]}🎁</div><div class="lesson">“${E[2]}”</div><div class="exp" style="margin-top:8px">받은 선물: <b>${E[3]}</b></div>`;
+    $('#info').classList.add('on'); SFX.stamp&&SFX.stamp(); },2600); }
+(function evVisit(){ let V=[]; try{ V=JSON.parse(localStorage.getItem('lib3d-visit')||'[]'); }catch(e){} const t=today(); if(!V.includes(t)) V.push(t); V=V.slice(-10); try{ localStorage.setItem('lib3d-visit',JSON.stringify(V)); }catch(e){}
+  const d=n=>{ const x=new Date(); x.setDate(x.getDate()-n); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
+  const last=EVS.streak?Math.round((new Date(t)-new Date(EVS.streak))/864e5):99;
+  if([0,1,2].every(n=>V.includes(d(n)))&&last>=3) setTimeout(()=>{ const w=setInterval(()=>{ if(!intro.on&&document.body.classList.contains('in')){ clearInterval(w); evGift('streak'); } },2000); },4000); })();
 function npcTalk(n){ n.g.lookAt(me.position.x,n.g.position.y,me.position.z); n.last=clock.elapsedTime; botSay(n);
   if(n===giftWho()&&GIFT.d!==today()){ try{ localStorage.setItem('lib3d-npcgift',today()); }catch(e){} giftDraw();
     setTimeout(()=>{ n.lines0=n.lines; n.lines=['오늘의 선물은 바로 너한테! 🎁 내일은 다른 친구가 줄 거야']; botSay(n); n.lines=n.lines0; SFX.stamp&&SFX.stamp(); pop(me.position.clone().setY(me.position.y+2.6),'🎁',yard);
@@ -2424,7 +2442,7 @@ function qRoll(){ const S=Q.st, t=qDayKey(), w=qWeekKey(); if(S.d!==t){ S.d=t; S
 function qToday(){ let s=(lfDaySeed()*7+3)%2147483647||5; const r=()=>(s=s*16807%2147483647)/2147483647; return QD.map(q=>[r(),q]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]); }
 function qGem(n,why){ Q.st.gem+=n; qSave(); qDraw(); setTimeout(()=>flash(`💎 별빛 보석 +${n}! (${why})`),3400); }
 function qBump(list,P,D,id,n,isW){ const q=list.find(x=>x[0]===id); if(!q||D[id]) return; P[id]=Math.min(q[2],(P[id]||0)+n); if(P[id]>=q[2]){ D[id]=1; qSave(); SFX.stamp&&SFX.stamp();
-    if(isW) qGem(1,'주간 퀘스트 완료'); else { setTimeout(()=>flash(`📜 오늘의 퀘스트 완료: ${q[1]}`),3000); xpAdd('dq:'+id,10); if(typeof gdSeed==='function'){ const all=qToday().every(x=>D[x[0]]); gdSeed(all?3:1,all?'오늘의 퀘스트 모두 완료!':'오늘의 퀘스트'); } } } }
+    if(isW) qGem(1,'주간 퀘스트 완료'); else { setTimeout(()=>flash(`📜 오늘의 퀘스트 완료: ${q[1]}`),3000); xpAdd('dq:'+id,10); if(typeof gdSeed==='function'){ const all=qToday().every(x=>D[x[0]]); gdSeed(all?3:1,all?'오늘의 퀘스트 모두 완료!':'오늘의 퀘스트'); if(all&&typeof evGift==='function') evGift('quest'); } } } }
 function questEv(key,n){ qRoll(); const S=Q.st, T=qToday(), dset=(id,v)=>qBump(T,S.dp,S.dd,id,v||1,0), wset=(id,v)=>qBump(QW,S.wp,S.wd,id,v||1,1); const [k,h]=key.split(':');
   if(k==='learn'){ dset('learn1'); if(!S.db.includes(h)){ S.db.push(h); dset('learn2'); } if(!S.wb.includes(h)){ S.wb.push(h); wset('bld4'); } }
   else if(k==='quiz'){ if(n>=16){ dset('quiz4'); wset('stamp3'); } }
@@ -3026,6 +3044,40 @@ function mpFrame(dt,T){ for(const id in MP.av){ const a=MP.av[id], g=a.g, k=Math
     if(g.userData.w){ const s=Math.sin(T*3.2)*.28; g.userData.w.userData.sides.forEach((w,i)=>{ w.rotation.y=(i?-1:1)*(.35+s); }); } } }
 if(LINK){ setInterval(()=>mpTick(false),500); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) mpTick(true); }); mpChip(); }
 
+/* ===== 🪑 열람실 AI 친구 자리 (12-13 사용자 요청) =====
+   열람실 10자리. AI 친구(최대 6명)는 진짜 학생 수에 맞춰 자리를 비켜 줘서 빈자리가 늘 1개 이상 남아요.
+   AI 친구 수 = min(6, 10 - 학생 수 - 1). 학생 수는 나 + 열람실에 있는 친구(친구 보기). 정해진 순서라 모든 화면에서 같아요.
+   AI 친구 도장 수는 내 도장 수 근처(-1 ~ +1)로만 움직여서, 새로 들어온 친구가 위축되지 않게 해요. AI 친구는 랭킹에 들어가지 않아요. */
+const RB={bots:[],hum:new Set()};
+seats.forEach(s=>{ if(s.who&&!s.who.mine){ s.who.home=s.i; s.who.off=[0,1,-1,0,1,-1][RB.bots.length]||0; RB.bots.push(s.who); } });
+function rbMy(){ return Math.max(0,st.stamps||0); }
+function rbFit(b){ const m=rbMy(); if(b.stamps<m-1||b.stamps>m+1) b.stamps=Math.max(0,m+(b.off||0)); }
+RB.bots.forEach(b=>{ b.stamps=Math.max(0,rbMy()+b.off); });
+function rbSeatOf(b){ return seats.find(s=>s.who===b)||null; }
+function rbHumans(){ let n=1; const hs=new Set(); if(st.sitting) hs.add(st.sitting.i);
+  if(typeof MP!=='undefined') for(const id in MP.av){ const a=MP.av[id]; if(a.pl!=='room') continue; n++;
+    let best=null, bd=.9; for(const s of seats){ const d=Math.hypot((a.tx??a.g.position.x)-s.x,(a.tz??a.g.position.z)-s.z); if(d<bd){ bd=d; best=s; } } if(best) hs.add(best.i); }
+  return {n,hs}; }
+function rbWalk(c,pts,done){ let i=0; const step=()=>{ if(i>=pts.length) return done&&done(); const from=c.position.clone(), to=pts[i++], dur=Math.max(250,from.distanceTo(to)*260), t0=performance.now();
+    c.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);
+    (function f(){ const k=Math.min(1,(performance.now()-t0)/dur); c.position.set(from.x+(to.x-from.x)*k,to.y+Math.abs(Math.sin(k*dur/60))*.06,from.z+(to.z-from.z)*k); if(k<1) requestAnimationFrame(f); else step(); })(); }; step(); }
+function rbPath(s,inward){ const ex=s.x>=0?7:-7, az=s.z+s.side*1; const P=[new THREE.Vector3(s.x,0,az),new THREE.Vector3(ex,0,az),new THREE.Vector3(ex,0,5.6),new THREE.Vector3(0,0,6.6)]; return inward?P.reverse().slice(1).concat([new THREE.Vector3(s.x,.5,s.z)]):P; }
+function rbPick(c,on){ const k=picks.indexOf(c); if(on&&k<0) picks.push(c); if(!on&&k>=0) picks.splice(k,1); }
+function rbLeave(b,s,anim){ s.who=null; if(b.b){ room.remove(b.b,b.n); b.b.material.map.dispose(); b.n.material.map.dispose(); b.b=b.n=null; } rbPick(b.c,false); markEmpty(s,true);
+  if(!anim||st.place!=='room'){ room.remove(b.c); return; }
+  pop(new THREE.Vector3(s.x,2.6,s.z),'👋',room,true); b.walking=1; rbWalk(b.c,rbPath(s,false),()=>{ b.walking=0; if(!rbSeatOf(b)) room.remove(b.c); }); }
+function rbSit(b,s,anim){ s.who=b; b.c.traverse(o=>{ o.userData.seat=s; }); markEmpty(s,false); rbFit(b);
+  const fin=()=>{ b.walking=0; if(s.who!==b) return; b.c.position.set(s.x,.5,s.z); b.c.rotation.y=s.rot; rbPick(b.c,true); dress(s); };
+  if(!b.c.parent) room.add(b.c);
+  if(!anim||st.place!=='room'){ fin(); return; } b.c.position.set(0,0,6.6); b.walking=1; rbWalk(b.c,rbPath(s,true),fin); }
+function rbSync(anim){ const {n,hs}=rbHumans(); RB.hum=hs; RB.n=n;
+  if(RB.ms!==rbMy()){ RB.ms=rbMy(); seats.forEach(x=>{ const w=x.who; if(w&&RB.bots.includes(w)&&!w.walking){ rbFit(w); dress(x); } }); }
+  const want=Math.max(0,Math.min(RB.bots.length,seats.length-n-1));
+  RB.bots.forEach((b,k)=>{ const s=rbSeatOf(b); if(s&&(k>=want||hs.has(s.i))) rbLeave(b,s,anim); });
+  RB.bots.forEach((b,k)=>{ if(k>=want||rbSeatOf(b)||b.walking) return; const s=[seats[b.home],...seats].find(x=>x&&!x.who&&!hs.has(x.i)&&x!==st.sitting); if(s) rbSit(b,s,anim); });
+  seats.forEach(s=>{ if(!s.who) markEmpty(s,!hs.has(s.i)); }); }
+setInterval(()=>{ const on=st.place==='room'&&!intro.on; if(on) rbSync(!!RB.was); RB.was=on; },1500); /* 막 들어왔을 땐 걷지 않고 바로 맞춰요 */
+
 /* ===== ⚫ 오목 정자 사람끼리 대전 (서버 k27 libOm*) — 스터디아로 들어온 친구끼리, 상 4개 = 동시에 4판 =====
    혼자 모드는 지금처럼 AI·연습 친구와 둬요. 앉으면 그 상의 판에 들어가고, 친구가 반대편에 앉으면 시작(먼저 앉은 사람이 검은 돌). */
 const OMP2={t:0,me:0,ver:0,timer:0,st:null,busy:false,list:null};
@@ -3049,7 +3101,7 @@ function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.
 async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
   try{ omPvpShow(await lbCall('libOmMove',{t:OMP2.t,i})); }catch(e){ $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; if(j) setTimeout(()=>omPvpShow(j),1200); } }
 function omPvpLeave(){ if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen};
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
@@ -3106,7 +3158,7 @@ $('#start').onclick=()=>{
 $('#done').onclick=()=>{
   SFX.stamp(); if(typeof jnStudy==='function') jnStudy(Math.round((TIMES[st.time][1]?TIMES[st.time][1]-st.left:st.up)/60));
   st.studying=false; $('#timer').classList.remove('on'); setBubble(false); st.stamps++; setTag(); pop(me.position.clone().setY(2.9),'🎉');
-  lbEarn(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof skqFocus==='function') skqFocus(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof xpAdd==='function'){ const n=xpFocusN(); if(n<4) xpAdd('focus'+n,20); } if(TIMES[st.time][1]===25*60&&!st.left&&lbGauge()){ setTimeout(()=>flash(LINK?'⏱️ 25분 집중 완주! 스터디아 궁극기 게이지 +20% · 공부 체크는 스터디아에서 직접 해 주세요':'⏱️ 25분 집중 완주!'),2400); } saveSA();
+  lbEarn(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof skqFocus==='function') skqFocus(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof xpAdd==='function'){ const n=xpFocusN(); if(n<4) xpAdd('focus'+n,20); } if(TIMES[st.time][1]>=25*60&&!st.left&&typeof evGift==='function') evGift('focus'); if(TIMES[st.time][1]===25*60&&!st.left&&lbGauge()){ setTimeout(()=>flash(LINK?'⏱️ 25분 집중 완주! 스터디아 궁극기 게이지 +20% · 공부 체크는 스터디아에서 직접 해 주세요':'⏱️ 25분 집중 완주!'),2400); } saveSA();
   $('#toast').classList.add('on'); setTimeout(()=>$('#toast').classList.remove('on'),2200);
 };
 function tick(){ const s=st.left?st.left:st.up, m=String(Math.floor(s/60)).padStart(2,'0'), ss=String(s%60).padStart(2,'0'); $('#clock').textContent=(st.left||!TIMES[st.time][1])?`${m}:${ss}${st.left?'':' 지남'}`:'끝!'; }
@@ -3128,11 +3180,11 @@ st.emo='heart';
 function drawEmo(){ $('#emo').innerHTML=EMOS.map(e=>`<button data-e="${e}" aria-pressed="${e===st.emo}" aria-label="${W4STK.by[e].w} 스티커 보내기"><img src="${W4STK.url(e)}" alt="">${W4STK.by[e].w}</button>`).join(''); const eb=document.getElementById('emoBtn'); if(eb) eb.innerHTML=`<img src="${W4STK.url(st.emo)}" alt="">`; }
 drawEmo();
 $('#emo').addEventListener('click',e=>{ const b=e.target.closest('[data-e]'); if(!b) return; st.emo=b.dataset.e; drawEmo(); pop(me.position.clone().setY(me.position.y+(st.place==='room'?2.9:2.4)),st.emo,PL[st.place].sc); if(typeof MP!=='undefined'){ MP.stk={k:st.emo,t:Date.now()}; mpTick(true); } });
-setInterval(()=>{ /* 친구들 공부 진행 + 가끔 서로 응원 (시안용으로 5초에 1분씩) */
+setInterval(()=>{ /* AI 친구 공부 진행: 실제 시간처럼 1분에 1분씩 (12-13: 시안용 5초 → 1분, 도장은 내 도장 +1까지만) */
   if(st.place!=='room') return;
-  const fr=seats.filter(s=>s.who&&!s.who.mine);
-  for(const s of fr){ const w=s.who; w.done++; if(w.goal&&w.done>=w.goal){ w.stamps++; w.done=0; w.m=Math.floor(Math.random()*4); w.goal=[25,50,0][Math.floor(Math.random()*3)]; pop(new THREE.Vector3(s.x,2.9,s.z),'🎉',room,true); } dress(s); }
-},5000);
+  const fr=seats.filter(s=>s.who&&!s.who.mine&&!s.who.hum);
+  for(const s of fr){ const w=s.who; if(typeof rbFit==='function') rbFit(w); w.done++; if(w.goal&&w.done>=w.goal){ if(w.stamps<(st.stamps||0)+1) w.stamps++; w.done=0; w.m=Math.floor(Math.random()*4); w.goal=[25,50,0][Math.floor(Math.random()*3)]; pop(new THREE.Vector3(s.x,2.9,s.z),'🎉',room,true); } dress(s); }
+},60000);
 /* 자동 스티커 없음: 누를 때만 잠깐 보임 */
 
 /* ---------- 꾸미기 ---------- */
@@ -3410,6 +3462,7 @@ function click(e){
     let o=h.object; while(o&&!o.userData.seat&&!o.userData.act) o=o.parent; if(o&&o.userData.act){ if(st.sitting) standUp(); return o.userData.act(); } const seat=o&&o.userData.seat;
     if(seat&&seat.who&&!seat.who.mine) return cheer(seat);
     if(seat&&seat.who&&seat.who.mine) return pop(me.position.clone().setY(2.9),st.emo,room);
+    if(seat&&!seat.who&&typeof RB!=='undefined'&&RB.hum.has(seat.i)&&st.sitting!==seat) return flash('친구가 앉아 있는 자리예요. 빛나는 빈자리를 골라 보세요.');
     if(seat&&!seat.who){ if(st.sitting) standUp(); return walkTo(route(seat.x,seat.z+seat.side*1),()=>sit(seat)); }
     if(seat) return;
     if(st.sitting) standUp();
