@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.13-0443">
-<script src="../game-data.js?v=2026.12.13-0443"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.13-0731">
+<script src="../game-data.js?v=2026.12.13-0731"></script>
 </head>
 <body data-page="admin">
 
@@ -96,6 +96,12 @@
       <p>링크는 늘 같아요: <b>support/weekly.html</b> ([🔗 링크 보내기]로 카톡 대화방에 붙여 넣기). 영상은 <code>support/media/weekly-rank.mp4</code>·<code>.jpg</code>, 주차 글씨는 <code>weekly-rank.json</code>.</p>
       <p>매주 Claude에게 "이번 주 랭킹 영상"이라고 하면 서버 시트의 지난주(월~일) 기록으로 새 영상을 만들어 이 세 파일을 바꿔요. 원본은 프로젝트 파일 <code>studia-elementary/video/src-weekly-rank/</code>(<code>make.sh</code>), <code>settings.json</code>에서 이름 가리기(<code>names: mask</code> → 구*냐)·테스트 계정 빼기(<code>exclude</code>)를 바꿔요.</p>
       <p class="small muted">점수는 TOP 3와 이번 주 1~5등만 나오고, 나머지 아이들은 "모두 멋졌어요" 장면에 이름만 나와요.</p></section>
+    <section id="wrank"><h2>🏆 선생님 화면 [주간 랭킹] · 학부모 공유 이미지 (12/13~)</h2>
+      <p>선생님 화면 [🏆 주간 랭킹] 탭에서 한 주 랭킹을 봐요. 처음엔 <b>지난주</b>(월~일)가 골라져 있고, [이번 주]나 주 고르기(최근 9주)로 바꿀 수 있어요. 위에 반 전체 요약(공부한 친구·시간·체크·점수, 지난주보다 ▲▼), 그 아래 이 주의 상, 전체 랭킹 표가 있어요.</p>
+      <ul><li><b>🏆 공부 왕</b>: 한 주 랭킹 점수 1~3등(같은 점수는 공동)</li><li><b>📅 꾸준상</b>: 공부한 날이 가장 많은 친구 모두(3일 이상일 때)</li><li><b>🚀 성장상</b>: 그 전주보다 점수가 오른 친구, 오른 점수 순 3명까지(그 전주 0점은 빼요)</li><li>한 친구가 여러 상을 받을 수 있어요. 테스트 계정(kidstest)은 빼요.</li></ul>
+      <p>표에서 학생 줄을 누르면 월~일 하루씩(한 과목·시간·체크·점수·마음 칸) 펼쳐지고, 지난주 같은 요일까지와 비교, 과목별 횟수, [📊 보호자 리포트]·[💬 이번 주 칭찬 카톡 복사](받은 상이 들어간 문구) 버튼이 있어요. 마음 칸은 선생님만 봐요.</p>
+      <p><b>[🖼 학부모 공유 이미지 만들기]</b>를 누르면 세로 이미지(1080px 폭)가 그려지고 [이미지 저장]으로 PNG를 받아요(휴대폰은 그림을 길게 눌러 저장). 반 전체 요약·꾸준상·성장상·모두 칭찬은 켜고 끌 수 있고, 이름 가운데 가리기(구*냐)도 고를 수 있어요. 이름은 실명이 아닌 캐릭터 이름이에요.</p>
+      <p class="small muted">추천 순서: 월요일 아침에 [주간 랭킹] → 지난주 확인(빠진 아이가 있으면 [현황]에서 마지막 저장 시각 확인) → 이미지 저장 → 보호자 단체방에 올리기 → 상 받은 아이 보호자께는 칭찬 카톡. 서버(Code.gs)는 바꾸지 않았어요.</p></section>
     <section id="meweek"><h2>🎬 학생별 "나의 한 주" 영상 (매주 일요일)</h2>
       <p>매주 일요일 오후 1시 20분에 Claude가 그 주(월~토)에 공부 기록이 있는 학생마다 27초 영상을 만들어 올려요. 선생님 화면 학생 이름 아래 <span class="kbd">📊 리포트</span> 옆에 <span class="kbd">🎬 나의 한 주</span>(새 창)·<span class="kbd">🔗 영상 링크</span>(주소 복사)가 생기고, <span class="kbd">💬 보호자 카톡</span> 문구에도 영상 링크가 한 줄 붙어요. 그 주에 기록이 없는 학생은 버튼이 없어요.</p>
       <p>링크는 <code>support/me.html?k=이름표</code> 모양이고, 이름표는 매주 새로 뽑아요(지난주 링크는 "내려갔어요"로 바뀜). 영상 파일은 <code>support/media/me/</code>, 아이디↔이름표는 <code>index.json</code>. 원본은 프로젝트 파일 <code>studia-elementary/video/src-weekly-me/</code>(<code>make.sh</code> → <code>publish.py</code>).</p></section>
@@ -126,8 +132,8 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.12.13-0443"></script>
-<script src="doc-ui.js?v=2026.12.13-0443"></script>
+<script src="site.js?v=2026.12.13-0731"></script>
+<script src="doc-ui.js?v=2026.12.13-0731"></script>
 
 </body>
 </html>

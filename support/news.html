@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.13-0443">
-<script src="../game-data.js?v=2026.12.13-0443"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.13-0731">
+<script src="../game-data.js?v=2026.12.13-0731"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-13',title:'🏆 매주 "주간 랭킹 그림" — 공부 왕·꾸준상·성장상',
+  body:'<p>매주 월요일쯤 선생님이 지난주(월~일) 기록으로 한 장짜리 그림을 보내 드려요. <b>🏆 공부 왕 TOP 3</b>(한 주 점수), <b>📅 꾸준상</b>(공부한 날이 가장 많은 친구 모두), <b>🚀 성장상</b>(그 전주보다 점수가 오른 친구), 그리고 그 주에 공부한 친구 모두의 이름이 나와요. 이름은 캐릭터 이름이에요.</p><p>[랭킹] 화면 지난주 시상대에도 꾸준상·성장상이 같이 보여요.</p>'},
 {type:'notice',date:'2026-12-13',title:'🎬 매주 일요일, 우리 아이만의 "나의 한 주" 영상',
   body:'<p>매주 일요일에 그 주(월~토)에 공부한 아이마다 27초 영상을 만들어, 선생님이 <b>보호자 리포트 링크와 함께</b> 보내 드려요. 공부 도장 달력, 공부 체크 수·공부 시간·랭킹 점수, 과목별 보스 데미지, 지난주보다 오른 점수가 나와요. 다른 아이와의 순위는 나오지 않아요.</p><p class="small">링크는 우리 아이 영상만 열리고, 다음 일요일에 새 영상으로 바뀌어요.</p>'},
 {type:'notice',date:'2026-12-13',title:'📲 홈 화면 아이콘 만들기 영상 (아이폰·갤럭시)',
@@ -154,6 +156,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.13-0443"></script>
+<script src="site.js?v=2026.12.13-0731"></script>
 </body>
 </html>

@@ -432,6 +432,14 @@ SK.dayKey=function(d){return SK.key(d||new Date())};
 SK.parseDay=function(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 SK.addDays=function(k,n){const d=SK.parseDay(k);d.setDate(d.getDate()+n);return SK.key(d)};
 SK.weekKey=function(k){const d=SK.parseDay(k);return SK.addDays(k,-((d.getDay()+6)%7))};
+/* 주간 랭킹 상 (선생님 화면 [주간 랭킹]·학부모 공유 이미지·랭킹 화면 지난주 시상대가 같이 씀)
+ * L: [{id, v:그 주 랭킹 점수, days:공부한 날, mins:공부 시간(분), pv:그 전주 점수}]
+ * 공부 왕 = 점수 1~3등(같은 점수 공동) · 꾸준상 = 공부한 날이 가장 많은 친구 모두(3일 이상일 때) · 성장상 = 그 전주보다 점수가 오른 친구, 오른 점수 순 3명(그 전주 0점은 빼요). 한 친구가 여러 상을 받아도 돼요 */
+SK.WR_EXCLUDE=['kidstest'];
+SK.weekAwards=function(L){const A=L.filter(p=>p.v>0&&!SK.WR_EXCLUDE.includes(p.id)).sort((a,b)=>b.v-a.v||(b.mins||0)-(a.mins||0));
+  A.forEach(p=>{p.rank=1+A.filter(q=>q.v>p.v).length});const md=Math.max(0,...A.map(p=>p.days||0));
+  return {list:A,top:A.filter(p=>p.rank<=3),steadyDays:md,steady:md>=3?A.filter(p=>p.days===md).sort((a,b)=>(b.mins||0)-(a.mins||0)):[],
+    grow:A.filter(p=>p.pv>0&&p.v>p.pv).sort((a,b)=>(b.v-b.pv)-(a.v-a.pv)).slice(0,3)}};
 SK.fmt=function(k){const d=SK.parseDay(k);return (d.getMonth()+1)+'/'+d.getDate()+'('+'일월화수목금토'[d.getDay()]+')'};
 SK.closed=function(){return new Date().getHours()>=SK.DEADLINE_HOUR};
 

@@ -7,11 +7,11 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.13-0443';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.13-0731';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.13-0443"></script>
-<script src="game-data.js?v=2026.12.13-0443"></script>
-<script src="raid-engine.js?v=2026.12.13-0443"></script>
+<script src="config.js?v=2026.12.13-0731"></script>
+<script src="game-data.js?v=2026.12.13-0731"></script>
+<script src="raid-engine.js?v=2026.12.13-0731"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -175,6 +175,77 @@ function kkAllHTML(L){return `<div class="note" style="margin:6px 0"><p class="s
 function plinkHTML(s){if(!s||s.role==='admin')return '';if(!s.parentCode)return '<div class="plk"><span class="pill off" title="시트 [계정] 탭 학부모코드 칸이 비어 있어요">보호자 링크 없음</span></div>';
   return `<div class="plk"><a class="btn ghost sm" href="${esc(parentLink(s))}" target="_blank" rel="noopener" title="${esc(parentLink(s))}">📊 리포트</a><button class="btn ghost sm" type="button" data-copy="${encodeURIComponent(parentLink(s))}" title="${esc(parentLink(s))}">🔗 링크</button><button class="btn ghost sm" type="button" data-kk="report" data-kid="${esc(s.id)}">💬 보호자 카톡</button>${meLink(s)?`<a class="btn ghost sm" href="${esc(meLink(s))}" target="_blank" rel="noopener" title="${esc(MEV.range||'')}">🎬 나의 한 주</a><button class="btn ghost sm" type="button" data-copy="${encodeURIComponent(meLink(s))}">🔗 영상 링크</button>`:''}</div>`}
 
+/* 🏆 주간 랭킹 (12/13~): 주 고르기 → 반 요약·공부 왕·꾸준상·성장상 → 전체 표(줄을 누르면 월~일 하루씩) → 학부모 공유 이미지(PNG) */
+let WR={w:'',open:'',mask:false,show:{tot:1,steady:1,grow:1,all:1}};
+function wrMask(n){const a=Array.from(String(n||''));if(!WR.mask||a.length<2)return n;return a.length===2?a[0]+'*':a[0]+'*'.repeat(a.length-2)+a[a.length-1]}
+function wrSubj(e){if(!e)return [];const b=e.bd||{},k=Object.keys(b).filter(x=>b[x]>0);return (k.length?k:Object.keys(e.sp||{})).filter(x=>SUBJN[x])}
+function wrData(ws,today){const days=[...Array(7)].map((_,i)=>add(ws,i)),pdays=days.map(k=>add(k,-7)),upto=days.filter(k=>k<=today),stu=D.students.filter(s=>s.role==='student'&&s.char);
+  const L=stu.map(s=>{const E=days.map(k=>k<=today?dayOf(s,k):null),g=(arr,f)=>arr.reduce((a,e)=>a+(e?(+e[f]||0):0),0),P=pdays.map(k=>dayOf(s,k));
+    return {id:s.id,s,name:s.char.name,char:s.char,E,v:g(E,'r'),mins:g(E,'min'),n:g(E,'n'),days:E.filter(studied).length,pv:g(P,'r'),pmins:g(P,'min'),pdays:P.filter(studied).length,
+      pvSame:g(P.slice(0,upto.length),'r'),detail:E.some(e=>e&&!e.fromRoster)}});
+  const A=SK.weekAwards(L);return {ws,days,upto,L,A,rest:L.filter(p=>!A.list.includes(p)&&!SK.WR_EXCLUDE.includes(p.id)),full:upto.length===7,
+    tot:{n:A.list.length,mins:A.list.reduce((a,p)=>a+p.mins,0),chk:A.list.reduce((a,p)=>a+p.n,0),pts:A.list.reduce((a,p)=>a+p.v,0)}}}
+const hm=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분';
+function wrAwardsOf(R,p){const a=[];if(R.A.top.includes(p))a.push(['🏆','공부 왕 '+p.rank+'등']);if(R.A.steady.includes(p))a.push(['📅','꾸준상']);if(R.A.grow.includes(p))a.push(['🚀','성장상 +'+(p.v-p.pv)+'점']);return a}
+function wrKakao(R,p){const rng=fmt(R.ws)+'~'+fmt(add(R.ws,6)),aw=wrAwardsOf(R,p);
+  return `[스터디아 왕국] ${p.s.name} 이번 주 공부 기록 (${rng})\n\n공부한 날 ${p.days}일 · 공부 시간 ${hm(p.mins)} · 공부 체크 ${p.n}개\n랭킹 점수 ${p.v}점${p.rank?` (반 ${p.rank}등)`:''}${p.pv?` · 지난주 ${p.pv}점`:''}\n${aw.length?'\n'+aw.map(x=>x[0]+' '+x[1]).join('\n')+'\n':''}\n${p.days>=5?'한 주 동안 꾸준히 공부했어요. 많이 칭찬해 주세요!':p.days>0?'다음 주에는 하루만 더 공부해 보기로 해요. 응원해 주세요!':'이번 주는 공부 기록이 없었어요. 다음 주에 다시 시작할 수 있게 응원해 주세요!'}${p.s.parentCode?'\n\n우리 아이 하루 기록 보기: '+parentLink(p.s):''}`}
+function wrDetail(R,p){const rows=R.days.map((k,i)=>{const e=p.E[i];if(k>D.today)return `<tr class="muted"><td>${fmt(k)}</td><td colspan="5" class="tiny">아직</td></tr>`;
+    if(!studied(e))return `<tr class="muted"><td>${fmt(k)}</td><td colspan="4"><span class="pill off">쉼</span></td><td>${e&&e.cell?esc(e.cell):''}</td></tr>`;
+    return `<tr><td>${fmt(k)}</td><td style="white-space:normal">${wrSubj(e).map(x=>`<span class="pill">${SUBJN[x]}</span>`).join(' ')||(e.fromRoster?'<span class="tiny muted">점수만 남아 있어요</span>':'')}</td><td class="r">${e.min!=null?hm(e.min):'-'}</td><td class="r">${e.n!=null?e.n+'개':'-'}</td><td class="r"><b>${e.r||0}</b>점</td><td>${e.cell?`<span class="pill ${['불안','무관심','걱정'].includes(e.cell)?'bad':''}">${esc(e.cell)}</span>`:''}</td></tr>`}).join('');
+  const sc={};p.E.forEach(e=>{if(studied(e))wrSubj(e).forEach(x=>sc[x]=(sc[x]||0)+1)});const d=p.v-p.pvSame;
+  return `<tr><td colspan="9" style="background:#FFF8EC;white-space:normal"><div class="tscroll"><table><thead><tr><th>날짜</th><th>한 공부</th><th class="r">시간</th><th class="r">체크</th><th class="r">점수</th><th>마음 칸 (선생님만)</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <p class="small" style="margin-top:6px">합계 <b>${p.days}일 · ${hm(p.mins)} · ${p.n}개 · ${p.v}점</b> · 지난주 같은 요일까지 ${p.pvSame}점 (${d>=0?'▲':'▼'}${Math.abs(d)}) ${Object.keys(sc).length?'· 과목 '+Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).map(x=>SUBJN[x]+' '+sc[x]).join(' · '):''}</p>
+   <div class="row" style="margin-top:6px">${p.s.parentCode?`<a class="btn ghost sm" href="${esc(parentLink(p.s))}" target="_blank" rel="noopener">📊 보호자 리포트</a>`:''}<button class="btn ghost sm" type="button" data-copy="${encodeURIComponent(wrKakao(R,p))}">💬 이번 주 칭찬 카톡 복사</button></div></td></tr>`}
+function wrHTML(today){const lastW=add(weekStart(today),-7);if(!WR.w)WR.w=lastW;const R=wrData(WR.w,today),A=R.A;const weeks=[...Array(9)].map((_,i)=>add(weekStart(today),-7*i));
+  const P0=wrData(add(WR.w,-7),today),dd=(a,b,u)=>{const x=a-b;return x?`<span class="tiny" style="color:${x>0?'var(--good)':'var(--bad)'}">${x>0?'▲':'▼'}${Math.abs(x)}${u||''}</span>`:''};
+  const who=p=>`${SK.heroTag(p.char,2)} <b>${esc(p.name)}</b>`;
+  let h=`<div class="card" style="gap:8px"><div class="row">${[['지난주',lastW],['이번 주',weekStart(today)]].map(([l,v])=>`<button class="btn ${WR.w===v?'':'ghost'} sm" data-wrw="${v}">${l}</button>`).join('')}
+    <select id="wrsel" aria-label="주 고르기" style="width:auto;padding:6px 10px;font-size:14px">${weeks.map(w=>`<option value="${w}" ${WR.w===w?'selected':''}>${fmt(w)}~${fmt(add(w,6))}</option>`).join('')}</select><span class="sp" style="flex:1"></span><button class="btn" id="wrimg">🖼 학부모 공유 이미지 만들기</button></div>
+    <p class="tiny muted">${fmt(R.ws)}~${fmt(add(R.ws,6))} · ${R.full?'한 주 전체':'<b>'+fmt(R.upto[R.upto.length-1]||R.ws)+'까지 기록</b> (주가 끝나면 월요일 아침에 다시 보면 확정돼요)'} · 점수는 랭킹 점수(하루 30점 상한) · 학생이 앱을 열어야 기록이 올라와요 · 테스트 계정은 빼요</p></div>
+   <div class="grid"><div class="stat"><b>${R.tot.n}명 ${dd(R.tot.n,P0.tot.n,'명')}</b><span>공부한 친구 (지난주 ${P0.tot.n}명)</span></div><div class="stat"><b>${hm(R.tot.mins)}</b><span>다 같이 공부한 시간 (지난주 ${hm(P0.tot.mins)})</span></div><div class="stat"><b>${R.tot.chk}개 ${dd(R.tot.chk,P0.tot.chk,'개')}</b><span>공부 체크</span></div><div class="stat"><b>${R.tot.pts}점 ${dd(R.tot.pts,P0.tot.pts,'점')}</b><span>반 전체 점수</span></div></div>
+   <div class="card"><h2>${R.ws===weekStart(today)?'이번 주':'이 주의'} 상</h2>
+    <p class="small"><b>🏆 공부 왕</b> ${A.top.map(p=>`${['🥇','🥈','🥉'][p.rank-1]} ${who(p)} ${p.v}점`).join(' · ')||'아직 없음'}</p>
+    <p class="small"><b>📅 꾸준상</b> ${A.steady.length?A.steady.map(who).join(' · ')+` <span class="muted">(${A.steadyDays}일 공부)</span>`:'<span class="muted">3일 이상 공부한 친구가 아직 없어요</span>'}</p>
+    <p class="small"><b>🚀 성장상</b> ${A.grow.map(p=>`${who(p)} +${p.v-p.pv}점 <span class="muted">(${p.pv}→${p.v})</span>`).join(' · ')||'<span class="muted">지난주보다 점수가 오른 친구가 아직 없어요</span>'}</p>
+    <p class="tiny muted">공부 왕 = 한 주 점수 1~3등(같은 점수 공동) · 꾸준상 = 공부한 날이 가장 많은 친구 모두(3일 이상) · 성장상 = 지난주보다 점수가 오른 친구 3명까지(지난주 0점은 빼요) · 한 친구가 여러 상을 받을 수 있어요</p></div>
+   <div class="card"><h2>전체 랭킹 <span class="tiny muted">줄을 누르면 월~일 하루씩 펼쳐져요</span></h2><div class="tscroll"><table><thead><tr><th class="r">순위</th><th>캐릭터</th><th>학생</th><th class="r">점수</th><th class="r">지난주</th><th>공부한 날 (월~일)</th><th class="r">시간</th><th class="r">체크</th><th>상</th></tr></thead><tbody>
+   ${A.list.concat(R.rest).map(p=>{const on=WR.open===p.id;return `<tr data-wro="${esc(p.id)}" style="cursor:pointer;${p.v?'':'opacity:.55'}"><td class="r">${p.v?(p.rank<=3?['🥇','🥈','🥉'][p.rank-1]:p.rank):'-'}</td><td>${SK.heroTag(p.char,2)} ${esc(p.name)}</td><td>${esc(p.s.name)} <span class="tiny muted">${on?'▲':'▼'}</span></td><td class="r"><b>${p.v}</b></td><td class="r">${p.pv} ${dd(p.v,p.pv)}</td>
+     <td>${p.E.map((e,i)=>`<span title="${fmt(R.days[i])}" style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:2px;background:${studied(e)?'var(--good)':R.days[i]>today?'transparent':'#E6DCCB'};border:1px solid ${studied(e)?'var(--good)':'#D5C7AE'}"></span>`).join('')} <span class="tiny">${p.days}일</span></td><td class="r">${hm(p.mins)}</td><td class="r">${p.n}</td><td>${wrAwardsOf(R,p).map(x=>`<span class="pill p" title="${x[1]}">${x[0]}</span>`).join(' ')}</td></tr>${on?wrDetail(R,p):''}`}).join('')}
+   </tbody></table></div>${R.rest.length?`<p class="tiny muted">이번 주 아직 기록 없음: ${R.rest.map(p=>esc(p.s.name)).join(', ')} · 마지막 저장 시각은 [현황]에서 볼 수 있어요</p>`:''}</div>`;return h}
+/* 학부모 공유 이미지: 캔버스에 직접 그려 PNG로 (휴대폰에서도 됨) */
+async function wrImage(){const R=wrData(WR.w,D.today),A=R.A,W=1080,X=54,IW=W-2*X;{const T=A.list.map(p=>p.name).join('')+'0123456789스터디아왕국키즈주간랭킹월주차공부왕발표이번한친구다같이시간분개체크점수가장높은꾸준상동안했어요성장지난보다오른모두칭찬들음에는누될까요루까지름대신게임속캐릭터으로보여드려일화수목금토기록기준명';try{await Promise.all(['40px Jua','700 24px "Noto Sans KR"'].map(f=>document.fonts.load(f,T)))}catch(e){}}
+  const cv=document.createElement('canvas');cv.width=W;cv.height=3400;const c=cv.getContext('2d');const INK='#3B2416',SUB='#7A5A40',F=(s,j)=>(j?s+'px Jua, sans-serif':'700 '+s+'px "Noto Sans KR", sans-serif');
+  const rr=(x,y,w,h,r,fill,stroke,lw,shadow)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(shadow){c.save();c.translate(0,shadow);c.fillStyle='#E6C98A';c.fill();c.restore()}if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=lw||4;c.strokeStyle=stroke;c.stroke()}};
+  const txt=(t,x,y,f,col,al)=>{c.font=f;c.fillStyle=col||INK;c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(t,x,y)};
+  const hero=(ch,sc,x,y)=>{const h=SK.heroCanvas(ch.animal,ch.color,ch.job,sc,ch.wear&&typeof ch.wear==='object'?[ch.wear.hat,ch.wear.arm].filter(Boolean).join(','):'');c.imageSmoothingEnabled=false;c.drawImage(h,x-h.width/2,y-h.height);return h};
+  const nm=p=>wrMask(p.name);
+  /* 배경 */const bg=c.createLinearGradient(0,0,0,3400);bg.addColorStop(0,'#FFF7E2');bg.addColorStop(1,'#FFEFC8');c.fillStyle=bg;c.fillRect(0,0,W,3400);c.fillStyle='rgba(242,212,143,.5)';for(let yy=22;yy<3400;yy+=44)for(let xx=22;xx<W;xx+=44){c.beginPath();c.arc(xx,yy,2.5,0,7);c.fill()}
+  let y=48;c.font=F(34,1);const tg='🏰 스터디아 왕국 키즈 · 주간 랭킹',tw=c.measureText(tg).width+56;rr(W/2-tw/2,y,tw,62,31,'#6B4FC8',INK,4,5);txt(tg,W/2,y+44,F(34,1),'#fff','center');y+=150;
+  const wd=SK.parseDay(add(R.ws,3)),wl=(wd.getMonth()+1)+'월 '+(Math.floor((wd.getDate()-1)/7)+1)+'주차';c.font=F(84,1);const t1=wl+' ',t2='공부 왕',t3=' 발표!',w1=c.measureText(t1).width,w2=c.measureText(t2).width,w3=c.measureText(t3).width;let tx=W/2-(w1+w2+w3)/2;
+  [[t1,INK],[t2,'#F47B20'],[t3,INK]].forEach(([t,col])=>{txt(t,tx,y+5,F(84,1),'#FFD45C');txt(t,tx,y,F(84,1),col);tx+=c.measureText(t).width});y+=52;
+  txt(`${fmt(R.ws)} ~ ${fmt(add(R.ws,6))}${R.full?'':' · '+fmt(R.upto[R.upto.length-1])+'까지 기록 기준'}`,W/2,y,F(30),SUB,'center');y+=34;
+  if(WR.show.tot){const B=[[R.tot.n+'명','이번 주 공부한 친구'],[hm(R.tot.mins),'다 같이 공부한 시간'],[R.tot.chk+'개','공부 체크']],bw=(IW-28)/3;B.forEach((b,i)=>{const bx=X+i*(bw+14);rr(bx,y,bw,112,22,'#fff',INK,4,6);txt(b[0],bx+bw/2,y+58,F(48,1),INK,'center');txt(b[1],bx+bw/2,y+94,F(24),SUB,'center')});y+=136}
+  const sec=(label,col,desc,draw)=>{const y0=y+20;c.save();const top=y0;y=y0+24;const lw=(c.font=F(34,1),c.measureText(label).width+44);/* 높이를 모르니 내용 먼저 그린 뒤 뒤에 상자를 깔아요 */
+    const snap=c.getImageData(0,top,W,3400-top-1);y+=64;draw();const hgt=y+22-top;c.putImageData(snap,0,top);rr(X,top,IW,hgt,28,'#fff',INK,4,7);rr(X+26,top+20,lw,58,29,col,INK,4);txt(label,X+26+lw/2,top+60,F(34,1),'#fff','center');txt(desc,X+26+lw+14,top+60,F(24),SUB);y=top+24+64;draw();y=top+hgt;c.restore()};
+  if(A.top.length)sec('🏆 공부 왕 TOP 3','#F47B20','한 주 랭킹 점수가 가장 높은 친구',()=>{const T=A.top.slice(0,3),ord=T.length>1?[T[1],T[0],T[2]].filter(Boolean):T,cw=(IW-52-36)/3,base=y+330,HT=[180,150,150],CO=['#FFD45C','#D9DEE6','#F2B58A'];
+    ord.forEach((p,j)=>{const i=T.indexOf(p),r=p.rank-1,cx=X+26+(T.length>1?j:1)*(cw+18),h=HT[Math.min(r,2)];hero(p.char,r===0?9:7,cx+cw/2,base-h-8);c.beginPath();c.roundRect(cx,base-h,cw,h,[16,16,0,0]);c.fillStyle=CO[Math.min(r,2)];c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
+      txt(['🥇','🥈','🥉'][Math.min(r,2)],cx+cw/2,base-h+54,'48px sans-serif',INK,'center');txt(nm(p),cx+cw/2,base-h+96,F(nm(p).length>7?28:34,1),INK,'center');txt(p.v+'점 · '+p.mins+'분',cx+cw/2,base-h+132,F(28,1),'#F47B20','center')});y=base});
+  const who=(L,line)=>{const cw=(IW-52-14)/2;L.forEach((p,i)=>{const bx=X+26+(i%2)*(cw+14),by=y+Math.floor(i/2)*124;rr(bx,by,cw,110,20,'#FFF7E2','#E6C98A',3);hero(p.char,5,bx+46,by+92);txt(nm(p)+(line.tag?line.tag(p):''),bx+88,by+42,F(nm(p).length>8?28:34,1));line.sub(p,bx+88,by)});y+=Math.ceil(L.length/2)*124-14};
+  if(WR.show.steady&&A.steady.length)sec('📅 꾸준상','#2E9E6B',A.steadyDays+'일 동안 꾸준히 공부했어요',()=>who(A.steady,{sub:(p,x,by)=>{p.E.forEach((e,i)=>{c.beginPath();c.arc(x+11+i*27,by+64,11,0,7);c.fillStyle=studied(e)?'#2E9E6B':'#E9DDC4';c.fill();c.lineWidth=2;c.strokeStyle=studied(e)?'#1F6E4A':'#CDB88E';c.stroke()});txt(p.days+'일 · '+hm(p.mins),x,by+98,F(22),SUB)}}));
+  if(WR.show.grow&&A.grow.length)sec('🚀 성장상','#2F7FD0',`지난주(${fmt(add(R.ws,-7)).replace(/\(.\)/,'')}~${fmt(add(R.ws,-1)).replace(/\(.\)/,'')})보다 점수가 오른 친구`,()=>who(A.grow,{tag:p=>'',sub:(p,x,by)=>{c.font=F(nm(p).length>8?28:34,1);const w=c.measureText(nm(p)).width;txt(' +'+(p.v-p.pv)+'점',x+w,by+42,F(34,1),'#2F7FD0');txt(`지난주 ${p.pv}점 → 이번 주 ${p.v}점`,x,by+80,F(22),SUB)}}));
+  if(WR.show.all&&A.list.length)sec('👏 이번 주도 공부한 친구들','#6B4FC8','',()=>{let cx=X+26;const L=A.list.map(nm).sort((a,b)=>a.localeCompare(b,'ko'));c.font=F(30,1);L.forEach(n=>{const w=c.measureText(n).width+40;if(cx+w>X+IW-26){cx=X+26;y+=66}rr(cx,y,w,54,20,'#FFF7E2','#E6C98A',3);txt(n,cx+20,y+38,F(30,1));cx+=w+10});y+=54});
+  y+=56;txt('다음 주에는 누가 공부 왕이 될까요? 💪',W/2,y,F(32,1),INK,'center');y+=38;txt('랭킹 점수는 하루 30점까지 · 아이 이름 대신 게임 속 캐릭터 이름으로 보여 드려요',W/2,y,F(21),'#8A6A50','center');y+=40;
+  const out=document.createElement('canvas');out.width=W;out.height=y;out.getContext('2d').drawImage(cv,0,0);return {url:out.toDataURL('image/png'),name:'스터디아-주간랭킹-'+R.ws+'.png'}}
+function wrModal(){let m=document.getElementById('wrmodal');if(m)m.remove();m=document.createElement('div');m.id='wrmodal';m.style.cssText='position:fixed;inset:0;background:rgba(40,25,10,.55);z-index:20;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px';
+  const S=WR.show,ck=(k,l)=>`<label style="display:inline-flex;gap:4px;align-items:center;color:var(--ink)"><input type="checkbox" data-wrs="${k}" ${S[k]?'checked':''} style="width:auto">${l}</label>`;
+  m.innerHTML=`<div class="card" style="max-width:560px;width:100%"><div class="row"><h2 style="flex:1">🖼 학부모 공유 이미지</h2><button class="btn ghost sm" data-wrx>닫기</button></div>
+   <div class="row small">${ck('tot','반 전체 요약')}${ck('steady','꾸준상')}${ck('grow','성장상')}${ck('all','모두 칭찬')}<label style="display:inline-flex;gap:4px;align-items:center;color:var(--ink)"><input type="checkbox" id="wrmask" ${WR.mask?'checked':''} style="width:auto">이름 가운데 가리기 (구*냐)</label></div>
+   <p class="tiny muted">공부 왕 TOP 3는 늘 나와요. 이름은 실명이 아니라 캐릭터 이름이에요. [이미지 저장]이 안 되면 그림을 길게 눌러 저장해 주세요.</p>
+   <div id="wrprev" style="text-align:center"><p class="small muted">그리는 중...</p></div><div class="row"><a class="btn" id="wrdl" style="text-decoration:none" download>이미지 저장</a></div></div>`;
+  document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('[data-wrx]').onclick=()=>m.remove();
+  const draw=async()=>{const r=await wrImage();m.querySelector('#wrprev').innerHTML=`<img src="${r.url}" alt="주간 랭킹 이미지" style="width:100%;border-radius:12px;border:1px solid var(--line)">`;const a=m.querySelector('#wrdl');a.href=r.url;a.download=r.name};
+  m.querySelectorAll('[data-wrs]').forEach(x=>x.onchange=()=>{WR.show[x.dataset.wrs]=x.checked?1:0;draw()});m.querySelector('#wrmask').onchange=e=>{WR.mask=e.target.checked;draw()};draw()}
+
 function render(){
   if(!AUTH){app.innerHTML=`<div class="card login"><h1>스터디아 선생님</h1><p class="small muted">구글 시트에서 [처음 설정] 때 만든 관리자 아이디로 로그인해요.</p>
     ${API?'':'<p class="note">config.js 에 앱스크립트 웹 앱 주소가 아직 없어요. 설치 안내서 3단계를 봐 주세요.</p>'}
@@ -191,7 +262,7 @@ function render(){
   const newErr=D.errors.filter(e=>new Date(e.time).getTime()>LAST_ERR_SEEN).length;
   let h=`<div class="top"><h1>스터디아 선생님</h1><span class="pill">${fmt(today)}</span><span class="sp"></span>
     <span class="tiny muted" id="upd">방금 새로 고침</span><a class="btn ghost sm" href="support/" target="_blank" rel="noopener" style="text-decoration:none">지원센터</a><a class="btn ghost sm" href="rank.html" target="_blank" rel="noopener" style="text-decoration:none">랭킹 사이트</a><button class="btn ghost sm" id="rf">새로 고침</button><button class="btn ghost sm" id="lo">로그아웃</button></div>
-  <div class="tabs">${[['home','현황'],['sites','사이트·새 기능'],['adjust','점수 조정'],['patrol','🔦 오늘의 순찰'],['master','🧙 마스터 의뢰'],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
+  <div class="tabs">${[['home','현황'],['wrank','🏆 주간 랭킹'],['sites','사이트·새 기능'],['adjust','점수 조정'],['patrol','🔦 오늘의 순찰'],['master','🧙 마스터 의뢰'],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
   if(TAB==='home'){
     const PR=perRange(today);const act=stu.filter(s=>s.active);
     const cells={};stu.forEach(s=>PR.days.forEach(k=>{const e=dayOf(s,k);if(e&&e.cell)cells[e.cell]=(cells[e.cell]||0)+1}));
@@ -234,6 +305,7 @@ function render(){
       <li>🧙 (test 계정) 마스터의 의뢰: [🧙 마스터 의뢰] 탭에서 코칭 요일·의뢰서(1~3개, 횟수 = 체크한 날 수). 다 채우면 기본 5점(랭킹 제외)·🍪60·칭호·모자/팔찌</li>
       <li>🔦 오늘의 순찰: 공부한 학생에게 도장(👍🔥🌟🤗)+한마디 → (test 계정) 다음 접속 때 마스터의 편지, 날짜마다 🍪10. 오래 쉰 학생은 카톡 문구 복사(학생용·보호자용)</li>
       <li>📊 (test 계정) 보호자 링크 주간 분석, 학생 [나] 격려 카드·이번 주 배지</li>
+      <li>🏆 [주간 랭킹] 탭 (12/13~): 지난주·이번 주 전체 랭킹, 공부 왕 TOP 3·📅 꾸준상(공부한 날 최다, 3일 이상)·🚀 성장상(지난주보다 점수 오른 3명), 학생 줄 누르면 월~일 하루씩·칭찬 카톡, [🖼 학부모 공유 이미지 만들기] → PNG 저장. 랭킹 화면 지난주 시상대에도 꾸준상·성장상</li>
       <li>👪 보호자 링크 [하루] 탭: [오늘]·[최근 7일]·[이번 주]·[지난주] 하루씩 펼쳐 보기 (모든 학생, 12/11~)</li>
       <li>🏃 랭킹 달리기 지도(12/9, 모두): 세로로 꼬불꼬불한 길을 출발선에서 함께 달려가요. 흐린 그림자 = 어제까지 내 자리, +오늘 점수, 어제 대비 ▲▼, 이름표는 1~3등과 나만, '앞 친구까지 ○점'. 🏅 지난주 시상대(1~3등·나의 지난주 순위·지난주 성장왕)와 기간 [지난주]</li>
       <li>🏁 (test 계정) 랭킹: 기간×과목×구역(+지난주·지난달) 고르기, 지난달 시상대, 펫 랭킹 (rank.html?v1=1)</li>
@@ -263,6 +335,7 @@ function render(){
       <p class="tiny muted"><a href="support/rules.html" target="_blank" rel="noopener">규칙 도감 전체 보기 ↗</a> · <a href="support/news.html" target="_blank" rel="noopener">공지·이벤트 게시판 ↗</a> · <a href="support/admin.html" target="_blank" rel="noopener">선생님 안내 ↗</a></p></details>
     <div class="card"><h2>${esc(PR.short)} 몰입 분포</h2><div class="row">${['몰입','각성','통제','이완','지루함','무관심','걱정','불안'].map(c=>`<span class="pill ${['불안','무관심','걱정'].includes(c)&&cells[c]?'bad':''}">${c} ${cells[c]||0}${PR.one?'명':'번'}</span>`).join('')}</div></div>`;
   }
+  if(TAB==='wrank')h+=wrHTML(today);
   if(TAB==='sites'){
     const sv=D.serverVersion||'',ok=sv>=SERVER_NEED,tst=stu.filter(x=>/^test/.test(x.id)||x.id==='kidstest');
     const L=(href,t,d)=>`<a class="slink" href="${href}" target="_blank" rel="noopener"><b>${t}</b><span class="tiny muted">${d}</span></a>`;
@@ -281,6 +354,7 @@ function render(){
       ${L('support/faq.html','❓ 자주 묻는 질문','헷갈릴 만한 것 Q&A')}
       ${L('support/news.html','📢 공지·이벤트','새 소식 게시판')}
       ${L('support/media/raid-intro.mp4','🎬 월말 레이드 소개 영상','30초, 소리 포함 (홍보용)')}
+      ${L('support/admin.html#wrank','🏅 주간 랭킹·학부모 이미지','선생님 화면 [주간 랭킹] 탭 사용법 · 상 기준')}
       ${L('support/weekly.html','🏆 주간 랭킹 영상','40초, 지난주 TOP3·특별상·이번 주 레이스 (보호자 카톡 공유용, 매주 새로)')}
       ${L('support/home-icon.html','📲 홈 화면 아이콘 만들기','아이폰·갤럭시 영상 + 따라 하기 (신규 학생 보호자께 보내기, 입장 안내문에도 들어가요)')}
       ${L('support/media/boss-intro.mp4','🎬 주간·월간 보스 소개 영상','34초, 월~목 공부 → 금요일 보스 (홍보용)')}
@@ -435,6 +509,8 @@ function adjShow(){const c=$('#adjlist');if(c)c.scrollIntoView({behavior:'smooth
 function showOut(html){const o=$('#out');if(o){o.innerHTML=html;o.scrollIntoView({behavior:'smooth',block:'nearest'});o.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(decodeURIComponent(b.dataset.copy)))}}
 function bind(){
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render()});
+  app.querySelectorAll('[data-wrw]').forEach(b=>b.onclick=()=>{WR.w=b.dataset.wrw;WR.open='';render()});{const w=$('#wrsel');if(w)w.onchange=()=>{WR.w=w.value;WR.open='';render()}}{const b=$('#wrimg');if(b)b.onclick=wrModal}
+  app.querySelectorAll('[data-wro]').forEach(r=>r.onclick=()=>{WR.open=WR.open===r.dataset.wro?'':r.dataset.wro;render()});
   cfgBind();
   app.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{const t=b.dataset.per,v=b.dataset.v;PER={t};if(t==='week')PER.w=v;if(t==='month')PER.m=v;render()});
   {const w=$('#pw');if(w)w.onchange=()=>{if(w.value){PER={t:'week',w:w.value};render()}};const m=$('#pm');if(m)m.onchange=()=>{if(m.value){PER={t:'month',m:m.value};render()}}}
