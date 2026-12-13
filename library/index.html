@@ -254,6 +254,7 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
 <script src="world/w4-build.js?v=2026.12.13-2312"></script>
 <script src="world/w4-assets.js?v=2026.12.13-2312"></script>
 <script src="world/w4-stickers.js?v=2026.12.13-2312"></script>
+<script src="world/w4-scilab.js?v=2026.12.13-2312"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -2617,7 +2618,7 @@ g4Check(true);
 /* ===== 성장 기록 서버 저장 (스터디아로 로그인했을 때만) =====
    경험치·퀘스트·별빛 보석·정원·단원 도장·학자 도장·조각·물고기 도감·지식 주머니를 '도서관' 탭 '성장' 칸에 저장해요.
    다른 기기에서 들어와도 이어서 해요. 오답 노트는 기기에만 남아요. 서버: libGrLoad·libGrSave (k19) */
-const GRK=['lib3d-xp','lib3d-quest','lib3d-garden','lib3d-lf','lib3d-jip','lib3d-obs','lib3d-dex','lib3d-g4','lib3d-log','lib3d-skq','lib3d-home'];
+const GRK=['lib3d-xp','lib3d-quest','lib3d-garden','lib3d-lf','lib3d-jip','lib3d-obs','lib3d-dex','lib3d-g4','lib3d-log','lib3d-skq','lib3d-home','lib3d-lab'];
 function grPack(){ const o={}; for(const k of GRK){ try{ const v=localStorage.getItem(k); if(!v) continue; let j=JSON.parse(v); if(k==='lib3d-lf'&&j){ j=Object.assign({},j); const wn={}; for(const h in (j.wr||{})) for(const w of j.wr[h]||[]){ const uk=h+':'+(w.u||''); wn[uk]=(wn[uk]||0)+1; } delete j.wr; j._wrN=wn; } o[k]=j; }catch(e){} } return o; }
 function grApply(o,fresh){ o=o||{}; if(fresh) LF.st.wr={};
   for(const k of GRK){ try{ let v=o[k]; if(k==='lib3d-lf'){ v=Object.assign({stamp:{},best:{},band:'34'},v||{},{wr:LF.st.wr||{}}); } if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
@@ -3522,6 +3523,8 @@ function frame(){
   R.render(PL[st.place].sc,cam);
   requestAnimationFrame(frame);
 }
+/* ⚙️ 장영실의 실험 공방 (world/w4-scilab.js): 과학실 뒤쪽 왼편 실험 책상 */
+if(window.W4LAB) W4LAB({lab,SCP,add,B,label,hitBox,walkTo,me,SFX,xpAdd,qGem});
 const ro=new ResizeObserver(()=>{ const w=stage.clientWidth,h=stage.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }); ro.observe(stage);
 frame();
 }
