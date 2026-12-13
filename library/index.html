@@ -1656,19 +1656,21 @@ const GIFT={get d(){ try{ return localStorage.getItem('lib3d-npcgift')||''; }cat
 function giftWho(){ const L=NPCS.filter(n=>n.lines); if(!L.length) return null; const d=new Date(), k=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5); return L[(k*3+1)%L.length]; }
 function giftDraw(){ const w=giftWho(), done=GIFT.d===today(); if(GIFT.mark&&GIFT.mark.parent) GIFT.mark.parent.remove(GIFT.mark); GIFT.mark=null; if(!w||done) return;
   GIFT.mark=label('🎁 오늘의 선물',{bg:'#F2B544',fg:'#2B2A33',size:30}); GIFT.mark.position.y=2.05; w.g.add(GIFT.mark); }
+/* 직접 그린 스티커 그림(이모지 대신, 12-13 사용자: 클로드스럽지 않게) */
+function stkImg(k,px){ return W4STK.by[k]?`<img src="${W4STK.url(k)}" alt="" style="width:${px||56}px;height:${px||56}px;vertical-align:middle">`:''; }
 /* ===== 🎉 이벤트 선물 친구 (12-13 사용자 요청) =====
    '오늘의 선물'(돌아가며 한 명)과 별개로, 정해진 일을 해내면 그 일을 맡은 친구가 선물을 줘요. 하루(출석은 3일)에 한 번.
    보상은 도서관 안에서만(경험치·씨앗·별빛 보석). 기록: lib3d-evgift, 방문 날짜 lib3d-visit */
 const EVG={
- focus:['부엉박사','🦉','부엉! 오늘 처음으로 25분을 끝까지 해냈구나. 집중한 너에게 주는 선물이야.','🌱 씨앗 2개',()=>gdSeed(2,'부엉박사의 집중 선물')],
- quest:['삐약대장','🐥','삐약! 오늘의 퀘스트 3개를 모두 끝냈다! 대장이 주는 특별 선물!','경험치 20',()=>xpAdd('evq:'+today(),20)],
- streak:['꼬리살랑','🦊','3일 연속으로 와 줬네! 꾸준한 너에게 주는 출석 선물이야.','💎 별빛 보석 1개',()=>qGem(1,'꼬리살랑의 출석 선물')]};
+ focus:['부엉박사','star','부엉! 오늘 처음으로 25분을 끝까지 해냈구나. 집중한 너에게 주는 선물이야.','🌱 씨앗 2개',()=>gdSeed(2,'부엉박사의 집중 선물')],
+ quest:['삐약대장','crown','삐약! 오늘의 퀘스트 3개를 모두 끝냈다! 대장이 주는 특별 선물!','경험치 20',()=>xpAdd('evq:'+today(),20)],
+ streak:['꼬리살랑','flower','3일 연속으로 와 줬네! 꾸준한 너에게 주는 출석 선물이야.','💎 별빛 보석 1개',()=>qGem(1,'꼬리살랑의 출석 선물')]};
 let EVS={}; try{ EVS=JSON.parse(localStorage.getItem('lib3d-evgift')||'{}'); }catch(e){}
 function evGift(k){ const E=EVG[k]; if(!E||EVS[k]===today()) return; EVS[k]=today(); try{ localStorage.setItem('lib3d-evgift',JSON.stringify(EVS)); }catch(e){}
   try{ E[4](); }catch(e){}
-  setTimeout(()=>{ if($('#info').classList.contains('on')||$('#qz')&&$('#qz').classList.contains('on')) return flash(`🎉 ${E[0]}의 선물: ${E[3]}`);
-    $('#infoT').textContent=`🎉 ${E[0]}의 깜짝 선물`;
-    $('#infoB').innerHTML=`<div style="text-align:center;font-size:56px">${E[1]}🎁</div><div class="lesson">“${E[2]}”</div><div class="exp" style="margin-top:8px">받은 선물: <b>${E[3]}</b></div>`;
+  setTimeout(()=>{ if($('#info').classList.contains('on')||$('#qz')&&$('#qz').classList.contains('on')) return flash(`${E[0]}의 선물: ${E[3]}`);
+    $('#infoT').textContent=`${E[0]}의 깜짝 선물`;
+    $('#infoB').innerHTML=`<div style="text-align:center">${stkImg(E[1],84)}</div><div class="lesson">“${E[2]}”</div><div class="exp" style="margin-top:8px">받은 선물: <b>${E[3]}</b></div>`;
     $('#info').classList.add('on'); SFX.stamp&&SFX.stamp(); },2600); }
 (function evVisit(){ let V=[]; try{ V=JSON.parse(localStorage.getItem('lib3d-visit')||'[]'); }catch(e){} const t=today(); if(!V.includes(t)) V.push(t); V=V.slice(-10); try{ localStorage.setItem('lib3d-visit',JSON.stringify(V)); }catch(e){}
   const d=n=>{ const x=new Date(); x.setDate(x.getDate()-n); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
@@ -1680,19 +1682,19 @@ function evGift(k){ const E=EVG[k]; if(!E||EVS[k]===today()) return; EVS[k]=toda
 const LOVE_AT=[5,10,20,30,40,50];
 const LOVE_L={5:'{이름}, 우리 이제 친구지? 네가 와서 정말 기뻐! 오늘도 딱 한 걸음만 해 보자.',10:'벌써 열 번이나 만났어! 꾸준히 오는 너, 진짜 멋져.',
  20:'{이름}은 포기하지 않는 사람이야. 어제의 너보다 오늘의 네가 더 자랐어.',30:'너랑 있으면 나도 공부하고 싶어져. 넌 친구들에게 힘을 주는 사람이야!',
- 40:'어려운 문제도 끝까지 해내는 너를 봤어. 난 네가 정말 자랑스러워.',50:'우리 이제 단짝이야! 💗 {이름}은 무엇이든 배울 수 있는 사람이야. 언제나 응원할게!'};
+ 40:'어려운 문제도 끝까지 해내는 너를 봤어. 난 네가 정말 자랑스러워.',50:'우리 이제 단짝이야! {이름}은 무엇이든 배울 수 있는 사람이야. 언제나 응원할게!'};
 let LOVE={}; try{ LOVE=JSON.parse(localStorage.getItem('lib3d-love')||'{}'); }catch(e){}
 function loveOf(nm){ return (LOVE[nm]&&LOVE[nm].p)||0; }
 function loveAdd(nm,at){ if(!nm) return; const t=today(), now=Date.now(), L=LOVE[nm]=LOVE[nm]||{p:0,d:'',n:0,t:0};
-  if(L.d!==t){ L.d=t; L.n=0; } if(now-L.t<20000) return; if(L.n>=5) return flash(`💗 ${nm}와는 오늘 충분히 친해졌어요. 내일 또 만나요!`);
+  if(L.d!==t){ L.d=t; L.n=0; } if(now-L.t<20000) return; if(L.n>=5) return flash(`${nm}와는 오늘 충분히 친해졌어요. 내일 또 만나요!`);
   L.t=now; L.n++; L.p++; try{ localStorage.setItem('lib3d-love',JSON.stringify(LOVE)); }catch(e){}
-  if(at) pop(at.clone().setY(at.y+.4),'💗',PL[st.place].sc,true);
+  if(at) pop(at.clone().setY(at.y+.4),'heart',PL[st.place].sc,true);
   const nx=LOVE_AT.find(x=>x>L.p);
-  if(LOVE_L[L.p]){ setTimeout(()=>{ if($('#info').classList.contains('on')) return flash(`💗 ${nm} 호감도 ${L.p}! "${LOVE_L[L.p].replace('{이름}',st.name||'친구')}"`);
-      $('#infoT').textContent=`💗 ${nm}와 호감도 ${L.p}`;
-      $('#infoB').innerHTML=`<div style="text-align:center;font-size:44px">💗</div><div class="lesson">“${LOVE_L[L.p].replace('{이름}',st.name||'친구')}”</div><div class="exp" style="margin-top:8px">${nx?`다음 응원은 호감도 ${nx}에서 들을 수 있어요.`:'최고 단계예요. 이제 둘은 단짝!'}</div>`;
+  if(LOVE_L[L.p]){ setTimeout(()=>{ if($('#info').classList.contains('on')) return flash(`${nm} 호감도 ${L.p}! "${LOVE_L[L.p].replace('{이름}',st.name||'친구')}"`);
+      $('#infoT').textContent=`${nm}와 호감도 ${L.p}`;
+      $('#infoB').innerHTML=`<div style="text-align:center">${stkImg('heart',76)}</div><div class="lesson">“${LOVE_L[L.p].replace('{이름}',st.name||'친구')}”</div><div class="exp" style="margin-top:8px">${nx?`다음 응원은 호감도 ${nx}에서 들을 수 있어요.`:'최고 단계예요. 이제 둘은 단짝!'}</div>`;
       $('#info').classList.add('on'); SFX.stamp&&SFX.stamp(); },900); }
-  else flash(`💗 ${nm} 호감도 ${L.p}${nx?` · ${nx}이 되면 응원 한마디!`:''}`); }
+  else flash(`${nm} 호감도 ${L.p}${nx?` · ${nx}이 되면 응원 한마디!`:''}`); }
 function npcTalk(n){ n.g.lookAt(me.position.x,n.g.position.y,me.position.z); n.last=clock.elapsedTime; botSay(n); setTimeout(()=>loveAdd(n.name,n.g.position.clone().setY(n.g.position.y+2.2)),1200);
   if(n===giftWho()&&GIFT.d!==today()){ try{ localStorage.setItem('lib3d-npcgift',today()); }catch(e){} giftDraw();
     setTimeout(()=>{ n.lines0=n.lines; n.lines=['오늘의 선물은 바로 너한테! 🎁 내일은 다른 친구가 줄 거야']; botSay(n); n.lines=n.lines0; SFX.stamp&&SFX.stamp(); pop(me.position.clone().setY(me.position.y+2.6),'🎁',yard);
@@ -3104,29 +3106,30 @@ const RRK={d:null,t:0};
 const rrB=cplane(2.6,2,640,492,.3);
 { const eg=new THREE.Group(); eg.position.set(-7.1,0,-4.3); eg.rotation.y=Math.PI/5; room.add(eg);
   for(const x of[-1.1,1.1]) add(B(.12,3,.12),woodM,eg,x,1.5,-.12); add(B(2.5,.1,.3),woodM,eg,0,1,.0); rrB.m.position.set(0,2.05,0); eg.add(rrB.m);
-  hitBox(room,2.6,2.4,1.2,-7.1,2,-4.3,()=>rrOpen(),picks).userData.lbl='🏆 이번 주 집중 랭킹 보기'; }
+  hitBox(room,2.6,2.4,1.2,-7.1,2,-4.3,()=>rrOpen(),picks).userData.lbl='이번 주 집중 랭킹 보기'; }
 function rrWeek(){ const d=new Date(), a=new Date(d); a.setDate(d.getDate()-(d.getDay()+6)%7); const b=new Date(a); b.setDate(a.getDate()+7); const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); return [f(a),f(b)]; }
 function rrMyWeek(){ const W=rrWeek(); let n=0; for(const d in (LB.g||{})) if(d>=W[0]&&d<W[1]) n+=Math.min(4,+LB.g[d]||0); return n; }
+function rrMedal(g,x,y,r){ const C=[['#F2C14E','#B8862A'],['#D9DEE6','#8E97A6'],['#E3A06A','#A0643A']][r-1]||['#8C7FA0','#5C5270']; g.fillStyle=C[1]; g.beginPath(); g.arc(x,y+2,20,0,7); g.fill(); g.fillStyle=C[0]; g.beginPath(); g.arc(x,y,20,0,7); g.fill(); g.fillStyle='#2C2433'; g.font='700 24px "Gowun Dodum",sans-serif'; g.textAlign='center'; g.fillText(r,x,y+9); }
 function rrDraw(){ const {g,t}=rrB, D=RRK.d, F=s=>`700 ${s}px "Gowun Dodum",sans-serif`;
   g.fillStyle='#2C2433'; g.fillRect(0,0,640,492); g.strokeStyle='#F2B544'; g.lineWidth=10; g.strokeRect(6,6,628,480);
-  g.textAlign='center'; g.fillStyle='#FFE7A8'; g.font=F(40); g.fillText('🏆 이번 주 집중 랭킹',320,60); g.fillStyle='#CDBFA8'; g.font=F(24); g.fillText('25분 끝까지 한 횟수 · 하루 4번까지',320,96);
-  if(D&&D.top.length){ g.font=F(36); D.top.slice(0,3).forEach((x,i)=>{ g.textAlign='left'; g.fillStyle=i?'#F6EFE0':'#FFE08A'; g.fillText(`${['🥇','🥈','🥉'][x.r-1]||x.r+'.'} ${x.n}`,50,158+i*58); g.textAlign='right'; g.fillText(x.c+'번',590,158+i*58); }); }
+  g.textAlign='center'; g.fillStyle='#FFE7A8'; g.font=F(40); g.fillText('이번 주 집중 랭킹',340,60); g.save(); g.translate(96,22); W4STK.draw(g,'crown',52); g.restore(); g.fillStyle='#CDBFA8'; g.font=F(24); g.fillText('25분 끝까지 한 횟수 · 하루 4번까지',320,96);
+  if(D&&D.top.length){ g.font=F(36); D.top.slice(0,3).forEach((x,i)=>{ rrMedal(g,66,146+i*58,x.r); g.textAlign='left'; g.fillStyle=i?'#F6EFE0':'#FFE08A'; g.font=F(36); g.fillText(x.n,98,158+i*58); g.textAlign='right'; g.fillText(x.c+'번',590,158+i*58); }); }
   else { g.font=F(30); g.fillStyle='#F6EFE0'; if(D) g.fillText('이번 주 첫 주인공을 기다려요!',320,190); else { g.fillText(LINK?'불러오는 중…':'스터디아로 들어오면',320,180); if(!LINK) g.fillText('반 친구들과 랭킹을 겨뤄요',320,224); } }
   const me=D?D.me.c:rrMyWeek(); g.fillStyle='#F2B544'; g.fillRect(40,318,560,4);
   g.textAlign='center'; g.fillStyle='#FFFBF2'; g.font=F(34); g.fillText(`나: 이번 주 ${me}번${D&&D.me.r?` · ${D.me.r}등`:''}`,320,372);
-  if(D){ const pct=Math.min(1,D.sum/D.goal); g.fillStyle='#4A3F55'; g.fillRect(60,404,520,24); g.fillStyle='#7FD6A8'; g.fillRect(60,404,520*pct,24); g.fillStyle='#F6EFE0'; g.font=F(24); g.fillText(`🌙 반 함께 목표 ${D.sum}/${D.goal}번`,320,462); }
+  if(D){ const pct=Math.min(1,D.sum/D.goal); g.fillStyle='#4A3F55'; g.fillRect(60,404,520,24); g.fillStyle='#7FD6A8'; g.fillRect(60,404,520*pct,24); g.fillStyle='#F6EFE0'; g.font=F(24); g.fillText(`반 함께 목표 ${D.sum}/${D.goal}번`,320,462); }
   else { g.fillStyle='#CDBFA8'; g.font=F(24); g.fillText('판을 누르면 자세히 봐요',320,440); }
   t.needsUpdate=true; }
 async function rrLoad(force){ if(!LINK){ rrDraw(); return; } if(!force&&Date.now()-RRK.t<60000) return; RRK.t=Date.now(); try{ RRK.d=await lbCall('libRoomRank',{}); RRK.err=null; }catch(e){ RRK.err=e.code||'net'; } rrDraw(); }
 async function rrOpen(){ await rrLoad(true); const D=RRK.d, me=D?D.me:{c:rrMyWeek(),p:null,r:0};
-  const row=(x,mine)=>`<div class="rk ${mine?'me':''}"><span>${x.r?(['🥇','🥈','🥉'][x.r-1]||x.r+'등'):'—'} ${esc(x.n)}</span><b>${x.c}번</b></div>`;
+  const MC=['#F2C14E','#D9DEE6','#E3A06A'], row=(x,mine)=>`<div class="rk ${mine?'me':''}"><span><span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:${MC[x.r-1]||'#CFC6DA'};text-align:center;font-weight:700;line-height:24px;margin-right:6px">${x.r||'-'}</span>${esc(x.n)}</span><b>${x.c}번</b></div>`;
   let h=`<div style="font-size:13px;color:var(--muted);margin-bottom:6px">열람실에서 25분을 끝까지 한 횟수예요. 하루 4번까지만 세고, 월요일마다 새로 시작해요.</div>`;
   if(D){ h+=D.top.length?D.top.map(x=>row(x,false)).join(''):'<div class="lesson">이번 주 첫 주인공을 기다려요! 25분 한 번이면 1등이에요.</div>';
-    h+=`<div class="lesson" style="text-align:left;margin-top:8px"><b>나</b>: 이번 주 <b>${me.c}번</b>${me.r?` · <b>${me.r}등</b>`:''}${me.p!=null?` · 지난주 ${me.p}번${me.c>me.p?` → <b>+${me.c-me.p}</b> 더 했어요! 🎉`:''}`:''}<br>`
+    h+=`<div class="lesson" style="text-align:left;margin-top:8px"><b>나</b>: 이번 주 <b>${me.c}번</b>${me.r?` · <b>${me.r}등</b>`:''}${me.p!=null?` · 지난주 ${me.p}번${me.c>me.p?` → <b>+${me.c-me.p}</b> 더 했어요! ${stkImg('star',26)}`:''}`:''}<br>`
       +(me.c===0?'이번 주 첫 25분을 시작해 볼까? 한 번만 해도 이름이 올라가요.':D.up?`${Math.max(1,D.up.c-me.c+1)}번만 더 하면 바로 앞 친구를 앞질러요!`:me.r===1?'지금 1등이에요! 꾸준히 하면 자리를 지킬 수 있어요.':'좋아요, 이 흐름 그대로!')+`</div>`;
-    const pct=Math.round(Math.min(1,D.sum/D.goal)*100); h+=`<div class="exp" style="margin-top:8px">🌙 반 함께 목표: <b>${D.sum}/${D.goal}번</b> (${pct}%) · 다 함께 채워요!</div>`; }
+    const pct=Math.round(Math.min(1,D.sum/D.goal)*100); h+=`<div class="exp" style="margin-top:8px">${stkImg('moon',26)} 반 함께 목표: <b>${D.sum}/${D.goal}번</b> (${pct}%) · 다 함께 채워요!</div>`; }
   else h+=`<div class="lesson" style="text-align:left">${LINK?'랭킹을 잠깐 못 불러왔어요. 조금 뒤에 다시 눌러 주세요.':'혼자 모드라 내 기록만 보여요. 스터디아로 들어오면 반 친구들과 랭킹을 겨뤄요.'}<br><b>나</b>: 이번 주 ${me.c}번</div>`;
-  $('#infoT').textContent='🏆 이번 주 열람실 집중 랭킹'; $('#infoB').innerHTML=h; $('#info').classList.add('on'); }
+  $('#infoT').textContent='이번 주 열람실 집중 랭킹'; $('#infoB').innerHTML=h; $('#info').classList.add('on'); }
 rrDraw(); setInterval(()=>{ if(st.place==='room'&&!document.hidden) rrLoad(false); },15000);
 /* ===== ⚫ 오목 정자 사람끼리 대전 (서버 k27 libOm*) — 스터디아로 들어온 친구끼리, 상 4개 = 동시에 4판 =====
    혼자 모드는 지금처럼 AI·연습 친구와 둬요. 앉으면 그 상의 판에 들어가고, 친구가 반대편에 앉으면 시작(먼저 앉은 사람이 검은 돌). */
