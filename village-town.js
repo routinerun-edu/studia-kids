@@ -256,7 +256,7 @@ const POND=[9,26.5,2.6,1.5];
 const BUILD=[
  {k:'adv', n:'모험 길',    spr:'adv', x:6,  y:9,   foot:[0,0,0,0],door:[6,9.6]},
  {k:'raid',n:'레이드 성문',spr:'raid',x:15, y:9,   foot:[11,4,8,5],door:[15,10.4]},
- {k:'moon',n:'달빛 문',    spr:'moon',x:25, y:6,   foot:[23,1,5,5],door:[25,7.2]},
+ {k:'moon',n:'달빛도서관',    spr:'moon',x:25, y:6,   foot:[23,1,5,5],door:[25,7.2]},
  {k:'boss',n:'투기장',     spr:'boss',x:6,  y:20.4,foot:[3,16,7,4],door:[6,21.4]},
  {k:'board',n:'광장 게시판',spr:'board',x:15,y:15.4,foot:[13,13,4,2],door:[15,16.6]},
  {k:'pet', n:'펫 둥지',    spr:'pet', x:24, y:20.4,foot:[22,16,5,4],door:[24.5,21.4]},
@@ -269,7 +269,7 @@ V.tourLines=[['board','여기는 등불 게시판이야. 오늘 할 공부가 �
  ['adv','등불 꼬불길이야. 궁극기 게이지가 모이면 숲으로 나가서 그늘 군단을 물리치고 이야기 조각을 찾아와.'],
  ['raid','망루 성문! 매달 마지막 토요일 밤엔 반 친구들이 다 같이 모여 큰 보스와 싸워.'],
  ['boss','기사단 훈련장에선 주간 보스·월간 보스와 겨뤄. 내 기록이 반 랭킹에 올라가.'],
- ['moon','달빛 문 너머엔 달빛도서관이 있어. 책을 읽고 기록하면 빛이 모인단다.'],
+ ['moon','달빛도서관이야. 친구들과 조용히 공부하고 책을 읽으면 빛이 모인단다.'],
  ['pet','습관 알 둥지야. 공부하면 알이 부화하고, 모은 쿠키로 펫을 키워.'],
  ['post','깃털 우체국엔 내가 보내는 편지가 도착해. 빨간 숫자가 보이면 들러 줘.'],
  ['home','여기가 너의 집, 등불지기의 집! 오늘 공부를 다 하면 여기서 금빛 수호의 빛이 퍼져 나가.'],
@@ -351,12 +351,13 @@ V.renderTown=function(){const a=A(),S=a.S,v=V.st(),t=a.TODAY(),c=V.todo();if(c.o
   a.scr.innerHTML=`<div class="vtown"><div class="vhud"><div class="vnm">${E(S.char.name)}<small>햇살 마을 · ${Number(t.slice(5,7))}월 ${ms}점</small></div>
     <div class="vres"><span title="궁극기 게이지">⚡${S.gauge||0}%</span><span>🍪 ${typeof a.cookies==='function'?a.cookies():''}</span></div></div>
    <div class="vworld" id="vworld"><canvas id="vcv"></canvas><div class="vtalk" id="vtalk" hidden></div>
-    <div class="vjoy" id="vjoy"><i></i></div><button class="venter${PX?' px':''}" id="venter" type="button" hidden><b>들어가기</b><small></small></button>${PX?`<div class="vstat2"><b>${E(S.char.name)}</b> · ${Number(t.slice(5,7))}월 ${ms}점<br>⚡ ${S.gauge||0}% · 🍪 ${typeof a.cookies==='function'?a.cookies():''}</div><div class="vquest"><b>오늘의 할 일 ${c.steps.filter(x=>x.ok).length}/${c.steps.filter(x=>!x.skip).length}</b>${c.steps.filter(x=>!x.skip).map(x=>`<span class="${x.ok?'ok':''}">${x.ok?'☑':'☐'} ${E(x.n)}</span>`).join('')}</div>`:''}</div>
+    <div class="vjoy" id="vjoy"><i></i></div><button class="venter${PX?' px':''}" id="venter" type="button" hidden><b>들어가기</b><small></small></button>${PX?`<div class="vstat2"><b>${E(S.char.name)}</b> · ${Number(t.slice(5,7))}월 ${ms}점<br>⚡ ${S.gauge||0}% · 🍪 ${typeof a.cookies==='function'?a.cookies():''}</div><div class="vquest" id="vquest"><b>오늘의 할 일 ${c.steps.filter(x=>x.ok).length}/${c.steps.filter(x=>!x.skip).length} <i>▾</i></b>${c.steps.filter(x=>!x.skip).map(x=>`<span class="${x.ok?'ok':''}${x===c.next?' nx':''}">${x.ok?'☑':'☐'} ${E(x.n)}</span>`).join('')}</div>`:''}</div>
    ${c.on?(nx?`<button class="vnext" type="button" id="vnext"><small>${c.why==='new'?'처음 며칠은 이 버튼만 따라와요':'다시 왔구나! 버튼만 따라와요'} · ${c.steps.filter(x=>x.ok).length}/${c.steps.filter(x=>!x.skip).length}</small><b>다음 ▶ ${nx.ic} ${E(nx.n)}</b></button>`:`<div class="vnext done"><b>🎉 오늘 할 일 끝! 내일 또 만나</b></div>`)
      :`<button class="vnext lite" type="button" id="vboard"><b>🪧 오늘 할 일 ${c.steps.filter(x=>x.ok).length}/${c.steps.filter(x=>!x.skip).length}</b><small>${nx?'다음: '+nx.ic+' '+E(nx.n)+' · 노란 화살표를 따라가요':'다 했어요! 모험 길에서 더 놀 수 있어요'}</small></button>`}</div>`;
   if(PX)document.body.classList.add('vfull');
   /* 화면 높이에 맞춰 마을 창을 꽉 채워요 (아래 버튼·탭은 보이게) */
   {const w=a.scr.querySelector('#vworld'),nb=a.scr.querySelector('.vnext'),nav=document.querySelector('.nav,.tabs');if(w){const top=w.getBoundingClientRect().top,bot=nav&&nav.getBoundingClientRect().top>top?nav.getBoundingClientRect().top:window.innerHeight;const sc=(w.getBoundingClientRect().width/(w.offsetWidth||1))||1,h=Math.round((bot-top-(nb?nb.getBoundingClientRect().height+16*sc:12*sc))/sc);if(h>380)w.style.height=Math.min(h,1100)+'px'}}
+  {const q=a.scr.querySelector('#vquest');if(q)q.onclick=()=>q.classList.toggle('open')}
   start(c);
   const nb=a.scr.querySelector('#vnext');if(nb&&nx)nb.onclick=()=>{V.snd('confirm');const k=stepBuilding(nx.k);goTo(k,true)};
   const bb=a.scr.querySelector('#vboard');if(bb)bb.onclick=()=>goTo('board',true);
@@ -366,7 +367,7 @@ function enter(k){const a=A();const map={adv:'adv',raid:'raid',boss:'boss',pet:'
   if(k==='board'){const c=V.todo();if(c.on&&c.next&&(c.next.k==='check'||c.next.k==='emo')){c.next.go();a.render();window.scrollTo&&window.scrollTo(0,0);return}return V.board()}
   if(k==='home'&&V.home){V.home();return}
   if(k==='post'){if(a.mlAll().length)a.mlOpen(true);else a.toast('📮 아직 편지가 없어요. 별빛 마스터의 편지를 기다려 봐요!');return}
-  if(k==='moon'){location.href='library/?v='+encodeURIComponent(window.RR_VERSION||'');return}
+  if(k==='moon'){location.href='library/?from=village&v='+encodeURIComponent(window.RR_VERSION||'');return}
   a.UI.tab=map[k];a.render();window.scrollTo&&window.scrollTo(0,0)}
 V.go=function(k){enter(k)};
 let goTo=()=>{};
@@ -437,7 +438,7 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
     near=null;let nd=1e9;if(!camF)BUILD.forEach(b=>{const d=Math.hypot(me.x-b.door[0]*T,me.y-(b.door[1]*T+4));if(d<T*1.6&&d<nd){nd=d;near=b.k}});
     if(near){const b=BUILD.find(x=>x.k===near);ent.hidden=false;ent.classList.remove('dim');ent.querySelector('small').textContent=(V.storyName&&V.storyName[b.k])||b.n}else if(PX&&!camF){ent.hidden=false;ent.classList.add('dim');ent.querySelector('small').textContent=''}else ent.hidden=true;
     if(talkT&&now>talkT&&!camF){talk.hidden=true;talkT=0}
-    {const fx=camF?camF[0]:me.x,fy=camF?camF[1]:me.y,tx=Math.max(0,Math.min(WW-W/Z,fx-W/Z/2)),ty=Math.max(0,Math.min(WH-H/Z,fy-H/Z/2));if(camF||tourOn){const k=Math.min(1,dt*4);camX+=(tx-camX)*k;camY+=(ty-camY)*k;if(!camF&&Math.abs(tx-camX)<1&&Math.abs(ty-camY)<1)tourOn=false}else{camX=tx;camY=ty}if(W/Z>WW)camX=(WW-W/Z)/2}
+    {const fx=camF?camF[0]:me.x,fy=camF?camF[1]:me.y,tx=Math.max(0,Math.min(WW-W/Z,fx-W/Z/2)),ty=Math.max(0,Math.min(WH-H/Z,fy-H/Z*(PX?.56:.5)));if(camF||tourOn){const k=Math.min(1,dt*4);camX+=(tx-camX)*k;camY+=(ty-camY)*k;if(!camF&&Math.abs(tx-camX)<1&&Math.abs(ty-camY)<1)tourOn=false}else{camX=tx;camY=ty}if(W/Z>WW)camX=(WW-W/Z)/2}
     draw(now);requestAnimationFrame(step)}
   function tag(x,y,txt,col,bd){g.font=`700 ${11*DPR}px sans-serif`;const w=g.measureText(txt).width+10*DPR,h=16*DPR;const X=Math.round(x-w/2),Y=Math.round(y);g.fillStyle=col||'rgba(43,29,22,.82)';round(X,Y,w,h,6*DPR);g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,X+5*DPR,Y+h/2+1);
     if(bd){g.font=`800 ${10*DPR}px sans-serif`;const bw=g.measureText(bd).width+8*DPR;g.fillStyle=bd==='✓'?'#2E7D32':'#E2453C';round(X+w-4*DPR,Y-6*DPR,bw,14*DPR,7*DPR);g.fillStyle='#fff';g.fillText(bd,X+w,Y+1*DPR)}}
@@ -493,9 +494,9 @@ const css=`.vworld{position:relative;width:100%;height:min(64vh,560px);min-heigh
 .vtalk{position:absolute;left:10px;right:10px;top:10px;background:rgba(255,250,240,.96);border:2px solid #6B4FD8;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 3px 0 rgba(58,36,24,.25)}
 .vtalk b{display:block;color:#6B4FD8;font-size:12px}
 .venter.px{width:96px;height:96px;border:0;background:radial-gradient(circle at 40% 35%,#9BE7F5,#3FB6D8);box-shadow:0 4px 0 rgba(20,60,90,.5);opacity:.95}.venter.px b{color:#0E3A4A;font-size:17px}.venter.px small{color:#0E3A4A}.venter.dim{opacity:.45;animation:none}
-.vquest{position:absolute;left:8px;top:8px;max-width:58%;background:rgba(25,30,45,.78);color:#fff;border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.5;display:flex;flex-direction:column;pointer-events:none}.vquest b{font-size:11.5px;color:#FFE27A}.vquest span.ok{color:#9FE6A0}
+.vquest{position:absolute;left:8px;top:calc(8px + env(safe-area-inset-top,0px));max-width:56%;cursor:pointer;pointer-events:auto!important;background:rgba(25,30,45,.78);color:#fff;border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.5;display:flex;flex-direction:column;}.vquest b{font-size:11.5px;color:#FFE27A}.vquest b i{font-style:normal;opacity:.7}.vquest span{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vquest span.nx,.vquest.open span{display:block}.vquest span.ok{color:#9FE6A0}
 .vworld:has(.vquest) .vtalk{top:auto;bottom:118px}
-.vstat2{position:absolute;right:8px;top:8px;background:rgba(25,30,45,.78);color:#fff;border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.5;text-align:right;pointer-events:none}.vstat2 b{color:#FFB3C7}
+.vstat2{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top,0px));background:rgba(25,30,45,.78);color:#fff;border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.5;text-align:right;pointer-events:none}.vstat2 b{color:#FFB3C7}
 body.vfull .modebar{display:none}body.vfull .shell{padding:0}body.vfull .phone{height:100vh;height:100dvh;border-radius:0;border:0}
 body.vfull .screen{padding:0 0 86px;gap:6px}body.vfull .vtown>.vhud{display:none}body.vfull .vworld{border:0;border-radius:0;box-shadow:none}body.vfull .vtown>.vnext{margin:0 10px}
 .vtnav{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}.vtnav button{border:2px solid #3A2418;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;background:#FFF7E0;cursor:pointer}.vtnav button[data-n]{background:linear-gradient(#FFE27A,#F7A531);box-shadow:0 2px 0 #3A2418}
