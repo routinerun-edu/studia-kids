@@ -208,16 +208,16 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-0414"></script>
-<script>window.PAGE_VERSION='2026.12.13-0414';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.13-0448"></script>
+<script>window.PAGE_VERSION='2026.12.13-0448';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-0414"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-0414"></script>
-<script src="world/w4-build.js?v=2026.12.13-0414"></script>
-<script src="world/w4-assets.js?v=2026.12.13-0414"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-0414"></script>
+<script src="world/w4-palette.js?v=2026.12.13-0448"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-0448"></script>
+<script src="world/w4-build.js?v=2026.12.13-0448"></script>
+<script src="world/w4-assets.js?v=2026.12.13-0448"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-0448"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -2615,6 +2615,19 @@ function nearAct(){ if(intro.on||!document.body.classList.contains('in')) return
 $('#actBtn').onclick=e=>{ e.stopPropagation(); if(ACT){ const f=ACT.f; $('#actBtn').hidden=true; ACT=null; f(); SFX.pop(); } };
 function actFrame(dt){ actT+=dt; if(actT<.2) return; actT=0; const a=nearAct(), b=$('#actBtn');
   if(!a){ if(!b.hidden){ b.hidden=true; ACT=null; } return; } if(!ACT||ACT.t!==a.t){ b.textContent=a.t; } ACT=a; b.hidden=false; }
+/* 가림 막기: 캐릭터와 카메라 사이에 있는 건물·나무는 반투명하게 (마당) */
+const OCC={list:null,on:new Map(),k:0,rc:new THREE.Raycaster()};
+function occBuild(){ const skip=new Set([me,marker,pet,...NPCS.map(n=>n.g)].filter(Boolean)); OCC.list=[]; OCC.root=new Map();
+  for(const c of yard.children){ if(skip.has(c)||c.isLight||c.isPoints||c.isSprite||c.isLine||c.isInstancedMesh) continue;
+    const s=new THREE.Box3().setFromObject(c).getSize(new THREE.Vector3()); if(Math.max(s.x,s.z)>26||s.y<1.6) continue;
+    c.traverse(o=>{ if(o.isMesh&&!o.isInstancedMesh&&!o.isSprite){ OCC.list.push(o); OCC.root.set(o,c); } }); } }
+function occSet(g,on){ g.traverse(o=>{ if(!o.isMesh||o.isSprite) return; if(on){ if(!o.userData.m0){ o.userData.m0=o.material; o.userData.mf=(Array.isArray(o.material)?o.material:[o.material]).map(m=>{ const n=m.clone(); n.transparent=true; n.opacity=Math.min(m.opacity,.28); n.depthWrite=false; return n; }); if(!Array.isArray(o.material)) o.userData.mf=o.userData.mf[0]; } o.material=o.userData.mf; } else if(o.userData.m0) o.material=o.userData.m0; }); }
+function occFade(){ if(!OCC.list) occBuild(); if(++OCC.k%3) return;
+  const from=me.position.clone().setY(me.position.y+1), dir=cam.position.clone().sub(from), L=dir.length(); OCC.rc.set(from,dir.normalize()); OCC.rc.far=L;
+  const hit=new Set(); for(const h of OCC.rc.intersectObjects(OCC.list,false)){ const g=OCC.root.get(h.object); if(g) hit.add(g); }
+  for(const [g] of OCC.on) if(!hit.has(g)){ occSet(g,false); OCC.on.delete(g); }
+  for(const g of hit) if(!OCC.on.has(g)){ occSet(g,true); OCC.on.set(g,1); } }
+function occClear(){ for(const [g] of OCC.on) occSet(g,false); OCC.on.clear(); }
 function frame(){
   const dt=Math.min(clock.getDelta(),.05), T=clock.elapsedTime;
   if(st.place==='yard') for(const L of LAMPS){ const f=(.92+Math.sin(T*2.3+L.ph)*.05+Math.sin(T*5.1+L.ph*2)*.03)*TOD.lamp; L.sp.material.opacity=.85*f; L.gd.material.opacity=.5*f; if(L.pl) L.pl.intensity=.9*f; }
@@ -2635,6 +2648,7 @@ function frame(){
   const TG=PL[st.place].tg; tgt.set(me.position.x*TG[0],TG[1]+(st.place==='yard'?me.position.y:0),me.position.z-TG[2]);
   { const asp=cam.aspect<.85?Math.min(1.45,.85/cam.aspect+.15):1, D=view.dist*asp, P=view.pitch+(asp>1&&st.place==='yard'?.12:asp>1?-.08:0); cam.position.set(tgt.x+Math.sin(view.yaw)*Math.cos(P)*D, tgt.y+Math.sin(P)*D, tgt.z+Math.cos(view.yaw)*Math.cos(P)*D); }
   cam.lookAt(tgt);
+  if(st.place==='yard') occFade(); else if(OCC.on.size) occClear();
   R.render(PL[st.place].sc,cam);
   requestAnimationFrame(frame);
 }
