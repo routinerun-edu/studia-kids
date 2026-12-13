@@ -66,10 +66,10 @@
     // 그루터기 · 통나무
     for(let i=0;i<8;i++){ const p=P(3); if(!p) continue; const g=item(...p); if(i%2){ mesh(new THREE.CylinderGeometry(.32,.38,.4,7),wood,g,0,.2,0); mesh(new THREE.CylinderGeometry(.3,.3,.02,7),L('#C9A27A'),g,0,.41,0); } else { const lg=mesh(new THREE.CylinderGeometry(.24,.26,1.8,7),wood,g,0,.24,0); lg.rotation.z=Math.PI/2; lg.rotation.y=hash(i)*3; } }
     // 풀포기 (작은 세모 풀, 한 번에 그리기)
-    const bl=new THREE.ConeGeometry(.07,.32,3), tm=new THREE.InstancedMesh(bl,L('#6E9A5E'),900), d=new THREE.Object3D(); let c=0;
-    for(let i=0;i<2600&&c<900;i++){ const a=hash(i*1.3)*6.283, r=4+hash(i*2.9)*48, x=Math.cos(a)*r, z=Math.sin(a)*r; if(!ok(x,z)||o.onLane(x,z,1.4)||Math.abs(z-RIVZ(x))<2.8) continue; const h=HY(x,z); if(Math.abs(h-HY(x+.6,z))>.25) continue;
-      for(let j=0;j<3&&c<900;j++){ d.position.set(x+(j-1)*.09,h+.13,z+(hash(i+j)-.5)*.12); d.rotation.set((j-1)*.35,hash(i+j*3)*3,(hash(i*j+1)-.5)*.3); d.scale.setScalar(.8+hash(i+j*5)*.6); d.updateMatrix(); tm.setMatrixAt(c++,d.matrix); } }
-    tm.count=c; yard.add(tm); o.ABS.add(tm); W4.tint(tm.material,'#6E9A5E','#2F5448');
+    const bl=new THREE.ConeGeometry(.07,.32,3), tm=new THREE.InstancedMesh(bl,L('#7FA274'),560), d=new THREE.Object3D(); let c=0;
+    for(let i=0;i<2600&&c<560;i++){ const a=hash(i*1.3)*6.283, r=4+hash(i*2.9)*48, x=Math.cos(a)*r, z=Math.sin(a)*r; if(!ok(x,z)||o.onLane(x,z,1.4)||Math.abs(z-RIVZ(x))<2.8) continue; const h=HY(x,z); if(Math.abs(h-HY(x+.6,z))>.25) continue;
+      for(let j=0;j<3&&c<560;j++){ d.position.set(x+(j-1)*.09,h+.13,z+(hash(i+j)-.5)*.12); d.rotation.set((j-1)*.35,hash(i+j*3)*3,(hash(i*j+1)-.5)*.3); d.scale.setScalar(.6+hash(i+j*5)*.4); d.updateMatrix(); tm.setMatrixAt(c++,d.matrix); } }
+    tm.count=c; yard.add(tm); o.ABS.add(tm); W4.tint(tm.material,'#7FA274','#35594C');
     // 나무 울타리: 다리 양옆 절벽 위, 정문 큰길
     const post=new THREE.CylinderGeometry(.07,.08,.75,5), railG=box(1,.07,.07);
     const fence=(pts)=>{ for(let i=0;i<pts.length;i++){ const [x,z]=pts[i]; const g=item(x,z); mesh(post,wood,g,0,.37,0); if(i){ const [px,pz]=pts[i-1]; const dx=x-px, dz=z-pz, Lh=Math.hypot(dx,dz); for(const y of[.32,.6]){ const r=mesh(railG,wood2,g,-dx/2,y,-dz/2); r.scale.x=Lh; r.rotation.y=-Math.atan2(dz,dx); } } } };
