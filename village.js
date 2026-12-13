@@ -13,9 +13,12 @@ const V=SK.VIL={
   open:'2026-12-27',               /* 모두에게 열리는 날 (그 전엔 test 계정만) */
   trip:{cost:30,steps:3,day:3},    /* 모험 1번 = 궁극기 게이지 30% → 3칸, 하루 3번까지 */
   chLen:30,                        /* 한 장(챕터) = 30칸, 5칸마다 이야기 돌 */
-  pcsPer:4,                        /* 장비 조각 4개 → 장비 한 단계 */
+  pcsPer:4,                        /* (옛 규칙) */
+  eqMax:10,                        /* 내 집 장비 강화: Lv 0~10, 다음 Lv 비용 🧩 2+Lv */
   eq:{w:{n:'검',ic:'⚔️'},s:{n:'방패',ic:'🛡️'},c:{n:'부적',ic:'📿'}},
   grade:['없음','나무','강철','별빛'],
+  gname:lv=>!lv?'없음':(lv>=10?'전설':lv>=7?'별빛':lv>=4?'강철':'나무')+' Lv'+lv,
+  upCost:lv=>2+lv,
   course:{newDays:3,awayDays:3}    /* 공부한 날이 3일 미만이거나, 3일 넘게 쉬다 오면 [다음 ▶] 코스 */
 };
 /* 한 달에 한 장씩 이야기 (월 1장) */
@@ -122,6 +125,31 @@ function introModal(ms,then){let i=0;const m=document.createElement('div');m.cla
     m.querySelector('#viskip').onclick=()=>{m.remove();A.save();then&&then(false)}};
   A.phone.appendChild(m);draw()}
 V.intro=(ms,then)=>introModal(ms,then);
+/* ---------- 🏠 내 집 안: 랭킹·내 정보·펫 바꾸기·장비 강화 (아카데미아식) ---------- */
+function homeSheet(tab){const a=adv(),P=A.partner&&A.partner(),eggs=(A.eggs?A.eggs():[]);tab=tab||'eq';
+  const pow=1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0),crit=15+2*(a.eq.c||0);
+  const sh=document.createElement('div');sh.className='sheet vhome';
+  const eqHTML=['w','s','c'].map(k=>{const lv=a.eq[k]||0,mx=lv>=V.eqMax,cost=V.upCost(lv),ok=!mx&&a.pcs>=cost;
+    return `<div class="vheq"><span class="ic">${V.eq[k].ic}</span><span class="tx"><b>${V.eq[k].n} · ${V.gname(lv)}</b><small>${k==='c'?'공격력 +1 · 크리 확률 +2%':'공격력 +1'} (Lv마다)</small><i class="bar"><i style="width:${lv/V.eqMax*100}%"></i></i></span>
+     <button type="button" class="vhup${ok?'':' off'}" data-up="${k}">${mx?'최고!':`강화<br><small>🧩 ${cost}</small>`}</button></div>`}).join('');
+  const petHTML=eggs.length?`<div class="vhpets">${eggs.map(e=>`<button type="button" class="vhpet${P&&P.id===e.id?' on':''}" data-pet="${e.id}"><span data-spr="pet_${e.id}" data-sc="4"></span><b>${E(A.petName(e))}</b><small>${P&&P.id===e.id?'함께하는 중':'데려가기'}</small></button>`).join('')}</div>`:'<p class="small muted">아직 부화한 펫이 없어요. 펫 둥지에서 알을 키워 봐요!</p>';
+  sh.innerHTML=`<div class="in"><div class="vhroom"><div class="vhwall"><span class="w1">🖼️</span><span class="w2">🪟</span><span class="w3">🏮</span></div>
+     <div class="vhfloor"><span class="vhme">${SK.heroTag(A.S.char,3)}</span>${P?`<span class="vhpetme" data-spr="pet_${P.id}" data-sc="3"></span>`:''}<span class="vhbox">🧰</span><span class="vhbed">🛏️</span></div>
+     <button class="chip vhx" id="x" type="button">나가기 🚪</button><b class="vhtitle">🏠 ${E(A.S.char.name)}의 집</b></div>
+   <div class="vhstat"><span>💪 공격력 <b>${pow}</b></span><span>✨ 크리 <b>${crit}%</b></span><span>🧩 조각 <b>${a.pcs}</b></span></div>
+   <div class="vhtabs">${[['eq','🎒 장비 강화'],['pet','🐾 펫'],['me','🏆 랭킹·내 정보']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>
+   <div class="vhbody">${tab==='eq'?`${eqHTML}<p class="tiny muted">🧩 장비 조각은 모험 들판에서 모아요 (몬스터 🧩2 · 반짝이 · 상자). 장비가 세지면 몬스터를 더 빨리 물리쳐요. 랭킹 점수와는 상관없어요.</p>`
+     :tab==='pet'?`${petHTML}<p class="tiny muted">데려간 펫은 마을과 모험 들판에서 나를 따라다니고, 공부 체크 때 같이 공격해요.</p>`
+     :`<div class="vhgo"><button type="button" class="btn" data-go="rank">🏆 반 랭킹 보기</button><button type="button" class="btn ghost" data-go="me">👤 내 정보·기록</button><button type="button" class="btn ghost" data-go="pet">🥚 펫 둥지 (알·먹이)</button></div><p class="small">이번 달 점수 <b>${A.monthScoreRaw()}점</b></p>`}</div></div>`;
+  A.phone.appendChild(sh);A.hydrate(sh);
+  const re=t=>{sh.remove();homeSheet(t)};
+  sh.querySelector('#x').onclick=()=>{snd('click');sh.remove()};
+  sh.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{snd('click');re(b.dataset.tab)});
+  sh.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up,lv=a.eq[k]||0;if(lv>=V.eqMax)return;const cost=V.upCost(lv);if(a.pcs<cost){snd('warn');A.toast(`🧩 장비 조각이 ${cost-a.pcs}개 더 필요해요`);return}
+    a.pcs-=cost;a.eq[k]=lv+1;A.save();snd('magic');const row=b.closest('.vheq');row.classList.add('flash');setTimeout(()=>{re('eq');A.toast(`🎉 ${V.eq[k].ic} ${V.eq[k].n} ${V.gname(lv+1)}!`)},450)});
+  sh.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{if(A.setPartner)A.setPartner(b.dataset.pet);snd('confirm');re('pet')});
+  sh.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sh.remove();A.UI.tab=b.dataset.go;A.render()})}
+V.home=t=>homeSheet(t);
 function helloModal(ms){const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" style="max-width:360px;text-align:center"><div data-spr="master" data-sc="4"></div><h3>햇살 마을에 온 걸 환영해!</h3>
    <p class="small">${E(SK.MASTER.name)}: "${E(A.S.char.name)}, 이번 달에 모은 <b>${ms}점</b>은 그대로 가지고 왔단다. 이제 마을의 건물을 눌러서 움직여 보렴."</p>
@@ -163,12 +191,12 @@ V.renderAdv=function(){const a=adv(),t=A.TODAY(),d=dayLog(t),ch=chapter(),n=V.ch
   const RM=roadMap(cur,n);
   const[hx,hy]=RM.pts[cur];
   let h=`<div class="vadv"><div class="vhud"><div class="vnm">🗺️ 모험 길 Lv.${lv}<small>${E(ch.t)} · ${cur}/${n}칸${lap?` · ${lap+1}바퀴`:''}</small></div><div class="vres"><span>⚡${A.S.gauge||0}%</span></div></div>
-   <div class="vgear">${['w','s','c'].map(k=>`<span>${V.eq[k].ic} ${V.grade[a.eq[k]||0]}</span>`).join('')}<span>🧩 ${a.pcs}/${V.pcsPer}</span><span>💪 ${eqp}</span></div>
+   <div class="vgear">${['w','s','c'].map(k=>`<span>${V.eq[k].ic} ${V.gname(a.eq[k]||0)}</span>`).join('')}<span>🧩 ${a.pcs}</span><span>💪 ${eqp}</span></div>
    <div class="vroad" id="vroad">${RM.svg}
     <div class="vhero adv" id="ahero" style="left:${hx/RW*100}%;top:${hy/RH*100}%">${SK.heroTag(A.S.char,2)}</div></div>
    <button class="vnext${can?'':' off'}" type="button" id="vgo"><b>⚔️ 모험 떠나기 · ⚡${V.trip.cost}% → ${V.trip.steps}칸</b><small>${can?`오늘 ${d.tr}/${V.trip.day}번 · 게이지가 100%면 보스전 MEGA ×3에 아껴 둘 수도 있어요`:d.tr>=V.trip.day?'오늘 모험은 끝! 내일 또 가요':`궁극기 게이지 ${V.trip.cost}%가 필요해요 (출석 상자·마음 체크·집중 타이머·달빛 도서관)`}</small></button>
    <div class="row" style="gap:6px;margin-top:6px"><button class="btn ghost" type="button" id="vstory" style="flex:1">📖 이야기 ${pg.length}/${ch.pages.length}</button><button class="btn ghost" type="button" id="vtown" style="flex:1">🏘️ 마을로</button></div>
-   <p class="tiny muted" style="margin-top:6px">✨ 아이템 · 👾 몬스터(톡톡 눌러 물리치기) · 🎁 상자 · 📜 이야기 돌. 받은 🍪는 펫, 🥚는 알 부화, 🧩 ${V.pcsPer}개는 장비 한 단계. 랭킹 점수엔 안 들어가요.</p></div>`;
+   <p class="tiny muted" style="margin-top:6px">✨ 아이템 · 👾 몬스터(톡톡 눌러 물리치기) · 🎁 상자 · 📜 이야기 돌. 받은 🍪는 펫, 🥚는 알 부화, 🧩는 🏠 내 집에서 장비 강화. 랭킹 점수엔 안 들어가요.</p></div>`;
   A.scr.innerHTML=h;A.hydrate(A.scr);
   A.scr.querySelector('#vgo').onclick=()=>{if(!can){snd('warn');A.toast(d.tr>=V.trip.day?'오늘 모험은 3번까지예요':'궁극기 게이지 '+V.trip.cost+'%가 필요해요');return}trip()};
   A.scr.querySelector('#vstory').onclick=()=>storySheet(ch);
@@ -180,7 +208,7 @@ async function trip(){const a=adv(),t=A.TODAY(),d=dayLog(t);if(V.busy)return;V.b
   const btn=document.getElementById('vgo');if(btn){btn.classList.add('off');btn.querySelector('b').textContent='🚶 모험 중…'}
   const got=[];
   /* 들판 모드: 마을 문 밖으로 나가서 직접 걸어가 물리치고 돌아와요 */
-  if(V.fieldRun&&V._tk&&V._tk.gv()){const evs=[];for(let s=0;s<V.trip.steps;s++){const i=a.pos%V.chLen,ty=nodeType(i);a.pos++;evs.push({ty,i,mob:ty==='mob'?mobOf(i,a.pos-1).M:null,pow:mobOf(i,a.pos-1).pow})}A.save();
+  if(V.fieldRun&&V._tk&&V._tk.gv()){const evs=[];for(let s=0;s<V.trip.steps;s++){const i=a.pos%V.chLen,ty=nodeType(i);a.pos++;evs.push({ty,i,mob:ty==='mob'?mobOf(i,a.pos-1).M:null,pow:mobOf(i,a.pos-1).pow,crit:.15+.02*(a.eq.c||0)})}A.save();
     try{await V.fieldRun(evs,async(ty,i,o)=>{const r=await nodeEvent(ty,i,o);A.save();if(r){got.push(r.txt||r);return r}})}catch(e){console.error(e)}
     V.busy=0;A.save();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card" style="max-width:340px;text-align:center"><h3>🏘️ 마을로 돌아왔어요!</h3><p class="small">${got.length?got.map(E).join('<br>'):'다음엔 더 멀리 가 보자!'}</p><button class="btn" type="button">좋아요</button></div>`;
     A.phone.appendChild(m);m.querySelector('button').onclick=()=>{m.remove();A.render()};return}
@@ -190,7 +218,7 @@ async function trip(){const a=adv(),t=A.TODAY(),d=dayLog(t);if(V.busy)return;V.b
   V.busy=0;A.save();
   const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card" style="max-width:340px;text-align:center"><h3>🏘️ 마을로 돌아왔어요!</h3><p class="small">${got.length?got.map(E).join('<br>'):'다음엔 더 멀리 가 보자!'}</p><button class="btn" type="button">좋아요</button></div>`;
   A.phone.appendChild(m);m.querySelector('button').onclick=()=>{m.remove();A.render()}}
-function give(kind,n){const d=dayLog(A.TODAY()),a=adv();if(kind==='ck')d.ck+=n;else if(kind==='egg')d.egg+=n;else if(kind==='pc'){a.pcs+=n;while(a.pcs>=V.pcsPer){const k=['w','s','c'].sort((p,q)=>(a.eq[p]||0)-(a.eq[q]||0))[0];if((a.eq[k]||0)>=3){a.pcs=Math.min(a.pcs,V.pcsPer-1);break}a.pcs-=V.pcsPer;a.eq[k]=(a.eq[k]||0)+1;setTimeout(()=>{snd('magic');A.toast(`🎉 ${V.eq[k].ic} ${V.eq[k].n}이 ${V.grade[a.eq[k]]} 등급이 됐어요!`)},900)}}}
+function give(kind,n){const d=dayLog(A.TODAY()),a=adv();if(kind==='ck')d.ck+=n;else if(kind==='egg')d.egg+=n;else if(kind==='pc')a.pcs+=n}
 function modal(html){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card vev" style="max-width:340px;text-align:center">${html}</div>`;A.phone.appendChild(m);A.hydrate(m);
   const done=v=>{m.remove();res(v)};m._done=done;const ok=m.querySelector('[data-ok]');if(ok)ok.onclick=()=>done(ok.dataset.ok||true);m._res=res;setTimeout(()=>m.dispatchEvent(new Event('ready')),0);V._m=m})}
 function mobOf(i,pos){const a=adv(),lap=Math.floor(pos/V.chLen),M=V.mobs[(Math.floor(i/5)+lap)%V.mobs.length];return {M:Object.assign({},M,{hp:M.hp+lap*3}),pow:1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0)}}
@@ -198,9 +226,9 @@ async function nodeEvent(ty,i,o){const a=adv();
   if(o&&o.field&&ty!=='story'){/* 들판: 창 없이 머리 위로 보상이 떠올라요 */
     if(ty==='item'){if(Math.random()<.5){give('ck',1);return {txt:'🍪 쿠키 +1',fl:['🍪 +1']}}give('pc',1);return {txt:'🧩 장비 조각 +1',fl:['🧩 +1']}}
     if(ty==='chest'){const egg=Math.random()<.5;give('ck',3);if(egg)give('egg',3);else give('pc',1);return {txt:`🎁 상자: 🍪+3 · ${egg?'🥚+3':'🧩+1'}`,fl:['🍪 +3',egg?'🥚 +3':'🧩 +1']}}
-    if(ty==='mob'){const nm=o.name||mobOf(i,a.pos).M.n;give('pc',1);give('ck',1);return {txt:`👾 ${nm} 처치: 🧩+1 · 🍪+1`,fl:['🧩 +1','🍪 +1']}}}
+    if(ty==='mob'){const nm=o.name||mobOf(i,a.pos).M.n;give('pc',2);give('ck',1);return {txt:`👾 ${nm} 처치: 🧩+2 · 🍪+1`,fl:['🧩 +2','🍪 +1']}}}
   if(ty==='item'){const r=Math.random();if(r<.5){give('ck',1);snd('item');await modal(`<div style="font-size:44px">🍪</div><h3>길에서 쿠키를 주웠어요</h3><p class="small">🍪 +1 (펫 먹이)</p><button class="btn" data-ok="1">계속 가기</button>`);return '🍪 쿠키 +1'}
-    give('pc',1);snd('item');await modal(`<div data-spr="v_gem" data-sc="6"></div><h3>장비 조각 발견!</h3><p class="small">🧩 +1 (${V.pcsPer}개 모으면 장비 한 단계)</p><button class="btn" data-ok="1">계속 가기</button>`);return '🧩 장비 조각 +1'}
+    give('pc',1);snd('item');await modal(`<div data-spr="v_gem" data-sc="6"></div><h3>장비 조각 발견!</h3><p class="small">🧩 +1 (🏠 내 집에서 장비 강화)</p><button class="btn" data-ok="1">계속 가기</button>`);return '🧩 장비 조각 +1'}
   if(ty==='chest'){await modal(`<div data-spr="chest" data-sc="6" id="vchest" style="cursor:pointer"></div><h3>보물 상자!</h3><p class="small">상자를 눌러서 열어요</p><button class="btn" data-ok="1">열기</button>`);
     snd('magic');const egg=Math.random()<.5;give('ck',3);if(egg)give('egg',3);else give('pc',1);
     await modal(`<div style="font-size:44px">✨🎁✨</div><h3>상자 속에서…</h3><p class="small">🍪 +3 · ${egg?'🥚 알 부화 +3':'🧩 장비 조각 +1'}</p><button class="btn" data-ok="1">챙기기</button>`);return `🎁 상자: 🍪+3 · ${egg?'🥚+3':'🧩+1'}`}
@@ -231,6 +259,20 @@ V.bindMe=function(root){const rp=root.querySelector('#vreplay');if(rp)rp.onclick
 
 /* ---------- 모양 ---------- */
 const css=`.vtown,.vadv{display:flex;flex-direction:column;gap:8px}
+.vhome .in{padding-top:0}.vhroom{position:relative;height:200px;margin:0 -14px 10px;border-bottom:4px solid #3A2418;overflow:hidden}
+.vhwall{position:absolute;inset:0 0 38%;background:repeating-linear-gradient(90deg,#F6E3C4 0 22px,#F1D9B4 22px 24px);border-bottom:6px solid #B98A57}
+.vhwall span{position:absolute;font-size:30px;top:30%}.vhwall .w1{left:12%}.vhwall .w2{left:44%;font-size:38px;top:20%}.vhwall .w3{right:12%;animation:vbob 1.6s ease-in-out infinite}
+.vhfloor{position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(90deg,#C68E5A 0 46px,#B47D4B 46px 48px);}
+.vhme{position:absolute;left:44%;bottom:18px;animation:vbob 1.2s ease-in-out infinite}.vhpetme{position:absolute;left:30%;bottom:14px}.vhbox{position:absolute;right:28%;bottom:16px;font-size:30px}.vhbed{position:absolute;right:6%;bottom:10px;font-size:44px}
+.vhx{position:absolute;right:10px;top:10px}.vhtitle{position:absolute;left:12px;top:12px;background:rgba(43,29,22,.85);color:#fff;border-radius:10px;padding:5px 10px;font-size:14px}
+.vhstat{display:flex;gap:6px;justify-content:space-between;margin-bottom:8px}.vhstat span{flex:1;text-align:center;background:#FFF7E0;border:2px solid #E7D2A4;border-radius:12px;padding:6px 2px;font-size:12.5px}.vhstat b{font-size:16px;display:block}
+.vhtabs{display:flex;gap:4px;margin-bottom:8px}.vhtabs button{flex:1;border:2px solid #3A2418;border-radius:12px;padding:8px 2px;font:inherit;font-size:13px;font-weight:800;background:#fff;cursor:pointer}.vhtabs button.on{background:linear-gradient(#FFE27A,#F7A531);box-shadow:0 3px 0 #3A2418}
+.vheq{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #E7D2A4;border-radius:14px;padding:10px;margin-bottom:8px}.vheq .ic{font-size:30px}.vheq .tx{flex:1;display:flex;flex-direction:column;gap:3px}.vheq small{font-size:11.5px;color:#7A5A44}
+.vheq .bar{display:block;height:8px;border-radius:4px;background:#EFE4D2;overflow:hidden}.vheq .bar i{display:block;height:100%;background:linear-gradient(90deg,#FFD84A,#F7A531)}
+.vhup{min-width:66px;border:2px solid #3A2418;border-radius:12px;padding:6px 8px;font:inherit;font-weight:900;background:linear-gradient(#9FE6A0,#4CAF50);color:#123;box-shadow:0 3px 0 #3A2418;cursor:pointer;line-height:1.15}.vhup.off{filter:grayscale(.8);opacity:.6}
+.vheq.flash{animation:vhflash .45s}@keyframes vhflash{50%{background:#FFF2B0;transform:scale(1.03)}}
+.vhpets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}.vhpet{border:2px solid #E7D2A4;border-radius:14px;background:#fff;padding:8px 4px;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}.vhpet.on{border-color:#F7A531;background:#FFF5D6;box-shadow:0 0 0 2px #FFD84A inset}.vhpet b{font-size:12.5px}.vhpet small{font-size:11px;color:#7A5A44}
+.vhgo{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
 .vintro .vibook{max-width:360px;padding:0;overflow:hidden;text-align:center;animation:vpop .25s}.vintro .vibook>.row{padding:0 14px 14px}
 .viart{height:190px;background:linear-gradient(#BFE3F7,#9BD27A);border-bottom:3px solid #3A2418;overflow:hidden;position:relative}.viart img{width:100%;height:100%;object-fit:cover}
 .vispr{display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;background:radial-gradient(circle at 50% 70%,#FFF2B8 0,#FFD97A 30%,#7C6BC9 75%)}.vispr i{font-style:normal;font-size:34px;position:absolute;right:22%;top:30%;animation:vbob 1.4s ease-in-out infinite}

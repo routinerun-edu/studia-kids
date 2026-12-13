@@ -56,7 +56,7 @@ V.fieldRun=function(evs,onNode){return new Promise(done=>{
   const me={x:RP[4][0],y:RP[4][1]+18,dir:3,f:0,ft:0,route:null,lunge:0,trail:[]};
   /* 만날 것들: 길 위 1/5 ~ 4/5 사이에 고르게 */
   const n=evs.length,ents=evs.map((e,k)=>{const f=.2+.6*(n>1?k/(n-1):.5),[x,y]=roadAt(f);const o={ty:e.ty,i:e.i,x,y,k,st:'wait',t:0,fl:0,kb:0};
-    if(e.ty==='mob'){const M=e.mob;o.spr=M.k;o.name=M.n;o.hp=o.hp0=M.hp;o.pow=e.pow||1}return o});
+    if(e.ty==='mob'){const M=e.mob;o.spr=M.k;o.name=M.n;o.hp=o.hp0=M.hp;o.pow=e.pow||1;o.crit=e.crit||.15}return o});
   let cur=0,mode='walk',W=0,H=0,Z=2,DPR=1,camX=0,camY=FH,run=true,last=performance.now(),jv=null,talkT=0,fx=[],free=[],shake=0,finished=false;
   function size(){const r=wrap.getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.style.width=W+'px';c.style.height=H+'px';Z=Math.max(1.6,W/(11*T))}
   size();const ro=window.ResizeObserver?new ResizeObserver(size):null;if(ro)ro.observe(wrap);
@@ -88,7 +88,7 @@ V.fieldRun=function(evs,onNode){return new Promise(done=>{
     if(en.ty==='chest'){act.textContent='🎁 상자 열기';act.hidden=false;act.onclick=async()=>{act.hidden=true;en.st='open';en.t=0;V.snd('magic');burst(en.x,en.y-10,'#FFD84A',18);await new Promise(r=>setTimeout(r,500));await reward(en)};return}
     if(en.ty==='story'){en.st='glow';burst(en.x,en.y-14,'#FFE9A6',16);V.snd('magic');await new Promise(r=>setTimeout(r,500));await reward(en)}}
   function upd(en){box.querySelector('#vfhp').style.width=(en.hp/en.hp0*100)+'%';box.querySelector('#vfhpn').textContent=en.hp+' / '+en.hp0}
-  function hit(){const en=ents[cur];if(mode!=='fight'||!en||en.hp<=0)return;const cr=Math.random()<.15,dm=en.pow*(cr?2:1);en.hp=Math.max(0,en.hp-dm);
+  function hit(){const en=ents[cur];if(mode!=='fight'||!en||en.hp<=0)return;const cr=Math.random()<(en.crit||.15),dm=en.pow*(cr?2:1);en.hp=Math.max(0,en.hp-dm);
     me.lunge=1;en.fl=.14;en.kb=1;shake=cr?.25:.1;V.snd('attack');pop(en.x+(Math.random()*10-5),en.y-30,cr?`크리! -${dm}`:`-${dm}`,cr?'#FFD84A':'#fff',cr);burst(en.x,en.y-12,cr?'#FFD84A':'#fff',cr?12:6);upd(en);
     if(navigator.vibrate)try{navigator.vibrate(cr?30:12)}catch(e){}
     if(en.hp<=0){mode='busy';bat.hidden=true;setTimeout(()=>{en.st='poof';en.t=0;V.snd('magic');burst(en.x,en.y-10,'#9B7FD4',26);
