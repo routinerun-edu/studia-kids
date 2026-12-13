@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주간 랭킹 영상 · 스터디아 왕국 키즈</title>
+<meta name="description" content="지난주 스터디아 왕국 키즈 모험가들의 랭킹을 40초 영상으로 보여 드려요. TOP 3, 특별상, 이번 주 레이스.">
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="🏆 스터디아 왕국 키즈 · 주간 랭킹 영상">
+<meta property="og:description" content="지난주 TOP 3와 특별상, 이번 주 레이스까지 40초로 보여 드려요.">
+<meta property="og:image" content="https://routinerun-edu.github.io/studia-kids/support/media/weekly-rank.jpg">
+<meta property="og:url" content="https://routinerun-edu.github.io/studia-kids/support/weekly.html">
+<meta name="theme-color" content="#BFE6FF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2026.12.13-0413">
+<script src="../game-data.js?v=2026.12.13-0413"></script>
+</head>
+<body data-page="weekly">
+<div class="page-hero"><div class="wrap"><div class="txt">
+  <div class="crumb"><a href="index.html">지원센터</a> › 주간 랭킹 영상</div>
+  <h1>🏆 주간 랭킹 영상</h1>
+  <p id="wk">매주 월요일, 지난주 모험가들의 이야기를 40초 영상으로 보여 드려요.</p>
+</div></div></div>
+<main class="wrap" style="max-width:820px;padding-top:24px">
+  <div class="card" style="text-align:center">
+    <video id="wv" src="media/weekly-rank.mp4" poster="media/weekly-rank.jpg" controls playsinline preload="none" style="display:block;width:100%;max-width:380px;aspect-ratio:9/16;margin:0 auto;border-radius:14px;border:3px solid #2B1D16;background:#FFF4D6"></video>
+    <p class="btns" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="share" type="button">🔗 링크 보내기</button> <a class="btn light" id="dl" href="media/weekly-rank.mp4" download="studia-weekly-rank.mp4">⬇️ 영상 받기</a></p>
+    <p class="small muted" id="msg" aria-live="polite"></p>
+  </div>
+  <section style="margin-top:18px"><div class="card">
+    <h2 style="font-family:var(--f-title);font-weight:400">영상에 나오는 것</h2>
+    <ul class="small">
+      <li>🏆 지난주(월~일) 우리 반 합계: 함께한 모험가 수 · 공부 체크 수 · 공부 시간</li>
+      <li>🥇🥈🥉 지난주 TOP 3 (같은 점수면 공동 순위) · 랭킹 점수는 하루 30점까지</li>
+      <li>🎖 특별상: 꾸준왕(공부한 날 수) · 공부 체크왕 · 성장왕(그 전주보다 가장 많이 오른 친구)</li>
+      <li>👏 모두 멋졌어요: 지난주에 공부한 모든 친구를 <b>점수 없이 이름만</b></li>
+      <li>🏃 이번 주 레이스: 월요일부터 영상 만든 날 전날까지 1~5등</li>
+    </ul>
+    <p class="small muted">이름은 아이들이 지은 <b>캐릭터 이름</b>만 나와요(실명·아이디·마음 기록은 안 나와요). 이름을 가린 영상을 원하시면 선생님께 말씀해 주세요.</p>
+  </div></section>
+</main>
+<script>
+(function(){
+  var v=document.getElementById('wv'),wk=document.getElementById('wk'),msg=document.getElementById('msg');
+  fetch('media/weekly-rank.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.s)return;wk.innerHTML='<b>'+j.label+'</b> · '+j.range+' 랭킹이에요. 매주 새 영상으로 바뀌어요.';
+    v.src='media/weekly-rank.mp4?s='+j.s;v.poster='media/weekly-rank.jpg?s='+j.s;document.getElementById('dl').href='media/weekly-rank.mp4?s='+j.s;document.title=j.label+' 주간 랭킹 영상 · 스터디아 왕국 키즈'}).catch(function(){});
+  document.getElementById('share').onclick=function(){var u=location.href.split('#')[0].split('?')[0],t='🏆 스터디아 왕국 키즈 주간 랭킹 영상';
+    if(navigator.share){navigator.share({title:t,text:t,url:u}).catch(function(){});return}
+    (navigator.clipboard?navigator.clipboard.writeText(t+'\n'+u):Promise.reject()).then(function(){msg.textContent='링크를 복사했어요. 카톡 대화방에 붙여 넣어 주세요.'},function(){msg.textContent=u})};
+})();
+</script>
+<script src="site.js?v=2026.12.13-0413"></script>
+</body>
+</html>

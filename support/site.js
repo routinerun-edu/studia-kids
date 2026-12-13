@@ -8,6 +8,7 @@
     ['rules','rules.html','규칙 도감'],
     ['parent','parent.html','보호자 안내'],
     ['news','news.html','공지·이벤트'],
+    ['weekly','weekly.html','주간 랭킹 영상'],
     ['faq','faq.html','자주 묻는 질문'],
     ['admin','admin.html','선생님']
   ];

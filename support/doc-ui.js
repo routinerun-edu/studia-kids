@@ -5,7 +5,7 @@
 (function(){
 const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 섹션 id → 아이콘 */
-const SI={story:'📖',login:'🔑',make:'🎨',tabs:'📱',day:'☀️',score:'💯',boss:'⚔️',partner:'🥚',zone:'🗺️',rank2:'🏁',cheer:'💬',master:'🧙',letter:'📮',petcare:'🏠',coop:'🤝',mraid:'🌑',sboss:'🗡️',dungeon:'🏰',lobby:'🌙',mood:'🎁',petprev:'👀',hof:'🏛️',weekly:'📋',att:'🗓️',shield:'🛡️',rank:'🏆',help:'🆘',
+const SI={story:'📖',weeklyvid:'🏆',login:'🔑',make:'🎨',tabs:'📱',day:'☀️',score:'💯',boss:'⚔️',partner:'🥚',zone:'🗺️',rank2:'🏁',cheer:'💬',master:'🧙',letter:'📮',petcare:'🏠',coop:'🤝',mraid:'🌑',sboss:'🗡️',dungeon:'🏰',lobby:'🌙',mood:'🎁',petprev:'👀',hof:'🏛️',weekly:'📋',att:'🗓️',shield:'🛡️',rank:'🏆',help:'🆘',
   kingdoms:'👑',flow:'🎯',emobox:'🎁',preport:'📈',winter:'❄️',bosses:'👾',raids:'🐉',checks:'✅',grow:'🌱',
   daily:'☀️',accounts:'👤',adjust:'🎚️',signals:'💗',settings:'⚙️',patrol:'🔦',parents:'👪',events:'🎉',update:'🛠️',
   video:'🎬',what:'🏰',consent:'✍️',report:'📊',home:'🏡',ana:'📈',safe:'🔒'};
