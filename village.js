@@ -64,7 +64,7 @@ V.on=function(){return V.can()&&!(A.S.vil&&A.S.vil.off)};
 function st(){const v=A.S.vil=A.S.vil||{};v.pet=v.pet||{};v.seen=v.seen||{};return v}
 function adv(){const a=A.S.adv=A.S.adv||{};a.pos=a.pos||0;a.pcs=a.pcs||0;a.eq=a.eq||{w:0,s:0,c:0};a.log=a.log||{};a.pg=a.pg||{};return a}
 function dayLog(d){const a=adv();return a.log[d]=a.log[d]||{ck:0,egg:0,tr:0}}
-V.cookies=function(s){s=s||A.S;const a=s.adv,r=s.arena;let n=+(r&&r.ck)||0;/* 펫 투기장 🍪 */if(!a||!a.log)return n;return n+Object.values(a.log).reduce((n,x)=>n+(+x.ck||0),0)};
+V.cookies=function(s){s=s||A.S;const a=s.adv,r=s.arena;let n=+(r&&r.ck)||0;/* 꼬마 기사 훈련장 🍪 */if(!a||!a.log)return n;return n+Object.values(a.log).reduce((n,x)=>n+(+x.ck||0),0)};
 V.eggPts=function(s,from){const a=(s||A.S).adv;if(!a||!a.log)return 0;return Object.keys(a.log).filter(d=>d>=from).reduce((n,d)=>n+(+a.log[d].egg||0),0)};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function snd(k){try{window.SKSound&&SKSound.play(k)}catch(e){}}
