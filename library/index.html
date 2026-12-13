@@ -233,6 +233,7 @@ $('#loading').remove();
 const R = new THREE.WebGLRenderer({antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const GFX=(()=>{ try{ const v=localStorage.getItem('lib3d-gfx'); if(v) return v; }catch(e){} return (navigator.deviceMemory&&navigator.deviceMemory<=2)?'lite':'std'; })(); if(GFX==='lite'){ R.setPixelRatio(1); R.shadowMap.enabled=false; }
 stage.appendChild(R.domElement);
 const cam = new THREE.PerspectiveCamera(45,1,.1,300);
 /* 3.0 새 스타일: 툰(만화) 조명 + 둥근 형태 (사용자 12-12 '오른쪽 스타일') */
@@ -2372,6 +2373,9 @@ function jnOpen(){ const W=jnWeek(), sum=f=>W.reduce((a,x)=>a+(x[1][f]||0),0), m
    <button class="ghost" data-g4="grow" style="margin-top:8px;width:100%">← 나의 성장으로</button>`;
   $('#infoB').onclick=g4Click; $('#info').classList.add('on'); }
 jnSave();
+/* ===== 6단계: 그래픽 모드 (✨ 고운 / 🪶 가벼운: 그림자 끄고 해상도 낮춰 휴대폰·저사양 기기를 덜 무겁게) 기록: lib3d-gfx ===== */
+{ const b=document.createElement('button'); b.className='tool'; b.id='gfxBtn'; b.textContent=GFX==='lite'?'🪶 가볍게':'✨ 고화질'; b.title='누르면 그래픽 모드를 바꾸고 다시 열어요'; $('#decoBtn').after(b);
+  b.onclick=()=>{ try{ localStorage.setItem('lib3d-gfx',GFX==='lite'?'std':'lite'); }catch(e){} flash(GFX==='lite'?'✨ 고운 그래픽으로 바꿔요. 잠깐만요…':'🪶 가벼운 그래픽으로 바꿔요. 휴대폰이 덜 무거워져요…'); setTimeout(()=>location.reload(),900); }; }
 const PL={
  yard:{name:'입구와 산책로',sc:yard,spawn:[0,33.6],rot:Math.PI,view:{pitch:.5,dist:20},tg:[1,1,2.5],hint:'바닥을 누르면 걸어가요 · 건물을 누르면 들어가요 · 연못에서 낚시 · 나갈 땐 정문으로!'},
  room:{name:'열람실 · 모두 함께',sc:room,yardDoor:[0,LZ+5.8],spawn:[0,4.6],rot:Math.PI,view:{pitch:.8,dist:13.5},tg:[.5,1.2,2.6],hint:'빈자리를 누르면 앉아요 · 오른쪽 아래 스티커를 고르고 친구를 눌러 응원해요'},
