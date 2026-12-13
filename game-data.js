@@ -537,3 +537,115 @@ SK.applyCfg=function(c,noStore){if(!c||typeof c!=='object')return;SK.CFG=c;
   if(typeof MR!=='undefined'&&MR.C){const m=c.mr||{};MR.C.move=Object.assign({},m.move||{});MR.C.skip=Object.assign({},m.skip||{})}
   if(!noStore)try{localStorage.setItem('sk-cfg',JSON.stringify(c))}catch(e){}};
 try{const c=JSON.parse(localStorage.getItem('sk-cfg')||'null');if(c)SK.applyCfg(c,1)}catch(e){}
+/* ===== 펫 2.0 (2026-12-13 기획, test 계정 먼저 · ?pet2=1) =====
+ * 속성 6개: 불→숲→땅→번개→물→불 (이기면 공격 ×up, 지면 ×down), 별은 보통.
+ * 능력치 4개 힘(s)·체력(h)·민첩(a)·지능(i) = 타고난 값(강점 8·보통 5·약점 3) + 단계 보너스 + 레벨업 ⭐ 별 포인트 + 훈련(3번마다 +1).
+ * 단계: 부화·2·3·전설(지금 그대로) + 5 각성(공부한 날 basic 20/rare 25 + Lv10) + 6 신화(40/50 + Lv20). 펫 Lv 끝 50.
+ * 꼬마 기사 훈련장 대결: HP 50+체력×1.5 · 한 번 공격 (10+힘×0.3)×0.5~1.5 · 피하기 민첩×1.5%(≤40) · 필살 2배 지능×2.5%(≤60) · 20번 주고받으면 남은 HP 비율 */
+SK.P2={open:'2099-01-01',
+  types:{fire:{n:'불',ic:'🔥',c:'#EF4444',beat:'leaf'},leaf:{n:'숲',ic:'🌿',c:'#22C55E',beat:'earth'},earth:{n:'땅',ic:'🪨',c:'#A16207',beat:'bolt'},bolt:{n:'번개',ic:'⚡',c:'#EAB308',beat:'water'},water:{n:'물',ic:'💧',c:'#3B82F6',beat:'fire'},star:{n:'별',ic:'✨',c:'#8B5CF6',beat:''}},
+  statN:{s:'힘',h:'체력',a:'민첩',i:'지능'},statIc:{s:'💪',h:'❤️',a:'💨',i:'🧠'},
+  base:{str:8,mid:5,weak:3,flat:6},stageBonus:[0,1,2,3,4,7,12],statMax:60,
+  ext:{basic:[20,40],rare:[25,50],lv:[10,20],names:['각성','신화']},
+  lvMax:50,train:{n:2,study:1,every:3,cost:5},
+  up:1.15,down:0.9,
+  arena:{hp:50,hpk:1.5,atk:10,atkk:0.3,rnd:1,dodge:1.5,dodgeMax:40,crit:2.5,critMax:60,maxT:20,sad:0.8,upset:10,upsetPt:2,winPt:3,losePt:1,weekWin:10,weekTop:[15,10,10]},
+  field:{hearts:5,counter:30,dew:2,pearl:{at:2,heal:3,n:2}},
+  boss:{moon:{frz:1},bolt:{gauge:50},gem:{cookie:10},gold:{heart:1},crystal:{warn:1,dmg:10},ember:{revive:2},dew:{regen:40},pearl:{shield:1}},
+  healers:['dew','pearl']};
+SK.P2on=function(uid){uid=String(uid||'');try{if(/[?&]pet2=1/.test(location.search))return true;if(/[?&]pet2=0/.test(location.search))return false}catch(e){}
+  return /^test/.test(uid)||uid==='kidstest'||SK.dayKey()>=SK.P2.open};
+/* 기존 알에 속성·강점·약점 */
+(function(){const T={fire:['fire','s','a'],leaf:['leaf','i','s'],sea:['water','a','h'],star:['star','i','h'],moon:['star','a','s'],bolt:['bolt','a','h'],gem:['earth','s','i'],gold:['fire','h','a'],rainbow:['star','','']};
+  Object.keys(T).forEach(k=>{if(SK.EGGS[k]){SK.EGGS[k].ty=T[k][0];SK.EGGS[k].str=T[k][1];SK.EGGS[k].weak=T[k][2]}});
+  /* 히든 알 보스전 도움 문구 */
+  const B={moon:'⏸ 보스전 시간 멈추기 +1번',bolt:'⚡ 보스전 첫 별빛 필살기 충전 시간 절반',gem:'💰 보스를 잡으면 🍪 +10',gold:'❤️ 보스전 하트 +1개로 시작'};
+  Object.keys(B).forEach(k=>SK.EGGS[k].boss=B[k])})();
+/* 새 일반 알 8종: 같은 속성 알과 같은 공부 능력 (땅=펫 쿠키, 번개=궁극기 게이지) */
+Object.assign(SK.EGGS,{
+  volcano:{egg:'화산알',p2:1,ty:'fire',str:'h',weak:'i',n:['아기 도마뱀','용암 도마뱀','화산 살라만더'],buf:[5,8,10],d:v=>`크리티컬 확률 +${v}%`,same:'fire',who:'든든하게 버티는 용사'},
+  acorn:{egg:'도토리알',p2:1,ty:'leaf',str:'a',weak:'h',n:['아기 다람쥐','도토리 다람쥐','거목 다람쥐'],buf:[4,4,4],d:v=>`스트릭 방패를 ${v}일 연속마다 받아요 (원래 5일)`,d2:'콤보 +5% 추가',same:'leaf',who:'날쌔고 꾸준한 용사'},
+  drop:{egg:'물방울알',p2:1,ty:'water',str:'h',weak:'a',n:['아기 펭귄','얼음 펭귄','빙하 황제 펭귄'],buf:[20,30,40],d:v=>`약점 과목 데미지 +${v}%`,same:'sea',who:'어려운 과목도 버티는 용사'},
+  rock:{egg:'바위알',p2:1,ty:'earth',str:'s',weak:'a',n:['아기 바위곰','자갈곰','거산 곰'],buf:[10,15,20],d:v=>`펫 쿠키 +${v}% (출석·공부로 받는 🍪)`,who:'힘이 센 용사'},
+  sand:{egg:'모래알',p2:1,ty:'earth',str:'h',weak:'s',n:['아기 아르마딜로','굴림 아르마딜로','바위갑옷 아르마딜로'],buf:[10,15,20],d:v=>`펫 쿠키 +${v}% (출석·공부로 받는 🍪)`,who:'단단한 용사'},
+  cloud:{egg:'구름알',p2:1,ty:'bolt',str:'a',weak:'h',n:['아기 번개새','천둥새','폭풍 독수리'],buf:[10,12,15],d:v=>`궁극기 게이지 충전 +${v}%`,who:'빠른 용사'},
+  zap:{egg:'찌릿알',p2:1,ty:'bolt',str:'i',weak:'s',n:['아기 햄스터','번쩍 햄스터','천둥 햄스터'],buf:[10,12,15],d:v=>`궁극기 게이지 충전 +${v}%`,who:'꾀가 많은 용사'},
+  comet:{egg:'별똥알',p2:1,ty:'star',str:'a',weak:'s',n:['아기 별사슴','은하 사슴','오로라 사슴'],buf:[15,25,30],d:v=>`골든타임(저녁 7~9시) 데미지 +${v}% 추가`,same:'star',who:'밤하늘을 좋아하는 용사'},
+  /* 새 히든 알 4종: 공부 데미지는 안 올리고 보스전·모험만 도와요 (이슬·진주 = 치유 펫) */
+  dew:{egg:'이슬알',rare:true,p2:1,ty:'leaf',str:'i',weak:'h',heal:1,n:['아기 나비','꽃잎 나비','요정왕 나비'],buf:[0,0,0],d:()=>'💚 모험에서 몬스터를 잡을 때마다 하트 +2',boss:'💚 보스전 40초마다 하트 1 회복',who:'친구를 돌보는 용사',hint:'초록 빛으로 상처를 낫게 해요'},
+  pearl:{egg:'진주알',rare:true,p2:1,ty:'water',str:'h',weak:'s',heal:1,n:['아기 해마','진주 해마','바다왕 해마'],buf:[0,0,0],d:()=>'🫧 모험에서 하트가 2개 이하면 하트 +3 (한 번에 2번)',boss:'🫧 보스전 처음에 물방울 보호막 1개',who:'위기에 강한 용사',hint:'위험할 때 물방울로 지켜 줘요'},
+  crystal:{egg:'수정알',rare:true,p2:1,ty:'star',str:'i',weak:'s',n:['아기 유니콘','별빛 유니콘','은하 유니콘'],buf:[0,0,0],d:()=>'🔮 보스 대표 기술을 미리 알려 줘요',boss:'🔮 보스 대표 기술 경고 1초 먼저 · 보스 데미지 +10%',who:'보스를 꿰뚫어 보는 용사',hint:'보스의 다음 수를 알아요'},
+  ember:{egg:'불씨알',rare:true,p2:1,ty:'fire',str:'s',weak:'h',n:['아기 불새','불꽃새','불사조'],buf:[0,0,0],d:()=>'🔥 모험에서 하트를 다 잃어도 한 번 되살아나요',boss:'🔥 보스전 하트를 다 잃어도 한 번 되살아남 (하트 2)',who:'포기하지 않는 용사',hint:'쓰러져도 다시 일어나요'}
+});
+SK.EGG_KEYS0=SK.EGG_KEYS.slice();SK.HID_KEYS0=SK.HID_KEYS.slice();
+SK.EGG_KEYS2=['fire','volcano','leaf','acorn','sea','drop','rock','sand','cloud','zap','star','comet'];
+SK.HID_KEYS2=['moon','bolt','gem','gold','dew','pearl','crystal','ember'];
+SK.P2.dex={b8:{t:'알 박사',ic:'🎓',piece:1},b12:{t:'알 대장',ic:'👑',piece:1},h8:{t:'히든 알 전설',ic:'💎'},my:{t:'신화의 사육사',ic:'🌟'}};
+/* 새 펫·알 픽셀 그림 (12×10) — GPT 그림이 오면 큰 그림은 img/pets-gpt 로 */
+Object.assign(SK.SPR,(function(){const E=(x,s)=>({pal:{o:'#2B1D16',x,s},rows:["...oooo...","..oxxxxo..",".oxxxxxxo.",".oxxsxxxo.","oxxxxxxxxo","oxsxxxxsxo","oxxxxxxxxo","oxxxsxxxxo",".oxxxxxxo.",".oxxxxxxo.","..oooooo.."]});
+ return {
+  egg_volcano:E('#B4321F','#FFB347'),egg_acorn:E('#B9783E','#6FBF5A'),egg_drop:E('#7CC8F5','#FFFFFF'),egg_rock:E('#8A8F98','#5B5F66'),egg_sand:E('#E6C88A','#B98B4E'),egg_cloud:E('#E8EEF6','#FFD84A'),egg_zap:E('#FFE066','#F59E0B'),egg_comet:E('#5B4FB0','#FFE9A8'),
+  egg_dew:E('#B8F0C8','#FF9DD2'),egg_pearl:E('#D6F2FF','#FFFFFF'),egg_crystal:E('#E2D6FF','#7DD3FC'),egg_ember:E('#FF7A3D','#FFE066'),
+  pet_volcano:{pal:{r:'#C2412C',o:'#F7A531',y:'#FFE066',k:'#2B1D16'},rows:["............","..rrrr......",".rkrrkr.....",".rrrrrrr....","..ryyyrrr..o","..rrrrrrrrro","..ryyyyrrr..",".rr.rr.rr...",".o..o..o....","............"]},
+  pet_acorn:{pal:{o:'#C97A3D',t:'#A0582A',w:'#FFE7C7',k:'#2B1D16'},rows:["..o.o....tt.","..ooo...tttt",".okoko..tttt",".ooooo.tttt.",".oowwo.ttt..","..oooootto..","..owwwoot...","..owwwoo....","..oo..oo....","............"]},
+  pet_drop:{pal:{k:'#1F2A44',w:'#FFFFFF',y:'#F7A531'},rows:["....kkkk....","...kkkkkk...","..kkwwwwkk..","..kwkwwkwk..","..kwwyywwk..",".kkwwwwwwkk.","kk.wwwwww.kk","...wwwwww...","...kwwwwk...","...yy..yy..."]},
+  pet_rock:{pal:{g:'#8A8F98',d:'#5B5F66',w:'#D9DCE1',k:'#2B1D16'},rows:[".gg......gg.",".gdggggggdg.",".gggggggggg.",".ggkggggkgg.",".gggwwwwggg.","..ggwkkwgg..","..gggggggg..",".gdggggggdg.",".gg.gggg.gg.",".dd......dd."]},
+  pet_sand:{pal:{s:'#D9B26F',d:'#A87B3F',p:'#F3C7A8',k:'#2B1D16'},rows:["............","...dsdsd....","..dsdsdsd...",".sdsdsdsdsp.",".dsdsdsdspkp","sdsdsdsdsppp","dsdsdsdsdp..","..p..p..p...","............","............"]},
+  pet_cloud:{pal:{y:'#FFD84A',b:'#4B6CB7',w:'#FFFFFF',k:'#2B1D16',o:'#F7A531'},rows:["....bbb.....","...bwkbb....","...bbbbboo..","y..bbbbb....","yy.bbbbby...","yyybbbbbyy..",".yybwwwbyyy.","..ybwwwb.yy.","....o..o....","............"]},
+  pet_zap:{pal:{y:'#FFE066',o:'#F59E0B',w:'#FFF6D6',k:'#2B1D16',r:'#FF9DB8'},rows:["..o......o..","..oy....yo..",".yyyyyyyyyy.",".yykyyyykyy.",".yrwwwwwwry.",".yywwkkwwyy.",".yywwwwwwyy.","..yyyyyyyy..","..oo....oo..","............"]},
+  pet_comet:{pal:{p:'#6D5BD0',l:'#B9A8FF',y:'#FFE066',w:'#FFFFFF',k:'#2B1D16'},rows:[".y.y....y.y.","..yy....yy..","...pppp.....","..pkppkp....","..pppppp....","...pwwp.....","..pppppppp..","..ppllpppp..","..p.p..p.p..","..l.l..l.l.."]},
+  pet_dew:{pal:{g:'#5FD38D',p:'#FF9DD2',y:'#FFE066',k:'#2B1D16',w:'#FFFFFF'},rows:["...k....k...","....k..k....","pp..kkkk..pp","ppp.kwwk.ppp","pgpp.kk.ppgp","pggp.kk.pggp",".pgp.kk.pgp.","..pp.kk.pp..",".....yy.....","............"]},
+  pet_pearl:{pal:{b:'#7CC8F5',d:'#3A8FD8',w:'#FFFFFF',k:'#2B1D16',p:'#FFE4F1'},rows:["....bbb.....","...bbkbb....","..dbbbbbbb..","....bbbb....","...dbwbb....","...bbwwbd...","....bbbb....",".....bbd....","...dbb......","...bbd......"]},
+  pet_crystal:{pal:{w:'#FFFFFF',l:'#E2D6FF',y:'#FFE066',b:'#7DD3FC',p:'#C084FC',k:'#2B1D16'},rows:["........y...","......wwy...",".....wwkw...","....bwwwww..","...pbwww....","..ppwwwwwww.","...wwwwwwww.","...wwwwwwww.","...ww.ww.ww.","...ll.ll.ll."]},
+  pet_ember:{pal:{r:'#E2453C',o:'#F7A531',y:'#FFE066',k:'#2B1D16'},rows:["....y.y.....","....oyo.....","...rrrro....","..rkrrrro...","o.rrrrrr..oo","ooorrrrrrooo",".oyyrrrryyo.","..yyrrrryy..","....y..y....","...yy..yy..."]}
+ }})());
+/* 펫 한 마리의 계산 — st: S 상태(없으면 친구 요약 p) */
+SK.PS=(function(){const P=SK.P2;
+  function key(e){return e.id+'@'+e.start}
+  function baseStats(id){const E=SK.EGGS[id]||{},B=P.base;if(!E.str)return {s:B.flat,h:B.flat,a:B.flat,i:B.flat};const o={};['s','h','a','i'].forEach(k=>o[k]=k===E.str?B.str:k===E.weak?B.weak:B.mid);return o}
+  function kind(id){const E=SK.EGGS[id]||{};return E.rare||E.legend?'rare':'basic'}
+  /* 4단계 위 단계: 공부한 날 수 xp + 펫 Lv로 */
+  function extStage(id,stage,xp,lv){if(stage<4)return stage;const T=P.ext[kind(id)],L=P.ext.lv;let s=4;if(xp>=T[0]&&lv>=L[0])s=5;if(xp>=T[1]&&lv>=L[1])s=6;return s}
+  function stName(id,st){const E=SK.EGGS[id];if(!E)return '펫';const top=E.n[3]||E.n[2];if(st>=5)return P.ext.names[st-5]+' '+top;if(st>=4)return E.n[3]?top:'전설의 '+top;return E.n[Math.max(0,Math.min(3,st||1)-1)]}
+  /* 능력치: base + 단계 + 별 포인트 sp{s,h,a,i} + 훈련 tr{s,h,a,i}/every */
+  function stats(id,st,sp,tr){const b=baseStats(id),g=P.stageBonus[Math.max(0,Math.min(6,st||0))]||0,o={};['s','h','a','i'].forEach(k=>o[k]=Math.min(P.statMax,b[k]+g+((sp||{})[k]||0)+Math.floor(((tr||{})[k]||0)/P.train.every)));return o}
+  function power(o){return o.s+o.h+o.a+o.i}
+  function rel(a,b){const T=P.types,ta=(SK.EGGS[a]||{}).ty,tb=(SK.EGGS[b]||{}).ty;if(!ta||!tb)return 0;if(T[ta]&&T[ta].beat===tb)return 1;if(T[tb]&&T[tb].beat===ta)return -1;return 0}
+  /* 대결 한 판: A,B = {id, o:{s,h,a,i}, sad} → {win:0|1, log:[{who,dm,cr,miss}], hp:[..]} */
+  function fight(A,B,rnd){rnd=rnd||Math.random;const C=P.arena;const S=x=>{const m=x.sad?C.sad:1;return {s:x.o.s*m,h:x.o.h*m,a:x.o.a*m,i:x.o.i*m}};const a=S(A),b=S(B);
+    const H=[C.hp+a.h*C.hpk,C.hp+b.h*C.hpk],hp=H.slice(),X=[a,b],ids=[A.id,B.id];let first=a.a>b.a?0:a.a<b.a?1:(rnd()<.5?0:1);const log=[];
+    for(let t=0;t<C.maxT;t++){const me=(t+first)%2,op=1-me,x=X[me],y=X[op];
+      if(rnd()<Math.min(C.dodgeMax,y.a*C.dodge)/100){log.push({who:me,miss:1,hp:hp.slice()});continue}
+      const r=rel(ids[me],ids[op]);let dm=(C.atk+x.s*C.atkk)*(1-C.rnd/2+rnd()*C.rnd)*(r>0?P.up:r<0?P.down:1);const cr=rnd()<Math.min(C.critMax,x.i*C.crit)/100;if(cr)dm*=2;dm=Math.max(1,Math.round(dm));
+      hp[op]=Math.max(0,hp[op]-dm);log.push({who:me,dm,cr,rel:r,hp:hp.slice()});if(hp[op]<=0)break}
+    const win=hp[1]<=0?0:hp[0]<=0?1:(hp[0]/H[0]>=hp[1]/H[1]?0:1);return {win,log,H,first}}
+  return {key,baseStats,kind,extStage,stName,stats,power,rel,fight}})();
+/* GPT 펫 그림 (img/pets-gpt/<키>.png, 6칸: 알·부화·2·전설·각성·신화) — st 0=알 */
+SK.PET_ART={fire:1,volcano:1,leaf:1,acorn:1,sea:1,drop:1,rock:1,sand:1,cloud:1,zap:1,star:1,comet:1,moon:1,bolt:1,gem:1,gold:1,dew:1,pearl:1,crystal:1,ember:1,rainbow:1,bw:1,bm:1,df:1,sp:1};
+SK.petImg=function(id,st,px,base,cls){if(id==='book'){id='bw';st=0}if(!SK.PET_ART[id])return '';const c=[0,1,2,3,3,4,5][Math.max(0,Math.min(6,st|0))];px=px||64;
+  return `<span class="gpet ${cls||''}" style="display:inline-block;width:${px}px;height:${px}px;background:url(${base||''}img/pets-gpt/${id}.png) no-repeat;background-size:${px*6}px ${px}px;background-position:-${c*px}px 0;image-rendering:auto"></span>`};
+/* ===== 숲속 책알 (달빛 숲속 도서관 → 스터디아 키즈, 기획서 2026-12-13) =====
+ * 도서관 열람실 25분 완주 한 주 10번마다 조각 1개(하루 4번까지), 반 주간 완주 1~3등 조각 +1, 한 주 최대 2개, 조각 3개 = 책알 1개.
+ * 책알은 [가방]으로 와서 품으면 레어 알처럼 자라고(4·6·8·10일), 부화하는 순간 서버가 아직 없는 책 펫 중에서 확률대로 뽑아요.
+ * 4종 다 모은 뒤 책알은 🍪 30. 랭킹 점수와는 상관없어요. */
+SK.BOOK={per:10,dayMax:4,rankTop:3,weekMax:2,eggPer:3,extraCookie:30,odds:{bw:40,bm:30,df:20,sp:10},title:{t:'숲속 책의 친구',ic:'📚'}};
+SK.BOOK_KEYS=['bw','bm','df','sp'];
+Object.assign(SK.EGGS,{
+  book:{egg:'숲속 책알',rare:true,src:'lib',book:1,n:['???','???','???'],buf:[0,0,0],d:()=>'깨어나면 숲속 책 펫 4종 중 하나가 나와요',who:'도서관에서 꾸준히 집중한 용사',hint:'달빛 숲속 도서관에서 25분 집중을 꾸준히 하면 받아요'},
+  bw:{egg:'숲속 책알',rare:true,src:'lib',ty:'leaf',str:'i',weak:'s',grade:'보통',n:['아기 책벌레','책장 책벌레','두루마리 책벌레','지혜 책벌레'],buf:[5,8,10,12],d:v=>`도서관에서 25분을 완주한 날 체크 데미지 +${v}%`,who:'도서관에서 공부하는 용사'},
+  bm:{egg:'숲속 책알',rare:true,src:'lib',ty:'star',str:'a',weak:'h',grade:'보통',n:['책갈피 요정','별책갈피 요정','달빛책갈피 요정','책갈피 여왕'],buf:[5,8,10,12],d:v=>`도서관 단원 도장을 받은 날 궁극기 게이지 +${v}% (하루 1번)`,who:'단원을 끝까지 하는 용사'},
+  df:{egg:'숲속 책알',rare:true,src:'lib',ty:'bolt',str:'a',weak:'s',grade:'희귀',heal:1,n:['반딧불 사슴','등불 사슴','숲길 사슴','달빛 숲의 사슴왕'],buf:[3,5,7,10],d:v=>`그날 퀘스트를 모두 끝내면 🍪 +${v}`,field:'💛 모험에서 몬스터를 잡을 때마다 하트 +1',who:'하루를 다 끝내는 용사'},
+  sp:{egg:'숲속 책알',rare:true,src:'lib',ty:'earth',str:'h',weak:'a',grade:'전설',heal:1,n:['아기 나무 정령','새싹 정령','숲 정령','지혜의 나무 정령'],buf:[2,3,4,5],d:v=>`이번 주 도서관 단원 도장 1개마다 같이 공격 +1 (최대 +${v})`,field:'💚 모험에서 하트가 2개 이하면 하트 +2 (한 번에 2번)',who:'숲을 지키는 용사'}
+});
+/* 책 펫은 이름 4개(부화·2·3·전설) — 전설은 '전설의' 없이 4번째 이름 */
+SK.P2.healField={dew:{kill:2},pearl:{low:2,heal:3,n:2},df:{kill:1},sp:{low:2,heal:2,n:2}};
+Object.assign(SK.SPR,{
+  egg_book:{pal:{o:'#2B1D16',x:'#7A5230',s:'#7CC242',p:'#F3E3C3'},rows:["...oooo...","..oxxxxo..",".oxsxxxxo.",".oxxxxxxo.","oxppppppxo","oxpxxxxpxo","oxppppppxo","oxpxxxxpxo",".oxxxxxxo.",".oxxxsxxo.","..oooooo.."]},
+  pet_bw:{pal:{g:'#7CC242',d:'#4E8A2A',k:'#2B1D16',w:'#FFFFFF',b:'#B9783E'},rows:["............",".......kk...","......kwkwk.","..gg.gggggg.",".ggggggdgggg",".gdggdgggg..","............","bbbbbbbbbbbb","b..........b","bbbbbbbbbbbb"]},
+  pet_bm:{pal:{p:'#C084FC',r:'#F472B6',y:'#FFE066',k:'#2B1D16',w:'#FFF1F7'},rows:["....yyyy....","...wwwwww...","rr.wkwwkw.rr","rrr.wwww.rrr",".rr.pppp.rr.","..r.pppp.r..","....pppp....","....p..p....","....r..r....","............"]},
+  pet_df:{pal:{b:'#B9783E',d:'#8A5A2B',y:'#FFE066',k:'#2B1D16',w:'#FFF6D6'},rows:[".y.y....y.y.","..yy....yy..","...bbbb.....","..bkbbkb....","..bbbbbb....","...bwwb.....","..bbbbbbbb..","..bbddbbbb..","..b.b..b.b..","..d.d..d.d.."]},
+  pet_sp:{pal:{g:'#5FBF7A',l:'#9BE07A',b:'#8A5A2B',d:'#5C3A1E',k:'#2B1D16'},rows:["..l.gg.l....","..gglggg....","...gggg.....","..bbbbbb....","..bkbbkb....","..bbbbbb.b..","b.bddddbbb..","bbbbbbbb....","...bb.bb....","..dd..dd...."]}
+});
+Object.assign(SK.DEX,{b8:{t:'알 박사',ic:'🎓',piece:1},b12:{t:'알 대장',ic:'👑',piece:1},h8:{t:'히든 알 전설',ic:'💎'},bk:{t:'숲속 책의 친구',ic:'📚'},my:{t:'신화의 사육사',ic:'🌟'}});
+/* 꼬마 기사 훈련장 연출: 속성마다 외치는 스킬 이름 [보통 공격 2개, 필살기 1개] */
+SK.P2.skills={fire:['불꽃 펀치','화염 꼬리','메테오 불꽃'],leaf:['나뭇잎 회오리','덩굴 채찍','숲의 분노'],earth:['바위 굴리기','모래 폭풍','대지 흔들기'],bolt:['번개 꼬리','전기 박치기','천둥 번쩍'],water:['물대포','거품 방울','대해일'],star:['별빛 반짝','달빛 화살','유성 낙하']};

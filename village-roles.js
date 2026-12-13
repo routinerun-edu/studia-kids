@@ -12,15 +12,28 @@ V.DEMO=/[?&]bld=1/.test(location.search);/* 시안용 예시 친구·쪽지 */
 const ARENA={day:5,win:2,lose:1};V.ARENA=ARENA;
 const NOTES=['오늘도 화이팅! 💪','같이 공부하자! 📚','너 정말 멋져! ✨','보스 같이 잡자! ⚔️','어제 고마웠어! 🙏','내일 도서관에서 만나! 🌙','펫 진짜 귀엽다! 🐾','우리 반 최고! 🏆'];
 const STK=['⭐','🌸','🍀','🔥','🌈','🎉'];
-function eggName(p){const e=SK.EGGS[p.id];if(!e)return '펫';return p.st>=4?'전설의 '+e.n[2]:e.n[Math.max(0,Math.min(3,p.st||1)-1)]}
+function eggName(p){const e=SK.EGGS[p.id];if(!e)return '펫';if(SK.PS&&(p.es||0)>=5)return SK.PS.stName(p.id,p.es);return p.st>=4?'전설의 '+e.n[2]:e.n[Math.max(0,Math.min(3,p.st||1)-1)]}
+const P2=()=>!!(A().P2&&A().P2());
+/* 친구 펫 능력치: 새 요약(o)이 있으면 그대로, 없으면 단계·Lv로 짐작 (별 포인트는 강점에) */
+function petStat(pet){if(pet.o)return pet.o;const E=SK.EGGS[pet.id]||{},st=pet.es||Math.min(4,pet.st||1),lv=pet.lv||1,sp={};sp[E.str||'s']=lv-1;return SK.PS.stats(pet.id,st,sp,{})}
 /* 반 친구 펫 목록 (시안: 친구가 없으면 예시 친구) */
-function rivals(){const a=A();let L=[];try{L=(a.roster?a.roster():[]).filter(p=>p.id!==a.UID&&p.id!=='me'&&p.d&&p.d.char).map(p=>({id:p.id,n:p.d.char.name,c:p.d.char,pet:p.d.v1&&p.d.v1.pet})).filter(x=>x.pet)}catch(e){}
-  if(!L.length&&V.DEMO){const ids=Object.keys(SK.EGGS);const ns=['하늘이','콩이','루루','도토리','별찌'];L=ns.map((n,i)=>({n,c:{name:n,animal:['cat','dog','bear','fox','rabbit'][i]||'cat',color:['#F59E0B','#22C55E','#3B82F6','#EC4899','#8B5CF6'][i],job:'기사'},pet:{id:ids[(i*3+1)%ids.length],st:1+i%3,lv:2+i*2}}))}return L}
-function myPet(){const a=A(),P=a.partner&&a.partner();if(!P)return null;const s=a.mySum?a.mySum():null;return {id:P.id,st:P.stage,lv:(s&&s.pet&&s.pet.lv)||1}}
+function rivals(){const a=A();let L=[];try{L=(a.roster?a.roster():[]).filter(p=>p.id!==a.UID&&p.id!=='me'&&p.d&&p.d.char).map(p=>({id:p.id,n:p.d.char.name,c:p.d.char,pet:p.d.v1&&p.d.v1.pet})).filter(x=>x.pet&&SK.EGGS[x.pet.id])}catch(e){}
+  if(!L.length&&V.DEMO){const D=[['하늘이','sea',4,6,21],['콩이','leaf',4,4,12],['루루','drop',3,4,9],['도토리','acorn',4,5,16],['별찌','star',4,4,10],['단단이','rock',2,4,5],['번쩍이','zap',4,6,24]];
+    L=D.map(([n,id,st,es,lv],i)=>({id:'demo'+i,n,c:{name:n},pet:{id,st,es,lv}}))}
+  if(SK.PS)L.forEach(x=>{x.o=petStat(x.pet);x.pw=SK.PS.power(x.o)});return L}
+function myPet(){const a=A(),P=a.partner&&a.partner();if(!P)return null;const s=a.mySum?a.mySum():null,sp=s&&s.pet||{};const me={id:P.id,st:P.stage,es:sp.es||P.stage,lv:sp.lv||1};
+  if(SK.PS){me.o=sp.o||petStat(me);me.pw=SK.PS.power(me.o);try{const c=a.S.pet||{};me.sad=(c.mood!=null&&c.mood<SK.PET.sad.mood)||(c.full!=null&&c.full<SK.PET.sad.full)}catch(e){}}return me}
 function stat(p){return {hp:40+p.lv*6+(p.st||1)*8,atk:5+p.lv*1.4+(p.st||1)*2}}
-function ast(){const a=A(),S=a.S,t=a.TODAY();const r=S.arena=S.arena||{pt:0,w:0,l:0,ck:0,day:{}};r.day=r.day||{};if(!r.day[t])r.day={[t]:0};return r}
+function wkKey(){const a=A(),t=a.TODAY(),d=new Date(t+'T00:00:00Z'),w=(d.getUTCDay()+6)%7;return SK.addDays(t,-w)}
+function ast(){const a=A(),S=a.S,t=a.TODAY();const r=S.arena=S.arena||{pt:0,w:0,l:0,ck:0,day:{}};r.day=r.day||{};if(!r.day[t])r.day={[t]:0};
+  const wk=wkKey();if(r.wk!==wk){if(r.wk&&P2())r.last={wk:r.wk,wp:r.wp||0,ww:r.ww||0};r.wk=wk;r.wp=0;r.ww=0;r.wpc=0}return r}
+const TY=id=>{const t=SK.P2&&SK.P2.types[(SK.EGGS[id]||{}).ty];return t?`<i class="vaty" style="background:${t.c}22;color:${t.c}">${t.ic}${t.n}</i>`:''};
+const RELTX=r=>r>0?'<em class="up">🔺 유리</em>':r<0?'<em class="dn">🔻 불리</em>':'<em>보통</em>';
+/* 이번 주 순위 (친구 요약 ar.wk 가 같은 주인 것만) */
+function weekBoard(me){const a=A(),wk=wkKey(),r=ast();let L=[];try{L=(a.roster?a.roster():[]).filter(p=>p.id!==a.UID&&p.id!=='me'&&p.d&&p.d.char&&p.d.v1&&p.d.v1.pet&&p.d.v1.pet.ar&&p.d.v1.pet.ar.wk===wk).map(p=>({n:p.d.char.name,wp:+p.d.v1.pet.ar.wp||0}))}catch(e){}
+  if(!L.length&&V.DEMO)L=[{n:'하늘이',wp:33},{n:'도토리',wp:24},{n:'콩이',wp:18}];L.push({n:'나',wp:r.wp||0,me:1});L.sort((x,y)=>y.wp-x.wp);return L.slice(0,5)}
 /* ---------- 🐾 꼬마 기사 훈련장 ---------- */
-V.arena=function(){const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.day[t]||0),L=rivals();
+V.arena=function(){if(P2())return arena2();const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.day[t]||0),L=rivals();
   const sh=document.createElement('div');sh.className='sheet varena';
   sh.innerHTML=`<div class="in"><div class="row between"><h2>🐾 꼬마 기사 훈련장</h2><button class="chip" id="x">나가기</button></div>
    <p class="small">내가 키운 파트너 펫이 반 친구 펫과 <b>자동으로</b> 겨뤄요. 하루 ${ARENA.day}판 · 이기면 🍪 +${ARENA.win}, 져도 🍪 +${ARENA.lose}. 랭킹 점수와는 상관없어요.</p>
@@ -30,6 +43,52 @@ V.arena=function(){const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.
    <div class="varl">${L.map((x,i)=>`<button type="button" class="varv" data-i="${i}"><span data-spr="pet_${x.pet.id}" data-sc="3"></span><b>${E(x.n)}의 ${E(eggName(x.pet))}</b><small>Lv${x.pet.lv||1}</small></button>`).join('')||'<p class="small muted">아직 펫을 키운 친구가 없어요.</p>'}</div></div>`;
   a.phone.appendChild(sh);a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();
   sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!me){a.toast('파트너 펫이 필요해요');return}if(left<=0&&!V.DEMO){a.toast('오늘 훈련은 끝! 내일 또 와요');return}sh.remove();fight(me,L[+b.dataset.i])})};
+/* 펫 2.0 훈련장: 능력치·상성으로 계산, 추천 상대, 이번 주 점수·순위 */
+function arena2(){const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.day[t]||0),C=SK.P2.arena;let L=rivals();
+  if(me)L.forEach(x=>{x.rel=SK.PS.rel(me.id,x.pet.id);x.gap=Math.abs(x.pw-me.pw)});const rec=me?L.slice().sort((x,y)=>x.gap-y.gap).slice(0,3):[];const rest=L.filter(x=>!rec.includes(x));
+  const art=(p,px)=>SK.PET_ART[p.id]?SK.petImg(p.id,p.es||p.st,px):`<span data-spr="pet_${p.id}" data-sc="3"></span>`;
+  const row=(x,i)=>`<button type="button" class="varv2" data-i="${L.indexOf(x)}">${art(x.pet,48)}<span class="vanm"><b>${E(x.n)}의 ${E(eggName(x.pet))}</b><small>${TY(x.pet.id)} Lv${x.pet.lv||1}</small></span><span class="vapw">⚔️ ${x.pw}<small>${me?RELTX(x.rel)+(x.pw-me.pw>=C.upset?' · 역전승 +'+C.upsetPt:''):''}</small></span></button>`;
+  const wb=weekBoard(me),ww=r.ww||0;
+  const sh=document.createElement('div');sh.className='sheet varena';
+  sh.innerHTML=`<div class="in"><div class="row between"><h2>⚔️ 꼬마 기사 훈련장</h2><button class="chip" id="x">나가기</button></div>
+   <p class="small">파트너 펫이 반 친구 펫과 <b>자동으로</b> 겨뤄요. 능력치와 속성 상성으로 정해져요. 하루 ${ARENA.day}판 · 이기면 훈련 점수 +${C.winPt}·🍪 +${ARENA.win}, 져도 +${C.losePt}·🍪 +${ARENA.lose}. 공부 랭킹과는 따로예요.</p>
+   <div class="vastat"><span>🏆 이번 주 <b>${r.wp||0}</b>점</span><span>✅ ${ww}승</span><span>🎟️ 남은 판 <b>${left}</b></span></div>
+   <div class="vawin"><b>🧩 이번 주 ${C.weekWin}승이면 히든 알 조각!</b> ${Math.min(ww,C.weekWin)}/${C.weekWin}<div class="vabar"><i style="width:${Math.min(100,ww/C.weekWin*100)}%"></i></div></div>
+   ${me?`<div class="vame">${art(me,60)}<span class="vanm"><b>${E(eggName(me))}</b><small>${TY(me.id)} Lv${me.lv} · ⚔️ 전투력 ${me.pw}${me.sad?' · 😢 시무룩(능력치 -20%)':''}</small><small>💪${me.o.s} ❤️${me.o.h} 💨${me.o.a} 🧠${me.o.i}</small></span></div>`:'<p class="small muted">파트너 펫이 있어야 나갈 수 있어요. 펫 둥지에서 알을 키워 봐요!</p>'}
+   ${rec.length?`<h4 style="margin:10px 0 4px">⭐ 추천 상대 (전투력이 비슷해요)</h4><div class="varl2">${rec.map(row).join('')}</div>`:''}
+   <h4 style="margin:10px 0 4px">${rec.length?'다른 친구':'누구랑 겨룰까?'}</h4><div class="varl2">${rest.map(row).join('')||(L.length?'':'<p class="small muted">아직 펫을 키운 친구가 없어요.</p>')}</div>
+   <h4 style="margin:12px 0 4px">🏅 이번 주 순위</h4><div class="vaboard">${wb.map((x,i)=>`<div class="${x.me?'me':''}"><span>${['🥇','🥈','🥉','4','5'][i]} ${E(x.n)}</span><b>${x.wp}점</b></div>`).join('')}<p class="tiny muted">월요일마다 새로 시작 · 1등 칭호 [이번 주 꼬마 기사 왕] + 🍪 ${C.weekTop[0]}, 2·3등 🍪 ${C.weekTop[1]}</p></div>
+   <details class="varule"><summary>대결은 이렇게 정해져요</summary><p class="tiny">민첩이 높은 펫이 먼저 공격해요. HP = 50 + 체력×1.5 · 한 번 공격 = 10 + 힘×0.3 (운 0.5~1.5배) · 피하기 = 민첩×1.5% · 필살기(2배) = 지능×2.5%. 상성: 🔥불 → 🌿숲 → 🪨땅 → ⚡번개 → 💧물 → 🔥불 (이기면 ×${SK.P2.up}, 지면 ×${SK.P2.down}), ✨별은 보통. 20번 주고받아도 안 끝나면 남은 HP 비율이 높은 쪽이 이겨요.</p></details></div>`;
+  a.phone.appendChild(sh);a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();
+  sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!me){a.toast('파트너 펫이 필요해요');return}if(left<=0&&!V.DEMO){a.toast('오늘 훈련은 끝! 내일 또 와요');return}sh.remove();fight2(me,L[+b.dataset.i])})}
+function fight2(me,rv){const a=A(),C=SK.P2.arena,R=SK.PS.fight({id:me.id,o:me.o,sad:me.sad},{id:rv.pet.id,o:rv.o});const rel=SK.PS.rel(me.id,rv.pet.id);
+  const m=document.createElement('div');m.className='modal';const H=R.H;let k=0;
+  const side=(p,nm,o,cls,h)=>`<div class="vaside ${cls}"><div class="vahp"><i id="h${cls}"></i></div><small class="vahpn" id="n${cls}">${Math.round(h)}</small><span class="vapet ${cls==='R'?'flip':''} es${p.es||p.st}" id="p${cls}">${SK.PET_ART[p.id]?SK.petImg(p.id,p.es||p.st,96):`<span data-spr="pet_${p.id}" data-sc="7"></span>`}</span><b>${E(nm)}</b><small class="vast">${TY(p.id)}<br>💪${o.s} ❤️${o.h} 💨${o.a} 🧠${o.i}</small></div>`;
+  m.innerHTML=`<div class="card vafight"><h3>⚔️ ${E(eggName(me))} VS ${E(rv.n)}의 ${E(eggName(rv.pet))}</h3>
+   <div class="vaarena">${side(me,'나',me.o,'L',H[0])}<div class="vavs">VS${rel?`<small>${rel>0?'🔺상성 유리':'🔻상성 불리'}</small>`:''}</div>${side(rv.pet,rv.n,rv.o,'R',H[1])}</div>
+   <p class="small" id="vlog">💨 ${R.first?E(rv.n)+'의 펫이 더 빨라서':'내 펫이 더 빨라서'} 먼저 공격해요!</p><button class="btn" id="vok" hidden>확인</button></div>`;
+  a.phone.appendChild(m);a.hydrate(m);const q=s=>m.querySelector(s);
+  const pop=(sd,txt,cls)=>{const el=document.createElement('i');el.className='vadm '+(cls||'');el.textContent=txt;(/wk/.test(cls||'')?q('.vaarena'):q('.vaside.'+sd)).appendChild(el);setTimeout(()=>el.remove(),900)};
+  /* 연출: 공격하는 펫은 스킬 이름을 외치고, 맞는 펫은 눈을 찡긋(>_<), 상성 유리 + 필살기 = 약점 크리티컬 */
+  const SKL=id=>(SK.P2.skills||{})[(SK.EGGS[id]||{}).ty]||['몸통 박치기','꼬리 치기','필살 일격'];
+  const shout=(sd,txt,big)=>{const el=document.createElement('i');el.className='vashout'+(big?' big':'');el.textContent=txt;q('.vaside.'+sd).appendChild(el);setTimeout(()=>el.remove(),1000)};
+  const wink=sd=>{const el=document.createElement('i');el.className='vawink';el.textContent='>_<';q('.vaside.'+sd).appendChild(el);setTimeout(()=>el.remove(),520)};
+  const step=()=>{const L=R.log[k++];if(!L)return end();const mine=L.who===0,att=q(mine?'#pL':'#pR'),tg=q(mine?'#pR':'#pL'),sd=mine?'R':'L',asd=mine?'L':'R';
+    const S3=SKL(mine?me.id:rv.pet.id),wk=L.cr&&L.rel>0;shout(asd,(L.cr?S3[2]:S3[k%2])+'!',L.cr);
+    att.classList.remove('lunge','lungeR');void att.offsetWidth;att.classList.add(mine?'lunge':'lungeR');
+    setTimeout(()=>{if(L.miss){pop(sd,'휙! 피했다','miss');q('#vlog').textContent=(mine?'상대가':'내 펫이')+' 날쌔게 피했어요! (민첩)'}
+      else{tg.classList.remove('hurt');void tg.offsetWidth;tg.classList.add('hurt');wink(sd);pop(sd,(wk?'약점 크리티컬! ':L.cr?'필살기! ':L.rel>0?'약점! ':'')+'-'+L.dm,wk?'cr wk':L.cr?'cr':'');V.snd&&V.snd(wk||L.cr?'crit':'attack');
+        if(wk){const ar=q('.vaarena');ar.classList.remove('vaflash');void ar.offsetWidth;ar.classList.add('vaflash');try{navigator.vibrate&&navigator.vibrate([40,30,60])}catch(e){}}
+        q('#vlog').textContent=wk?'💥 약점 크리티컬! 상성 유리 + 필살기 (지능)':L.cr?(mine?'내 펫의':'상대의')+' 필살기! (지능)':L.rel>0?'상성 유리! 효과가 좋아요':L.rel<0?'상성 불리… 덜 아파요':(mine?'내 펫의 공격!':'상대의 공격!')}
+      q('#hL').style.width=L.hp[0]/H[0]*100+'%';q('#hR').style.width=L.hp[1]/H[1]*100+'%';q('#nL').textContent=Math.round(L.hp[0]);q('#nR').textContent=Math.round(L.hp[1]);
+      setTimeout(step,560)},240)};
+  const end=()=>{const win=R.win===0,r=ast(),t=a.TODAY(),up=win&&rv.pw-me.pw>=C.upset;r.day[t]=(r.day[t]||0)+1;const pt=win?C.winPt+(up?C.upsetPt:0):C.losePt;
+    if(win){r.w++;r.ww=(r.ww||0)+1}else r.l++;r.pt+=pt;r.wp=(r.wp||0)+pt;r.ck=(+r.ck||0)+(win?ARENA.win:ARENA.lose);
+    let extra='';if(r.ww>=C.weekWin&&!r.wpc){r.wpc=1;a.S.eggPiece=(a.S.eggPiece||0)+1;extra='<br>🧩 이번 주 '+C.weekWin+'승! 히든 알 조각 +1'}
+    if(!V.DEMO)a.save();V.snd&&V.snd(win?'magic':'click');
+    q('#vlog').innerHTML=(win?`🏆 이겼어요!${up?' 역전승!':''} 훈련 점수 +${pt} · 🍪 +${ARENA.win}`:`아쉽다! 훈련 점수 +${pt} · 🍪 +${ARENA.lose}<br><span class="tiny">훈련으로 능력치를 올리거나, 상성이 유리한 친구와 겨뤄 봐요</span>`)+extra;
+    q('#vok').hidden=false;q('#vok').onclick=()=>{m.remove();V.arena()}};
+  setTimeout(step,900)}
 function fight(me,rv){const a=A(),m=document.createElement('div');m.className='modal';const A1=stat(me),B1=stat(rv.pet);let ha=A1.hp,hb=B1.hp,turn=0;
   m.innerHTML=`<div class="card vafight"><h3>🐾 ${E(eggName(me))} VS ${E(rv.n)}의 ${E(eggName(rv.pet))}</h3>
    <div class="vaarena"><div class="vaside L"><div class="vahp"><i id="ha"></i></div><span class="vapet" id="pa" data-spr="pet_${me.id}" data-sc="7"></span><b>나</b></div>
@@ -97,11 +156,25 @@ const css=`.varena .vastat,.vcbox{display:flex;gap:6px;margin:6px 0}.vastat span
 .vaside{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:40%}.vahp{width:100%;height:10px;border:2px solid #3A2418;border-radius:6px;background:#EFE4D2;overflow:hidden}.vahp i{display:block;height:100%;width:100%;background:linear-gradient(#7BE07E,#3FA845);transition:width .25s}
 .vaside.R .vahp i{background:linear-gradient(#FF8A80,#E2453C)}.vapet{display:inline-block}.vapet.flip{transform:scaleX(-1)}.vavs{font-weight:900;font-size:20px;color:#B0412E;align-self:center}
 .vapet.lunge{animation:vaL .3s}.vapet.lungeR{animation:vaR .3s}@keyframes vaL{50%{transform:translateX(40px)}}@keyframes vaR{50%{transform:scaleX(-1) translateX(40px)}}
-.vapet.hurt{animation:vaH .3s}@keyframes vaH{30%{filter:brightness(2.2)}}.vadm{position:absolute;top:30px;font-style:normal;font-weight:900;color:#fff;-webkit-text-stroke:1px #3A2418;font-size:18px;animation:vaD .9s forwards}.vadm.cr{color:#FFD84A;font-size:22px}@keyframes vaD{to{transform:translateY(-30px);opacity:0}}
+.vapet.hurt{animation:vaH .3s}@keyframes vaH{30%{filter:brightness(2.2)}}.vadm{position:absolute;top:48px;font-style:normal;font-weight:900;color:#fff;-webkit-text-stroke:1px #3A2418;font-size:18px;animation:vaD .9s forwards}.vadm.cr{color:#FFD84A;font-size:22px}@keyframes vaD{to{transform:translateY(-30px);opacity:0}}
 .vcbg{height:120px;margin:0 -14px 8px;border-bottom:4px solid #3A2418;background:linear-gradient(#5B6FB8,#9CB3E8);display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;color:#fff;font-size:18px}
 .vcbox{flex-direction:column;background:#F2F0FF;border:2px solid #C9C0F2;border-radius:14px;padding:10px;font-size:13px}
 .vpl{display:flex;align-items:center;gap:8px;width:100%;border:2px solid #E7D2A4;border-radius:12px;background:#fff;padding:10px;margin-bottom:6px;font:inherit;text-align:left}.vpl.master{background:#FFF7E0;cursor:pointer}.vpl small{margin-left:auto;color:#7A5A44}.vpl .stk{font-size:22px}.vpl span:last-child{color:#4A3A30;font-size:13px}
 .vpf,.vpm,.vps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.vpf button,.vpm button,.vps button{border:2px solid #E7D2A4;border-radius:12px;background:#fff;font:inherit;cursor:pointer;padding:6px 8px}.vpf button{display:flex;flex-direction:column;align-items:center;font-size:11.5px}.vpm button{font-size:13px}.vps button{font-size:20px}
 .vpf button.on,.vpm button.on,.vps button.on{border-color:#F7A531;background:#FFF2C6;box-shadow:0 0 0 2px #FFD84A inset}.vpost h4{margin:6px 0 4px}`;
-const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+const css2=`.vaty{display:inline-block;font-style:normal;font-weight:800;font-size:10.5px;border-radius:99px;padding:0 6px;margin-right:3px}
+.varl2{display:flex;flex-direction:column;gap:6px}.varv2{display:flex;align-items:center;gap:8px;border:2px solid #E7D2A4;border-radius:14px;background:#fff;padding:6px 10px;font:inherit;cursor:pointer;text-align:left}
+.vanm{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}.vanm b{font-size:12.5px}.vanm small{font-size:11px;color:#6b5a48}.vapw{text-align:right;font-weight:900;font-size:13px;white-space:nowrap}.vapw small{display:block;font-weight:700;font-size:10.5px}
+.vapw em,.vavs small{font-style:normal}.vapw em.up{color:#DC2626}.vapw em.dn{color:#2563EB}
+.vawin{background:#F3EEFF;border:2px solid #CDBEF5;border-radius:12px;padding:6px 10px;font-size:12px}.vabar{height:8px;background:#E5E1F5;border-radius:6px;overflow:hidden;margin-top:4px}.vabar i{display:block;height:100%;background:#8B5CF6}
+.vaboard{background:#fff;border:2px solid #E7D2A4;border-radius:12px;padding:6px 10px;font-size:13px}.vaboard div{display:flex;justify-content:space-between;padding:2px 0}.vaboard div.me{color:#B0412E;font-weight:900}
+.varule{margin-top:8px;font-size:12px}.varule summary{cursor:pointer;font-weight:800}
+.vashout{position:absolute;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-weight:900;font-size:12px;color:#3A2418;background:#fff;border:2px solid #3A2418;border-radius:12px;padding:2px 8px;z-index:3;animation:vaS 1s forwards}.vashout:after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#3A2418}
+.vashout.big{font-size:14px;background:#FFE27A;color:#B4232A}@keyframes vaS{0%{transform:translateX(-50%) scale(.4);opacity:0}15%{transform:translateX(-50%) scale(1.15);opacity:1}25%{transform:translateX(-50%) scale(1)}85%{opacity:1}to{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+.vawink{position:absolute;top:62px;left:50%;transform:translateX(-50%);font-style:normal;font-weight:900;font-size:20px;letter-spacing:1px;color:#3A2418;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff;z-index:2;animation:vaW .52s forwards}@keyframes vaW{0%{transform:translateX(-50%) scaleY(.2)}30%{transform:translateX(-50%) scaleY(1)}80%{opacity:1}to{opacity:0}}
+.vaarena>.vadm.wk{left:0;right:0;top:36px;text-align:center;z-index:4}.vadm.wk{font-size:24px;color:#FF5A4A;-webkit-text-stroke:1.5px #3A2418;white-space:nowrap}.vaarena.vaflash{animation:vaF .45s}@keyframes vaF{0%{background:#FFF3B0;transform:translate(4px,0)}25%{transform:translate(-4px,2px)}50%{background:#FFD0C0;transform:translate(3px,-2px)}to{transform:none}}
+.vahpn{font-size:11px;font-weight:900;color:#3A2418}.vast{font-size:10px;line-height:1.3;color:#5b4a3a}.vadm.miss{color:#BFE3FF;font-size:15px}
+.vavs small{display:block;font-size:10px;color:#7A2E20;white-space:nowrap}
+.vapet .gpet{display:block}`;
+const st=document.createElement('style');st.textContent=css+css2;document.head.appendChild(st);
 })();
