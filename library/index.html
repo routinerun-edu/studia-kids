@@ -208,16 +208,16 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-0459"></script>
-<script>window.PAGE_VERSION='2026.12.13-0459';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.13-0514"></script>
+<script>window.PAGE_VERSION='2026.12.13-0514';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-0459"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-0459"></script>
-<script src="world/w4-build.js?v=2026.12.13-0459"></script>
-<script src="world/w4-assets.js?v=2026.12.13-0459"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-0459"></script>
+<script src="world/w4-palette.js?v=2026.12.13-0514"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-0514"></script>
+<script src="world/w4-build.js?v=2026.12.13-0514"></script>
+<script src="world/w4-assets.js?v=2026.12.13-0514"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-0514"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -676,7 +676,7 @@ setInterval(()=>{ if(st.place!=='omok') return; const t=OT[0]; if(t.n>=46){ t.st
 const QZ={};
 function runQuiz(cfg){ QZ.cfg=cfg; QZ.list=shuf(cfg.bank).slice(0,cfg.n||10); QZ.i=0; QZ.score=0; QZ.ok=0; $('#qzS').hidden=false; $('#qzT').textContent=cfg.title; $('#qz').classList.add('on'); qzDraw(); }
 function qzDraw(){ const c=QZ.cfg; $('#qzS').textContent=`${QZ.score}점`;
-  if(QZ.i>=QZ.list.length){ $('#qzB').innerHTML=`<div style="text-align:center;display:flex;flex-direction:column;gap:10px"><div style="font:700 40px 'Gowun Batang',serif">${QZ.score}점</div><div>${QZ.list.length}문제 중 ${QZ.ok}개 맞혔어요.</div>${c.end?c.end(QZ.score,QZ.ok):''}<button class="go" id="qzAgain">다시 풀기</button></div>`; $('#qzAgain').onclick=()=>runQuiz(c); return; }
+  if(QZ.i>=QZ.list.length){ $('#qzB').innerHTML=`<div style="text-align:center;display:flex;flex-direction:column;gap:10px"><div style="font:700 40px 'Gowun Batang',serif">${QZ.score}점</div><div>${QZ.list.length}문제 중 ${QZ.ok}개 맞혔어요.</div>${c.end?c.end(QZ.score,QZ.ok):''}${(!c.lf&&typeof xpAdd==='function'&&QZ.list.length>=3)?(xpAdd('game:'+c.title,10),''):''}<button class="go" id="qzAgain">다시 풀기</button></div>`; $('#qzAgain').onclick=()=>runQuiz(c); return; }
   const q=QZ.list[QZ.i], opts=q.ox?['O','X']:q.o?shuf(q.o):shuf([q.a,...shuf([...new Set(q.pool||c.pool)].filter(x=>x!==q.a)).slice(0,3)]);
   QZ.t0=performance.now(); QZ.done=false;
   $('#qzB').innerHTML=`<div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted)"><span>${QZ.i+1} / ${QZ.list.length}</span><span>${c.timed?'빨리 맞히면 보너스!':''}</span></div>${c.timed?'<div class="tbar" style="margin-top:6px"><i id="qzBar"></i></div>':''}<div class="qtext">${q.q}</div><div class="grid2">${opts.map(o=>`<button class="ch" data-a="${o}"${q.big?' style="font:700 32px Gowun Batang,serif"':''}>${o}</button>`).join('')}</div><div id="qzEx"></div>`;
@@ -1993,10 +1993,10 @@ function lfLearn(h,u){ const U=LF.units[h]; (U.need?f=>qbNeed(U.need,f):f=>f(nul
   const draw=()=>{ $('#jgS').textContent=`배움 ${i+1}/4`; $('#jgB').innerHTML=`<div style="font-size:14px;color:var(--muted)">${u.ic} ${u.t} · 오늘의 배움 ${i+1} / ${cards.length}</div>
      <div class="exp" style="margin:10px 0;font-size:17px;line-height:1.7;min-height:120px">${u.card(cards[i])}</div>
      <div style="display:flex;gap:8px"><button class="opt" data-lfp="1" ${i?'':'disabled'}>← 앞 카드</button>${i<cards.length-1?'<button class="go" data-lfn="1" style="flex:1">다음 카드 →</button>':'<button class="go" data-lfq="1" style="flex:1">✏️ 5문제 퀴즈 풀기</button>'}</div>`; };
-  draw(); $('#jgB').onclick=e=>{ if(e.target.closest('[data-lfp]')&&i>0){ i--; draw(); } else if(e.target.closest('[data-lfn]')){ i++; draw(); } else if(e.target.closest('[data-lfq]')) lfQuiz(h,u,cards,all); }; }); }
+  draw(); $('#jgB').onclick=e=>{ if(e.target.closest('[data-lfp]')&&i>0){ i--; draw(); } else if(e.target.closest('[data-lfn]')){ i++; draw(); } else if(e.target.closest('[data-lfq]')){ xpAdd('learn:'+h+':'+u.k,10); lfQuiz(h,u,cards,all); } }; }); }
 function lfQuiz(h,u,cards,all){ const U=LF.units[h], extra=shuf(all.filter(x=>!cards.includes(x))).slice(0,1), bank=[...cards,...extra].map(it=>u.ask(it,all));
-  jgClose(); runQuiz({title:`${u.ic} ${u.t} · 확인 퀴즈`,bank,n:5,onWrong:q=>{ const w=lfWrong(h); if(!w.some(x=>x.q===q.q&&x.a===q.a)) w.unshift(Object.assign({u:u.k},q)); if(w.length>60) w.length=60; lfSave(); },
-    end:(sc,ok)=>{ const key=h+':'+u.k, first=!LF.st.stamp[key]; LF.st.best[key]=Math.max(LF.st.best[key]||0,ok); let msg='';
+  jgClose(); runQuiz({lf:1,title:`${u.ic} ${u.t} · 확인 퀴즈`,bank,n:5,onWrong:q=>{ const w=lfWrong(h); if(!w.some(x=>x.q===q.q&&x.a===q.a)) w.unshift(Object.assign({u:u.k},q)); if(w.length>60) w.length=60; lfSave(); },
+    end:(sc,ok)=>{ const key=h+':'+u.k, first=!LF.st.stamp[key]; LF.st.best[key]=Math.max(LF.st.best[key]||0,ok); let msg=''; if(ok) xpAdd('quiz:'+key,Math.min(20,ok*4));
       if(ok>=4){ LF.st.stamp[key]=new Date().toISOString().slice(0,10); msg=first?`<div class="exp">🎖️ <b>${u.t}</b> 단원 도장을 받았어요!</div>`:'<div class="exp">🎖️ 오늘도 도장을 찍었어요!</div>'; SFX.stamp&&SFX.stamp(); if(U.onStamp) U.onStamp(u,ok); }
       else msg='<div class="exp">4문제 이상 맞히면 단원 도장을 받아요. 오답 노트로 복습하고 다시 도전해 봐요!</div>';
       lfSave(); setTimeout(()=>{ const a=$('#qzAgain'); if(a){ a.textContent='📕 오답 노트 보기'; a.onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); lfNote(h); }; a.insertAdjacentHTML('afterend','<button class="opt" id="lfBack">← 단원 목록</button>'); $('#lfBack').onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); }; } },0);
@@ -2008,8 +2008,8 @@ function lfNote(h){ const U=LF.units[h], w=lfWrong(h); $('#jgS').textContent='�
    <button class="opt" data-lfback="1" style="margin-top:6px">← 단원 목록</button>`;
   $('#jgB').onclick=e=>{ if(e.target.closest('[data-lfback]')) return lfMenu(h);
     if(e.target.closest('[data-lfr]')){ const pick=w.slice(0,5).map(q=>Object.assign({},q)); const wrongNow=new Set(); jgClose();
-      runQuiz({title:'📕 오답 다시 풀기',bank:pick,n:pick.length,onWrong:q=>wrongNow.add(q.q+'|'+q.a),
-        end:(sc,ok)=>{ LF.st.wr[h]=lfWrong(h).filter(q=>!pick.some(p=>p.q===q.q&&p.a===q.a)||wrongNow.has(q.q+'|'+q.a)); lfSave(); const left=LF.st.wr[h].length;
+      runQuiz({lf:1,title:'📕 오답 다시 풀기',bank:pick,n:pick.length,onWrong:q=>wrongNow.add(q.q+'|'+q.a),
+        end:(sc,ok)=>{ LF.st.wr[h]=lfWrong(h).filter(q=>!pick.some(p=>p.q===q.q&&p.a===q.a)||wrongNow.has(q.q+'|'+q.a)); lfSave(); if(ok) xpAdd('note:'+h,15); const left=LF.st.wr[h].length;
           setTimeout(()=>{ const a=$('#qzAgain'); if(a){ a.textContent='← 단원 목록'; a.onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); }; } },0);
           return `<div class="exp">맞힌 ${ok}문제는 노트에서 지웠어요. 남은 오답 ${left}개</div>`; }}); } }; }
 
@@ -2086,6 +2086,41 @@ LF.units.omok=lfOwn('📖 오목 정자 오늘의 배움',[
   {t:'인사로 시작',c:'"잘 부탁해", "잘 뒀어" 하고 인사로 시작하고 끝내요.',q:{q:'대국이 끝나면 하면 좋은 말은?',a:'"잘 뒀어, 고마워"',o:['"잘 뒀어, 고마워"','"너무 못한다"','"다신 안 해"','아무 말 없이 나간다']}},
   {t:'기다려 주기',c:'상대가 생각할 때는 재촉하지 않고 조용히 기다려요.',q:{q:'상대가 오래 생각할 때 나는?',a:'조용히 기다린다',o:['조용히 기다린다','빨리 두라고 재촉한다','대신 둔다','판을 흔든다']}},
   {t:'지면 배우기',c:'졌을 때는 어디서 놓쳤는지 돌아보면 다음에 더 잘 둘 수 있어요.',q:{q:'졌을 때 좋은 태도는?',a:'어디서 놓쳤는지 돌아본다',o:['어디서 놓쳤는지 돌아본다','판을 던진다','상대를 탓한다','다시는 안 둔다']}}]]]);
+/* ===== 3.0 4단계: 성장 시스템 (경험치·레벨 8단계·칭호, 지혜의 나무가 자람) =====
+   같은 보상은 하루 한 번, 하루 상한 150. 도서관 안에서만 쓰고 랭킹·보호자 리포트엔 넣지 않아요. 기록: lib3d-xp */
+const LVL=[[0,'🌱','새싹 탐험가'],[300,'🌙','달빛 학생'],[800,'📚','지식 수집가'],[1600,'🦉','숲속 학자'],[2800,'⭐','별빛 연구원'],[4500,'🛡️','지혜의 수호자'],[7000,'🌕','달빛 마스터'],[10000,'👑','스터디아 현자']];
+const XPDAY=150, xpToday=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const XP={st:(()=>{ let s; try{ s=JSON.parse(localStorage.getItem('lib3d-xp')||'{}'); }catch(e){ s={}; } s=Object.assign({xp:0,d:'',dx:0,got:{}},s); const t=xpToday(); if(s.d!==t){ s.d=t; s.dx=0; s.got={}; } return s; })()};
+function xpSave(){ try{ localStorage.setItem('lib3d-xp',JSON.stringify(XP.st)); }catch(e){} }
+function xpLv(x){ let i=0; while(i<LVL.length-1&&x>=LVL[i+1][0]) i++; return i; }
+function xpRoll(){ const t=xpToday(); if(XP.st.d!==t){ XP.st.d=t; XP.st.dx=0; XP.st.got={}; } }
+function xpAdd(key,n,what){ xpRoll(); const S=XP.st; if(S.got[key]) return 0; n=Math.min(n,XPDAY-S.dx); if(n<=0){ setTimeout(()=>flash('오늘 경험치는 다 모았어요! 내일 또 만나요 🌙'),2600); return 0; }
+  const before=xpLv(S.xp); S.got[key]=1; S.xp+=n; S.dx+=n; xpSave(); xpDraw(); treeGrow();
+  setTimeout(()=>{ pop(me.position.clone().setY(me.position.y+3),`+${n} XP`,PL[st.place].sc,true); },300);
+  const after=xpLv(S.xp); if(after>before){ const L=LVL[after]; setTimeout(()=>{ SFX.stamp&&SFX.stamp(); pop(me.position.clone().setY(me.position.y+3.2),'✨',PL[st.place].sc); flash(`${L[1]} 레벨 업! LV.${after+1} ${L[2]}가 되었어요. 지혜의 나무가 더 자랐어요!`); },900); }
+  return n; }
+function xpFocusN(){ let n=0; for(const k in XP.st.got) if(k.startsWith('focus')) n++; return n; }
+{ const c=document.createElement('button'); c.className='chip'; c.id='lvChip'; c.style.cssText='border:0;cursor:pointer'; $('#flChip').after(c); c.onclick=xpOpen; }
+function xpDraw(){ const S=XP.st, i=xpLv(S.xp), L=LVL[i], nx=LVL[i+1]; $('#lvChip').innerHTML=`${L[1]} <b>LV.${i+1}</b> ${nx?`${S.xp}/${nx[0]}`:'최고 레벨'}`; }
+function xpOpen(){ xpRoll(); const S=XP.st, i=xpLv(S.xp), nx=LVL[i+1], pct=nx?Math.round((S.xp-LVL[i][0])/(nx[0]-LVL[i][0])*100):100, stamps=Object.keys(LF.st.stamp).length;
+  $('#infoT').textContent='🌳 나의 성장';
+  $('#infoB').innerHTML=`<div style="font-size:20px">${LVL[i][1]} <b>LV.${i+1} ${LVL[i][2]}</b></div>
+   <div class="tbar" style="margin:6px 0"><i style="width:${pct}%"></i></div>
+   <div style="font-size:14px;color:var(--muted)">경험치 ${S.xp}${nx?` · 다음 레벨까지 ${nx[0]-S.xp}`:''} · 오늘 ${S.dx}/${XPDAY} · 단원 도장 ${stamps}개</div>
+   <div class="lesson" style="text-align:left;font-size:14px;margin-top:8px">📖 오늘의 배움 카드 다 보기 <b>+10</b> · ✏️ 확인 퀴즈 맞힌 문제마다 <b>+4</b>(최대 20) · 📕 오답 다시 풀기 <b>+15</b> · 🎮 퀴즈·게임 끝까지 <b>+10</b> · ⏱️ 25분 집중 완주 <b>+20</b>(하루 4번)<br><span style="color:var(--muted)">같은 보상은 하루 한 번, 하루 ${XPDAY}까지 모여요. 경험치가 쌓이면 지혜의 나무에 잎이, 단원 도장을 받으면 꽃이 피어요.</span></div>
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">${LVL.map((l,k)=>`<div style="text-align:center;padding:6px 2px;border-radius:12px;font-size:12px;background:${k<=i?'#F6E7C1':'rgba(0,0,0,.05)'};opacity:${k<=i?1:.55}"><div style="font-size:20px">${l[1]}</div>LV.${k+1}<br>${l[2]}</div>`).join('')}</div>`;
+  $('#info').classList.add('on'); }
+/* 지혜의 나무: 경험치만큼 잎, 단원 도장만큼 꽃 */
+const GROW=(()=>{ const g=new THREE.Group(); lib.add(g); const C=[[0,13.5,0,6.2],[-5.5,11.5,1,4.2],[5.6,12,-.5,4.4],[0,12,-4.8,4.4],[2.5,15.5,2,3.6],[-3,15,-2,3.6],[0,11,4.6,3.4]];
+  let s=20251213; const r=()=>(s=s*16807%2147483647)/2147483647; const leafG=new THREE.OctahedronGeometry(.42,0), flG=new THREE.IcosahedronGeometry(.36,0);
+  const leafM=[M('#A8DB7E',{emissive:'#6FA84E',emissiveIntensity:.25}),M('#C6E88A',{emissive:'#8DBA55',emissiveIntensity:.25})], flM=[M('#F7A8C8',{emissive:'#F07AA8',emissiveIntensity:.45}),M('#FFE08A',{emissive:'#F2C14E',emissiveIntensity:.5}),M('#FFFFFF',{emissive:'#E8D9FF',emissiveIntensity:.4})];
+  const spot=()=>{ const c=C[Math.floor(r()*C.length)]; let x,y,z; do{ x=r()*2-1; y=r()*2-1; z=r()*2-1; }while(x*x+y*y+z*z>1||y<-.15||(z<-.3&&r()<.6)); const n=Math.hypot(x,y,z)||1; return [c[0]+x/n*c[3]*.97,c[1]+y/n*c[3]*.82*.97,c[2]+z/n*c[3]*.97]; };
+  const leaves=[], fl=[]; for(let i=0;i<60;i++){ const m=new THREE.Mesh(leafG,leafM[i%2]); m.position.set(...spot()); m.rotation.set(r()*3,r()*3,r()*3); m.visible=false; g.add(m); leaves.push(m); }
+  for(let i=0;i<30;i++){ const m=new THREE.Mesh(flG,flM[i%3]); m.position.set(...spot()); m.visible=false; g.add(m); fl.push(m); }
+  return {leaves,fl}; })();
+function treeGrow(){ const nL=Math.min(GROW.leaves.length,Math.floor(XP.st.xp/20)), nF=Math.min(GROW.fl.length,Object.keys(LF.st.stamp).length);
+  GROW.leaves.forEach((m,i)=>m.visible=i<nL); GROW.fl.forEach((m,i)=>m.visible=i<nF); }
+xpDraw(); treeGrow();
 /* --- 집현전 국어 3단원 --- */
 LF.units.jip={title:'📖 집현전 오늘의 배움',need:'ko',list:[
   {k:'spell',ic:'✏️',t:'맞춤법',items:(D,b)=>D.spell.filter(x=>x.game&&x.g===b),card:x=>`<div style="font-size:13px;color:var(--muted)">${x.rule}</div>⭕ <b>${x.o1}</b><br>❌ <s>${x.x1}</s><br><span style="font-size:15px">${x.ex}</span>`,
@@ -2309,7 +2344,7 @@ $('#start').onclick=()=>{
 $('#done').onclick=()=>{
   SFX.stamp();
   st.studying=false; $('#timer').classList.remove('on'); setBubble(false); st.stamps++; setTag(); pop(me.position.clone().setY(2.9),'🎉');
-  lbEarn(); if(TIMES[st.time][1]===25*60&&!st.left&&lbGauge()){ setTimeout(()=>flash(LINK?'⏱️ 25분 집중 완주! 스터디아 궁극기 게이지 +20% · 공부 체크는 스터디아에서 직접 해 주세요':'⏱️ 25분 집중 완주!'),2400); } saveSA();
+  lbEarn(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof xpAdd==='function'){ const n=xpFocusN(); if(n<4) xpAdd('focus'+n,20); } if(TIMES[st.time][1]===25*60&&!st.left&&lbGauge()){ setTimeout(()=>flash(LINK?'⏱️ 25분 집중 완주! 스터디아 궁극기 게이지 +20% · 공부 체크는 스터디아에서 직접 해 주세요':'⏱️ 25분 집중 완주!'),2400); } saveSA();
   $('#toast').classList.add('on'); setTimeout(()=>$('#toast').classList.remove('on'),2200);
 };
 function tick(){ const s=st.left?st.left:st.up, m=String(Math.floor(s/60)).padStart(2,'0'), ss=String(s%60).padStart(2,'0'); $('#clock').textContent=(st.left||!TIMES[st.time][1])?`${m}:${ss}${st.left?'':' 지남'}`:'끝!'; }
