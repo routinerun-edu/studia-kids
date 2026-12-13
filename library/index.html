@@ -208,16 +208,16 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-0448"></script>
-<script>window.PAGE_VERSION='2026.12.13-0448';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.13-0459"></script>
+<script>window.PAGE_VERSION='2026.12.13-0459';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-0448"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-0448"></script>
-<script src="world/w4-build.js?v=2026.12.13-0448"></script>
-<script src="world/w4-assets.js?v=2026.12.13-0448"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-0448"></script>
+<script src="world/w4-palette.js?v=2026.12.13-0459"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-0459"></script>
+<script src="world/w4-build.js?v=2026.12.13-0459"></script>
+<script src="world/w4-assets.js?v=2026.12.13-0459"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-0459"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -439,7 +439,7 @@ function building(x,z,rot,w,d,wallC,roofC,name,to,extra){ x*=1.6; z*=1.6; wallC=
   const pl=new THREE.PointLight('#FFB066',1,8); pl.position.set(0,1.6,d/2+1.4); g.add(pl);
   const hit=new THREE.Mesh(B(w+1,4.5,d+1),new THREE.MeshBasicMaterial({visible:false})); hit.position.y=2; g.add(hit);
   const fr=new THREE.Vector3(0,0,d/2+1.3).applyAxisAngle(new THREE.Vector3(0,1,0),rot).add(g.position);
-  COLL.push({x,z,r:Math.max(w,d)/2+.9}); BDOOR[to]=[fr.x,fr.z]; hit.userData.go=()=>walkTo([[fr.x,fr.z]],()=>goPlace(to)); bldHits.push(hit);
+  COLL.push({x,z,r:Math.max(w,d)/2+.9,box:[w/2+.55,d/2+.55,rot]}); /* 건물은 네모로 막아요: 문 앞은 비워 둠 */ BDOOR[to]=[fr.x,fr.z]; hit.userData.go=()=>walkTo([[fr.x,fr.z]],()=>goPlace(to)); bldHits.push(hit);
   const l=label(name,{size:44}); l.position.set(x,5,z); yard.add(l);
 }
 building(23.75,-5.625,-1.597,5,3.6,'#EADFC8','#2C3140','漢 서당 · 한자 겨루기','seodang');
@@ -2267,7 +2267,9 @@ function fountainRoute(path){ const out=[]; let cx=me.position.x, cz=me.position
 function riverRoute(path){ const out=[]; let cx=me.position.x, cz=me.position.z; const S=(x,z)=>z>RIVZ(x);
   for(const pt of path){ if(S(cx,cz)!==S(pt[0],pt[1])&&!(onBridge(cx,cz)&&onBridge(pt[0],pt[1]))){ const a=[BRX,BRS()+.4], b=[BRX,BRN()-.4]; if(S(cx,cz)) out.push(a,b); else out.push(b,a); } out.push(pt); cx=pt[0]; cz=pt[1]; }
   return out; }
-function yardCollide(){ if(st.place!=='yard'||st.bench) return; const p=me.position; for(const c of COLL){ const dx=p.x-c.x, dz=p.z-c.z, d=Math.hypot(dx,dz); if(d<c.r&&d>.001){ let ux=dx/d, uz=dz/d; if(st.path.length){ const t=st.path[0], side=(t[0]-c.x)*uz-(t[1]-c.z)*ux>0?1:-1; ux+=-uz*side*.35; uz+=ux*side*.35; const n=Math.hypot(ux,uz); ux/=n; uz/=n; } p.x=c.x+ux*c.r; p.z=c.z+uz*c.r; } }
+function yardCollide(){ if(st.place!=='yard'||st.bench) return; const p=me.position; for(const c of COLL){ const dx=p.x-c.x, dz=p.z-c.z, d=Math.hypot(dx,dz);
+    if(c.box){ if(d>=c.r) continue; const [hw,hd,ro]=c.box, cs=Math.cos(ro), sn=Math.sin(ro), lx=dx*cs-dz*sn, lz=dx*sn+dz*cs; if(Math.abs(lx)>=hw||Math.abs(lz)>=hd) continue; let nx=lx, nz=lz; if(hw-Math.abs(lx)<hd-Math.abs(lz)) nx=Math.sign(lx||1)*hw; else nz=Math.sign(lz||1)*hd; p.x=c.x+nx*cs+nz*sn; p.z=c.z-nx*sn+nz*cs; continue; }
+    if(d<c.r&&d>.001){ let ux=dx/d, uz=dz/d; if(st.path.length){ const t=st.path[0], side=(t[0]-c.x)*uz-(t[1]-c.z)*ux>0?1:-1; ux+=-uz*side*.35; uz+=ux*side*.35; const n=Math.hypot(ux,uz); ux/=n; uz/=n; } p.x=c.x+ux*c.r; p.z=c.z+uz*c.r; } }
   if(HY(p.x,p.z)<-.3&&!onBridge(p.x,p.z)&&!st.path.length){ const rc=RIVZ(p.x); p.z=p.z>rc?rc+1.7:rc-1.7; } }
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
