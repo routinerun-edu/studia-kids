@@ -208,14 +208,15 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-0150"></script>
-<script>window.PAGE_VERSION='2026.12.13-0150';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.13-0301"></script>
+<script>window.PAGE_VERSION='2026.12.13-0301';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-0150"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-0150"></script>
-<script src="world/w4-build.js?v=2026.12.13-0150"></script>
+<script src="world/w4-palette.js?v=2026.12.13-0301"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-0301"></script>
+<script src="world/w4-build.js?v=2026.12.13-0301"></script>
+<script src="world/w4-assets.js?v=2026.12.13-0301"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -425,14 +426,14 @@ function hanokRoof(hx,hz,H,color,o={}){
   return g;
 }
 const BDOOR={}; const COLL=[{x:0,z:-34,r:5},{x:-16*1.35,z:7*1.35,r:2.6}];
-function building(x,z,rot,w,d,wallC,roofC,name,to,extra){ x*=1.6; z*=1.6;
+function building(x,z,rot,w,d,wallC,roofC,name,to,extra){ x*=1.6; z*=1.6; wallC=W4.assets.wall(to,wallC); /* 4.0 공식 건물색 */
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; yard.add(g);
-  add(rbox(w+1.2,.4,d+1.2,.15),M('#C9B79A'),g,0,.2,0); add(rbox(w,2.4,d,.28),M(wallC),g,0,1.6,0); add(rbox(w+.15,.22,d+.15,.08),M('#B07A5A'),g,0,.52,0);
+  W4.assets.plinth(g,w,d); add(rbox(w,2.4,d,.28),M(wallC,{emissive:wallC,emissiveIntensity:.2}),g,0,1.6,0); add(rbox(w+.15,.22,d+.15,.08),M('#B07A5A'),g,0,.52,0);
   for(const sx of[-w/2,w/2]) add(B(.25,2.4,.25),woodM,g,sx,1.6,d/2);
   const rf=hanokRoof(w/2+.85,d/2+.85,1.55,roofC,{seed:Math.abs(Math.round(x*7+z*13))+99}); rf.position.y=2.78; g.add(rf);
   { const sh=new THREE.Shape(); sh.moveTo(-.6,0); sh.lineTo(-.6,1.15); sh.absarc(0,1.15,.6,Math.PI,0,true); sh.lineTo(.6,0); const dg=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2}); add(dg,M('#F2B544',{emissive:'#F2B544',emissiveIntensity:.7}),g,0,.42,d/2+.02); }
   for(const sx of[-1,1]){ add(new THREE.CircleGeometry(.4,24),M('#FFD98A',{emissive:'#F2B544',emissiveIntensity:.6}),g,sx*w/3.2,1.8,d/2+.03); add(new THREE.TorusGeometry(.42,.06,8,24),M('#9A6A44'),g,sx*w/3.2,1.8,d/2+.04); add(rbox(.9,.2,.28,.05),M('#9A6A44'),g,sx*w/3.2,1.32,d/2+.12); for(let k=0;k<4;k++) add(new THREE.SphereGeometry(.09,10,8),M(['#F59AC4','#F2E06B','#B49AF0','#FFFFFF'][k]),g,sx*w/3.2-.3+k*.2,1.48,d/2+.15); }
-  if(extra) extra(g);
+  if(extra) extra(g); if(W4.assets.decor[to]) W4.assets.decor[to](g,w,d); /* 4.0 건물마다 특징 */
   const pl=new THREE.PointLight('#FFB066',1,8); pl.position.set(0,1.6,d/2+1.4); g.add(pl);
   const hit=new THREE.Mesh(B(w+1,4.5,d+1),new THREE.MeshBasicMaterial({visible:false})); hit.position.y=2; g.add(hit);
   const fr=new THREE.Vector3(0,0,d/2+1.3).applyAxisAngle(new THREE.Vector3(0,1,0),rot).add(g.position);
@@ -1482,8 +1483,8 @@ for(const [nm,col,look,role,pos,lines] of YBOTS) addNpc(nm,col,look,{x:pos.x,z:p
 
 /* ---------- 시간에 따라 아침 · 낮 · 노을 · 밤 ---------- */
 const TODP={
- morning:{n:'🌅 아침',bg:'#BBD6EC',fog:'#D6E3E4',hs:'#FFEBD6',hg:'#56704C',hi:.42,lc:'#FFE2B8',li:.64,lp:[-30,14,-10],mc:'#FFF3D6',mp:[-58,16,-40],gl:.08,star:0,lamp:.12,fly:0},
- day:{n:'☀️ 낮',bg:'#A8D4E6',fog:'#CBE3E2',hs:'#FFF7EA',hg:'#5C7A52',hi:.4,lc:'#FFF1D8',li:.64,lp:[-8,30,-6],mc:'#FFFBE8',mp:[-20,62,-50],gl:.08,star:0,lamp:0,fly:0},
+ morning:{n:'🌅 아침',bg:'#BBD6EC',fog:'#D6E3E4',hs:'#FFEBD6',hg:'#C2C2A8',hi:.7,lc:'#FFE2B8',li:.42,lp:[24,14,16],mc:'#FFF3D6',mp:[-58,16,-40],gl:.08,star:0,lamp:.12,fly:0},
+ day:{n:'☀️ 낮',bg:'#A8D4E6',fog:'#CBE3E2',hs:'#FFF7EA',hg:'#C4C9AE',hi:.7,lc:'#FFF1D8',li:.42,lp:[12,24,20],mc:'#FFFBE8',mp:[-20,62,-50],gl:.08,star:0,lamp:0,fly:0},
  sunset:{n:'🌇 노을',bg:'#E39470',fog:'#D98C74',hs:'#FFC79A',hg:'#4a3f45',hi:.85,lc:'#FF9A5A',li:.95,lp:[30,8,-20],mc:'#FF8A4A',mp:[62,9,-48],gl:.25,star:.25,lamp:.75,fly:.6},
  night:{n:'🌙 밤',bg:'#18283F',fog:'#18283F',hs:'#9DB0E6',hg:'#294D46',hi:.95,lc:'#C9D4FF',li:.85,lp:[-10,16,-8],mc:'#F7E7B4',mp:[-22,26,-55],gl:.08,star:1,lamp:1,fly:1}};
 const TOD={mode:'auto',cur:null,lamp:1};
@@ -2089,7 +2090,7 @@ var FOUNT;
 const SOON=[];
 function soonBuilding(x,z,rot,w,d,wallC,roofC,name,msg,extra){ building(x,z,rot,w,d,wallC,roofC,name,'_s'+SOON.length,extra); const k='_s'+SOON.length, dp=BDOOR[k]; delete BDOOR[k];
   const h=bldHits[bldHits.length-1]; h.userData.go=()=>walkTo([dp],()=>flash(msg)); SOON.push({x:dp[0],z:dp[1],name,msg}); }
-building(-13.125,-10.625,1.249,6,4.2,'#F3E3C3','#2F5A4E','📜 집현전 말글방','jip',g=>{ for(let i=-2;i<=2;i++) add(new THREE.CylinderGeometry(.14,.16,2.4,10),M('#B23A2E'),g,i*1.35,1.6,2.25); add(B(6.2,.25,.1),M('#2F8A7A'),g,0,2.7,2.15); add(B(6.2,.12,.1),M('#E8A33A'),g,0,2.55,2.16); });
+building(-13.125,-10.625,1.249,6,4.2,'#F3E3C3','#3E5F8A','📜 집현전 말글방','jip',g=>{ for(let i=-2;i<=2;i++) add(new THREE.CylinderGeometry(.14,.16,2.4,10),M('#B23A2E'),g,i*1.35,1.6,2.25); add(B(6.2,.25,.1),M('#2F8A7A'),g,0,2.7,2.15); add(B(6.2,.12,.1),M('#E8A33A'),g,0,2.55,2.16); });
 PL.jip.yardDoor=BDOOR.jip;
 building(13.125,-10.625,-1.249,4.6,4.6,'#E6E0F2','#4A4C8C','✨ 별셈 천문대','obs',g=>{ const dm=add(new THREE.SphereGeometry(2,20,12,0,Math.PI*2,0,Math.PI/2),M('#D8DCEB',{flatShading:false}),g,0,4.4,0); const tl=add(new THREE.CylinderGeometry(.22,.3,2.4,10),M('#5A5F8C'),g,.6,5.5,.6); tl.rotation.z=-.7; tl.rotation.x=.5; add(new THREE.SphereGeometry(.12,8,6),M('#FFE7A8',{emissive:'#F2C14E',emissiveIntensity:1}),g,-1.2,5.6,0); });
 PL.obs.yardDoor=BDOOR.obs;
@@ -2184,6 +2185,8 @@ function wfFrame(dt,T){ if(st.place!=='yard') return; WF.tA.offset.y+=dt*1.25; W
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('lib3d-')&&!k.startsWith('lib3d-bak')){ const v=localStorage.getItem(k); size+=v.length; snap[k]=v; } }
   if(Object.keys(snap).length&&size<1500000) localStorage.setItem('lib3d-bak-2x',JSON.stringify({at:new Date().toISOString(),snap}));
   localStorage.setItem('lib3d-ver','3'); }catch(e){} })();
+/* 4.0 3단계: 자연 에셋(바위·덤불·풀·그루터기·울타리·가장자리 숲) + 모든 마당 물건을 각진 로우폴리로 */
+W4.assets.nature(yard,{treeOK,COLL,ABS,onLane}); W4.lowpoly(yard,new Set([me,marker,...NPCS.map(n=>n.g),pet].filter(Boolean)));
 // 땅 높이에 맞춰 마당 물건을 올려 놓기 (지형·물·다리·하늘은 빼고)
 yard.children.forEach(o=>{ if(ABS.has(o)||o===me||o===marker||o.isLine||o.isPoints||o.isDirectionalLight||o.isHemisphereLight) return; if(o.position.x===0&&o.position.z===0) return; if(o.position.y>14) return; o.position.y+=HY(o.position.x,o.position.z); });
 for(const L of LAMPS){} // 등불은 그룹째 위에서 올라가요
