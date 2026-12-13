@@ -56,10 +56,13 @@ input{font:inherit;font-size:16px;height:46px;border:2px solid #D9CBB0;border-ra
 .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .stamp{width:92px;height:92px;margin:0 auto 10px;border-radius:50%;background:#C8553D;color:#FFFBF2;display:flex;align-items:center;justify-content:center;font:700 18px/1.1 "Gowun Batang",serif;transform:rotate(-12deg);border:4px double #FFFBF2}
 .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#F7E7B4}
-.emo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:none;gap:4px;background:rgba(23,33,58,.9);border-radius:28px;padding:6px;max-width:calc(100% - 20px);overflow-x:auto}
-.emo.on{display:flex}
-.emo button{width:46px;height:46px;min-height:46px;border-radius:50%;background:transparent;font-size:24px;flex:none}
-.emo button[aria-pressed=true]{background:var(--amber)}
+.emo{position:fixed;right:18px;bottom:100px;display:none;grid-template-columns:repeat(4,64px);gap:6px;background:#F6EFE0;border:3px solid #8A5A38;border-radius:20px;padding:10px;box-shadow:0 6px 18px #0006;z-index:6}
+.emo.on.open{display:grid}
+.emo button{width:64px;height:74px;min-height:74px;border-radius:14px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px;font:700 12px 'Gowun Dodum',sans-serif;color:#4A3428;border:2px solid transparent}
+.emo button img{width:44px;height:44px;pointer-events:none}
+.emo button[aria-pressed=true]{background:#FFE7B0;border-color:#E2A93C}
+body.in .emo.on~#emoBtn{display:flex;align-items:center;justify-content:center;position:fixed;right:18px;bottom:24px;width:64px;height:64px;min-height:64px;border-radius:50%;background:#F6EFE0;border:3px solid #8A5A38;box-shadow:0 3px 10px #0007;z-index:5;padding:0}
+#emoBtn img{width:42px;height:42px;pointer-events:none}
 .hint.up{bottom:78px}
 .tool{background:rgba(23,33,58,.85);color:var(--paper);padding:0 14px;border-radius:22px;font-size:15px}
 .tool[aria-pressed=true]{background:#7FB08A;color:var(--ink);font-weight:700}
@@ -108,14 +111,11 @@ input{font:inherit;font-size:16px;height:46px;border:2px solid #D9CBB0;border-ra
 #emoBtn,#joy{display:none}
 body.mob #joy{display:none;position:fixed;left:18px;bottom:22px;width:116px;height:116px;border-radius:50%;background:rgba(23,33,58,.45);border:2px solid rgba(246,239,224,.5);touch-action:none;z-index:5}
 body.mob #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(246,239,224,.9);box-shadow:0 2px 8px #0006;pointer-events:none}
-body.mob #emoBtn{display:none;align-items:center;justify-content:center;position:fixed;right:18px;bottom:30px;width:62px;height:62px;min-height:62px;border-radius:50%;background:var(--amber);font-size:30px;box-shadow:0 3px 10px #0007;z-index:5;padding:0}
-body.mob .emo{left:auto;right:18px;bottom:102px;transform:none;flex-direction:column;max-height:calc(100% - 220px);overflow-y:auto;overflow-x:hidden;border-radius:32px}
-body.mob .emo.on{display:none}body.mob .emo.on.open{display:flex}
 body.mob .hint{bottom:auto;top:96px;max-width:calc(100% - 24px);font-size:12px;padding:6px 12px;transition:opacity .6s}body.mob .hint.up{bottom:auto}body.mob .hint.fadeout{opacity:0;pointer-events:none}
-body.mob.in .emo.on~#joy{display:block}body.mob.in .emo.on~#emoBtn{display:flex}
+body.mob.in .emo.on~#joy{display:block}
 body.in #actBtn:not([hidden]){display:flex;align-items:center;gap:6px;position:fixed;right:16px;bottom:104px;min-height:52px;padding:0 18px;border-radius:26px;background:#F6EFE0;color:var(--ink);font:700 16px 'Gowun Dodum',sans-serif;border:3px solid var(--amber);box-shadow:0 3px 10px #0007;z-index:5;animation:actIn .25s ease-out}
 @keyframes actIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-body.mob .emo{bottom:170px}
+body.mob .emo{bottom:100px}
 #actBtn{display:none}
 #keyHint{display:none}body.in:not(.mob) #keyHint{display:block;position:fixed;left:16px;bottom:16px;background:rgba(23,33,58,.75);color:var(--paper);border-radius:14px;padding:6px 12px;font-size:13px;pointer-events:none}
 body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{content:'E';margin-left:6px;font-size:12px;background:#2C3140;color:#F6EFE0;border-radius:6px;padding:2px 7px}
@@ -183,7 +183,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 <div class="modal" id="info" role="dialog" aria-modal="true" aria-labelledby="infoT"><div class="card" style="width:min(620px,100%)"><h2 id="infoT"></h2><div id="infoB" style="font-size:16px;line-height:1.6"></div><div class="row"><button class="go" data-close="info">닫기</button></div></div></div>
 <div class="emo" id="emo" role="group" aria-label="이모티콘 고르기"></div>
 <button id="actBtn" hidden></button>
-<button id="emoBtn" aria-label="이모티콘 열기" aria-expanded="false">👍</button>
+<button id="emoBtn" aria-label="응원 스티커 열기" aria-expanded="false"></button>
 <div id="joy" aria-label="움직이기 조이스틱"><i></i></div>
 <div class="fade" id="fade"></div>
 <div class="modal" id="deco" role="dialog" aria-modal="true" aria-labelledby="dtitle">
@@ -208,15 +208,16 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-0345"></script>
-<script>window.PAGE_VERSION='2026.12.13-0345';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.13-0350"></script>
+<script>window.PAGE_VERSION='2026.12.13-0350';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-0345"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-0345"></script>
-<script src="world/w4-build.js?v=2026.12.13-0345"></script>
-<script src="world/w4-assets.js?v=2026.12.13-0345"></script>
+<script src="world/w4-palette.js?v=2026.12.13-0350"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-0350"></script>
+<script src="world/w4-build.js?v=2026.12.13-0350"></script>
+<script src="world/w4-assets.js?v=2026.12.13-0350"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-0350"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -2264,9 +2265,9 @@ function sit(seat){
 function standUp(){ const s=st.sitting; if(!s) return; s.who=null; markEmpty(s,true); st.sitting=null; me.position.set(s.x,0,s.z+s.side*1); if(st.studying){ st.studying=false; $('#timer').classList.remove('on'); setBubble(false); } }
 
 /* ---------- 이모티콘 ---------- */
-const EMOS=['👍','👏','🔥','💪','⭐','😊','❤️','🎉'];
-st.emo='👍';
-function drawEmo(){ $('#emo').innerHTML=EMOS.map(e=>`<button data-e="${e}" aria-pressed="${e===st.emo}" aria-label="${e} 고르기">${e}</button>`).join(''); }
+const EMOS=W4STK.list.map(s=>s.k); /* 4.0: 이모지 대신 직접 그린 응원 스티커 */
+st.emo='heart';
+function drawEmo(){ $('#emo').innerHTML=EMOS.map(e=>`<button data-e="${e}" aria-pressed="${e===st.emo}" aria-label="${W4STK.by[e].w} 스티커 보내기"><img src="${W4STK.url(e)}" alt="">${W4STK.by[e].w}</button>`).join(''); const eb=document.getElementById('emoBtn'); if(eb) eb.innerHTML=`<img src="${W4STK.url(st.emo)}" alt="">`; }
 drawEmo();
 $('#emo').addEventListener('click',e=>{ const b=e.target.closest('[data-e]'); if(!b) return; st.emo=b.dataset.e; drawEmo(); pop(me.position.clone().setY(me.position.y+(st.place==='room'?2.9:2.4)),st.emo,PL[st.place].sc); });
 setInterval(()=>{ /* 친구들 공부 진행 + 가끔 서로 응원 (시안용으로 5초에 1분씩) */
@@ -2491,7 +2492,7 @@ function click(e){
 function route(x,z){ const p=me.position; if(Math.sign(z)!==Math.sign(p.z)&&Math.abs(p.x)<6.6){ const ex=(x+p.x)/2<0?-7:7; return [[ex,p.z],[ex,z],[x,z]]; } return [[x,z]]; }
 function BY(){ return st.place==='omok'?.4:st.place==='yard'?HYP(me.position.x,me.position.z):0; }
 function walkTo(path,arrive){ if(st.bench){ st.bench=false; me.position.y=BY(); } if(st.place==='yard') path=hillRoute(riverRoute(path)); st.path=path.slice(); st.arrive=arrive||null; const [x,z]=path[path.length-1]; marker.position.set(x,.06+(st.place==='yard'?HYP(x,z):BY()),z); marker.visible=true; }
-function pop(pos,emo,sc,quiet){ if(!quiet) SFX.pop(); const t=label(emo,{bg:'rgba(0,0,0,0)',fg:'#000',size:64,k:.008}); t.position.copy(pos); (sc||PL[st.place].sc).add(t); thumbs.push({t,life:1.6,sc:t.parent,base:t.scale.x}); }
+function pop(pos,emo,sc,quiet){ if(!quiet) SFX.pop(); const t=W4STK.by[emo]?W4STK.sprite(emo):label(emo,{bg:'rgba(0,0,0,0)',fg:'#000',size:64,k:.008}); t.position.copy(pos); (sc||PL[st.place].sc).add(t); thumbs.push({t,life:1.6,sc:t.parent,base:t.scale.x}); }
 function cheer(seat){ pop(new THREE.Vector3(seat.x+(Math.random()-.5)*.4,3.2,seat.z),st.emo,room); }
 
 /* ---------- 움직임 ---------- */
@@ -2528,7 +2529,8 @@ function joyFrame(dt,T){ let jx=JOY.x, jy=JOY.y;
   me.position.x=x; me.position.z=z; const want=Math.atan2(mx,mz); let df=want-me.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); me.rotation.y+=df*Math.min(1,dt*10);
   me.position.y=BY()+Math.abs(Math.sin(T*12))*.12; st.stepT=(st.stepT||0)+dt; if(st.stepT>.3){ st.stepT=0; SFX.step(); } }
 $('#emoBtn').onclick=e=>{ e.stopPropagation(); const o=!$('#emo').classList.contains('open'); $('#emo').classList.toggle('open',o); $('#emoBtn').setAttribute('aria-expanded',o); };
-$('#emo').addEventListener('click',e=>{ if(!MOB||!e.target.closest('[data-e]')) return; $('#emoBtn').textContent=st.emo; $('#emo').classList.remove('open'); $('#emoBtn').setAttribute('aria-expanded',false); });
+document.addEventListener('pointerdown',e=>{ if($('#emo').classList.contains('open')&&!e.target.closest('#emo')&&!e.target.closest('#emoBtn')){ $('#emo').classList.remove('open'); $('#emoBtn').setAttribute('aria-expanded',false); } });
+$('#emo').addEventListener('click',e=>{ if(!e.target.closest('[data-e]')) return; $('#emoBtn').innerHTML=`<img src="${W4STK.url(st.emo)}" alt="">`; $('#emo').classList.remove('open'); $('#emoBtn').setAttribute('aria-expanded',false); });
 let hintT=null; function hintFade(){ if(!MOB) return; const h=$('#hint'); h.classList.remove('fadeout'); clearTimeout(hintT); hintT=setTimeout(()=>h.classList.add('fadeout'),6000); }
 new MutationObserver(hintFade).observe($('#hint'),{childList:true,characterData:true,subtree:true}); hintFade();
 /* ---------- 모바일: 가까이 가면 '앉기·들어가기' 버튼 ---------- */
