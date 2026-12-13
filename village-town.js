@@ -20,13 +20,13 @@ const SNOW=()=>{const m=+A().TODAY().slice(5,7);return m===12||m<=2};
 
 /* ---------- GPT 스프라이트 시트 (img/village/atlas.png · tiles.png, sprite-gen으로 그림) ----------
  * 3배 해상도로 들고 있다가 화면 배율에 맞춰 부드럽게 줄여 그려요. 불러오기 전엔 코드로 그린 그림을 써요. */
-const GK=3,GTS=144,GTILES=["grass", "flower", "dirt", "stone", "water", "snow", "track", "shade"],GSPR={"raid":[0,0,408,408,136,136],"moon":[410,0,240,219,80,73],"boss":[652,0,336,330,112,110],"board":[0,410,186,198,62,66],"pet":[188,410,264,252,88,84],"adv":[454,410,228,204,76,68],"post":[684,410,228,222,76,74],"home":[0,664,228,228,76,76],"rank":[230,664,216,198,72,66],"round":[448,664,90,96,30,32],"roundPink":[540,664,90,93,30,31],"pine":[632,664,72,90,24,30],"pinePink":[706,664,72,93,24,31],"bush":[780,664,48,39,16,13],"mush":[830,664,39,42,13,14],"lamp":[871,664,30,78,10,26],"fence":[903,664,54,36,18,12],"bench":[959,664,54,45,18,15],"flowers":[0,894,54,48,18,16],"rock":[56,894,54,39,18,13],"pond":[112,894,288,228,96,76]};
+const GK=3,GTS=144,GTILES=["grass", "flower", "dirt", "stone", "water", "snow", "track", "shade"],GSPR={"raid":[0,0,408,414,136,138],"moon":[410,0,240,234,80,78],"boss":[652,0,336,258,112,86],"board":[0,416,186,156,62,52],"pet":[188,416,264,258,88,86],"adv":[454,416,228,186,76,62],"post":[684,416,228,204,76,68],"home":[0,676,228,222,76,74],"rank":[230,676,216,192,72,64],"round":[448,676,90,93,30,31],"roundPink":[540,676,90,90,30,30],"pine":[632,676,72,93,24,31],"pinePink":[706,676,72,93,24,31],"bush":[780,676,48,36,16,12],"mush":[830,676,39,39,13,13],"lamp":[871,676,30,66,10,22],"fence":[903,676,54,33,18,11],"bench":[959,676,54,39,18,13],"flowers":[0,900,54,42,18,14],"rock":[56,900,54,36,18,12],"pond":[112,900,288,213,96,71]};
 let GIMG=null,GT=null,GV=0;
 (function(){const v=typeof RR_VERSION!=='undefined'?RR_VERSION:'';let n=0;const a=new Image(),t=new Image();const ok=()=>{if(++n<2)return;GIMG=a;GT=t;GV=1};
   a.onload=ok;t.onload=ok;a.src='img/village/atlas.png?v='+v;t.src='img/village/tiles.png?v='+v})();
 const WI=im=>im.ww||im.width,HI=im=>im.wh||im.height;
 function gptSheet(roof){const S={};Object.keys(GSPR).forEach(k=>{const [x,y,w,h,ww,wh]=GSPR[k];const [c,g]=cv(w,h);g.drawImage(GIMG,x,y,w,h,0,0,w,h);c.ww=ww;c.wh=wh;c.hi=1;S[k]=c});
-  if(roof){Object.keys(S).forEach(k=>{if(k!=='home'&&k!=='mush')theme(S[k],roof,312,357)});theme(S.home,roof,255,357)}
+  if(roof){Object.keys(S).forEach(k=>{if(k!=='home'&&k!=='mush')theme(S[k],roof,312,357)});theme(S.home,roof,255,357,285)}
   return S}
 function gptTile(n){const i=GTILES.indexOf(n),[c,g]=cv(GTS,GTS);g.drawImage(GT,(i%4)*GTS,(i>>2)*GTS,GTS,GTS,0,0,GTS,GTS);return c}
 function gptGround(){const K=GK,[c,g]=cv(WW*K,WH*K);g.imageSmoothingEnabled=true;const R=rng(1227);
@@ -37,8 +37,6 @@ function gptGround(){const K=GK,[c,g]=cv(WW*K,WH*K);g.imageSmoothingEnabled=true
     lg.globalCompositeOperation='source-in';const p=lg.createPattern(gptTile(n),'repeat');p.setTransform(new DOMMatrix().scale(48/GTS));lg.fillStyle=p;lg.fillRect(0,0,WW,WH);
     g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=alpha||1;g.drawImage(lc,0,0);g.restore()}
   g.fillStyle=P('grass');g.fillRect(0,0,WW,WH);
-  const fl=[];for(let i=0;i<16;i++)fl.push([20+R()*(WW-40),20+R()*(WH-40),26+R()*26]);layer('flower',fl,1);
-  layer('shade',[[WW-40,20,110],[WW-10,120,70],[10,10,60],[10,WH-10,70],[WW-10,WH-10,70]],.9);
   /* 흙길 */
   const road=new Path2D();ROADS.forEach(([x,y,w,h])=>road.roundRect(x*T+1,y*T+1,w*T-2,h*T-2,6));road.roundRect(5*T+1,0,2*T-2,10*T,6);
   g.save();g.fillStyle=P('dirt');g.fill(road);g.restore();
@@ -221,7 +219,7 @@ function rgb(h,s,l){const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return M
 function themeOf(hex){const n=parseInt(String(hex||'#EE7FAE').slice(1),16),[h,s,l]=hsl(n>>16&255,n>>8&255,n&255);
   if(s<.2)return l<.3?{h:255,s:.55}:{h:212,s:.5};return {h,s:Math.min(.85,Math.max(.5,s))}}
 V.themeOf=themeOf;
-function theme(c,hex,lo,hi){lo=lo||325;hi=hi||357;const t=themeOf(hex);if(t.h>=lo-8&&t.h<=hi+8&&t.s>.5)return;const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height),a=d.data;
+function theme(c,hex,lo,hi,src){lo=lo||325;hi=hi||357;src=src||340;const t=themeOf(hex);if(Math.abs(t.h-src)<12&&t.s>.5)return;const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height),a=d.data;
   for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const [h,s,l]=hsl(a[i],a[i+1],a[i+2]);if(s<.25||h<lo||h>hi||l<.15)continue;
     const [r,gg,b]=rgb(t.h,Math.min(s,t.s+(l>.8?0:.1)),l);a[i]=r;a[i+1]=gg;a[i+2]=b}
   g.putImageData(d,0,0)}
@@ -282,12 +280,12 @@ function buildWorld(){BLOCK=Array.from({length:ROWS},()=>Array(COLS).fill(0));co
   for(let j=Math.floor(POND[1]-POND[3]);j<=Math.ceil(POND[1]+POND[3])-1;j++)for(let i=Math.floor(POND[0]-POND[2]);i<Math.ceil(POND[0]+POND[2]);i++)BLOCK[j][i]=1;
   const busy=(tx,ty)=>onRoad(tx,ty)||BLOCK[ty][tx]||BUILD.some(b=>Math.abs(tx+.5-b.door[0])<2&&Math.abs(ty+.5-b.door[1])<2)||(ty>=33&&tx>=8&&tx<=22);
   const tree=(tx,ty,k)=>{PROPS.push({s:k,x:tx*T+8,y:ty*T+15});BLOCK[ty][tx]=1};
-  for(let tx=0;tx<COLS;tx++){if(!(tx>=5&&tx<7))tree(tx,0,tx%5===2?'pinePink':'pine');tree(tx,ROWS-1,'pine')}
-  for(let ty=1;ty<ROWS-1;ty++){tree(0,ty,ty%7===3?'pinePink':'pine');tree(COLS-1,ty,'pine')}
-  for(let ty=1;ty<ROWS-1;ty++)for(let tx=1;tx<COLS-1;tx++){if(busy(tx,ty))continue;const near=tx<3||tx>26||ty<3;if(R()<(near?.5:.13)){const k=R();tree(tx,ty,ty<7&&tx>20?'pine':k<.45?'round':k<.65?'roundPink':k<.85?'pine':'pinePink')}
-    else if(R()<.06){const k=R();PROPS.push({s:k<.35?'bush':k<.55?'mush':k<.8?'flowers':'rock',x:tx*T+8,y:ty*T+12})}}
-  [[13,12],[17,12],[13,20],[17,20],[13,30],[17,30],[5,23],[25,23]].forEach(([x,y])=>{PROPS.push({s:'lamp',x:x*T+8,y:y*T+14,lamp:1});BLOCK[y][x]=1});
-  [[19,24],[10,18],[20,18]].forEach(([x,y])=>{PROPS.push({s:'bench',x:x*T+8,y:y*T+10})});
+  for(let tx=0;tx<COLS;tx++){if(!(tx>=5&&tx<7))tree(tx,0,'pine');tree(tx,ROWS-1,'pine')}
+  for(let ty=1;ty<ROWS-1;ty++){tree(0,ty,'pine');tree(COLS-1,ty,'pine')}
+  for(let ty=1;ty<ROWS-1;ty++)for(let tx=1;tx<COLS-1;tx++){if(busy(tx,ty))continue;/* 심플: 가장자리 한 줄 + 안쪽엔 드문드문 */const near=tx<2||tx>27||ty<2;if(R()<(near?.35:.035)){const k=R();tree(tx,ty,near?'pine':k<.6?'round':'roundPink')}
+    else if(R()<.012)PROPS.push({s:R()<.6?'flowers':'bush',x:tx*T+8,y:ty*T+12})}
+  [[13,12],[17,12],[13,20],[17,20]].forEach(([x,y])=>{PROPS.push({s:'lamp',x:x*T+8,y:y*T+14,lamp:1});BLOCK[y][x]=1});
+  [[10,18]].forEach(([x,y])=>{PROPS.push({s:'bench',x:x*T+8,y:y*T+10})});
   for(let i=19;i<27;i++)if(!BLOCK[29][i]&&i!==23){PROPS.push({s:'fence',x:i*T+8,y:29*T+13})}
   BUILD.forEach(b=>PROPS.push({s:b.spr,x:b.x*T,y:b.y*T,b}))}
 function walk(tx,ty){return tx>=0&&ty>=0&&tx<COLS&&ty<ROWS&&!BLOCK[ty][tx]}
