@@ -227,7 +227,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-2346"></script>
+<script src="../config.js?v=2026.12.13-2351"></script>
 <script>/* 도서관 오류 기록 (서버 k23 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
    기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
 window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
@@ -253,15 +253,15 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.13-2346';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.13-2351';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-2346"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-2346"></script>
-<script src="world/w4-build.js?v=2026.12.13-2346"></script>
-<script src="world/w4-assets.js?v=2026.12.13-2346"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-2346"></script>
+<script src="world/w4-palette.js?v=2026.12.13-2351"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-2351"></script>
+<script src="world/w4-build.js?v=2026.12.13-2351"></script>
+<script src="world/w4-assets.js?v=2026.12.13-2351"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-2351"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -3246,7 +3246,7 @@ async function rrOpen(){ await rrLoad(true); const D=RRK.d, me=D?D.me:{c:rrMyWee
   else h+=`<div class="lesson" style="text-align:left">${LINK?'랭킹을 잠깐 못 불러왔어요. 조금 뒤에 다시 눌러 주세요.':'혼자 모드라 내 기록만 보여요. 스터디아로 들어오면 반 친구들과 랭킹을 겨뤄요.'}<br><b>나</b>: 이번 주 ${me.c}번</div>`;
   $('#infoT').textContent='이번 주 열람실 집중 랭킹'; $('#infoB').innerHTML=h; $('#info').classList.add('on'); }
 rrDraw(); setInterval(()=>{ if(st.place==='room'&&!document.hidden) rrLoad(false); },15000);
-/* ===== 🥚 숲속 책알 조각 (서버 k30 libBook_, 12-13 사용자 확정) =====
+/* ===== 🥚 숲속 책알 조각 (서버 k32 libBook_, 12-13 사용자 확정) =====
    열람실 25분 완주(하루 4번까지)를 한 주에 10번 하면 조각 1개, 지난주 집중 랭킹 1~3등이면 +1, 한 주 최대 2개, 조각 3개 = 책알 1개.
    책알은 스터디아 키즈 [가방]으로 가서 품고 깨워요(무슨 펫인지는 키즈가 정해요). 혼자 모드는 조각까지만 모여요.
    그림은 이모지 대신 직접 그린 SVG(사용자: 너무 클로드스럽지 않게). */
