@@ -1464,10 +1464,17 @@ function petFrame(dt,T){ if(!pet||st.place!=='yard') return; const sy=Math.sin(v
 petSync(); drawFlowers();
 $('#flChip').onclick=()=>openShop();
 // 열람실 앞 '별빛 마스터' 자리 (선생님)
+let MASTER=null;
 { const g=new THREE.Group(); g.position.set(0,0,-4.9); room.add(g); add(B(2.2,.8,.9),M('#5B3A24'),g,0,.4,0); add(B(2.4,.08,1.05),M('#7A4E30'),g,0,.84,0);
   add(new THREE.CylinderGeometry(.07,.07,.4,6),M('#C9A45C'),g,.8,1.08,0); add(new THREE.OctahedronGeometry(.16),M('#F2E06B',{emissive:'#F2C14E',emissiveIntensity:.8}),g,.8,1.4,0);
-  const t=critter('#C9B8E8',{face:'smile',acc:'glasses'}); t.position.set(0,.05,-.9); g.add(t);
-  const l=label('⭐ 별빛 마스터 자리 · 선생님',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,1.95,.2); g.add(l); }
+  /* 단상: 선생님이 책상 뒤에 숨지 않게 높이 올려 세워요 (사용자 요청) */
+  add(B(2.6,.9,1),M('#7A4E30'),g,0,.45,-1.02); add(B(2.7,.07,1.08),M('#C9A45C'),g,0,.935,-1.02); add(B(1.5,.03,.6),M('#B23A48'),g,0,.985,-1.02);
+  for(const y of[.25,.6]) add(B(2.62,.04,.02),M('#C9A45C'),g,0,y,-.51);
+  const t=critter('#C9B8E8',{face:'smile',acc:'none'}); t.scale.setScalar(1.3); t.position.set(0,.99,-1.02); g.add(t); g.userData.master=t;
+  { const f=t.userData.face, mm=new THREE.Mesh(new THREE.CircleGeometry(.1,18,Math.PI,Math.PI),M('#8A2E3B',{side:THREE.DoubleSide})); mm.position.set(0,.45,.445); f.add(mm);
+    const tg=new THREE.Mesh(new THREE.CircleGeometry(.05,14,Math.PI,Math.PI),M('#F27A8A',{side:THREE.DoubleSide})); tg.position.set(0,.385,.447); f.add(tg);
+    for(const s of[-1,1]) add(new THREE.SphereGeometry(.075,10,8),M('#F59AAE',{flatShading:false}),f,s*.27,.47,.37).scale.z=.4; }
+  const l=label('⭐ 별빛 마스터 · 선생님',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,2.95,-.6); g.add(l); MASTER=t; }
 /* ---------- 💌 마스터에게 한마디 · 📒 열람실 방명록 (서버 k25: libNotes·libNote·libNoteDel) ----------
    마스터(선생님)에게: 스티커+한마디 → 선생님 화면에서 읽고 답장 → 여기 '💌 답장'으로 보여요.
    방명록: "나 왔다감ㅋㅋ" 같은 한 줄 + 스티커, 날짜·시간은 서버가 찍어요. 혼자 모드는 이 기기에만 남아요. */
@@ -1478,7 +1485,8 @@ function ntWhen(iso){ const d=new Date(iso); if(isNaN(d)) return ''; const h=d.g
 function ntSoloGet(){ try{ return JSON.parse(localStorage.getItem('lib3d-gb')||'[]'); }catch(e){ return []; } }
 function ntSoloPut(a){ try{ localStorage.setItem('lib3d-gb',JSON.stringify(a.slice(0,30))); }catch(e){} }
 function ntSeen(){ return +localStorage.getItem('lib3d-note-seen')||0; }
-function ntNewReply(){ return NT.mine.filter(m=>m.re&&m.reAt&&new Date(m.reAt).getTime()>ntSeen()).length; }
+function ntNewReply(){ const sn=ntSeen(); return NT.mine.filter(m=>(m.re&&m.reAt&&new Date(m.reAt).getTime()>sn)||(m.rx&&m.rxAt&&new Date(m.rxAt).getTime()>sn)).length; }
+function ntRx(rx,small){ const ks=String(rx||'').split(',').filter(k=>W4STK.by[k]); if(!ks.length) return ''; return `<span class="nrx${small?' sm':''}" title="마스터가 눌렀어요">⭐ 마스터가 꾹 ${ks.map(k=>`<img src="${W4STK.url(k)}" alt="${W4STK.by[k].w}">`).join('')}</span>`; }
 async function ntLoad(force){ if(!LINK){ NT.guest=ntSoloGet(); ntBoard(); return; } if(!force&&Date.now()-NT.loaded<20000) return;
   try{ const j=await lbCall('libNotes'); NT.guest=j.guest||[]; NT.mine=j.mine||[]; if(j.left) NT.left=j.left; if(j.rule) NT.rule=j.rule; NT.loaded=Date.now(); NT.err=''; }
   catch(e){ NT.err=e.code==='bad_action'?'need':(e.message||'불러오지 못했어요'); }
@@ -1486,7 +1494,7 @@ async function ntLoad(force){ if(!LINK){ NT.guest=ntSoloGet(); ntBoard(); return
 /* 3D: 마스터 머리 위 '💌' 표시 + 클릭, 열람실 방명록 게시판 */
 const ntMaster=hitBox(room,1.6,2.2,1.6,0,1.1,-5.3,()=>ntGo('master'),picks); ntMaster.userData.lbl='💌 마스터에게 한마디';
 let ntTag=null; function ntMark(){ const n=ntNewReply(); if(ntTag){ room.remove(ntTag); ntTag=null; }
-  ntTag=label(n?`💌 답장이 ${n}개 왔어요!`:'💌 한마디 남기기',{bg:n?'#E8644A':'#6B5BA8',fg:'#FFF8EA',size:30}); ntTag.position.set(0,2.75,-5.5); room.add(ntTag); }
+  ntTag=label(n?`💌 마스터 답장·하트가 ${n}개 왔어요!`:'💌 한마디 남기기',{bg:n?'#E8644A':'#6B5BA8',fg:'#FFF8EA',size:30}); ntTag.position.set(0,3.55,-5.5); room.add(ntTag); }
 const GB={x:7.3,z:5.3}; const gbG=new THREE.Group(); gbG.position.set(GB.x,0,GB.z); gbG.rotation.y=-Math.PI/5; room.add(gbG);
 add(B(.12,1.5,.12),woodM,gbG,-1.05,.75,0); add(B(.12,1.5,.12),woodM,gbG,1.05,.75,0); add(B(2.5,1.75,.12),M('#7A4E30'),gbG,0,2.05,0);
 const gbC=document.createElement('canvas'); gbC.width=640; gbC.height=440; const gbT=new THREE.CanvasTexture(gbC);
@@ -1528,6 +1536,7 @@ function ntGo(k){ if(k==='master') walkTo(route(0,-3.7),()=>{ me.lookAt(0,me.pos
 #mnote .nre{margin-top:8px;background:#F1EAFB;border-left:4px solid #B5A5D9;border-radius:10px;padding:8px 10px;font-size:14px;color:#3B2F5C}
 #mnote .nre.wait{background:#F6F1E7;border-color:#E2D6C2;color:#8A7766}
 #mnote .nnew{display:inline-block;background:#E8644A;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px}
+#mnote .nrx{display:inline-flex;align-items:center;gap:2px;margin-top:6px;background:#FFE7EC;border:1px solid #F5B8C6;border-radius:999px;padding:2px 10px 2px 8px;font-size:13px;font-weight:700;color:#B23A48}#mnote .nrx img{width:26px;height:26px}#mnote .nrx.sm{margin-top:3px;font-size:11px;padding:1px 8px 1px 6px}#mnote .nrx.sm img{width:20px;height:20px}
 #mnote .ndel{border:0;background:none;color:#B0A090;cursor:pointer;font-size:13px}
 #mnote .ntab{display:flex;gap:6px}#mnote .ntab button{flex:1;border-radius:12px;border:2px solid #E2D6C2;background:#FFF8EA;padding:8px;font:700 15px "Gowun Dodum",sans-serif;color:#4A3428;cursor:pointer}#mnote .ntab button[aria-pressed=true]{background:#2C3140;color:#F7E7B4;border-color:#2C3140}`; document.head.appendChild(css);
   const m=document.createElement('div'); m.className='modal'; m.id='mnote'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-labelledby','ntT');
@@ -1535,7 +1544,7 @@ function ntGo(k){ if(k==='master') walkTo(route(0,-3.7),()=>{ me.lookAt(0,me.pos
 function ntOpen(k){ NT.k=k; NT.err=NT.err==='need'?'need':''; ntDraw(); $('#mnote').classList.add('on'); SFX.pop(); ntLoad(true).then(()=>{ if(k==='master'&&ntNewReply()){ setTimeout(()=>{ try{ localStorage.setItem('lib3d-note-seen',Date.now()); }catch(e){} ntMark(); },1500); } }); }
 function ntDraw(){ const k=NT.k, max=NT.rule.max[k], left=LINK?NT.left[k]:99, im=s=>W4STK.by[s]?`<img src="${W4STK.url(s)}" alt="${W4STK.by[s].w} 스티커">`:'<span style="width:42px"></span>';
   $('#ntT').textContent=k==='master'?'⭐ 별빛 마스터에게 한마디':'📒 열람실 방명록';
-  let h=`<div class="ntab"><button data-ntk="master" aria-pressed="${k==='master'}">💌 마스터에게 한마디${ntNewReply()?'<span class="nnew">답장 '+ntNewReply()+'</span>':''}</button><button data-ntk="guest" aria-pressed="${k==='guest'}">📒 방명록</button></div>`;
+  let h=`<div class="ntab"><button data-ntk="master" aria-pressed="${k==='master'}">💌 마스터에게 한마디${ntNewReply()?'<span class="nnew">새 소식 '+ntNewReply()+'</span>':''}</button><button data-ntk="guest" aria-pressed="${k==='guest'}">📒 방명록</button></div>`;
   h+=k==='master'?`<div class="nbub">${im('moon')}<div><b>별빛 마스터</b><br>어서 와! 오늘 공부는 어땠니? 궁금한 것, 자랑하고 싶은 것, 힘들었던 것 무엇이든 남겨 주렴. 마스터가 꼭 읽고 답장해 줄게 🌙</div></div>`
     :`<div class="nbub">${im('sparkle')}<div><b>열람실 방명록</b><br>열람실에 다녀간 흔적을 남겨요. "나 왔다감ㅋㅋ"처럼 짧게! 날짜와 시간은 저절로 찍혀요.</div></div>`;
   if(LINK&&NT.err==='need') h+=`<div class="nrule" style="font-size:14px;color:#B24A3A">선생님이 서버를 새로 올리면 쓸 수 있어요. 조금만 기다려 주세요!</div>`;
@@ -1547,8 +1556,8 @@ function ntDraw(){ const k=NT.k, max=NT.rule.max[k], left=LINK?NT.left[k]:99, im
       <div class="nrule">🌱 욕설·나쁜 말·친구 흉은 남기지 않아요. ${k==='master'?'마스터(선생님)가 모두 읽어요.':'친구들이 함께 보고, 선생님도 읽어요.'} 전화번호·주소는 쓰지 않아요.</div>
       <div class="row" style="margin:0"><button class="go" id="ntSend" ${NT.busy||left<=0?'disabled':''}>${NT.busy?'보내는 중…':k==='master'?'💌 마스터에게 보내기':'✏️ 방명록에 남기기'}</button></div>`; }
   if(k==='master'&&LINK){ h+=`<div style="font-weight:700;color:#4A3428">📮 내가 남긴 한마디</div><div class="nlist">${NT.mine.length?NT.mine.map(m=>{ const nw=m.re&&new Date(m.reAt).getTime()>ntSeen();
-      return `<div class="nit">${im(m.s)}<div class="tx">${esc(m.t||'')}<div class="wh">${ntWhen(m.at)}</div>${m.re?`<div class="nre">⭐ <b>마스터의 답장</b>${nw?'<span class="nnew">NEW</span>':''}<br>${esc(m.re)}<div class="wh">${ntWhen(m.reAt)}</div></div>`:`<div class="nre wait">🌙 마스터가 곧 읽을 거예요</div>`}</div></div>`; }).join(''):'<div class="nre wait">아직 남긴 한마디가 없어요. 첫 한마디를 보내 볼까요?</div>'}</div>`; }
-  if(k==='guest'){ h+=`<div style="font-weight:700;color:#4A3428">📒 다녀간 친구들</div><div class="nlist">${NT.guest.length?NT.guest.map((n,i)=>`<div class="nit">${im(n.s)}<div class="tx"><b>${esc(n.nick||'친구')}</b> ${esc(n.t||'')}<div class="wh">🕒 ${ntWhen(n.at)}</div></div>${n.me?`<button class="ndel" data-ntd="${i}" aria-label="내 글 지우기">지우기</button>`:''}</div>`).join(''):'<div class="nre wait">아직 아무도 안 남겼어요. 첫 번째 친구가 되어 볼까요?</div>'}</div>`; }
+      const nx=m.rx&&new Date(m.rxAt).getTime()>ntSeen(); return `<div class="nit">${im(m.s)}<div class="tx">${esc(m.t||'')}<div class="wh">${ntWhen(m.at)}</div>${m.rx?ntRx(m.rx)+(nx?'<span class="nnew">NEW</span>':''):''}${m.re?`<div class="nre">⭐ <b>마스터의 답장</b>${nw?'<span class="nnew">NEW</span>':''}<br>${esc(m.re)}<div class="wh">${ntWhen(m.reAt)}</div></div>`:(m.rx?'':`<div class="nre wait">🌙 마스터가 곧 읽을 거예요</div>`)}</div></div>`; }).join(''):'<div class="nre wait">아직 남긴 한마디가 없어요. 첫 한마디를 보내 볼까요?</div>'}</div>`; }
+  if(k==='guest'){ h+=`<div style="font-weight:700;color:#4A3428">📒 다녀간 친구들</div><div class="nlist">${NT.guest.length?NT.guest.map((n,i)=>`<div class="nit">${im(n.s)}<div class="tx"><b>${esc(n.nick||'친구')}</b> ${esc(n.t||'')}<div class="wh">🕒 ${ntWhen(n.at)}</div>${ntRx(n.rx,1)}</div>${n.me?`<button class="ndel" data-ntd="${i}" aria-label="내 글 지우기">지우기</button>`:''}</div>`).join(''):'<div class="nre wait">아직 아무도 안 남겼어요. 첫 번째 친구가 되어 볼까요?</div>'}</div>`; }
   $('#ntB').innerHTML=h; const inp=$('#ntIn'); if(inp){ inp.oninput=()=>{ $('#ntCnt').textContent=`${inp.value.length} / ${max}자`; }; } }
 $('#mnote').addEventListener('click',async e=>{ const t=e.target.closest('button'); if(!t) return;
   if(t.dataset.ntk){ NT.k=t.dataset.ntk; ntDraw(); if(NT.k==='master'&&ntNewReply()) setTimeout(()=>{ try{ localStorage.setItem('lib3d-note-seen',Date.now()); }catch(x){} ntMark(); },1500); return; }
