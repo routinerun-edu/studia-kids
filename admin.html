@@ -7,11 +7,11 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.13-0413';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.13-0443';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.13-0413"></script>
-<script src="game-data.js?v=2026.12.13-0413"></script>
-<script src="raid-engine.js?v=2026.12.13-0413"></script>
+<script src="config.js?v=2026.12.13-0443"></script>
+<script src="game-data.js?v=2026.12.13-0443"></script>
+<script src="raid-engine.js?v=2026.12.13-0443"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -155,7 +155,8 @@ function patrolOf(s,today){const yd=add(today,-1),eT=dayOf(s,today),eY=dayOf(s,y
 function stampRow(s,date){return `<div class="row" style="gap:4px"><input list="mltemps" data-mlmsg="${esc(s.id)}" maxlength="80" placeholder="한마디 (선택)" value="${esc(MLMSG[s.id]||'')}" style="padding:6px 8px;font-size:13px;min-width:140px">${Object.entries(SK.ML.stamps).map(([k,x])=>`<button class="btn sm" style="padding:5px 8px;font-size:16px" title="${esc(x.n)}" data-st="${k}" data-mlid="${esc(s.id)}" data-mld="${date}">${x.ic}</button>`).join('')}</div>`}
 function kkBtns(s){return `<div class="row" style="gap:4px;margin-top:4px"><button class="btn ghost sm" data-kk="student" data-kid="${esc(s.id)}">학생용 카톡 복사</button>${s.parentCode?`<button class="btn ghost sm" data-kk="parent" data-kid="${esc(s.id)}">보호자용 카톡 복사 (리포트 링크 포함)</button>`:''}</div>`}
 function kakaoText(s,kind,n){const q=mqCurOf(s,D.today),P=q&&s.mq&&s.mq[q.uid];let left='';if(q&&P&&P.p){const k=q.it.reduce((a,x,i)=>a+Math.max(0,x.n-(P.p[i]||0)),0);if(k)left=` 이번 의뢰는 ${k}칸 남았어요.`}
-  return SK.mlKakao(kind,n,{name:s.name,char:s.char?s.char.name:s.name,master:SK.MASTER.name,link:BASE,plink:s.parentCode?parentLink(s):'',left})}
+  const t=SK.mlKakao(kind,n,{name:s.name,char:s.char?s.char.name:s.name,master:SK.MASTER.name,link:BASE,plink:s.parentCode?parentLink(s):'',left});const v=meLink(s);
+  return v&&(kind==='report'||kind==='parent')?t.replace(/(\n📊 우리 아이 기록 [^\n]*)/,'$1\n🎬 '+(MEV.label||'이번 주')+' 나의 한 주 영상 '+v):t}
 /* 마스터의 의뢰: 코칭 요일(0=일…6=토 숫자 문자열)로 마감(다음 코칭 전날) 자동 계산 */
 const WD='일월화수목금토';
 function mqAutoTo(from,coach){const c=String(coach||'');if(!c)return add(from,6);for(let i=1;i<=7;i++){const k=add(from,i);if(c.includes(String(parse(k).getDay())))return add(k,-1)}return add(from,6)}
@@ -165,11 +166,14 @@ function mqCurOf(s,today){const L=mqOf(s.id).filter(q=>q.from<=today);return L.f
 function mqStat(s,q,today){const P=s.mq&&s.mq[q.uid];const items=q.it.map((x,i)=>`${esc(x.t||mqActN(x.a))} <b>${P&&P.p?Math.min(P.p[i]||0,x.n):'?'}</b>/${x.n}`).join(' · ');
   const st=P&&P.g?'<span class="pill">🎁 선물 받음</span>':P&&P.d?'<span class="pill p">✅ 완수</span>':q.to<today?'<span class="pill off">기간 끝</span>':q.from>today?'<span class="pill off">시작 전</span>':P?'<span class="pill">진행 중</span>':'<span class="pill off">앱 열면 보여요</span>';return {items,st}}
 function parentLink(s){return BASE+'#parent-'+s.parentCode}
+/* 학생별 '나의 한 주' 영상 (매주 일요일, support/media/me/index.json 의 by[아이디] = 이름표) */
+let MEV=null;fetch('support/media/me/index.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{MEV=j;if(typeof render==='function'&&AUTH&&D)render()}).catch(()=>{});
+function meLink(s){const k=MEV&&MEV.by&&MEV.by[s.id];return k?BASE+'support/me.html?k='+k:''}
 let KKALL=false;
-function kkAllHTML(L){return `<div class="note" style="margin:6px 0"><p class="small" style="margin:0 0 6px">학생마다 보호자 리포트 링크가 든 카톡 문구예요. [복사]를 누르고 그 학생 보호자 카톡방에 붙여 넣어 보내 주세요.</p>${L.map(s=>s.parentCode?`<div class="row" style="gap:6px;align-items:flex-start;margin:4px 0"><button class="btn sm" type="button" data-copy="${encodeURIComponent(kakaoText(s,'report',0))}">복사</button><span class="tiny"><b>${esc(s.name)}</b> · ${esc(parentLink(s))}</span></div>`:`<p class="tiny muted" style="margin:4px 0">${esc(s.name)}: 보호자 링크 없음 (시트 [계정] 탭 학부모코드)</p>`).join('')||'<p class="tiny muted">학생이 없어요</p>'}</div>`}
+function kkAllHTML(L){return `<div class="note" style="margin:6px 0"><p class="small" style="margin:0 0 6px">학생마다 보호자 리포트 링크가 든 카톡 문구예요. [복사]를 누르고 그 학생 보호자 카톡방에 붙여 넣어 보내 주세요.</p>${L.map(s=>s.parentCode?`<div class="row" style="gap:6px;align-items:flex-start;margin:4px 0"><button class="btn sm" type="button" data-copy="${encodeURIComponent(kakaoText(s,'report',0))}">복사</button><span class="tiny"><b>${esc(s.name)}</b> · ${esc(parentLink(s))}${meLink(s)?' · 🎬 영상 포함':''}</span></div>`:`<p class="tiny muted" style="margin:4px 0">${esc(s.name)}: 보호자 링크 없음 (시트 [계정] 탭 학부모코드)</p>`).join('')||'<p class="tiny muted">학생이 없어요</p>'}</div>`}
 /* 학생 이름 옆 보호자 리포트: [📊 리포트] 새 창 · [🔗 링크] 주소 복사 · [💬 보호자 카톡] 리포트 링크가 든 카톡 문구 복사 (12/11~) */
 function plinkHTML(s){if(!s||s.role==='admin')return '';if(!s.parentCode)return '<div class="plk"><span class="pill off" title="시트 [계정] 탭 학부모코드 칸이 비어 있어요">보호자 링크 없음</span></div>';
-  return `<div class="plk"><a class="btn ghost sm" href="${esc(parentLink(s))}" target="_blank" rel="noopener" title="${esc(parentLink(s))}">📊 리포트</a><button class="btn ghost sm" type="button" data-copy="${encodeURIComponent(parentLink(s))}" title="${esc(parentLink(s))}">🔗 링크</button><button class="btn ghost sm" type="button" data-kk="report" data-kid="${esc(s.id)}">💬 보호자 카톡</button></div>`}
+  return `<div class="plk"><a class="btn ghost sm" href="${esc(parentLink(s))}" target="_blank" rel="noopener" title="${esc(parentLink(s))}">📊 리포트</a><button class="btn ghost sm" type="button" data-copy="${encodeURIComponent(parentLink(s))}" title="${esc(parentLink(s))}">🔗 링크</button><button class="btn ghost sm" type="button" data-kk="report" data-kid="${esc(s.id)}">💬 보호자 카톡</button>${meLink(s)?`<a class="btn ghost sm" href="${esc(meLink(s))}" target="_blank" rel="noopener" title="${esc(MEV.range||'')}">🎬 나의 한 주</a><button class="btn ghost sm" type="button" data-copy="${encodeURIComponent(meLink(s))}">🔗 영상 링크</button>`:''}</div>`}
 
 function render(){
   if(!AUTH){app.innerHTML=`<div class="card login"><h1>스터디아 선생님</h1><p class="small muted">구글 시트에서 [처음 설정] 때 만든 관리자 아이디로 로그인해요.</p>
