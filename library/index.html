@@ -208,7 +208,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-2118"></script>
+<script src="../config.js?v=2026.12.13-2128"></script>
 <script>/* 도서관 오류 기록 (서버 k23 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
    기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
 window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
@@ -234,15 +234,15 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.13-2118';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.13-2128';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-2118"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-2118"></script>
-<script src="world/w4-build.js?v=2026.12.13-2118"></script>
-<script src="world/w4-assets.js?v=2026.12.13-2118"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-2118"></script>
+<script src="world/w4-palette.js?v=2026.12.13-2128"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-2128"></script>
+<script src="world/w4-build.js?v=2026.12.13-2128"></script>
+<script src="world/w4-assets.js?v=2026.12.13-2128"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-2128"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1780,6 +1780,7 @@ const HMQ=[{q:'훈민정음을 만든 임금은 누구일까요?',a:'세종대�
  {q:'세종 때 학자들이 모여 학문을 연구하던 곳은?',a:'집현전',o:['집현전','성균관','향교','규장각'],ex:'이 건물 이름도 집현전에서 따왔어요. (규장각은 정조 때 만들었어요.)'},
  {q:'지금은 쓰지 않는 옛 글자는?',a:'ㆍ(아래아)',o:['ㆍ(아래아)','ㄱ','ㅏ','ㅎ'],ex:'ㆍ(아래아), ㆆ, ㅿ, ㆁ 네 글자는 지금 쓰지 않아요.'}];
 HMQ.push(...[{"q":"훈민정음을 널리 알린(반포한) 해는?","o":["1446년","1443년","1392년","1592년"],"a":"1446년","ex":"1443년에 만들고 1446년에 반포했어요."},{"q":"훈민정음 해례본이 있는 곳으로 알려진 미술관은?","o":["간송 미술관","국립 고궁 박물관","루브르 박물관","대영 박물관"],"a":"간송 미술관","ex":"간송 전형필이 지켜 냈어요."},{"q":"ㄱ은 무엇의 모양을 본떴을까요?","o":["혀뿌리가 목구멍을 막는 모양","입 모양","이 모양","목구멍 모양"],"a":"혀뿌리가 목구멍을 막는 모양","ex":"소리 낼 때 혀의 모양이에요."},{"q":"ㅅ은 무엇의 모양을 본떴을까요?","o":["이(치아) 모양","입 모양","혀 모양","목구멍 모양"],"a":"이(치아) 모양","ex":"이의 모양을 본떴어요."},{"q":"ㅇ은 무엇의 모양을 본떴을까요?","o":["목구멍 모양","이 모양","혀 모양","입 모양"],"a":"목구멍 모양","ex":"둥근 목구멍 모양이에요."},{"q":"ㄱ에 획을 더해 만든 글자는?","o":["ㅋ","ㄴ","ㅁ","ㅇ"],"a":"ㅋ","ex":"소리가 세지면 획을 더했어요."},{"q":"ㅁ에 획을 더해 만든 글자는?","o":["ㅂ","ㄷ","ㅈ","ㅎ"],"a":"ㅂ","ex":"ㅁ → ㅂ → ㅍ 순서로 획을 더했어요."},{"q":"ㅅ에 획을 더해 만든 글자는?","o":["ㅈ","ㄹ","ㅂ","ㅋ"],"a":"ㅈ","ex":"ㅅ → ㅈ → ㅊ이에요."},{"q":"모음 ·(하늘)과 ㅡ(땅)를 합쳐 만든 글자는?","o":["ㅗ","ㅏ","ㅣ","ㅜ"],"a":"ㅗ","ex":"·를 ㅡ 위에 놓으면 ㅗ예요. 아래에 놓으면 ㅜ예요."},{"q":"훈민정음을 만든 까닭으로 알맞은 것은?","o":["백성이 쉽게 배워 뜻을 펴게 하려고","외국에 팔려고","양반만 쓰려고","그림을 그리려고"],"a":"백성이 쉽게 배워 뜻을 펴게 하려고","ex":"어려운 한자를 모르는 백성을 위했어요."},{"q":"\"한글\"이라는 이름을 널리 쓰게 한 학자는?","o":["주시경","세종대왕","정약용","김정호"],"a":"주시경","ex":"'큰 글', '하나뿐인 글'이라는 뜻을 담았어요."},{"q":"지금 우리가 쓰는 한글 기본 자모는 모두 몇 개일까요?","o":["24개","28개","20개","30개"],"a":"24개","ex":"자음 14개, 모음 10개예요."},{"q":"『훈민정음 해례본』의 '해례'는 무슨 뜻일까요?","o":["글자를 만든 원리와 쓰는 법을 풀이함","임금의 명령","백성의 노래","나라의 법"],"a":"글자를 만든 원리와 쓰는 법을 풀이함","ex":"예를 들어 풀이했다는 뜻이에요."}]);
+HMQ.push(...[{"q":"훈민정음의 기본 자음(ㄱ, ㄴ, ㅁ, ㅅ, ㅇ)에 획을 더하여 소리가 더 센 글자를 만드는 원리는?","a":"가획의 원리","ex":"기본 자음 모양에 획을 하나씩 더해 소리가 세지는 글자(예: ㄱ→ㅋ, ㄴ→ㄷ→ㅌ)를 만든 것을 가획의 원리라고 해요.","o":["가획의 원리","상형의 원리","합성의 원리","병서의 원리"]},{"q":"훈민정음을 창제한 뒤 한글의 우수성을 시험하기 위해 지은 최초의 한글 작품은?","a":"용비어천가","ex":"『용비어천가』는 조선 건국을 노래하고 훈민정음을 시험해 보려고 지은, 한글로 쓴 첫 작품이에요.","o":["용비어천가","홍길동전","삼국유사","동의보감"]},{"q":"훈민정음의 모음 기본자 3자(ㆍ, ㅡ, ㅣ)를 서로 합쳐서 새 모음을 만드는 원리는?","a":"합성의 원리","ex":"하늘(ㆍ), 땅(ㅡ), 사람(ㅣ)을 본뜬 기본 모음 3자를 합쳐 ㅗ, ㅏ, ㅜ, ㅓ 등 여러 모음을 만들었어요.","o":["합성의 원리","가획의 원리","연서의 원리","축약의 원리"]}]); /* 훈민정음 2차 */
 function jpQuiz(){ runQuiz({title:'📜 훈민정음 미션',bank:HMQ,n:8,timed:false,end:(sc,ok)=>jpFinish('quiz',sc,ok>=6)}); }
 /* 명예의 전당 국어 진열장 연결 · 먹빛 붓 날개 */
 RKG.ko={t:'집현전 말글방',wing:'brush',tabs:[['ko','국어 종합']]}; WINGN.brush='먹빛 붓 날개 (국어)';
@@ -1787,7 +1788,7 @@ RKG.ko={t:'집현전 말글방',wing:'brush',tabs:[['ko','국어 종합']]}; WIN
 
 /* ===================== 📚 문제집 데이터 연결 (quiz/ko·sci·kh·math.js) =====================
    선생님이 주신 문제집 4개를 데이터 파일로 따로 두고, 필요할 때 불러와요. 문제를 고치려면 quiz/*.js만 바꾸면 돼요. */
-const QBV='20261213'; const QBP={}, QBH={};
+const QBV='20261213b'; const QBP={}, QBH={};
 function qbLoad(n){ if(window.QB&&QB[n]) return Promise.resolve(QB[n]); if(QBP[n]) return QBP[n];
   return QBP[n]=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=`quiz/${n}.js?v=${QBV}`; s.onload=()=>{ if(!window.QB||!QB[n]){ delete QBP[n]; return no(); } (QBH[n]||[]).forEach(f=>{ try{ f(QB[n]); }catch(e){ console.warn(e); } }); ok(QB[n]); }; s.onerror=()=>{ delete QBP[n]; s.remove(); no(); }; document.head.appendChild(s); }); }
 function qbNeed(n,fn){ qbLoad(n).then(fn).catch(()=>flash('문제집을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.')); }

@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.13-2118">
-<script src="../game-data.js?v=2026.12.13-2118"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.13-2128">
+<script src="../game-data.js?v=2026.12.13-2128"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-13',title:'📚 도서관 퀴즈 120문제 더 늘었어요',
+  body:'<p>달빛 숲속 도서관에 선생님이 만든 새 문제 <b>120개</b>가 들어왔어요. 과학실·별셈 천문대·역사박물관·집현전 퀴즈에서 만날 수 있어요. 최근에 푼 문제는 뒤로 밀리니까 풀 때마다 새 문제가 먼저 나와요!</p>'},
  {type:'event',date:'2026-12-13',start:'2026-12-13',end:'2026-12-25',title:'🎁 보스 다시 도전 기회 + ⏸ 시간 멈추기 스킬',
   body:'<p>이번 주 주간 보스·이번 달 월간 보스를 <b>정식 도전 2번 다 하고도 못 잡았다면</b> 정식 도전 <b>1번</b>과 연습 <b>2번</b>을 더 줄게요! 보스 카드를 누르면 [🎁 다시 도전]이 보여요(공부 달성률과 상관없이 열려요). 주간 보스는 오늘(12/13 일요일)까지, 월간 보스는 12/25(금)까지예요.</p><p>새 스킬 <b>⏸ 시간 멈추기</b>: 주간·월간 보스와 던전에서 왼쪽 위 버튼을 누르면 <b>3초 동안</b> 보스 공격·불·슬라임·타이머가 멈춰요. <b>한 판에 2번</b>! 멈춘 동안 스킬을 마구 써요.</p>'},
  {type:'notice',date:'2026-12-13',title:'📖 이야기가 시작돼요: 꾸준 기사단과 그늘 군단 (test 계정 먼저 · 12/27 모두)',
@@ -172,6 +174,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.13-2118"></script>
+<script src="site.js?v=2026.12.13-2128"></script>
 </body>
 </html>
