@@ -2455,8 +2455,8 @@ for(let i=0;i<60;i++){ const x=-42+i*1.45+(Math.random()-.5), side=i%2?1:-1, z=R
 for(let i=0;i<14;i++){ const x=-36+i*5.3+Math.random()*2; if(Math.abs(x-BRX)<3) continue; const z=RIVZ(x)+(Math.random()-.5)*1.2; const lp=add(new THREE.CylinderGeometry(.32,.32,.03,12),M('#4F8A5E'),yard,x,-.38,z); ABS.add(lp); if(i%3===0){ const f=add(new THREE.SphereGeometry(.12,8,6),M('#F59AC4',{emissive:'#F59AC4',emissiveIntensity:.3}),yard,x+.1,-.3,z); ABS.add(f); } }
 // 달빛 광장 + 분수대 (LV.2 가운데)
 { const PZ=-10; add(new THREE.CylinderGeometry(6.2,6.2,.06,40),W4.tint(new THREE.MeshLambertMaterial(),'#CDB995','#857D69'),yard,0,.03,PZ); add(new THREE.CylinderGeometry(4.6,4.6,.07,40),W4.tint(new THREE.MeshLambertMaterial(),'#DCCBA8','#938A74'),yard,0,.05,PZ);
-  add(new THREE.CylinderGeometry(2.1,2.3,.6,24),M('#9C9488'),yard,0,.3,PZ); add(new THREE.CylinderGeometry(1.85,1.85,.08,24),M('#6FA8D8',{emissive:'#2a5a80',emissiveIntensity:.5,roughness:.1}),yard,0,.56,PZ);
-  add(new THREE.CylinderGeometry(.25,.35,1.4,12),M('#B8AD98'),yard,0,1.1,PZ); add(new THREE.CylinderGeometry(.8,.6,.2,16),M('#9C9488'),yard,0,1.85,PZ);
+  add(new THREE.CylinderGeometry(2.1,2.3,.6,24),M('#9C9488'),yard,0,.3,PZ); /* 물이 가득 찬 분수 (12-13 사용자): 물을 돌 위로 올리고 테두리를 둘러요 */ add(new THREE.CylinderGeometry(1.95,1.95,.1,28),M('#73B7BF',{emissive:'#3f8fa6',emissiveIntensity:.55}),yard,0,.65,PZ); { const rim=add(new THREE.TorusGeometry(2.02,.13,6,28),M('#B5AC9E'),yard,0,.7,PZ); rim.rotation.x=Math.PI/2; }
+  add(new THREE.CylinderGeometry(.25,.35,1.4,12),M('#B8AD98'),yard,0,1.1,PZ); add(new THREE.CylinderGeometry(.8,.6,.2,16),M('#9C9488'),yard,0,1.85,PZ); add(new THREE.CylinderGeometry(.68,.68,.05,16),M('#8FCFD8',{emissive:'#5fb0c0',emissiveIntensity:.6}),yard,0,1.97,PZ);
   const sp=add(new THREE.SphereGeometry(.42,14,10),M('#BFE6FF',{emissive:'#7FC4F0',emissiveIntensity:.7,transparent:true,opacity:.75,flatShading:false}),yard,0,2.2,PZ); sp.scale.y=1.6; FOUNT=sp;
   COLL.push({x:0,z:PZ,r:2.6}); const fl=label('⛲ 달빛 광장',{size:36}); fl.position.set(0,3.4,PZ); yard.add(fl);
   for(const a of[0,3.14]) yardLamp(Math.cos(a+.78)*5.4,PZ+Math.sin(a+.78)*5.4,a===0); }
