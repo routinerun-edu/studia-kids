@@ -1347,7 +1347,7 @@ async function lbPush(){ if(!LINK||lbBusy) return; lbBusy=true; const seq=++lbSe
   try{ const j=await lbCall('libSave',{lib:LB}); LBcls=+j.cls||LBcls; if(seq===lbSeq){ LB=j.lib; LBdirty=false; } lbStore(); lbView(); drawFlowers(); petSync(); if($('#info').classList.contains('on')&&$('#infoT').textContent.includes('꽃집')) shopDraw(); }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); else if(e.code==='lib_short'){ LBdirty=false; lbPull(); } }
   finally{ lbBusy=false; if(LBdirty&&seq!==lbSeq) lbPush(); } }
-async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad'); LBcls=+j.cls||0; if(LBdirty){ lbPush(); } else { LB=j.lib; lbStore(); } lbView(); drawFlowers(); petSync(); if(j.name&&!saved.name){ st.name=j.name; const i=$('#inName'); if(i&&!i.value) i.value=j.name; } }
+async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad'); LBcls=+j.cls||0; if(j.plan&&typeof skqSet==='function') skqSet(j.plan); if(LBdirty){ lbPush(); } else { LB=j.lib; lbStore(); } lbView(); drawFlowers(); petSync(); if(j.name&&!saved.name){ st.name=j.name; const i=$('#inName'); if(i&&!i.value) i.value=j.name; } }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); } }
 function lbLost(){ flash('스터디아 로그인이 끝났어요. 스터디아에서 다시 로그인하면 꽃이 이어서 저장돼요'); }
 function lbEarn(){ const d=today(), n=+LB.earn[d]||0; if(LINK&&n>=RULE.earnDay){ setTimeout(()=>flash(`오늘 받을 수 있는 꽃 ${RULE.earnDay}송이를 다 모았어요! 내일 또 만나요`),2600); return false; } LB.earn[d]=n+1; return true; }
@@ -1998,7 +1998,7 @@ function lfLearn(h,u){ const U=LF.units[h]; (U.need?f=>qbNeed(U.need,f):f=>f(nul
 function lfQuiz(h,u,cards,all){ const U=LF.units[h], extra=shuf(all.filter(x=>!cards.includes(x))).slice(0,1), bank=[...cards,...extra].map(it=>u.ask(it,all));
   jgClose(); runQuiz({lf:1,title:`${u.ic} ${u.t} · 확인 퀴즈`,bank,n:5,onWrong:q=>{ const w=lfWrong(h); if(!w.some(x=>x.q===q.q&&x.a===q.a)) w.unshift(Object.assign({u:u.k},q)); if(w.length>60) w.length=60; lfSave(); },
     end:(sc,ok)=>{ const key=h+':'+u.k, first=!LF.st.stamp[key]; LF.st.best[key]=Math.max(LF.st.best[key]||0,ok); if(typeof jnQuiz==='function') jnQuiz(key,ok,Math.min(5,bank.length)); let msg=''; if(ok) xpAdd('quiz:'+key,Math.min(20,ok*4));
-      if(ok>=4){ LF.st.stamp[key]=new Date().toISOString().slice(0,10); msg=first?`<div class="exp">🎖️ <b>${u.t}</b> 단원 도장을 받았어요!</div>`:'<div class="exp">🎖️ 오늘도 도장을 찍었어요!</div>'; SFX.stamp&&SFX.stamp(); if(U.onStamp) U.onStamp(u,ok); if(typeof g4Stamp==='function') g4Stamp(h); }
+      if(ok>=4){ LF.st.stamp[key]=new Date().toISOString().slice(0,10); msg=first?`<div class="exp">🎖️ <b>${u.t}</b> 단원 도장을 받았어요!</div>`:'<div class="exp">🎖️ 오늘도 도장을 찍었어요!</div>'; SFX.stamp&&SFX.stamp(); if(U.onStamp) U.onStamp(u,ok); if(typeof g4Stamp==='function') g4Stamp(h); if(typeof skqStamp==='function') skqStamp(h,u.k); }
       else msg='<div class="exp">4문제 이상 맞히면 단원 도장을 받아요. 오답 노트로 복습하고 다시 도전해 봐요!</div>';
       lfSave(); setTimeout(()=>{ const a=$('#qzAgain'); if(a){ a.textContent='📕 오답 노트 보기'; a.onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); lfNote(h); }; a.insertAdjacentHTML('afterend','<button class="opt" id="lfBack">← 단원 목록</button>'); $('#lfBack').onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); }; } },0);
       return msg; }}); }
@@ -2144,10 +2144,10 @@ function questEv(key,n){ qRoll(); const S=Q.st, T=qToday(), dset=(id,v)=>qBump(T
   else if(k==='fish') dset('fish1');
   qSave(); qDraw(); }
 { const c=document.createElement('button'); c.className='chip'; c.id='qChip'; c.style.cssText='border:0;cursor:pointer'; $('#lvChip').after(c); c.onclick=qOpen; }
-function qDraw(){ qRoll(); const T=qToday(), n=T.filter(q=>Q.st.dd[q[0]]).length; $('#qChip').innerHTML=`📜 퀘스트 <b>${n}/3</b> · 💎 <b>${Q.st.gem}</b>`; }
+function qDraw(){ qRoll(); const T=qToday(), n=T.filter(q=>Q.st.dd[q[0]]).length; $('#qChip').innerHTML=`📜 퀘스트 <b>${n}/3</b>${typeof skqChip==='function'?skqChip():''} · 💎 <b>${Q.st.gem}</b>`; }
 function qOpen(){ qRoll(); const S=Q.st, row=(q,P,D,rw)=>`<div class="exp" style="display:flex;align-items:center;gap:8px;font-size:15px;margin:4px 0;${D[q[0]]?'opacity:.65':''}"><span style="flex:1">${D[q[0]]?'✅':'⬜'} ${q[1]}</span><b style="font-size:13px">${Math.min(q[2],P[q[0]]||0)}/${q[2]}</b><span style="font-size:12px;color:var(--muted);width:58px;text-align:right">${rw}</span></div>`;
-  $('#infoT').textContent='📜 퀘스트';
-  $('#infoB').innerHTML=`<div style="font-weight:700">오늘의 퀘스트 <span style="font-size:13px;color:var(--muted);font-weight:400">· 날마다 바뀌어요</span></div>${qToday().map(q=>row(q,S.dp,S.dd,'경험치 +10')).join('')}
+  $('#infoT').textContent='📜 퀘스트'; $('#infoB').onclick=typeof skqClick==='function'?skqClick:null;
+  $('#infoB').innerHTML=`${typeof skqHTML==='function'?skqHTML():''}<div style="font-weight:700">오늘의 퀘스트 <span style="font-size:13px;color:var(--muted);font-weight:400">· 날마다 바뀌어요</span></div>${qToday().map(q=>row(q,S.dp,S.dd,'경험치 +10')).join('')}
    <div style="font-weight:700;margin-top:10px">이번 주 퀘스트 <span style="font-size:13px;color:var(--muted);font-weight:400">· 월요일마다 새로</span></div>${QW.map(q=>row(q,S.wp,S.wd,'💎 +1')).join('')}
    <div class="lesson" style="text-align:left;font-size:14px;margin-top:10px">💎 별빛 보석 <b>${S.gem}</b>개 · 주간 퀘스트와 레벨 업으로만 모여요. 곧 생길 '나만의 정원'과 특별 꾸미기(망토·별빛 장식)에 쓸 거예요.<br><span style="color:var(--muted)">퀘스트·보석은 도서관 안에서만 쓰고 랭킹·보호자 리포트에는 들어가지 않아요.</span></div>`;
   $('#info').classList.add('on'); }
@@ -2327,14 +2327,14 @@ g4Check(true);
 /* ===== 성장 기록 서버 저장 (스터디아로 로그인했을 때만) =====
    경험치·퀘스트·별빛 보석·정원·단원 도장·학자 도장·조각·물고기 도감·지식 주머니를 '도서관' 탭 '성장' 칸에 저장해요.
    다른 기기에서 들어와도 이어서 해요. 오답 노트는 기기에만 남아요. 서버: libGrLoad·libGrSave (k19) */
-const GRK=['lib3d-xp','lib3d-quest','lib3d-garden','lib3d-lf','lib3d-jip','lib3d-obs','lib3d-dex','lib3d-g4','lib3d-log'];
-function grPack(){ const o={}; for(const k of GRK){ try{ const v=localStorage.getItem(k); if(!v) continue; let j=JSON.parse(v); if(k==='lib3d-lf'&&j){ j=Object.assign({},j); delete j.wr; } o[k]=j; }catch(e){} } return o; }
+const GRK=['lib3d-xp','lib3d-quest','lib3d-garden','lib3d-lf','lib3d-jip','lib3d-obs','lib3d-dex','lib3d-g4','lib3d-log','lib3d-skq'];
+function grPack(){ const o={}; for(const k of GRK){ try{ const v=localStorage.getItem(k); if(!v) continue; let j=JSON.parse(v); if(k==='lib3d-lf'&&j){ j=Object.assign({},j); const wn={}; for(const h in (j.wr||{})) for(const w of j.wr[h]||[]){ const uk=h+':'+(w.u||''); wn[uk]=(wn[uk]||0)+1; } delete j.wr; j._wrN=wn; } o[k]=j; }catch(e){} } return o; }
 function grApply(o,fresh){ o=o||{}; if(fresh) LF.st.wr={};
   for(const k of GRK){ try{ let v=o[k]; if(k==='lib3d-lf'){ v=Object.assign({stamp:{},best:{},band:'34'},v||{},{wr:LF.st.wr||{}}); } if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   const put=(obj,v,def)=>{ for(const k of Object.keys(obj)) delete obj[k]; Object.assign(obj,def,v||{}); };
   put(XP.st,o['lib3d-xp'],{xp:0,d:'',dx:0,got:{}}); put(Q.st,o['lib3d-quest'],{d:'',dp:{},dd:{},db:[],w:'',wp:{},wd:{},wb:[],gem:0}); put(GD.st,o['lib3d-garden'],{seed:3,plots:Array(9).fill(null),cape:'none',capes:[]});
   { const wr=LF.st.wr; put(LF.st,o['lib3d-lf'],{stamp:{},best:{},band:'34'}); LF.st.wr=wr||{}; }
-  put(JP,o['lib3d-jip'],{done:{},best:{},stamp:0}); put(OB,o['lib3d-obs'],{done:{},best:{},stamp:0,g:'12'}); put(dex,o['lib3d-dex'],{}); put(G4.st,o['lib3d-g4'],{fr:{},sc:{},fin:'',kb:[],seen:{}}); if(typeof JN!=='undefined') put(JN.st,o['lib3d-log'],{days:{},first:{},tot:0});
+  put(JP,o['lib3d-jip'],{done:{},best:{},stamp:0}); put(OB,o['lib3d-obs'],{done:{},best:{},stamp:0,g:'12'}); put(dex,o['lib3d-dex'],{}); put(G4.st,o['lib3d-g4'],{fr:{},sc:{},fin:'',kb:[],seen:{}}); if(typeof JN!=='undefined') put(JN.st,o['lib3d-log'],{days:{},first:{},tot:0}); if(SKQ) put(SKQ.st,o['lib3d-skq'],{d:'',list:[],done:{}}); delete LF.st._wrN;
   xpRoll(); xpDraw(); treeGrow(); qDraw(); gdBuild(); gdCape(); g4Ring(); }
 let grLast=null, grBusy=false;
 const grXP=o=>o&&o['lib3d-xp']?+o['lib3d-xp'].xp||0:-1;
@@ -2357,7 +2357,7 @@ const JN={st:(()=>{ let s; try{ s=JSON.parse(localStorage.getItem('lib3d-log')||
 function jnSave(){ const S=JN.st, ks=Object.keys(S.days).sort(); while(ks.length>60) delete S.days[ks.shift()]; S.tot=G4B.reduce((a,b)=>a+g4Units(b[0]).length,0); try{ localStorage.setItem('lib3d-log',JSON.stringify(S)); }catch(e){} }
 function jnDay(d){ d=d||xpToday(); return JN.st.days[d]||(JN.st.days[d]={m:0,l:0,q:0,ok:0,n:0,rv:0}); }
 function jnEv(key){ if(String(key).startsWith('learn:')){ jnDay().l++; jnSave(); } }
-function jnQuiz(key,ok,n){ const D=jnDay(); D.q++; D.ok+=ok; D.n+=n; if(JN.st.first[key]==null) JN.st.first[key]=[ok,n]; jnSave(); }
+function jnQuiz(key,ok,n){ const D=jnDay(); D.q++; D.ok+=ok; D.n+=n; { const h=String(key).split(':')[0], s=D.s||(D.s={}), a=s[h]||(s[h]=[0,0]); a[0]+=ok; a[1]+=n; } if(JN.st.first[key]==null) JN.st.first[key]=[ok,n]; jnSave(); }
 function jnRev(){ jnDay().rv++; jnSave(); }
 function jnStudy(min){ if(min>0){ jnDay().m+=Math.min(min,180); jnSave(); } }
 function jnFirst(){ let a=0,b=0; for(const k in JN.st.first){ a+=JN.st.first[k][0]; b+=JN.st.first[k][1]; } return b?Math.round(a/b*100):null; }
@@ -2587,7 +2587,7 @@ $('#start').onclick=()=>{
 $('#done').onclick=()=>{
   SFX.stamp(); if(typeof jnStudy==='function') jnStudy(Math.round((TIMES[st.time][1]?TIMES[st.time][1]-st.left:st.up)/60));
   st.studying=false; $('#timer').classList.remove('on'); setBubble(false); st.stamps++; setTag(); pop(me.position.clone().setY(2.9),'🎉');
-  lbEarn(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof xpAdd==='function'){ const n=xpFocusN(); if(n<4) xpAdd('focus'+n,20); } if(TIMES[st.time][1]===25*60&&!st.left&&lbGauge()){ setTimeout(()=>flash(LINK?'⏱️ 25분 집중 완주! 스터디아 궁극기 게이지 +20% · 공부 체크는 스터디아에서 직접 해 주세요':'⏱️ 25분 집중 완주!'),2400); } saveSA();
+  lbEarn(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof skqFocus==='function') skqFocus(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof xpAdd==='function'){ const n=xpFocusN(); if(n<4) xpAdd('focus'+n,20); } if(TIMES[st.time][1]===25*60&&!st.left&&lbGauge()){ setTimeout(()=>flash(LINK?'⏱️ 25분 집중 완주! 스터디아 궁극기 게이지 +20% · 공부 체크는 스터디아에서 직접 해 주세요':'⏱️ 25분 집중 완주!'),2400); } saveSA();
   $('#toast').classList.add('on'); setTimeout(()=>$('#toast').classList.remove('on'),2200);
 };
 function tick(){ const s=st.left?st.left:st.up, m=String(Math.floor(s/60)).padStart(2,'0'), ss=String(s%60).padStart(2,'0'); $('#clock').textContent=(st.left||!TIMES[st.time][1])?`${m}:${ss}${st.left?'':' 지남'}`:'끝!'; }
@@ -2705,6 +2705,53 @@ const intro={on:true};
 function drawIntro(){ const L=me.userData.look, col='#'+me.userData.m.color.getHexString().toUpperCase();
   $('#inCol').innerHTML=COLS.map(c=>`<button type="button" class="sw" data-col="${c}" style="background:${c}" aria-label="색 ${c}" aria-pressed="${col===c}"></button>`).join('');
   $('#inAcc').innerHTML=ACCS.map(([k,t])=>`<button type="button" class="opt" data-acc="${k}" aria-pressed="${L.acc===k}">${t}</button>`).join(''); }
+/* ===== 스터디아 연계 (연결 1·3): 오늘 공부 계획 → 🌙 스터디아 퀘스트 =====
+   스터디아 [오늘]의 공부(수학·영어·국어·EBS·숙제·책)와 학생이 고른 '큰 묶음'을 도서관 장소로 바꿔 하루 1~3개 퀘스트를 만들어요.
+   완료: 그 장소(고른 묶음)에서 단원 도장을 받거나, 열람실은 25분 완주. 보상: 경험치 +15 · 🌱 씨앗 +1 · 스터디아 궁극기 게이지(서버가 하루 3번까지).
+   단원 도장은 스터디아 궁극기 게이지도 조금(하루 2번까지). 스터디아 계정이 없으면(혼자 모드 · 무료 체험) 안내만 보여요.
+   계획은 같은 기기의 스터디아가 남긴 lib3d-skq-plan:<아이디> 또는 서버 libLoad의 plan에서 받아요. 기록: lib3d-skq */
+var SKQ=null;
+const SKQ_DEMO=!LINK&&!!window.SKQ_DEMO;   /* 시안 전용: 가짜 계획으로 미리 보기 */
+const SKQP={m:['obs','🔭 별셈 천문대','수학'],e:['en','🔤 영어 스터디룸','영어'],k:['jip','📜 집현전 말글방','국어'],b:['sci','🧪 과학실험실','과학'],w:['room','📚 열람실','숙제'],r:['room','📚 열람실','책 읽기']};
+const SKQ_SQ=3, SKQ_US=2;   /* 스터디아로 넘어가는 하루 상한: 퀘스트 완료 3번(+10%씩), 단원 도장 2번(+5%씩) */
+SKQ={st:(()=>{ let s; try{ s=JSON.parse(localStorage.getItem('lib3d-skq')||'{}'); }catch(e){ s={}; } return Object.assign({d:'',list:[],done:{}},s); })()};
+function skqSave(){ try{ localStorage.setItem('lib3d-skq',JSON.stringify(SKQ.st)); }catch(e){} }
+function skqRoll(){ const S=SKQ.st; if(S.d!==today()){ S.d=today(); S.list=[]; S.done={}; skqSave(); } }
+function skqBuild(P){ const out=[], seen={}, pick=P.pick||{};
+  const add=s=>{ const M=SKQP[s]; if(!M) return; const h=M[0]; if(seen[h]) return; seen[h]=1;
+    const U=LF.units[h], u=pick[s]&&U?U.list.find(x=>x.k===pick[s]):null;
+    out.push({id:h+(u?':'+u.k:''),h,u:u?u.k:'',t:h==='room'?`📚 열람실에서 ${M[2]} 25분 집중하기`:`${M[1]}에서 ${u?u.t:M[2]} 배우기`}); };
+  Object.keys(pick).forEach(add);                                    /* 1) 학생이 고른 묶음 */
+  (P.acts||[]).filter(a=>!a.done).forEach(a=>add(a.s));             /* 2) 아직 체크 안 한 공부 */
+  (P.acts||[]).forEach(a=>add(a.s));                                 /* 3) 나머지 */
+  return out.slice(0,3); }
+function skqSet(P){ if(!SKQ||!P||P.day!==today()) return; skqRoll(); const S=SKQ.st, nl=skqBuild(P);
+  S.list.filter(q=>S.done[q.id]&&!nl.some(x=>x.id===q.id)).forEach(q=>nl.push(q));   /* 이미 끝낸 퀘스트는 남겨요 */
+  if(JSON.stringify(nl)===JSON.stringify(S.list)) return; S.list=nl; skqSave(); qDraw(); }
+function skqLocal(){ if(!LINK) return; try{ const P=JSON.parse(localStorage.getItem('lib3d-skq-plan:'+SK_AUTH.id)||'null'); if(P) skqSet(P); }catch(e){} }
+function skqOn(){ return LINK||SKQ_DEMO; }
+function skqChip(){ if(!SKQ||!skqOn()) return ''; skqRoll(); const L=SKQ.st.list; if(!L.length) return ''; return ` · 🌙 <b>${L.filter(q=>SKQ.st.done[q.id]).length}/${L.length}</b>`; }
+function skqHTML(){ if(!SKQ) return ''; skqRoll(); const S=SKQ.st, box='<div class="lesson" style="text-align:left;font-size:14px;margin:0 0 10px">';
+  if(!skqOn()) return `${box}🌙 <b>스터디아 퀘스트</b><br>스터디아 키즈 회원은 오늘 공부 계획이 여기 퀘스트로 떠요. 도서관은 지금처럼 누구나 무료로 쓸 수 있어요.</div>`;
+  if(!S.list.length) return `${box}🌙 <b>스터디아 퀘스트</b><br>스터디아 [오늘]에서 '🌙 밤의 공부 마을 가기'로 들어오면 오늘 공부 계획이 여기 퀘스트로 떠요.</div>`;
+  return `<div style="font-weight:700">🌙 스터디아 퀘스트 <span style="font-size:13px;color:var(--muted);font-weight:400">· 오늘 공부 계획에서 왔어요</span></div>
+   ${S.list.map(q=>{ const d=S.done[q.id]; return `<button class="exp" data-skq="${q.id}" style="display:flex;width:100%;align-items:center;gap:8px;text-align:left;font:inherit;font-size:15px;margin:4px 0;cursor:pointer;border:2px solid #B5A5D9;color:#3B2A1E;background:#FFFDF7;${d?'opacity:.65':''}"><span style="flex:1">${d?'✅':'🌙'} ${q.t}</span><span style="font-size:12px;color:var(--muted);white-space:nowrap">${d?'완료':'바로 가기 →'}</span></button>`; }).join('')}
+   <div style="font-size:12px;color:var(--muted);margin:2px 0 12px">단원 도장(열람실은 25분 완주)을 받으면 완료 · 경험치 +15 · 🌱 씨앗 +1${LINK?' · 스터디아 궁극기 게이지 +10%':''}</div>`; }
+function skqGo(id){ const q=SKQ.st.list.find(x=>x.id===id); if(!q) return; $('#info').classList.remove('on');
+  const open=()=>{ if(q.h==='room'){ flash('📚 빈자리에 앉아 25분 미션을 골라요. 끝까지 하면 퀘스트 완료!'); return; }
+    lfOpen(q.h); const U=LF.units[q.h], u=q.u&&U&&U.list.find(x=>x.k===q.u); if(u&&!SKQ.st.done[q.id]) lfLearn(q.h,u); };
+  if(st.place===q.h) open(); else { goPlace(q.h); setTimeout(open,800); } }
+function skqClick(e){ const b=e.target.closest('[data-skq]'); if(b) skqGo(b.dataset.skq); }
+function skqHit(h,uk){ if(!skqOn()) return; skqRoll(); const S=SKQ.st;
+  S.list.forEach(q=>{ if(S.done[q.id]||q.h!==h||(q.u&&q.u!==uk)) return; S.done[q.id]=1; skqSave(); skqReward(q); }); qDraw(); }
+function skqReward(q){ setTimeout(()=>flash(`🌙 스터디아 퀘스트 완료! ${q.t}`+(LINK?' · 궁극기 게이지 +10%':'')),3800);
+  xpAdd('sq:'+q.id,15); if(typeof gdSeed==='function') gdSeed(1,'스터디아 퀘스트');
+  if(LINK){ const d=today(); LB.sq=LB.sq||{}; if((+LB.sq[d]||0)<SKQ_SQ){ LB.sq[d]=(+LB.sq[d]||0)+1; saveSA(); } } }
+function skqStamp(h,uk){ skqHit(h,uk); if(!LINK) return; const d=today(); LB.us=LB.us||{}; if((+LB.us[d]||0)<SKQ_US){ LB.us[d]=(+LB.us[d]||0)+1; saveSA(); } }
+function skqFocus(){ skqHit('room',''); }
+skqRoll(); skqLocal();
+if(SKQ_DEMO) skqSet({day:today(),acts:[{s:'m',done:0},{s:'k',done:0},{s:'w',done:0}],pick:{m:'fr',k:'spell'}});
+qDraw();
 $('#inName').value=saved.name||(LINK?(SK_AUTH.name||''):''); $('#inCode').value=saved.code||''; if(LINK){ $('#inCode').value='STUDIA'; $('#inCode').closest('label').style.display='none'; } drawIntro(); lbPull();
 $('#intro').addEventListener('click',e=>{ const b=e.target.closest('[data-col],[data-acc]'); if(!b) return; if(b.dataset.col) me.userData.m.color.set(b.dataset.col); if(b.dataset.acc){ me.userData.look.acc=b.dataset.acc; restyle(me); } drawIntro(); SFX.pop(); });
 function enter(){ intro.on=false; document.body.classList.add('in'); setTimeout(()=>typeof hintFade==='function'&&hintFade(),0); $('#intro').classList.add('off'); $('#meChip').textContent=LINK?`${st.name} · 스터디아 연결`:`${st.name} · 반 코드 ${st.code}`; setTag(); Object.assign(view,{yaw:0}); setTimeout(parkAuto,50); }

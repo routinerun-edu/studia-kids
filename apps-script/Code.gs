@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.13-k20';  // k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.13-k21';  // k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -430,7 +430,8 @@ function parent_(b) {
   for (var i = 0; i < accs.length; i++) {
     if (String(accs[i][A.code]) === code && accs[i][A.role] === 'student' && isActive_(accs[i])) {
       var rec = readState_(accs[i][A.id]);
-      return { state: rec ? rec.state : null, name: accs[i][A.name], id: String(accs[i][A.id]), zone: zoneOf_(accs[i]), cfg: cfg_() };
+      var lib = null; try { lib = libParent_(String(accs[i][A.id])); } catch (e) {}
+      return { state: rec ? rec.state : null, name: accs[i][A.name], id: String(accs[i][A.id]), zone: zoneOf_(accs[i]), cfg: cfg_(), lib: lib };
     }
   }
   fail_('이 링크에 연결된 학생을 찾지 못했어요', 'no_student');
@@ -1102,18 +1103,20 @@ function isActive_(row) { return String(row[A.active]) !== 'N'; }
  * 랭킹 점수·보호자 리포트·하루 점수에는 절대 들어가지 않아요.
  * 기록 칸(JSON): { earn:{날짜:꽃}, ck:쿠키로 바꾼 개수, egg:[{d:날짜,p:10}], acc:펫장식, g:{날짜:25분 완주 횟수}, given:반 목표에 보탠 꽃 }
  */
-var LIB = { start: 3, earnDay: 8, gDay: 4, ckCost: 3, eggCost: 10, gaugePer: 20, classGoal: 150, acc: { none: 0, flower: 5, ribbon: 5, crown: 8 } };
+var LIB = { start: 3, earnDay: 8, gDay: 4, sqDay: 3, usDay: 2, ckCost: 3, eggCost: 10, gaugePer: 20, classGoal: 150, acc: { none: 0, flower: 5, ribbon: 5, crown: 8 } };
 function libRead_(id) {
   var rs = rows_('lib');
-  for (var i = 0; i < rs.length; i++) if (String(rs[i][0]) === id) { var L = {}; try { L = JSON.parse(rs[i][2] || '{}'); } catch (e) {} return { lib: L, rowNo: i + 2 }; }
-  return { lib: {}, rowNo: 0 };
+  for (var i = 0; i < rs.length; i++) if (String(rs[i][0]) === id) { var L = {}, G = null; try { L = JSON.parse(rs[i][2] || '{}'); } catch (e) {} try { G = rs[i][3] ? JSON.parse(rs[i][3]) : null; } catch (e) {} return { lib: L, gr: G, rowNo: i + 2 }; }
+  return { lib: {}, gr: null, rowNo: 0 };
 }
 function libClean_(L) {
   L = L || {};
-  var out = { earn: {}, ck: 0, egg: [], acc: 'none', accOwn: {}, g: {}, given: 0 };
+  var out = { earn: {}, ck: 0, egg: [], acc: 'none', accOwn: {}, g: {}, given: 0, sq: {}, us: {} };
   var re = /^\d{4}-\d{2}-\d{2}$/;
   Object.keys(L.earn || {}).forEach(function (d) { if (re.test(d)) out.earn[d] = Math.max(0, Math.min(LIB.earnDay, Math.floor(Number(L.earn[d]) || 0))); });
   Object.keys(L.g || {}).forEach(function (d) { if (re.test(d)) out.g[d] = Math.max(0, Math.min(LIB.gDay, Math.floor(Number(L.g[d]) || 0))); });
+  Object.keys(L.sq || {}).forEach(function (d) { if (re.test(d)) out.sq[d] = Math.max(0, Math.min(LIB.sqDay, Math.floor(Number(L.sq[d]) || 0))); });
+  Object.keys(L.us || {}).forEach(function (d) { if (re.test(d)) out.us[d] = Math.max(0, Math.min(LIB.usDay, Math.floor(Number(L.us[d]) || 0))); });
   (Array.isArray(L.egg) ? L.egg : []).forEach(function (x) { if (x && re.test(String(x.d))) out.egg.push({ d: String(x.d), p: LIB.eggCost }); });
   out.ck = Math.max(0, Math.floor(Number(L.ck) || 0));
   out.given = Math.max(0, Math.floor(Number(L.given) || 0));
@@ -1126,7 +1129,9 @@ function libSum_(L) {
   var spent = L.ck * LIB.ckCost + L.egg.length * LIB.eggCost + L.given;
   Object.keys(L.accOwn).forEach(function (k) { spent += LIB.acc[k]; });
   var g = 0; Object.keys(L.g).forEach(function (d) { g += L.g[d]; });
-  return { earned: earned, spent: spent, fl: earned - spent, g: g };
+  var sq = 0; Object.keys(L.sq || {}).forEach(function (d) { sq += L.sq[d]; });
+  var us = 0; Object.keys(L.us || {}).forEach(function (d) { us += L.us[d]; });
+  return { earned: earned, spent: spent, fl: earned - spent, g: g, sq: sq, us: us };
 }
 function libClass_() {
   var c = CacheService.getScriptCache(), hit = c.get('libClass');
@@ -1135,14 +1140,37 @@ function libClass_() {
   c.put('libClass', String(n), 60);
   return n;
 }
-/* 스터디아 앱이 load 때 받는 요약: 쿠키·알 부화 점수·게이지 충전 횟수 (게임 안에서만 씀) */
+/* 스터디아 앱이 load 때 받는 요약: 쿠키·알 부화 점수·게이지 충전 횟수(25분 g·스터디아 퀘스트 sq·단원 도장 us), 오늘 스터디아 퀘스트 현황(qd/qn) */
 function libSummary_(id) {
-  try { var L = libClean_(libRead_(id).lib), S = libSum_(L); var day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); return { ck: L.ck, egg: L.egg, g: S.g, fl: S.fl, cls: libClass_(), goal: LIB.classGoal, day: day, td: L.g[day] || 0 }; } catch (e) { return null; }
+  try {
+    var R = libRead_(id), L = libClean_(R.lib), S = libSum_(L); var day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    var Q = libSkq_(R.gr, day);
+    return { ck: L.ck, egg: L.egg, g: S.g, sq: S.sq, us: S.us, fl: S.fl, cls: libClass_(), goal: LIB.classGoal, day: day, td: L.g[day] || 0, qn: Q.n, qd: Q.d, ql: Q.list };
+  } catch (e) { return null; }
+}
+/* 도서관 성장 기록 속 오늘의 스터디아 퀘스트: 몇 개 중 몇 개 끝냈는지 */
+function libSkq_(G, day) {
+  var q = (G || {})['lib3d-skq'] || {}, n = 0, d = 0;
+  if (q.d === day && Array.isArray(q.list)) q.list.forEach(function (x) { n++; if (x && (q.done || {})[x.id]) d++; });
+  return { n: n, d: d, list: q.d === day && Array.isArray(q.list) ? q.list.map(function (x) { return { t: String(x.t || '').slice(0, 60), done: (q.done || {})[x.id] ? 1 : 0 }; }) : [] };
+}
+/* 스터디아 오늘 공부 계획 → 도서관 '스터디아 퀘스트' 재료. 과목은 앱의 ACT 표와 같아요 (m 수학 e 영어 k 국어 b EBS w 숙제 r 책) */
+var LIB_ACT_S = { math: 'm', eng: 'e', kor: 'k', ebs: 'b', m1: 'w', m2: 'w', school: 'w', book: 'r', z2a: 'm', z2b: 'e', z3a: 'm', z3b: 'b', z3c: 'k', z4a: 'm', z4b: 'k', z4c: 'b', z4d: 'e' };
+function libPlan_(id) {
+  try {
+    var day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'), rec = readState_(id), S = rec && rec.state ? JSON.parse(rec.state) : {};
+    var L = (S.logs || {})[day] || {}, acts = [], seen = {};
+    (L.q || []).forEach(function (q) { var s = q && LIB_ACT_S[q.a]; if (!s) return; if (seen[s]) { if (!q.done) seen[s].done = 0; return; } seen[s] = { s: s, done: q.done ? 1 : 0 }; acts.push(seen[s]); });
+    if (!acts.length) ['m', 'e', 'k', 'b', 'w'].forEach(function (s) { acts.push({ s: s, done: 0 }); });
+    var P = S.libPick && S.libPick.d === day ? S.libPick : {}, pick = {};
+    ['m', 'e', 'k', 'b'].forEach(function (s) { if (P[s] && /^[a-z0-9]{1,8}$/.test(String(P[s]))) pick[s] = String(P[s]); });
+    return { day: day, acts: acts, pick: pick };
+  } catch (e) { return null; }
 }
 function libLoad_(b) {
   var u = auth_(b, 'student');
   var L = libClean_(libRead_(u.id).lib);
-  return { lib: L, sum: libSum_(L), cls: libClass_(), rule: LIB, name: cnameOf_(u.row) || String(u.row[A.name] || u.id) };
+  return { lib: L, sum: libSum_(L), cls: libClass_(), rule: LIB, name: cnameOf_(u.row) || String(u.row[A.name] || u.id), plan: libPlan_(u.id) };
 }
 function libSave_(b) {
   var u = auth_(b, 'student');
@@ -1156,6 +1184,10 @@ function libSave_(b) {
     Object.keys(P.earn).forEach(function (d) { if (N.earn[d] == null) N.earn[d] = P.earn[d]; });
     Object.keys(N.g).forEach(function (d) { if (d !== today) N.g[d] = P.g[d] || 0; });
     Object.keys(P.g).forEach(function (d) { if (N.g[d] == null) N.g[d] = P.g[d]; });
+    ['sq', 'us'].forEach(function (f) {
+      Object.keys(N[f]).forEach(function (d) { if (d !== today) N[f][d] = P[f][d] || 0; });
+      Object.keys(P[f]).forEach(function (d) { if (N[f][d] == null) N[f][d] = P[f][d]; });
+    });
     if (N.ck < P.ck) N.ck = P.ck;
     if (N.given < P.given) N.given = P.given;
     if (N.egg.length < P.egg.length) N.egg = P.egg;
@@ -1218,6 +1250,35 @@ function libGrBriefAll_() {
     } catch (e) {}
   });
   return out;
+}
+
+/* 보호자 리포트용 도서관 공부 기록 (12-13 결정: 공부 기록은 넣고 게임 기록은 빼요)
+ * 25분 집중 완주(오늘·이번 주), 단원 도장(이번 주 받은 것·모두), 과목별 정답률(이번 주·지난주), 다시 볼 문제(단원별 개수), 오늘 스터디아 퀘스트.
+ * 경험치·레벨·보석·정원·낚시·오목 승패·스티커는 넣지 않아요. */
+var LIB_SUBJ = { obs: '수학', jip: '국어', en: '영어', sci: '과학', museum: '한국사', seodang: '한자', ai: 'AI' };
+var LIB_UNIT = { 'obs:num': '수와 자릿값', 'obs:pm': '덧셈·뺄셈·혼합 계산', 'obs:md': '곱셈과 나눗셈', 'obs:fr': '분수와 소수', 'jip:spell': '맞춤법', 'jip:prov': '속담', 'jip:idiom4': '사자성어',
+  'en:lv1': '영어 1단계', 'en:lv2': '영어 2단계', 'en:lv3': '영어 3단계', 'sci:mov': '운동과 에너지', 'sci:mat': '물질', 'sci:bio': '생명', 'sci:ear': '지구와 우주',
+  'museum:pre': '고대 낱말', 'museum:gor': '고려 낱말', 'museum:jos': '조선 낱말', 'museum:mod': '근현대 낱말', 'seodang:8급': '한자 8급', 'seodang:7급': '한자 7급', 'seodang:6급': '한자 6급', 'seodang:준5급': '한자 준5급',
+  'ai:know': 'AI 알아보기', 'ai:check': '똑똑하게 확인하기', 'ai:safe': '안전하고 바르게' };
+function libUnitName_(k) { var h = String(k).split(':')[0]; return LIB_UNIT[k] ? (LIB_SUBJ[h] && LIB_UNIT[k].indexOf(LIB_SUBJ[h]) < 0 ? LIB_SUBJ[h] + ' ' : '') + LIB_UNIT[k] : null; }
+function libParent_(id) {
+  var R = libRead_(id); if (!R.rowNo) return null;
+  var L = libClean_(R.lib), G = R.gr || {}, day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  var dt = new Date(); dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); var wk = Utilities.formatDate(dt, TZ, 'yyyy-MM-dd');
+  dt.setDate(dt.getDate() - 7); var pw = Utilities.formatDate(dt, TZ, 'yyyy-MM-dd');
+  var fT = L.g[day] || 0, fW = 0; Object.keys(L.g).forEach(function (d) { if (d >= wk) fW += L.g[d]; });
+  var lg = G['lib3d-log'] || {}, days = lg.days || {}, acc = {}, mW = 0;
+  Object.keys(days).forEach(function (d) {
+    var D = days[d] || {}, w = d >= wk ? 0 : d >= pw ? 1 : -1; if (w < 0) return; if (!w) mW += Number(D.m) || 0;
+    Object.keys(D.s || {}).forEach(function (h) { if (!LIB_SUBJ[h]) return; var a = acc[h] || (acc[h] = [0, 0, 0, 0]), x = D.s[h] || []; a[w * 2] += Number(x[0]) || 0; a[w * 2 + 1] += Number(x[1]) || 0; });
+  });
+  var lf = G['lib3d-lf'] || {}, stW = [], stN = 0;
+  Object.keys(lf.stamp || {}).forEach(function (k) { var nm = libUnitName_(k); if (!nm) return; stN++; if (String(lf.stamp[k]) >= wk) stW.push(nm); });
+  var wr = [], wrN = 0; Object.keys(lf._wrN || {}).forEach(function (k) { var n = Number(lf._wrN[k]) || 0, nm = libUnitName_(k); if (!n || !nm) return; wrN += n; wr.push([nm, n]); });
+  wr.sort(function (a, b) { return b[1] - a[1]; });
+  var Q = libSkq_(G, day);
+  return { day: day, fT: fT, fW: fW, mW: mW, stW: stW, stN: stN, acc: Object.keys(acc).map(function (h) { var a = acc[h]; return { s: LIB_SUBJ[h], ok: a[0], n: a[1], pok: a[2], pn: a[3] }; }).filter(function (x) { return x.n || x.pn; }),
+    wrN: wrN, wr: wr.slice(0, 5), qn: Q.n, qd: Q.d, ql: Q.list };
 }
 
 /* ===================== 도우미 ===================== */
