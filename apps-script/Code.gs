@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.13-k29';  // k29: 열람실 이번 주 집중 랭킹(libRoomRank: '도서관' 탭 25분 완주 g를 월~일로 더해요, 하루 4번까지, 연습 친구 1명 가운데쯤, 1~3등과 내 앞뒤 한 명만, 반 함께 목표 학생 수×5, 60초 캐시) · k28: 햇살 마을 깃털 우체국 친구 쪽지('쪽지' 탭, kidNotes·kidNote: 정해진 응원 문장 8개·스티커 6개만, 하루 3통, 캐릭터 이름만 / adminKidNotes·adminKidNoteHide: 선생님 화면 '🕊️ 친구 쪽지') · k27: 도서관 친구 서로 보기(libPres, 같은 장소 친구 위치·모습·스티커, 서버 전체 동시 15명) · 오목 정자 사람끼리 대전(libOmList·libOmJoin·libOmGet·libOmMove·libOmLeave, 4판) · 꽃집 '내 꾸미기'·'집 가구'(LIB.item, own) — 모두 캐시만 쓰고 시트·설정은 안 읽어요(토큰은 10분 캐시) · k26: 선생님이 도서관 한마디·방명록에 하트 같은 스티커 반응(adminNoteReact, '도서관한마디' 탭 '반응'·'반응시각' 칸) → 학생 '내가 남긴 한마디'·방명록에 보여요 · k25: 도서관 '마스터에게 한마디'(학생 → 선생님, 스티커+글, 선생님 답장)·열람실 방명록(날짜·시간 자동, 같이 보는 게시판) — '도서관한마디' 탭, libNotes·libNote·libNoteDel, adminNotes·adminNoteReply·adminNoteHide, 고운 말 거르기(서버·화면 둘 다), 하루 한마디 5번·방명록 5번 · k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.13-k30';  // k30: 오목 정자 — 오늘의 '빨리 이기기' 랭킹(libOmRec·libOmRank, 초보·중수·고수·친구 대국, 날마다 새로, 학생마다 가장 빠른 기록 하나, 스크립트 속성 'omr:날짜'), 친구 대국은 서버가 첫 수부터 이긴 수까지 시간을 재서 기록, 연습 친구와 두는 판도 다른 친구에게 '대국 중'으로 보이게(libOmJoin bot), 오늘 1등 표시(친구 보기 look.o는 서버가 1등 명단으로 확인) · k29: 열람실 이번 주 집중 랭킹(libRoomRank: '도서관' 탭 25분 완주 g를 월~일로 더해요, 하루 4번까지, 연습 친구 1명 가운데쯤, 1~3등과 내 앞뒤 한 명만, 반 함께 목표 학생 수×5, 60초 캐시) · k28: 햇살 마을 깃털 우체국 친구 쪽지('쪽지' 탭, kidNotes·kidNote: 정해진 응원 문장 8개·스티커 6개만, 하루 3통, 캐릭터 이름만 / adminKidNotes·adminKidNoteHide: 선생님 화면 '🕊️ 친구 쪽지') · k27: 도서관 친구 서로 보기(libPres, 같은 장소 친구 위치·모습·스티커, 서버 전체 동시 15명) · 오목 정자 사람끼리 대전(libOmList·libOmJoin·libOmGet·libOmMove·libOmLeave, 4판) · 꽃집 '내 꾸미기'·'집 가구'(LIB.item, own) — 모두 캐시만 쓰고 시트·설정은 안 읽어요(토큰은 10분 캐시) · k26: 선생님이 도서관 한마디·방명록에 하트 같은 스티커 반응(adminNoteReact, '도서관한마디' 탭 '반응'·'반응시각' 칸) → 학생 '내가 남긴 한마디'·방명록에 보여요 · k25: 도서관 '마스터에게 한마디'(학생 → 선생님, 스티커+글, 선생님 답장)·열람실 방명록(날짜·시간 자동, 같이 보는 게시판) — '도서관한마디' 탭, libNotes·libNote·libNoteDel, adminNotes·adminNoteReply·adminNoteHide, 고운 말 거르기(서버·화면 둘 다), 하루 한마디 5번·방명록 5번 · k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -128,6 +128,8 @@ var ROUTES = {
   libOmGet: libOmGet_,
   libOmMove: libOmMove_,
   libOmLeave: libOmLeave_,
+  libOmRec: libOmRec_,
+  libOmRank: libOmRank_,
   libSave: libSave_,
   libGrLoad: libGrLoad_,
   libGrSave: libGrSave_,
@@ -2047,7 +2049,7 @@ if (typeof window !== 'undefined') window.MR = MR;
  * - 한도: 앱스크립트는 한 계정에서 동시에 30개 요청까지 처리해요. 스터디아 본 앱 몫을 남기려고 친구 보기는 서버 전체 15명까지.
  * - 토큰 확인은 처음 한 번만 시트를 읽고 10분 동안 캐시해요. 설정(Properties)도 읽지 않아요(doPost의 LIBMP_LIGHT).
  */
-var LIBMP_LIGHT = { libPres: 1, libOmList: 1, libOmGet: 1, libOmMove: 1, libOmJoin: 1, libOmLeave: 1 };
+var LIBMP_LIGHT = { libPres: 1, libOmList: 1, libOmGet: 1, libOmMove: 1, libOmJoin: 1, libOmLeave: 1, libOmRec: 1, libOmRank: 1 };
 var LIBMP = { max: 15, ttl: 14, tables: 4, seatTtl: 40 };
 function libMpAuth_(b) {
   var tok = String(b.token || ''), key = 'tk:' + tok.slice(-40), c = CacheService.getScriptCache(), hit = c.get(key);
@@ -2073,6 +2075,7 @@ function libPres_(b) {
     if (lock.tryLock(1500)) { try { try { idx = JSON.parse(c.get('lp:idx') || '{}'); } catch (e) { idx = {}; } Object.keys(idx).forEach(function (id) { if (now - idx[id] > LIBMP.ttl * 1000) delete idx[id]; }); idx[me.id] = now; c.put('lp:idx', JSON.stringify(idx), 120); } finally { lock.releaseLock(); } }
   }
   var P = libMpClean_(b.p); P.n = me.n; P.t = now;
+  if (b.p && b.p.look && b.p.look.o) { var top = {}; try { top = JSON.parse(c.get('omr1:' + libOmDay_()) || '{}'); } catch (e) {} if (top[me.id]) P.look.o = 'crown'; }  // k30: 오늘 오목 1등만
   if (b.leave) { c.remove('lp:u:' + me.id); return { ok: 1, others: [] }; }
   c.put('lp:u:' + me.id, JSON.stringify(P), 60);
   var ids = Object.keys(idx).filter(function (id) { return id !== me.id && now - idx[id] < LIBMP.ttl * 1000; });
@@ -2084,12 +2087,14 @@ function libPres_(b) {
 function libOmRead_(c, t) { var v = c.get('om:t' + t); return v ? JSON.parse(v) : null; }
 function libOmNew_() { return { p: ['', ''], n: ['', ''], seen: [0, 0], b: new Array(226).join('0'), turn: 1, win: 0, last: -1, mv: 0, ver: 0 }; }
 function libOmPut_(c, t, T) { T.ver = (T.ver || 0) + 1; c.put('om:t' + t, JSON.stringify(T), 1800); }
-function libOmTidy_(T, now) { for (var i = 0; i < 2; i++) if (T.p[i] && now - T.seen[i] > LIBMP.seatTtl * 1000) { T.p[i] = ''; T.n[i] = ''; if (T.mv && !T.win) T.win = 3; } if (!T.p[0] && !T.p[1]) return libOmNew_(); return T; }
-function libOmView_(T, myId) { var me = T.p[0] === myId ? 1 : T.p[1] === myId ? 2 : 0; return { b: T.b, turn: T.turn, win: T.win, last: T.last, mv: T.mv, ver: T.ver, n: T.n, me: me, ready: !!(T.p[0] && T.p[1]) }; }
+var OM_BOT = '~bot';  // k30: 연습 친구(화면에서 두는 AI) 자리 표시 — 다른 친구 화면에선 그냥 '대국 중'
+function libOmHuman_(T) { return (T.p[0] && T.p[0] !== OM_BOT) || (T.p[1] && T.p[1] !== OM_BOT); }
+function libOmTidy_(T, now) { for (var i = 0; i < 2; i++) if (T.p[i] && T.p[i] !== OM_BOT && now - T.seen[i] > LIBMP.seatTtl * 1000) { T.p[i] = ''; T.n[i] = ''; if (T.mv && !T.win) T.win = 3; } if (!libOmHuman_(T)) return libOmNew_(); return T; }
+function libOmView_(T, myId) { var me = T.p[0] === myId ? 1 : T.p[1] === myId ? 2 : 0; return { b: T.b, turn: T.turn, win: T.win, last: T.last, mv: T.mv, ver: T.ver, n: T.n, me: me, ready: !!(T.p[0] && T.p[1]), bot: T.p.indexOf(OM_BOT) >= 0 ? 1 : 0, ws: T.ws || 0, wr: T.wr || 0 }; }
 function libOmTableNo_(b) { var t = Math.floor(Number(b.t)); if (!(t >= 1 && t <= LIBMP.tables)) fail_('없는 오목판이에요', 'om_table'); return t; }
 function libOmList_(b) {
   libMpAuth_(b); var c = CacheService.getScriptCache(), now = Date.now(), out = [];
-  for (var t = 1; t <= LIBMP.tables; t++) { var T = libOmRead_(c, t) || libOmNew_(); T = libOmTidy_(T, now); out.push({ t: t, n: T.n, busy: !!(T.p[0] && T.p[1]) }); }
+  for (var t = 1; t <= LIBMP.tables; t++) { var T = libOmRead_(c, t) || libOmNew_(); T = libOmTidy_(T, now); out.push({ t: t, n: T.n, busy: !!(T.p[0] && T.p[1]), bot: T.p.indexOf(OM_BOT) >= 0 ? 1 : 0 }); }
   return { tables: out };
 }
 function libOmJoin_(b) {
@@ -2099,7 +2104,14 @@ function libOmJoin_(b) {
     var T = libOmTidy_(libOmRead_(c, t) || libOmNew_(), now), i = T.p.indexOf(me.id);
     var fresh = function () { var nT = libOmNew_(); for (var k = 0; k < 2; k++) if (T.p[k]) { nT.p[k] = T.p[k]; nT.n[k] = T.n[k]; nT.seen[k] = T.seen[k]; } return nT; };
     if (T.win && (i < 0 || b.again)) T = fresh();  // 끝난 판에 새로 앉거나 '한 판 더' → 판만 새로, 앉은 사람은 그대로
-    if (i < 0) { i = !T.p[0] ? 0 : !T.p[1] ? 1 : -1; if (i < 0) fail_('이 판은 두 친구가 두고 있어요. 다른 판을 골라요', 'om_full'); T.p[i] = me.id; T.n[i] = me.n; }
+    var bot = String(b.bot || '').slice(0, 8);
+    if (i < 0) {
+      if (bot && T.p.indexOf(OM_BOT) < 0 && !libOmHuman_(T)) {  // k30: 연습 친구와 두기 — 나는 왼쪽(0), 연습 친구는 오른쪽(1)
+        T = libOmNew_(); T.p = [me.id, OM_BOT]; T.n = [me.n, bot]; T.seen = [now, 0]; i = 0;
+      } else {
+        i = !T.p[0] ? 0 : !T.p[1] ? 1 : -1; if (i < 0) fail_('이 판은 두 친구가 두고 있어요. 다른 판을 골라요', 'om_full'); T.p[i] = me.id; T.n[i] = me.n;
+      }
+    } else if (bot && T.p.indexOf(OM_BOT) >= 0) { T.n[1 - i] = bot; }
     T.seen[i] = now; libOmPut_(c, t, T); return libOmView_(T, me.id);
   } finally { lock.releaseLock(); }
 }
@@ -2123,8 +2135,10 @@ function libOmMove_(b) {
     if (T.win) fail_('이미 끝난 판이에요', 'om_end');
     if (T.turn !== i + 1) fail_('상대 차례예요', 'om_turn');
     if (T.b.charAt(at) !== '0') fail_('이미 돌이 있어요', 'om_cell');
-    var v = String(i + 1); T.b = T.b.slice(0, at) + v + T.b.slice(at + 1); T.last = at; T.mv++; T.seen[i] = now;
-    if (libOmWin_(T.b, at, v)) T.win = i + 1; else if (T.b.indexOf('0') < 0) T.win = 4; else T.turn = 3 - T.turn;
+    if (T.p.indexOf(OM_BOT) >= 0) fail_('연습 친구와 두는 판이에요', 'om_bot');
+    var v = String(i + 1); T.b = T.b.slice(0, at) + v + T.b.slice(at + 1); T.last = at; T.mv++; T.seen[i] = now; if (T.mv === 1) T.t0 = now;
+    if (libOmWin_(T.b, at, v)) { T.win = i + 1; T.ws = Math.max(1, Math.round((now - (T.t0 || now)) / 1000)); try { T.wr = libOmRecord_('p', me, T.ws, Math.ceil(T.mv / 2), true).rank; } catch (e) {} }  // k30: 친구 대국 빨리 이기기 기록
+    else if (T.b.indexOf('0') < 0) T.win = 4; else T.turn = 3 - T.turn;
     libOmPut_(c, t, T); return libOmView_(T, me.id);
   } finally { lock.releaseLock(); }
 }
@@ -2132,11 +2146,10 @@ function libOmLeave_(b) {
   var me = libMpAuth_(b), t = libOmTableNo_(b), c = CacheService.getScriptCache(), lock = LockService.getScriptLock();
   if (!lock.tryLock(3000)) return { ok: 1 };
   try { var T = libOmRead_(c, t); if (!T) return { ok: 1 }; var i = T.p.indexOf(me.id); if (i < 0) return { ok: 1 };
-    T.p[i] = ''; T.n[i] = ''; if (T.mv && !T.win) T.win = 3; if (!T.p[0] && !T.p[1]) T = libOmNew_(); libOmPut_(c, t, T); return { ok: 1 }; } finally { lock.releaseLock(); }
+    T.p[i] = ''; T.n[i] = ''; if (T.mv && !T.win) T.win = 3; if (!libOmHuman_(T)) T = libOmNew_(); libOmPut_(c, t, T); return { ok: 1 }; } finally { lock.releaseLock(); }
 }
 
-/* ===================== k29: 열람실 이번 주 집중 랭킹 (12-13 사용자 요청) =====================
- * '도서관' 탭 기록 g(날짜별 25분 완주, 하루 4번까지만)을 월~일로 더해요. 진짜 학생만(연습 친구 없음, test 계정 빼요).
+/* ===================== k29: 열람실 이번 주 집중 랭킹 (12-13 사용자 요청) ============== * '도서관' 탭 기록 g(날짜별 25분 완주, 하루 4번까지만)을 월~일로 더해요. 진짜 학생만(연습 친구 없음, test 계정 빼요).
  * 연습 친구 꿀단지곰 한 명이 가운데쯤 들어가요(사용자 요청). 학생 화면엔 1~3등과 내 앞뒤 한 명만 보여 줘서 아래쪽 친구가 위축되지 않게 해요. 반 전체 함께 목표(학생 수 × 5번)도 같이 줘요. 60초 캐시. */
 function libYmd_(t) { return new Date(t).toISOString().slice(0, 10); }
 function libWeek_(off) {
@@ -2175,3 +2188,42 @@ function libRoomRank_(b) {
   var mine = i >= 0 ? L[i] : { c: 0, p: 0, r: 0 };
   return { wk: R.wk, top: top, me: { c: mine.c, p: mine.p, r: mine.r }, up: mine.r > 1 && i > 0 ? pub(L[i - 1]) : null, down: mine.r > 0 && i + 1 < L.length && L[i + 1].c > 0 ? pub(L[i + 1]) : null, sum: R.sum, goal: R.goal, cap: LIB.gDay };
 }
+=======
+/* k30: 오늘의 오목 '빨리 이기기' 랭킹 — 판마다(초보 0·중수 1·고수 2·친구 대국 p) 학생마다 가장 빠른 승리 하나, 상위 10명.
+ * 스크립트 속성 'omr:날짜'(하루 지나면 지워요) + 캐시 사본. 오늘 1등 아이디는 캐시 'omr1:날짜'(친구 보기 왕관 확인용). */
+var OMR_TABS = ['0', '1', '2', 'p'];
+function libOmDay_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
+function libOmRankRead_(day) {
+  var c = CacheService.getScriptCache(), v = c.get('omr:' + day);
+  if (!v) { v = PropertiesService.getScriptProperties().getProperty('omr:' + day) || '{}'; c.put('omr:' + day, v, 21600); }
+  var R = {}; try { R = JSON.parse(v) || {}; } catch (e) {} OMR_TABS.forEach(function (k) { R[k] = R[k] || []; }); return R;
+}
+function libOmRecord_(tab, me, sec, mv, locked) {  // locked: 부르는 쪽(libOmMove_)이 이미 잠금을 잡고 있어요
+  var day = libOmDay_(), lock = LockService.getScriptLock(), held = false;
+  if (!locked) { try { held = lock.tryLock(4000); } catch (e) {} }
+  try {
+    var R = libOmRankRead_(day), L = R[tab], old = null;
+    for (var k = 0; k < L.length; k++) if (L[k].id === me.id) old = L[k];
+    if (old) { if (sec < old.s || (sec === old.s && mv < old.m)) { old.s = sec; old.m = mv; old.n = me.n; } }
+    else L.push({ id: me.id, n: me.n, s: sec, m: mv });
+    L.sort(function (a, b) { return a.s - b.s || a.m - b.m; }); R[tab] = L.slice(0, 10);
+    var txt = JSON.stringify(R), P = PropertiesService.getScriptProperties(), c = CacheService.getScriptCache();
+    P.setProperty('omr:' + day, txt); c.put('omr:' + day, txt, 21600);
+    var top = {}; OMR_TABS.forEach(function (x) { if (R[x][0]) top[R[x][0].id] = 1; }); c.put('omr1:' + day, JSON.stringify(top), 21600);
+    if (!old || Math.random() < .1) P.getKeys().forEach(function (key) { if (key.indexOf('omr:') === 0 && key !== 'omr:' + day) P.deleteProperty(key); });
+    var rank = 0; for (var j = 0; j < R[tab].length; j++) if (R[tab][j].id === me.id) rank = j + 1;
+    return { rank: rank, best: old ? old.s : sec };
+  } finally { if (held) lock.releaseLock(); }
+}
+function libOmRankView_(R, myId) {
+  var out = {}, mine = {}; OMR_TABS.forEach(function (k) { out[k] = R[k].map(function (f, i) { if (f.id === myId) mine[k] = i + 1; return { n: f.n, s: f.s, m: f.m, me: f.id === myId ? 1 : 0 }; }); });
+  return { day: libOmDay_(), tabs: out, mine: mine };
+}
+/** 연습 친구(초보·중수·고수)를 이긴 기록 — 화면에서 둔 판이라 시간·수를 받아서 조금 확인해요 */
+function libOmRec_(b) {
+  var me = libMpAuth_(b), lv = String(Math.floor(Number(b.lv))), sec = Math.round(Number(b.sec)), mv = Math.round(Number(b.mv));
+  if (['0', '1', '2'].indexOf(lv) < 0) fail_('알 수 없는 실력이에요', 'om_lv');
+  if (!(mv >= 5 && mv <= 113) || !(sec >= mv && sec <= 3600)) fail_('기록을 확인하지 못했어요', 'om_rec');
+  var r = libOmRecord_(lv, me, sec, mv), v = libOmRankView_(libOmRankRead_(libOmDay_()), me.id); v.rank = r.rank; return v;
+}
+function libOmRank_(b) { var me = libMpAuth_(b); return libOmRankView_(libOmRankRead_(libOmDay_()), me.id); }
