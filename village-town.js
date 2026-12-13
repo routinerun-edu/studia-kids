@@ -263,6 +263,15 @@ const BUILD=[
  {k:'post',n:'우체국',     spr:'post',x:7,  y:30.4,foot:[5,26,5,4],door:[7,31.4]},
  {k:'home',n:'내 집',      spr:'home',x:23, y:30.4,foot:[21,26,5,4],door:[23,31.4]},
  {k:'rank',n:'달리기 광장',spr:'rank',x:15, y:38.2,foot:[13,36,4,2],door:[15,35.2]}];
+/* 건물 역할 시안(?bld=1): 투기장 → 펫 투기장, 레이드 성문 → 망루 성, 주간·월간 보스 문 */
+if(V.BLD){BUILD.find(b=>b.k==='boss').n='펫 투기장';BUILD.find(b=>b.k==='raid').n='망루 성';BUILD.find(b=>b.k==='post').n='깃털 우체국';
+  BUILD.push({k:'wgate',n:'주간 보스 문',spr:'gateW',x:12.6,y:30.6,foot:[11,29,3,2],door:[12.6,31.4]},{k:'mgate',n:'월간 보스 문',spr:'gateM',x:18.4,y:30.6,foot:[17,29,3,2],door:[18.4,31.4]})}
+function gateSprite(col,open){const [c,g]=cv(40,44);const {rect}=kit(g);
+  rect(4,6,32,38,'#3A2418');rect(6,8,28,36,'#9A92A8');for(let y=10;y<44;y+=6)for(let x=(y/6)%2?7:10;x<33;x+=8){rect(x,y,6,1,'#7E7690')}
+  rect(10,14,20,30,'#3A2418');g.fillStyle='#3A2418';g.beginPath();g.arc(20,15,10,Math.PI,0);g.fill();
+  if(open){const gr=g.createRadialGradient(20,26,1,20,26,14);gr.addColorStop(0,'#FFFFFF');gr.addColorStop(.35,col);gr.addColorStop(1,'#2A2140');g.fillStyle=gr;g.fillRect(11,15,18,29);g.beginPath();g.arc(20,15,9,Math.PI,0);g.fill()}
+  else{rect(11,15,18,29,'#4B4658');g.beginPath();g.fillStyle='#4B4658';g.arc(20,15,9,Math.PI,0);g.fill();rect(16,24,8,7,'#E8C15A');rect(17,21,1,3,'#E8C15A');rect(22,21,1,3,'#E8C15A');rect(18,20,4,1,'#E8C15A');rect(19,26,2,3,'#3A2418')}
+  rect(2,2,36,6,'#3A2418');rect(3,3,34,4,col);c.hi=0;return c}
 V.TB=BUILD;
 /* 별빛 마스터의 마을 안내 (처음 한 번, [나]에서 다시 보기) */
 V.tourLines=[['board','여기는 등불 게시판이야. 오늘 할 공부가 적혀 있어. 공부를 체크할 때마다 마을 등불이 하나씩 켜진단다.'],
@@ -366,6 +375,8 @@ function stepBuilding(k){return {check:'board',emo:'board',pet:'pet',post:'post'
 function enter(k){const a=A();const map={adv:'adv',raid:'raid',boss:'boss',pet:'pet',home:'me',rank:'rank'};V.lastAt=k;V.snd('confirm');
   if(k==='board'){const c=V.todo();if(c.on&&c.next&&(c.next.k==='check'||c.next.k==='emo')){c.next.go();a.render();window.scrollTo&&window.scrollTo(0,0);return}return V.board()}
   if(k==='home'&&V.home){V.home();return}
+  if(V.BLD){if(k==='boss'&&V.arena)return V.arena();if(k==='raid'&&V.castle)return V.castle();if(k==='post'&&V.post2)return V.post2();
+    if(k==='wgate'||k==='mgate'){const G_=V.gates()[k[0]];if(!G_.open){a.toast('🔒 '+(k==='wgate'?'주간':'월간')+' 보스 문은 '+G_.txt);return}a.UI.tab='boss';a.UI.bv='solo';a.render();return}}
   if(k==='post'){if(a.mlAll().length)a.mlOpen(true);else a.toast('📮 아직 편지가 없어요. 별빛 마스터의 편지를 기다려 봐요!');return}
   if(k==='moon'){location.href='library/?from=village&v='+encodeURIComponent(window.RR_VERSION||'');return}
   a.UI.tab=map[k];a.render();window.scrollTo&&window.scrollTo(0,0)}
@@ -380,7 +391,7 @@ function shadeView(sh){if(!sh)return {eff:0,light:0,stage:0,n:0};const st=sh.sta
 function sleepSet(eff){const out=new Set();if(!eff||!PROPS)return out;const tr=PROPS.filter(p=>p.tree);
   if(eff===1)tr.filter(p=>p.d===0).sort((p,q)=>p.cr-q.cr).slice(0,2).forEach(p=>out.add(p));else{const lim=eff===2?0:eff===3?1:3;tr.forEach(p=>{if(p.d<=lim)out.add(p)})}return out}
 V.shadeView=shadeView;
-function ensure(S){if(!SHEET||SHEET.roof!==S.char.color||SHEET.gv!==GV){SHEET=GV?gptSheet(S.char.color):buildSheet(S.char.color);if(PX&&GV){const sv=SHEET;SHEET=pxSheet(sv)}SHEET.roof=S.char.color;SHEET.gv=GV;GROUND=null}
+function ensure(S){if(!SHEET||SHEET.roof!==S.char.color||SHEET.gv!==GV){SHEET=GV?gptSheet(S.char.color):buildSheet(S.char.color);if(PX&&GV){const sv=SHEET;SHEET=pxSheet(sv)}if(V.BLD&&V.gates){const G_=V.gates();SHEET.gateW=gateSprite('#8B5CF6',G_.w.open);SHEET.gateM=gateSprite('#E2453C',G_.m.open)}SHEET.roof=S.char.color;SHEET.gv=GV;GROUND=null}
   if(!GROUND){GROUND=PX&&GV?pxGround():GV?gptGround():buildGround();buildWorld()}}
 function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
   ensure(S)
