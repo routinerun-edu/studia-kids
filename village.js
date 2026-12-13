@@ -62,108 +62,7 @@ const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 function snd(k){try{window.SKSound&&SKSound.play(k)}catch(e){}}
 function chName(){const P=typeof A.partner==='function'?A.partner():null;return P?A.petName(P):'펫'}
 
-/* ---------- 마을 지도 그리기 (192×272 픽셀, 화면에선 크게) ---------- */
-const MW=192,MH=272;
-function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const B=[
- {k:'adv', n:'모험 길',    ic:'🗺️',x:30, y:40, w:40,h:44},
- {k:'raid',n:'레이드 성문',ic:'🏰',x:96, y:36, w:60,h:44},
- {k:'moon',n:'달빛 문',    ic:'🌙',x:163,y:40, w:40,h:44},
- {k:'boss',n:'투기장',     ic:'⚔️',x:30, y:112,w:50,h:34},
- {k:'board',n:'광장 게시판',ic:'🪧',x:96,y:130,w:36,h:30},
- {k:'pet', n:'펫 둥지',    ic:'🐾',x:162,y:110,w:44,h:40},
- {k:'post',n:'우체국',     ic:'📮',x:38, y:186,w:44,h:38},
- {k:'home',n:'내 집',      ic:'🏠',x:155,y:186,w:44,h:38},
- {k:'rank',n:'달리기 광장',ic:'🏁',x:96, y:244,w:112,h:40}];
-V.B=B;
-let MAPKEY='',MAPURL='';
-function drawMap(roof){
-  const key='m3|'+roof;if(MAPKEY===key&&MAPURL)return MAPURL;
-  const cv=document.createElement('canvas');cv.width=MW;cv.height=MH;const g=cv.getContext('2d');const R=rng(20261227);
-  const px=(x,y,c)=>{g.fillStyle=c;g.fillRect(x|0,y|0,1,1)},rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w|0,h|0)};
-  const ell=(cx,cy,rx,ry,c)=>{for(let yy=-ry;yy<=ry;yy++){const hw=Math.round(rx*Math.sqrt(Math.max(0,1-(yy/ry)*(yy/ry))));rect(cx-hw,cy+yy,hw*2+1,1,c)}};
-  const occ=[];const block=(x,y,w,h)=>occ.push([x,y,w,h]);const free=(x,y,w,h)=>!occ.some(([a,b,c,d])=>x<a+c&&x+w>a&&y<b+d&&y+h>b);
-  /* 풀밭 */
-  rect(0,0,MW,MH,'#7CC86A');
-  for(let i=0;i<1400;i++){const x=R()*MW,y=R()*MH,r=R();px(x,y,r<.5?'#6BB75B':r<.85?'#8ED67B':'#5FA852')}
-  /* 먼 산 (모험 길 뒤) */
-  for(let x=0;x<70;x++){const h=Math.round(10+7*Math.abs(Math.sin(x/9))+4*Math.sin(x/4));rect(x,0,1,h,'#9BB7D4');if(h>14)rect(x,0,1,h-12,'#EAF4FF')}
-  /* 숲 그늘 (달빛 문 뒤) */
-  rect(130,0,62,30,'#3E7A55');for(let i=0;i<220;i++)px(130+R()*62,R()*30,R()<.5?'#2E5E44':'#4E8E62');
-  /* 길 */
-  const road=(x,y,w,h)=>{rect(x,y,w,h,'#E3C48F');for(let i=0;i<w*h/14;i++)px(x+R()*w,y+R()*h,R()<.5?'#CDAE78':'#F0D7A8');block(x,y,w,h)};
-  const edge=(x,y,w,h)=>{rect(x,y,w,1,'#C7A56C');rect(x,y+h-1,w,1,'#C7A56C');rect(x,y,1,h,'#C7A56C');rect(x+w-1,y,1,h,'#C7A56C')};
-  [[90,58,13,180],[12,126,170,10],[22,66,150,8],[28,202,138,9]].forEach(r=>{road(...r)});
-  /* 모험 길: 꼬불꼬불 위로 */
-  for(let y=0;y<68;y++){const x=Math.round(26+5*Math.sin(y/8));rect(x,y,8,1,'#E3C48F');if(R()<.4)px(x+R()*8,y,'#CDAE78');px(x-1,y,'#C7A56C');px(x+8,y,'#C7A56C');block(x-1,y,10,1)}
-  /* 광장 (돌바닥) */
-  ell(96,138,30,22,'#BDB4A4');ell(96,138,28,20,'#D8D0C0');for(let i=0;i<260;i++){const a=R()*6.283,r=Math.sqrt(R());const x=96+Math.cos(a)*r*27,y=138+Math.sin(a)*r*19;px(x,y,R()<.5?'#C9C0AE':'#E6DFD1')}block(66,116,60,44);
-  /* 연못 */
-  ell(60,166,16,9,'#3E8FC0');ell(60,165,14,7,'#5AB3E6');for(let i=0;i<14;i++)px(50+R()*20,161+R()*8,'#A6E0F8');block(43,156,34,20);
-  /* 오리 */
-  rect(64,163,4,2,'#FFFFFF');px(67,162,'#FFFFFF');px(68,162,'#F7A531');rect(55,167,3,2,'#FFFFFF');px(57,166,'#FFFFFF');px(58,166,'#F7A531');
-  /* 그림 도우미 */
-  const O='#3B2A20';
-  function house(cx,by,w,h,wall,rf,o){o=o||{};const x=cx-(w>>1),rh=Math.max(7,Math.round(w/3));const y=by-h-rh;
-    for(let r=0;r<rh;r++){const ins=Math.round((rh-1-r)*(w/2-3)/(rh-1));rect(x+ins-1,y+r,w-ins*2+2,1,r%3===2?shade(rf,.8):rf);px(x+ins-2,y+r,O);px(x+w-ins+1,y+r,O)}
-    rect(x-2,y+rh,w+4,1,O);
-    if(o.chim){rect(x+w-8,y-2,4,rh-2,'#8C5A3C');rect(x+w-8,y-3,4,1,O);px(x+w-7,y-6,'#E6E6E6');px(x+w-6,y-8,'#F2F2F2');px(x+w-8,y-10,'#E6E6E6')}
-    rect(x,y+rh+1,w,h-1,wall);rect(x,by-1,w,1,shade(wall,.75));rect(x-1,y+rh+1,1,h,O);rect(x+w,y+rh+1,1,h,O);rect(x-1,by,w+2,1,O);
-    const dx=cx-3;rect(dx,by-9,6,9,'#8C5A3C');rect(dx,by-9,6,1,O);px(dx+4,by-5,'#FFE066');
-    [[x+3,by-h+3],[x+w-8,by-h+3]].forEach(([wx,wy])=>{rect(wx,wy,5,5,O);rect(wx+1,wy+1,3,3,'#FFE9A0');px(wx+1,wy+1,'#FFFFFF')});
-    block(x-2,y-3,w+4,h+rh+4)}
-  function shade(hex,k){const n=parseInt(String(hex).slice(1),16);const r=(n>>16&255)*k,gg=(n>>8&255)*k,b=(n&255)*k;return '#'+[r,gg,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
-  function tree(x,y,dark){const Q=SK.SPR.tree;const pal=dark?{D:'#2F6B4A',d:'#1F4E36',t:'#4A3020'}:Q.pal;Q.rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){const c=pal[row[i]];if(c)px(x+i,y+j,c)}})}
-  function spr(k,x,y){const Q=SK.SPR[k];if(!Q)return;Q.rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){const c=Q.pal[row[i]];if(c)px(x+i,y+j,c)}})}
-  function flag(x,y,c){rect(x,y,1,9,O);rect(x+1,y,5,3,c);px(x+6,y+1,c)}
-  function lamp(x,y){rect(x,y,1,7,'#4A4A55');rect(x-1,y-2,3,2,'#FFE066');px(x,y-3,'#4A4A55');block(x-1,y-3,3,10)}
-  /* 1. 모험 길 입구 (나무 문 + 표지판) */
-  {const x=16,y=26;rect(x,y,2,22,'#8C5A3C');rect(x+26,y,2,22,'#8C5A3C');rect(x-3,y-1,34,3,'#A86A3F');rect(x-3,y-1,34,1,O);rect(x-1,y+4,30,2,'#8C5A3C');
-   rect(x+8,y+7,12,6,'#F0D7A8');rect(x+8,y+7,12,1,O);rect(x+8,y+12,12,1,O);px(x+13,y+9,O);px(x+14,y+9,O);px(x+12,y+10,O);px(x+15,y+10,O);
-   rect(x+40,y+16,6,4,'#9C9C9C');rect(x+41,y+15,4,1,'#BDBDBD');rect(x-6,y+18,5,4,'#9C9C9C');block(x-6,y-2,50,26)}
-  /* 2. 레이드 성문 */
-  {const x=66,y=14,w=60;rect(x,y+10,w,26,'#CFC6B5');for(let i=0;i<w;i+=4)rect(x+i,y+7,2,3,'#CFC6B5');rect(x,y+35,w,1,O);
-   for(let i=0;i<120;i++)px(x+R()*w,y+11+R()*24,R()<.5?'#B9AE9A':'#E0D8CA');
-   [[x-4,0],[x+w-8,0]].forEach(([tx])=>{rect(tx,y+2,12,34,'#D9D0C0');rect(tx,y+2,12,1,O);rect(tx,y+2,1,34,O);rect(tx+11,y+2,1,34,O);for(let r=0;r<8;r++)rect(tx+6-r*0.75-0.5,y-6+r,r*1.5+1,1,'#9B4DFF');rect(tx+4,y+10,4,5,'#3B2A20');px(tx+5,y+11,'#FFE066')});
-   rect(x+w/2-9,y+16,18,20,O);rect(x+w/2-8,y+17,16,19,'#4A3426');for(let i=0;i<4;i++)rect(x+w/2-7+i*4,y+17,1,19,'#7A6A5A');for(let j=0;j<4;j++)rect(x+w/2-8,y+20+j*4,16,1,'#7A6A5A');
-   flag(x+w/2-1,y-2,'#F7C531');flag(x+14,y+2,'#E2453C');flag(x+w-18,y+2,'#2F7FE0');block(x-5,y-8,w+10,46)}
-  /* 3. 달빛 문 (숲 + 돌 아치) */
-  {const cx=163,y=20;for(let r=0;r<16;r++){const hw=Math.round(Math.sqrt(Math.max(0,256-(16-r)*(16-r))));rect(cx-hw,y+r,hw*2,1,'#A9A3B8')}
-   for(let r=0;r<13;r++){const hw=Math.round(Math.sqrt(Math.max(0,169-(13-r)*(13-r))));rect(cx-hw,y+3+r,hw*2,1,r<5?'#8A6BE8':'#5B47C8')}
-   rect(cx-16,y+16,4,22,'#A9A3B8');rect(cx+12,y+16,4,22,'#A9A3B8');rect(cx-13,y+16,26,22,'#3A2F8A');for(let i=0;i<30;i++)px(cx-12+R()*24,y+5+R()*32,R()<.5?'#FFFFFF':'#C9B8FF');
-   rect(cx-17,y+38,34,2,'#7E7890');ell(cx+20,y-12,4,4,'#FFE9A0');ell(cx+22,y-13,3,3,'#3E7A55');block(cx-20,y-4,44,44);
-   [[136,2],[178,4],[134,40],[183,38],[176,58]].forEach(([tx,ty])=>{tree(tx,ty,1);block(tx,ty,12,10)})}
-  /* 4. 투기장 */
-  {const cx=30,cy=112;ell(cx,cy,24,13,'#8F8270');ell(cx,cy,22,11,'#B8AA92');ell(cx,cy-1,17,7,'#EBD49B');for(let i=0;i<40;i++)px(cx-15+R()*30,cy-6+R()*11,'#D9BE82');
-   rect(cx-22,cy+2,45,6,'#A89A82');for(let i=0;i<45;i+=5)rect(cx-22+i,cy+2,1,6,'#8F8270');rect(cx-22,cy+8,45,1,O);rect(cx-4,cy+2,8,6,O);
-   flag(cx-20,cy-18,'#E2453C');flag(cx+18,cy-18,'#2F7FE0');px(cx-2,cy-4,'#B9C2CF');px(cx-1,cy-3,'#B9C2CF');px(cx,cy-2,'#B9C2CF');px(cx+2,cy-4,'#B9C2CF');px(cx+1,cy-3,'#B9C2CF');block(cx-26,cy-18,54,30)}
-  /* 5. 광장 게시판 (가운데) + 분수 꽃 */
-  {const cx=96,y=118;rect(cx-12,y+2,2,18,'#7A4A2B');rect(cx+10,y+2,2,18,'#7A4A2B');rect(cx-14,y,28,3,'#A86A3F');rect(cx-14,y,28,1,O);
-   rect(cx-11,y+4,22,12,'#B07A45');rect(cx-11,y+4,22,1,O);rect(cx-11,y+15,22,1,O);
-   rect(cx-9,y+6,5,6,'#FFFFFF');rect(cx-3,y+5,6,5,'#FFD1E3');rect(cx+4,y+7,5,6,'#FFF3B0');px(cx-7,y+6,'#E2453C');px(cx,y+5,'#2F7FE0');px(cx+6,y+7,'#2E7D32');
-rect(cx-8,y+8,3,1,'#9C9C9C');rect(cx-8,y+10,3,1,'#9C9C9C');rect(cx+5,y+10,3,1,'#9C9C9C');
-   [[72,146],[116,146],[76,126],[114,126]].forEach(([fx,fy])=>{px(fx,fy,'#F06A8A');px(fx+2,fy+1,'#FFE066');px(fx-1,fy+2,'#9B4DFF');px(fx+1,fy+3,'#F06A8A')});lamp(70,120);lamp(122,120)}
-  /* 6. 펫 둥지 (큰 나무 + 둥지 + 알) */
-  {const cx=162,cy=104;rect(cx-3,cy+4,6,18,'#7A4A2B');rect(cx-3,cy+4,1,18,'#5A3420');ell(cx,cy-6,20,12,'#3E8E3A');ell(cx-2,cy-8,17,10,'#6CC24A');for(let i=0;i<60;i++)px(cx-18+R()*36,cy-16+R()*18,R()<.5?'#8ED67B':'#4FA845');
-   ell(cx,cy+4,10,4,'#8C5A3C');ell(cx,cy+3,8,2,'#C98A55');for(let i=-8;i<=8;i+=3)px(cx+i,cy+5,'#5A3420');ell(cx-3,cy+1,2,2,'#FFF3B0');ell(cx+2,cy+1,2,2,'#B6E3FF');ell(cx+6,cy+2,1,2,'#FFD1E3');
-   rect(cx+12,cy+12,12,8,'#E9C46A');for(let r=0;r<6;r++)rect(cx+12+5-r,cy+6+r,2+r*2,1,'#D9A441');rect(cx+16,cy+15,4,5,'#7A4A2B');block(cx-21,cy-19,46,42)}
-  /* 7. 우체국 */
-  house(38,206,32,16,'#FFF1DE','#D9534F',{});{const x=38;rect(x-5,183,10,6,'#FFFFFF');rect(x-5,183,10,1,O);rect(x-5,188,10,1,O);px(x-3,184,'#D9534F');px(x-2,185,'#D9534F');px(x-1,186,'#D9534F');px(x,186,'#D9534F');px(x+1,185,'#D9534F');px(x+2,184,'#D9534F');
-   rect(x+22,192,2,14,'#5A3420');rect(x+19,188,8,6,'#E2453C');rect(x+19,188,8,1,O);rect(x+20,190,6,1,'#7A1410');block(x+18,186,10,20)}
-  /* 8. 내 집 (지붕 = 내 캐릭터 색) */
-  house(155,206,32,16,'#F3E6CF',roof||'#EE7FAE',{chim:1});rect(141,206,4,2,'#F06A8A');rect(165,206,4,2,'#FFE066');
-  for(let i=0;i<9;i++){rect(128+i*4,210,1,5,'#C98A55')}rect(128,211,34,1,'#C98A55');block(126,206,40,10);
-  /* 9. 달리기 광장 (트랙 + 시상대) */
-  {const cx=96,cy=246;ell(cx,cy,54,18,'#B5523C');ell(cx,cy,52,16,'#D46A4E');ell(cx,cy,44,11,'#FFFFFF');ell(cx,cy,43,10,'#D46A4E');ell(cx,cy,36,7,'#7CC86A');for(let i=0;i<30;i++)px(cx-30+R()*60,cy-5+R()*10,'#8ED67B');
-   for(let j=0;j<6;j++)for(let i=0;i<2;i++)rect(cx-1+i*2,cy+8+j*1.6,2,1.6,(i+j)%2?'#2B1D16':'#FFFFFF');
-   rect(cx-9,cy-4,6,5,'#C0C6D0');rect(cx-3,cy-7,6,8,'#F7C531');rect(cx+3,cy-2,6,3,'#D9925A');rect(cx-9,cy+1,18,1,O);flag(cx-30,cy-16,'#2F7FE0');flag(cx+28,cy-16,'#E2453C');block(cx-56,cy-20,112,40)}
-  /* 등불·벤치·바위 */
-  lamp(86,96);lamp(106,96);lamp(86,184);lamp(106,184);[[20,140],[170,140],[60,214],[130,226]].forEach(([x,y])=>{rect(x,y,8,2,'#A86A3F');rect(x,y+2,1,2,O);rect(x+7,y+2,1,2,O);block(x,y,8,4)});
-  /* 나무: 빈 풀밭을 촘촘하게 */
-  for(let y=0;y<MH-10;y+=9)for(let x=-4;x<MW-6;x+=11){const jx=x+Math.round(R()*5),jy=y+Math.round(R()*4);if(R()<.42&&free(jx,jy,12,10)){tree(jx,jy,jy<34&&jx>128);block(jx,jy,12,10)}}
-  /* 꽃·풀 */
-  for(let i=0;i<160;i++){const x=Math.round(R()*MW),y=Math.round(R()*MH);if(!free(x-1,y-1,3,3))continue;const c=['#F06A8A','#FFE066','#FFFFFF','#9B4DFF','#F7A531'][Math.floor(R()*5)];px(x,y,c);if(R()<.5){px(x-1,y+1,'#4FA845');px(x+1,y+1,'#4FA845')}}
-  MAPKEY=key;MAPURL=cv.toDataURL();return MAPURL}
+const MW=192,MH=272;/* (옛 지도 크기, css에만 씀) 새 마을은 village-town.js */
 
 /* ---------- 건물 알림 ---------- */
 function badge(k){try{const t=A.TODAY(),L=A.S.logs[t];
@@ -191,34 +90,7 @@ function course(){const t=A.TODAY(),L=A.S.logs[t],v=st();
   return {on,why,away,steps,next:steps.find(x=>!x.ok&&!x.skip)}}
 V.todo=course;
 
-/* ---------- 마을 화면 ---------- */
-let walking=false;
-V.renderTown=function(){const v=st(),t=A.TODAY(),c=course();if(c.on&&!(v.seen[t]&&v.seen[t].c)){v.seen[t]=Object.assign(v.seen[t]||{},{c:1})}
-  const ms=typeof A.monthScoreRaw==='function'?A.monthScoreRaw():0,col=(A.S.char&&A.S.char.color)||'#EE7FAE';
-  const map=drawMap(col);const nx=c.next;const pos=V.heroAt||[118,170];
-  const pct=(x,y)=>`left:${(x/MW*100).toFixed(2)}%;top:${(y/MH*100).toFixed(2)}%`;
-  let h=`<div class="vtown"><div class="vhud"><div class="vnm">${E(A.S.char.name)}<small>햇살 마을 · ${Number(t.slice(5,7))}월 ${ms}점</small></div>
-    <div class="vres"><span title="궁극기 게이지">⚡${A.S.gauge||0}%</span><span title="모험 장비">${['w','s','c'].map(k=>V.eq[k].ic+(adv().eq[k]||0)).join(' ')}</span></div></div>
-   <div class="vmap" id="vmap"><img src="${map}" alt="햇살 마을 지도" draggable="false">
-   ${B.map(b=>{const bd=badge(b.k);return `<button class="vb" type="button" data-vb="${b.k}" style="${pct(b.x-b.w/2,b.y-b.h/2)};width:${(b.w/MW*100).toFixed(2)}%;height:${(b.h/MH*100).toFixed(2)}%" aria-label="${E(b.n)}"><span class="vlb">${b.ic} ${E(b.n)}${bd?`<i class="${bd==='✓'?'ok':''}">${E(bd)}</i>`:''}</span></button>`}).join('')}
-   <div class="vhero" id="vhero" style="${pct(pos[0],pos[1])}">${SK.heroTag(A.S.char,2)}${typeof A.partner==='function'&&A.partner()?`<span class="vpet" data-spr="pet_${A.partner().id}" data-sc="2"></span>`:''}</div>
-   </div>`;
-  if(c.on){h+=nx?`<button class="vnext" type="button" id="vnext"><small>${c.why==='new'?'처음 며칠은 이 버튼만 따라와요':'다시 왔구나! 버튼만 따라와요'} · ${c.steps.filter(x=>x.ok).length}/${c.steps.filter(x=>!x.skip).length}</small><b>다음 ▶ ${nx.ic} ${E(nx.n)}</b></button>`
-      :`<div class="vnext done"><b>🎉 오늘 할 일 끝! 내일 또 만나</b></div>`}
-  else h+=`<button class="vnext lite" type="button" id="vboard"><b>🪧 오늘 할 일 ${c.steps.filter(x=>x.ok).length}/${c.steps.filter(x=>!x.skip).length}</b><small>${nx?'다음: '+nx.ic+' '+E(nx.n):'다 했어요! 모험 길에서 더 놀 수 있어요'}</small></button>`;
-  h+=`</div>`;
-  A.scr.innerHTML=h;A.hydrate(A.scr);
-  A.scr.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>V.go(b.dataset.vb));
-  const nb=A.scr.querySelector('#vnext');if(nb&&nx)nb.onclick=()=>{snd('confirm');walkTo(nx.k==='check'?'board':nx.k==='emo'?'board':nx.k,()=>{nx.go();A.render();window.scrollTo&&window.scrollTo(0,0)})};
-  const bb=A.scr.querySelector('#vboard');if(bb)bb.onclick=()=>V.go('board');
-  if(!v.hello){v.hello=1;setTimeout(()=>helloModal(ms),300)}};
-function walkTo(k,then){const b=B.find(x=>x.k===k),hr=document.getElementById('vhero');if(!b||!hr||walking){then();return}
-  walking=true;const to=[b.x,Math.min(MH-14,b.y+b.h/2-4)];hr.classList.add('walk');hr.style.left=(to[0]/MW*100)+'%';hr.style.top=(to[1]/MH*100)+'%';V.heroAt=to;
-  setTimeout(()=>{walking=false;then()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:560)}
-V.go=function(k){const map={board:null,adv:'adv',raid:'raid',boss:'boss',pet:'pet',home:'me',rank:'rank'};
-  walkTo(k,()=>{if(k==='board')return boardSheet();if(k==='post'){if(typeof A.mlAll==='function'&&A.mlAll().length)A.mlOpen(true);else A.toast('📮 아직 편지가 없어요. 별빛 마스터의 편지를 기다려 봐요!');return}
-    if(k==='moon'){location.href='library/?v='+encodeURIComponent(window.RR_VERSION||'');return}
-    A.UI.tab=map[k];if(k==='boss')A.UI.bv=A.UI.bv||'subj';A.render();window.scrollTo&&window.scrollTo(0,0)})};
+/* ---------- 마을 화면은 village-town.js (아카데미아식 걷는 마을) ---------- */
 function boardSheet(){const c=course(),sh=document.createElement('div');sh.className='sheet';
   sh.innerHTML=`<div class="in" role="dialog" aria-label="광장 게시판"><div class="row between"><h2>🪧 광장 게시판</h2><button class="chip" id="x">닫기</button></div>
    <button class="btn" id="vcheck">📋 오늘의 퀘스트 (공부 체크) 열기</button>
@@ -292,6 +164,9 @@ function storySheet(ch){const a=adv(),pg=(a.pg[ch.ch]||[]).slice().sort((x,y)=>x
    ${ch.pages.map((p,i)=>pg.indexOf(i)>=0?`<div class="card"><b>${i+1}쪽</b><p class="small vtale">${E(fill(p))}</p></div>`:`<div class="card" style="opacity:.55"><b>${i+1}쪽</b><p class="small">🔒 모험 길 ${i*5+5}번째 칸 이야기 돌에서 열려요</p></div>`).join('')}
    <p class="tiny muted">이야기는 한 달에 한 장씩 새로 열려요.</p></div>`;
   A.phone.appendChild(sh);sh.querySelector('#x').onclick=()=>sh.remove()}
+
+/* village-town.js 가 쓰는 도우미 */
+V.badge=badge;V.board=()=>boardSheet();V.hello=ms=>helloModal(ms);V.st=st;V.env=()=>A;V.snd=snd;V.esc=E;V.chName=chName;
 
 /* ---------- 나 화면: 옛 화면 / 마을 바꾸기 ---------- */
 V.meCard=function(){if(!V.can())return '';const off=!!(A.S.vil&&A.S.vil.off);
