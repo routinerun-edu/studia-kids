@@ -1,5 +1,5 @@
 /* ===== 햇살 마을 건물 역할 (2026-12-13 시안, ?bld=1) =====
- * 🐾 펫 투기장: 내가 키운 파트너 펫 vs 반 친구 펫, 자동 대결 (하루 5판, 이기면 🍪2·져도 🍪1, 투기장 점수)
+ * 🐾 꼬마 기사 훈련장: 내가 키운 파트너 펫 vs 반 친구 펫, 자동 대결 (하루 5판, 이기면 🍪2·져도 🍪1, 훈련 점수)
  * 🏰 망루 성: 꾸준 기사단 본부. 매달 마지막 토요일 밤 반 전체가 모이는 월말 레이드 장소
  * 🌀 보스 문: 주간 보스 문(금~일 열림)·월간 보스 문(1일~레이드 전날) — 지도에 나타나는 던전 문
  * 📮 깃털 우체국: 별빛 마스터 편지 + 친구에게 쪽지(정해진 응원 문장·스티커만, 하루 3통, 서버 k28 kidNotes·kidNote, 선생님도 볼 수 있어요) */
@@ -19,17 +19,17 @@ function rivals(){const a=A();let L=[];try{L=(a.roster?a.roster():[]).filter(p=>
 function myPet(){const a=A(),P=a.partner&&a.partner();if(!P)return null;const s=a.mySum?a.mySum():null;return {id:P.id,st:P.stage,lv:(s&&s.pet&&s.pet.lv)||1}}
 function stat(p){return {hp:40+p.lv*6+(p.st||1)*8,atk:5+p.lv*1.4+(p.st||1)*2}}
 function ast(){const a=A(),S=a.S,t=a.TODAY();const r=S.arena=S.arena||{pt:0,w:0,l:0,ck:0,day:{}};r.day=r.day||{};if(!r.day[t])r.day={[t]:0};return r}
-/* ---------- 🐾 펫 투기장 ---------- */
+/* ---------- 🐾 꼬마 기사 훈련장 ---------- */
 V.arena=function(){const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.day[t]||0),L=rivals();
   const sh=document.createElement('div');sh.className='sheet varena';
-  sh.innerHTML=`<div class="in"><div class="row between"><h2>🐾 펫 투기장</h2><button class="chip" id="x">나가기</button></div>
+  sh.innerHTML=`<div class="in"><div class="row between"><h2>🐾 꼬마 기사 훈련장</h2><button class="chip" id="x">나가기</button></div>
    <p class="small">내가 키운 파트너 펫이 반 친구 펫과 <b>자동으로</b> 겨뤄요. 하루 ${ARENA.day}판 · 이기면 🍪 +${ARENA.win}, 져도 🍪 +${ARENA.lose}. 랭킹 점수와는 상관없어요.</p>
-   <div class="vastat"><span>🏆 투기장 점수 <b>${r.pt}</b></span><span>✅ ${r.w}승 ${r.l}패</span><span>🎟️ 오늘 남은 판 <b>${left}</b></span></div>
+   <div class="vastat"><span>🏆 훈련 점수 <b>${r.pt}</b></span><span>✅ ${r.w}승 ${r.l}패</span><span>🎟️ 오늘 남은 판 <b>${left}</b></span></div>
    ${me?`<div class="vame"><span data-spr="pet_${me.id}" data-sc="4"></span><b>${E(eggName(me))}</b><small>Lv${me.lv} · 체력 ${stat(me).hp} · 힘 ${Math.round(stat(me).atk)}</small></div>`:'<p class="small muted">파트너 펫이 있어야 나갈 수 있어요. 펫 둥지에서 알을 키워 봐요!</p>'}
    <h4 style="margin:10px 0 4px">누구랑 겨룰까?</h4>
    <div class="varl">${L.map((x,i)=>`<button type="button" class="varv" data-i="${i}"><span data-spr="pet_${x.pet.id}" data-sc="3"></span><b>${E(x.n)}의 ${E(eggName(x.pet))}</b><small>Lv${x.pet.lv||1}</small></button>`).join('')||'<p class="small muted">아직 펫을 키운 친구가 없어요.</p>'}</div></div>`;
   a.phone.appendChild(sh);a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();
-  sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!me){a.toast('파트너 펫이 필요해요');return}if(left<=0&&!V.DEMO){a.toast('오늘 투기장은 끝! 내일 또 와요');return}sh.remove();fight(me,L[+b.dataset.i])})};
+  sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!me){a.toast('파트너 펫이 필요해요');return}if(left<=0&&!V.DEMO){a.toast('오늘 훈련은 끝! 내일 또 와요');return}sh.remove();fight(me,L[+b.dataset.i])})};
 function fight(me,rv){const a=A(),m=document.createElement('div');m.className='modal';const A1=stat(me),B1=stat(rv.pet);let ha=A1.hp,hb=B1.hp,turn=0;
   m.innerHTML=`<div class="card vafight"><h3>🐾 ${E(eggName(me))} VS ${E(rv.n)}의 ${E(eggName(rv.pet))}</h3>
    <div class="vaarena"><div class="vaside L"><div class="vahp"><i id="ha"></i></div><span class="vapet" id="pa" data-spr="pet_${me.id}" data-sc="7"></span><b>나</b></div>
@@ -42,7 +42,7 @@ function fight(me,rv){const a=A(),m=document.createElement('div');m.className='m
     setTimeout(()=>{tg.classList.remove('hurt');void tg.offsetWidth;tg.classList.add('hurt');if(mine)hb=Math.max(0,hb-dm);else ha=Math.max(0,ha-dm);pop(mine?'R':'L',(cr?'크리! ':'')+'-'+dm,cr);V.snd&&V.snd('attack');
       q('#ha').style.width=ha/A1.hp*100+'%';q('#hb').style.width=hb/B1.hp*100+'%';
       if(ha<=0||hb<=0){const win=hb<=0,r=ast(),t=a.TODAY();r.day[t]=(r.day[t]||0)+1;if(win){r.w++;r.pt+=3}else{r.l++;r.pt+=1}r.ck=(+r.ck||0)+(win?ARENA.win:ARENA.lose);a.save();V.snd&&V.snd(win?'magic':'click');
-        q('#vlog').innerHTML=win?`🏆 이겼어요! 🍪 +${ARENA.win} · 투기장 점수 +3`:`아쉽다! 🍪 +${ARENA.lose} · 투기장 점수 +1<br><span class="tiny">펫을 더 키우면 더 세져요</span>`;q('#vok').hidden=false;q('#vok').onclick=()=>{m.remove();V.arena()};return}
+        q('#vlog').innerHTML=win?`🏆 이겼어요! 🍪 +${ARENA.win} · 훈련 점수 +3`:`아쉽다! 🍪 +${ARENA.lose} · 훈련 점수 +1<br><span class="tiny">펫을 더 키우면 더 세져요</span>`;q('#vok').hidden=false;q('#vok').onclick=()=>{m.remove();V.arena()};return}
       setTimeout(step,420)},220)};
   setTimeout(step,700)}
 /* ---------- 🏰 망루 성 ---------- */
