@@ -3072,6 +3072,8 @@ function click(e){
     if(h.object===pond) return walkTo([[9.75,12]],startFishing);
     if(h.object===door) return walkTo([[0,LZ+5.4]],()=>goPlace('room'));
     let {x,z}=h.point; const d=Math.hypot(x,z); if(d>50){ x*=50/d; z*=50/d; }
+    /* 12-13 사용자 '누르면 뒤로 가요': 강물·강 건너 절벽 벽을 누르면 다리로 돌아가느라 뒤로 걸었어요 → 내 쪽 강가까지만 가요 */
+    { const rc=RIVZ(x); if(z<rc+1.75&&z>rc-3.2&&Math.abs(x-BRX)>2.3){ const mine=me.position.z>RIVZ(me.position.x); z=mine?rc+1.9:rc-3.3; } }
     walkTo([[x,z]]);
   } else if(st.place!=='room'){
     const P=PL[st.place]; const h=ray.intersectObjects([...P.picks,P.fl],true)[0]; if(!h) return;
