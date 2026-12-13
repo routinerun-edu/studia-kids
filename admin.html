@@ -134,7 +134,7 @@ function studentLinkText(s,pw){return `[스터디아 왕국] 입장 안내\n\n�
 /* 왕국 4구역 (지금은 test 계정만): 기준을 넘은 아이는 '해금 대기' → 골라서 열어 줘요. 기준을 못 넘어도 열 수 있어요 */
 function petCell(s){const P=s.v1&&s.v1.pet,E=P&&SK.EGGS[P.id];if(!E)return '<span class="muted">-</span>';const st=Math.max(1,Math.min(4,+P.st||1));return `${esc(st>=4?'전설의 '+E.n[2]:E.n[Math.min(3,st)-1])} <span class="muted">${st}단계${P.lv?' · Lv.'+P.lv:''}${s.v1.full?' · 다 자란 펫 '+s.v1.full:''}</span>`}
 function zoneCell(s){if(!SK.v1For(s.id)&&!(s.zone>1))return '<span class="tiny muted">곧</span>';const z=s.zone||1;return `${s.zr?'<span class="pill bad">해금 대기</span> ':''}<select data-zone="${esc(s.id)}" aria-label="${esc(s.name)} 구역" style="min-width:120px">${SK.AREAS.map(Z=>`<option value="${Z.z}" ${Z.z===z?'selected':''}>${Z.z}구역 ${esc(Z.n)}</option>`).join('')}</select>`}
-const SERVER_NEED='2026.12.13-k28',CFG_NEED='2026.11.30-k14';let ADJ_NEW=null;/* 방금 넣은 조정 줄 (내역에서 반짝) */
+const SERVER_NEED='2026.12.13-k29',CFG_NEED='2026.11.30-k14';let ADJ_NEW=null;/* 방금 넣은 조정 줄 (내역에서 반짝) */
 /* 오늘의 순찰: 학생마다 공부한 날·편지·연락 필요를 보고 우선순위로 정렬 */
 const SUBJN={m:'수학',e:'영어',k:'국어',b:'EBS',r:'독서',w:'숙제'};
 function studied(e){return !!e&&((e.raw||e.r||0)>0)}
@@ -343,7 +343,7 @@ function render(){
   if(TAB==='sites'){
     const sv=D.serverVersion||'',ok=sv>=SERVER_NEED,tst=stu.filter(x=>/^test/.test(x.id)||x.id==='kidstest');
     const L=(href,t,d)=>`<a class="slink" href="${href}" target="_blank" rel="noopener"><b>${t}</b><span class="tiny muted">${d}</span></a>`;
-    h+=`<div class="card"><h2>서버(Code.gs)</h2><p class="small">지금 버전 <b>${esc(sv||'알 수 없음')}</b> ${ok?'<span class="pill">✓ 최신 (k27)</span>':`<span class="pill bad">새 Code.gs 배포 필요 (${SERVER_NEED})</span>`}</p><p class="tiny muted">k27: 👥 도서관 친구 보기(전체 15명)·⚫ 오목 대국·꽃집 꾸미기/가구. k26: 도서관 한마디·방명록에 선생님 하트·스티커 반응. k25: 💌 도서관 한마디(마스터에게 한마디·답장, 열람실 방명록, '도서관한마디' 탭). k24: 주간·월간 보스 다시 도전. k23: 도서관 오류 기록('도서관오류' 탭, 🛠️ 도서관 오류 칸, 보호자 리포트). k22: 월말 보스 레이드 1월부터 밤 9시 30분(12/26은 10시). k21: 달빛 숲속 도서관 연계(스터디아 퀘스트·단원 도장 → 궁극기 게이지, 보호자 리포트 도서관 기록). k17~k20: 도서관 탭·요약. k16: [학생 계정] ✏️ 이름(캐릭터 이름 바꾸기, 계정 '캐릭터명' 칸). k15: 시트 날짜 칸 읽기·가호. k14: 아래 공개 범위·이벤트 날짜 저장, 조정 🥚 알 부화·🍪 쿠키, [현황] 보스·던전 표와 [학생 계정] 펫 칸. k13: 순찰 도장·편지('편지' 탭). k12: 마스터 의뢰서('의뢰' 탭, 계정 '코칭' 칸, 착용 장식이 랭킹에 보임). k11: 구역 해금 칸, 과목별·펫 랭킹 데이터, 보호자 링크 주간 분석, 던전 요약. 붙여 넣을 사본은 프로젝트 파일 studia-elementary/Code.gs예요.</p></div>
+    h+=`<div class="card"><h2>서버(Code.gs)</h2><p class="small">지금 버전 <b>${esc(sv||'알 수 없음')}</b> ${ok?'<span class="pill">✓ 최신 (k29)</span>':`<span class="pill bad">새 Code.gs 배포 필요 (${SERVER_NEED})</span>`}</p><p class="tiny muted">k29: 🏆 도서관 열람실 이번 주 집중 랭킹(25분 완주, 하루 4번까지). k28: 친구 쪽지. k27: 👥 도서관 친구 보기(전체 15명)·⚫ 오목 대국·꽃집 꾸미기/가구. k26: 도서관 한마디·방명록에 선생님 하트·스티커 반응. k25: 💌 도서관 한마디(마스터에게 한마디·답장, 열람실 방명록, '도서관한마디' 탭). k24: 주간·월간 보스 다시 도전. k23: 도서관 오류 기록('도서관오류' 탭, 🛠️ 도서관 오류 칸, 보호자 리포트). k22: 월말 보스 레이드 1월부터 밤 9시 30분(12/26은 10시). k21: 달빛 숲속 도서관 연계(스터디아 퀘스트·단원 도장 → 궁극기 게이지, 보호자 리포트 도서관 기록). k17~k20: 도서관 탭·요약. k16: [학생 계정] ✏️ 이름(캐릭터 이름 바꾸기, 계정 '캐릭터명' 칸). k15: 시트 날짜 칸 읽기·가호. k14: 아래 공개 범위·이벤트 날짜 저장, 조정 🥚 알 부화·🍪 쿠키, [현황] 보스·던전 표와 [학생 계정] 펫 칸. k13: 순찰 도장·편지('편지' 탭). k12: 마스터 의뢰서('의뢰' 탭, 계정 '코칭' 칸, 착용 장식이 랭킹에 보임). k11: 구역 해금 칸, 과목별·펫 랭킹 데이터, 보호자 링크 주간 분석, 던전 요약. 붙여 넣을 사본은 프로젝트 파일 studia-elementary/Code.gs예요.</p></div>
     ${cfgCards()}
     <div class="card"><h2>모든 사이트</h2><div class="sgrid">
       ${L('./','🎮 학생 앱','아이들이 매일 체크하는 화면')}

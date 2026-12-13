@@ -3097,6 +3097,37 @@ function rbSync(anim){ const {n,hs}=rbHumans(); RB.hum=hs; RB.n=n;
   seats.forEach(s=>{ if(!s.who) markEmpty(s,!hs.has(s.i)); }); }
 setInterval(()=>{ const on=st.place==='room'&&!intro.on; if(on) rbSync(!!RB.was); RB.was=on; },1500); /* 막 들어왔을 땐 걷지 않고 바로 맞춰요 */
 
+/* ===== 🏆 열람실 이번 주 집중 랭킹 (서버 k29 libRoomRank, 12-13 사용자 요청) =====
+   25분을 끝까지 한 횟수(하루 4번까지)를 월~일로 세요. 1~3등과 내 앞뒤 한 명만 보여 줘요(아래쪽 친구가 위축되지 않게).
+   연습 친구는 들어가지 않아요. 혼자 모드는 내 기록만. 열람실 왼쪽 뒤 이젤 판을 누르면 자세히 봐요. */
+const RRK={d:null,t:0};
+const rrB=cplane(2.6,2,640,492,.3);
+{ const eg=new THREE.Group(); eg.position.set(-7.1,0,-4.3); eg.rotation.y=Math.PI/5; room.add(eg);
+  for(const x of[-1.1,1.1]) add(B(.12,3,.12),woodM,eg,x,1.5,-.12); add(B(2.5,.1,.3),woodM,eg,0,1,.0); rrB.m.position.set(0,2.05,0); eg.add(rrB.m);
+  hitBox(room,2.6,2.4,1.2,-7.1,2,-4.3,()=>rrOpen(),picks).userData.lbl='🏆 이번 주 집중 랭킹 보기'; }
+function rrWeek(){ const d=new Date(), a=new Date(d); a.setDate(d.getDate()-(d.getDay()+6)%7); const b=new Date(a); b.setDate(a.getDate()+7); const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); return [f(a),f(b)]; }
+function rrMyWeek(){ const W=rrWeek(); let n=0; for(const d in (LB.g||{})) if(d>=W[0]&&d<W[1]) n+=Math.min(4,+LB.g[d]||0); return n; }
+function rrDraw(){ const {g,t}=rrB, D=RRK.d, F=s=>`700 ${s}px "Gowun Dodum",sans-serif`;
+  g.fillStyle='#2C2433'; g.fillRect(0,0,640,492); g.strokeStyle='#F2B544'; g.lineWidth=10; g.strokeRect(6,6,628,480);
+  g.textAlign='center'; g.fillStyle='#FFE7A8'; g.font=F(40); g.fillText('🏆 이번 주 집중 랭킹',320,60); g.fillStyle='#CDBFA8'; g.font=F(24); g.fillText('25분 끝까지 한 횟수 · 하루 4번까지',320,96);
+  if(D&&D.top.length){ g.font=F(36); D.top.slice(0,3).forEach((x,i)=>{ g.textAlign='left'; g.fillStyle=i?'#F6EFE0':'#FFE08A'; g.fillText(`${['🥇','🥈','🥉'][x.r-1]||x.r+'.'} ${x.n}`,50,158+i*58); g.textAlign='right'; g.fillText(x.c+'번',590,158+i*58); }); }
+  else { g.font=F(30); g.fillStyle='#F6EFE0'; if(D) g.fillText('이번 주 첫 주인공을 기다려요!',320,190); else { g.fillText(LINK?'불러오는 중…':'스터디아로 들어오면',320,180); if(!LINK) g.fillText('반 친구들과 랭킹을 겨뤄요',320,224); } }
+  const me=D?D.me.c:rrMyWeek(); g.fillStyle='#F2B544'; g.fillRect(40,318,560,4);
+  g.textAlign='center'; g.fillStyle='#FFFBF2'; g.font=F(34); g.fillText(`나: 이번 주 ${me}번${D&&D.me.r?` · ${D.me.r}등`:''}`,320,372);
+  if(D){ const pct=Math.min(1,D.sum/D.goal); g.fillStyle='#4A3F55'; g.fillRect(60,404,520,24); g.fillStyle='#7FD6A8'; g.fillRect(60,404,520*pct,24); g.fillStyle='#F6EFE0'; g.font=F(24); g.fillText(`🌙 반 함께 목표 ${D.sum}/${D.goal}번`,320,462); }
+  else { g.fillStyle='#CDBFA8'; g.font=F(24); g.fillText('판을 누르면 자세히 봐요',320,440); }
+  t.needsUpdate=true; }
+async function rrLoad(force){ if(!LINK){ rrDraw(); return; } if(!force&&Date.now()-RRK.t<60000) return; RRK.t=Date.now(); try{ RRK.d=await lbCall('libRoomRank',{}); RRK.err=null; }catch(e){ RRK.err=e.code||'net'; } rrDraw(); }
+async function rrOpen(){ await rrLoad(true); const D=RRK.d, me=D?D.me:{c:rrMyWeek(),p:null,r:0};
+  const row=(x,mine)=>`<div class="rk ${mine?'me':''}"><span>${x.r?(['🥇','🥈','🥉'][x.r-1]||x.r+'등'):'—'} ${esc(x.n)}</span><b>${x.c}번</b></div>`;
+  let h=`<div style="font-size:13px;color:var(--muted);margin-bottom:6px">열람실에서 25분을 끝까지 한 횟수예요. 하루 4번까지만 세고, 월요일마다 새로 시작해요.</div>`;
+  if(D){ h+=D.top.length?D.top.map(x=>row(x,false)).join(''):'<div class="lesson">이번 주 첫 주인공을 기다려요! 25분 한 번이면 1등이에요.</div>';
+    h+=`<div class="lesson" style="text-align:left;margin-top:8px"><b>나</b>: 이번 주 <b>${me.c}번</b>${me.r?` · <b>${me.r}등</b>`:''}${me.p!=null?` · 지난주 ${me.p}번${me.c>me.p?` → <b>+${me.c-me.p}</b> 더 했어요! 🎉`:''}`:''}<br>`
+      +(me.c===0?'이번 주 첫 25분을 시작해 볼까? 한 번만 해도 이름이 올라가요.':D.up?`${Math.max(1,D.up.c-me.c+1)}번만 더 하면 바로 앞 친구를 앞질러요!`:me.r===1?'지금 1등이에요! 꾸준히 하면 자리를 지킬 수 있어요.':'좋아요, 이 흐름 그대로!')+`</div>`;
+    const pct=Math.round(Math.min(1,D.sum/D.goal)*100); h+=`<div class="exp" style="margin-top:8px">🌙 반 함께 목표: <b>${D.sum}/${D.goal}번</b> (${pct}%) · 다 함께 채워요!</div>`; }
+  else h+=`<div class="lesson" style="text-align:left">${LINK?'랭킹을 잠깐 못 불러왔어요. 조금 뒤에 다시 눌러 주세요.':'혼자 모드라 내 기록만 보여요. 스터디아로 들어오면 반 친구들과 랭킹을 겨뤄요.'}<br><b>나</b>: 이번 주 ${me.c}번</div>`;
+  $('#infoT').textContent='🏆 이번 주 열람실 집중 랭킹'; $('#infoB').innerHTML=h; $('#info').classList.add('on'); }
+rrDraw(); setInterval(()=>{ if(st.place==='room'&&!document.hidden) rrLoad(false); },15000);
 /* ===== ⚫ 오목 정자 사람끼리 대전 (서버 k27 libOm*) — 스터디아로 들어온 친구끼리, 상 4개 = 동시에 4판 =====
    혼자 모드는 지금처럼 AI·연습 친구와 둬요. 앉으면 그 상의 판에 들어가고, 친구가 반대편에 앉으면 시작(먼저 앉은 사람이 검은 돌). */
 const OMP2={t:0,me:0,ver:0,timer:0,st:null,busy:false,list:null};
@@ -3120,7 +3151,7 @@ function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.
 async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
   try{ omPvpShow(await lbCall('libOmMove',{t:OMP2.t,i})); }catch(e){ $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; if(j) setTimeout(()=>omPvpShow(j),1200); } }
 function omPvpLeave(){ if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen};
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
