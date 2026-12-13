@@ -208,7 +208,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-2133"></script>
+<script src="../config.js?v=2026.12.13-2155"></script>
 <script>/* 도서관 오류 기록 (서버 k23 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
    기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
 window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
@@ -234,15 +234,15 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.13-2133';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.13-2155';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-2133"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-2133"></script>
-<script src="world/w4-build.js?v=2026.12.13-2133"></script>
-<script src="world/w4-assets.js?v=2026.12.13-2133"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-2133"></script>
+<script src="world/w4-palette.js?v=2026.12.13-2155"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-2155"></script>
+<script src="world/w4-build.js?v=2026.12.13-2155"></script>
+<script src="world/w4-assets.js?v=2026.12.13-2155"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-2155"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -2636,7 +2636,7 @@ const ERRN={stuck:'끼임',shake:'흔들림',enter:'입장 실패',slow:'느려�
    <textarea id="errMemo" maxlength="200" rows="2" placeholder="(써도 되고 안 써도 돼요) 예: 분수대 옆에서 멈췄어요" style="width:100%;box-sizing:border-box;border-radius:12px;border:2px solid #e3d6bd;padding:10px;font:inherit;font-size:15px;background:#FFFDF8;color:#3A2C22"></textarea>
    <div class="row"><button class="ghost" data-close="errM">닫기</button><button class="go" id="errGo" disabled>보내기</button></div></div>`;
   document.body.appendChild(m);
-  const css=document.createElement('style'); css.textContent='#errBtn{display:none;position:fixed;right:22px;top:334px;z-index:5;font:700 13px "Gowun Dodum",sans-serif;min-height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(44,49,64,.88);color:#F6EFE0;cursor:pointer;box-shadow:0 2px 8px #0005}body.in #errBtn{display:block}body.notyard #errBtn{top:150px}body.mob #errBtn{right:14px;top:204px;font-size:12px;min-height:30px}body.mob.notyard #errBtn{top:100px}body.mob.notyard #errBtn{top:64px}#errK [aria-pressed=true]{border-color:var(--amber);background:#FFF3D6}';
+  const css=document.createElement('style'); css.textContent='#errBtn{display:none;position:fixed;right:22px;top:334px;z-index:5;font:700 13px "Gowun Dodum",sans-serif;min-height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(44,49,64,.88);color:#F6EFE0;cursor:pointer;box-shadow:0 2px 8px #0005}body.in #errBtn{display:block}body.notyard #errBtn{top:150px}body.mob #errBtn{right:14px;top:204px;font-size:12px;min-height:30px}body.mob.notyard #errBtn{top:100px}#errK [aria-pressed=true]{border-color:var(--amber);background:#FFF3D6}';
   document.head.appendChild(css);
   let pick=null;
   b.addEventListener('click',e=>{ e.stopPropagation(); pick=null; m.querySelectorAll('[data-ek]').forEach(x=>x.setAttribute('aria-pressed','false')); $('#errGo').disabled=true; $('#errMemo').value=''; m.classList.add('on'); });
