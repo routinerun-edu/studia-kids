@@ -141,7 +141,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
     <button class="tool" id="music" aria-pressed="false">🎵 집중 음악</button>
     <button class="tool" id="sfx" aria-pressed="true">🔔 효과음</button>
     <button class="tool" id="decoBtn">🎀 꾸미기</button>
-    <button class="tool" id="back" hidden>← 마당으로</button>
+    <button class="tool" id="back" hidden>🚪 산책로로 나가기</button>
     <button class="tool" id="menuBtn" aria-expanded="false" aria-label="메뉴 열기">☰ 메뉴</button>
     <button class="chip" id="flChip" style="border:0;cursor:pointer">🌸 꽃 주머니 <b id="flowers">3</b>송이</button>
     <span class="chip" id="meChip">달빛토끼 · 5학년 2반</span>
@@ -2542,6 +2542,7 @@ function goPlace(p,instant){ if(p==='en') loadEnPack();
     $('#place').textContent=P.name; $('#hint').textContent=P.hint; $('#back').hidden=(p==='yard'||p==='room');
     $('#emo').classList.add('on'); $('#hint').classList.add('up');
     $('#toYard').setAttribute('aria-pressed',p==='yard'); $('#toRoom').setAttribute('aria-pressed',p==='room');
+    exitTip(p);
   };
   if(instant) return doIt();
   SFX.door();
@@ -2762,6 +2763,24 @@ let mapT=0; function mapFrame(dt){ document.body.classList.toggle('notyard',st.p
 MAPC.addEventListener('click',e=>{ e.stopPropagation(); if(st.place!=='yard') return; const r=MAPC.getBoundingClientRect(); const x=((e.clientX-r.left)/r.width*280-140)/MS, z=((e.clientY-r.top)/r.height*280-140)/MS; if(Math.hypot(x,z)>50) return; walkTo([[x,z]]); });
 let mapAllOn=null; MAPB.addEventListener('click',e=>{ e.stopPropagation(); if(mapAllOn){ Object.assign(view,mapAllOn); mapAllOn=null; MAPB.textContent='🗺️ 전체 보기'; } else { mapAllOn={dist:view.dist,pitch:view.pitch}; view.dist=24; view.pitch=1.25; MAPB.textContent='🐰 내 곁으로'; } });
 
+/* 건물 안에서 '나가는 버튼'을 모르는 친구를 위한 말풍선: 건물에 처음 들어갔을 때 몇 번만 (방마다 3번, lib3d-exittip) */
+const XT=document.createElement('div'); XT.id='exitTip'; XT.setAttribute('role','status'); document.body.appendChild(XT);
+{ const c=document.createElement('style'); c.textContent=`#exitTip{position:fixed;z-index:25;display:none;max-width:min(300px,80vw);background:#FFF8EA;color:#2B2A33;border:3px solid #F2B544;border-radius:16px;padding:10px 14px;font:700 15px/1.45 "Gowun Dodum",sans-serif;box-shadow:0 8px 24px #0006;cursor:pointer;animation:xtB 1.2s ease-in-out infinite}
+#exitTip:before{content:'';position:absolute;top:-12px;left:var(--ax,30px);border:10px solid transparent;border-top:0;border-bottom:12px solid #F2B544}
+#exitTip:after{content:'';position:absolute;top:-7px;left:calc(var(--ax,30px) + 3px);border:7px solid transparent;border-top:0;border-bottom:9px solid #FFF8EA}
+#exitTip small{display:block;font-weight:400;font-size:12px;color:#8A7766;margin-top:2px}
+.xtGlow{box-shadow:0 0 0 3px #F2B544,0 0 18px #F2B544!important}
+@keyframes xtB{50%{transform:translateY(4px)}}`; document.head.appendChild(c); }
+let xtT=0, xtEl=null;
+function exitTipHide(){ XT.style.display='none'; clearTimeout(xtT); if(xtEl) xtEl.classList.remove('xtGlow'); xtEl=null; }
+function exitTipPos(){ if(!xtEl) return; const r=xtEl.getBoundingClientRect(); if(!r.width){ exitTipHide(); return; }
+  const w=XT.offsetWidth, x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-30)); XT.style.left=x+'px'; XT.style.top=(r.bottom+14)+'px'; XT.style.setProperty('--ax',Math.max(12,Math.min(w-30,r.left+r.width/2-x-10))+'px'); }
+function exitTip(p){ exitTipHide(); if(p==='yard') return; let n={}; try{ n=JSON.parse(localStorage.getItem('lib3d-exittip')||'{}'); }catch(e){} if((n[p]||0)>=3) return;
+  const el=p==='room'?$('#toYard'):$('#back'), nm=(PL[p]&&PL[p].name||'').split(' ·')[0];
+  setTimeout(()=>{ if(st.place!==p||!document.body.classList.contains('in')||document.querySelector('.modal.on')) return; n[p]=(n[p]||0)+1; try{ localStorage.setItem('lib3d-exittip',JSON.stringify(n)); }catch(e){} xtEl=el; el.classList.add('xtGlow');
+    XT.innerHTML=p==='room'?`👆 <b>산책로</b> 버튼을 누르면 열람실에서 나가요!<small>밖으로 나가서 다른 건물에 갈 수 있어요 · 눌러서 닫기</small>`:`👆 여기 <b>🚪 산책로로 나가기</b>를 누르면 ${nm||'건물'}에서 나가요!<small>밖으로 나가서 다른 건물에 갈 수 있어요 · 눌러서 닫기</small>`;
+    XT.style.display='block'; exitTipPos(); xtT=setTimeout(exitTipHide,9000); },700); }
+XT.onclick=exitTipHide; addEventListener('resize',exitTipPos);
 goPlace(PL[location.hash.slice(1)]?location.hash.slice(1):'yard',true);
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(PL[h]&&h!==st.place) goPlace(h); });
 $('#back').onclick=()=>goPlace('yard');
