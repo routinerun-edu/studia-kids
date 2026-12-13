@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.13-2311">
-<script src="../game-data.js?v=2026.12.13-2311"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.13-2312">
+<script src="../game-data.js?v=2026.12.13-2312"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-13',title:'🐾 펫 투기장 · 📮 깃털 우체국 · 🌀 보스 문이 생겼어요',
+  body:'<p>햇살 마을 건물에 역할이 생겼어요(1월 업데이트 시범).</p><ul><li><b>🐾 펫 투기장</b>: 내가 키운 파트너 펫이 반 친구 펫과 자동으로 겨뤄요. 하루 5판, 이기면 🍪 2개·져도 🍪 1개!</li><li><b>📮 깃털 우체국</b>: 친구를 골라 응원 쪽지(정해진 문장 + 스티커)를 보내요. 하루 3통.</li><li><b>🌀 주간 보스 문</b>은 금~일, <b>월간 보스 문</b>은 1일~월말 레이드 전날 지도에 열려요.</li><li><b>🏰 망루 성</b>은 매달 마지막 토요일 밤 월말 레이드가 열리는 꾸준 기사단 본부예요.</li></ul>'},
  {type:'notice',date:'2026-12-13',title:'🎓 과학실 장영실 · 영어방 헐버트 선생님이 오셨어요',
   body:'<p>과학실에는 자격루를 만든 <b>장영실 선생님</b>, 영어방에는 1886년 조선에 와서 영어를 가르치고 한글을 아낀 <b>헐버트 선생님</b>이 계셔요. 말을 걸면 응원해 주시고 공부 바로 가기 버튼이 나와요.</p>'},
  {type:'notice',date:'2026-12-13',title:'👥 도서관에서 친구가 보여요 · 🏡 나의 집이 생겼어요',
@@ -190,6 +192,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.13-2311"></script>
+<script src="site.js?v=2026.12.13-2312"></script>
 </body>
 </html>
