@@ -15,15 +15,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.13-1200"></script>
-<script src="game-data.js?v=2026.12.13-1200"></script>
-<script src="sound.js?v=2026.12.13-1200"></script>
-<script src="raid-engine.js?v=2026.12.13-1200"></script>
-<script src="raid.js?v=2026.12.13-1200"></script>
-<script src="village.js?v=2026.12.13-1200"></script>
-<script src="village-town.js?v=2026.12.13-1200"></script>
+<script src="config.js?v=2026.12.13-2118"></script>
+<script src="game-data.js?v=2026.12.13-2118"></script>
+<script src="sound.js?v=2026.12.13-2118"></script>
+<script src="raid-engine.js?v=2026.12.13-2118"></script>
+<script src="raid.js?v=2026.12.13-2118"></script>
+<script src="village.js?v=2026.12.13-2118"></script>
+<script src="village-town.js?v=2026.12.13-2118"></script>
 <script>
-window.RR_VERSION='2026.12.13-1200';
+window.RR_VERSION='2026.12.13-2118';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -540,6 +540,8 @@ details summary{cursor:pointer;padding:4px 0}
 .mrl{animation:lpin .25s;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}.mrl.mine{color:#FFE066}.mrl.k-hit,.mrl.k-ko{color:#FF9B9B}.mrl.k-save,.mrl.k-heal{color:#FFB3D1}.mrl.k-say{color:#C9B5FF}.mrl.k-end{color:#FFE066;font-weight:700}
 .mrme{display:flex;justify-content:space-between;gap:6px;font-size:12px;align-items:center;flex-wrap:wrap}
 .mrsk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mrfrz{position:absolute;left:8px;top:8px;z-index:30;border:2px solid #000;border-radius:999px;background:linear-gradient(180deg,#D8F1FF,#7FC8F8);color:#12324A;font-weight:900;font-size:12px;padding:4px 10px;min-height:32px}.mrfrz b{display:inline-block;min-width:16px;margin-left:2px;background:#12324A;color:#fff;border-radius:8px;padding:0 4px}.mrfrz:disabled{filter:grayscale(1);opacity:.5}.mrfrz.on{background:#12324A;color:#D8F1FF;box-shadow:0 0 0 3px #7FC8F8,0 0 14px #7FC8F8}.mrfrz.on b{background:#7FC8F8;color:#12324A}
+.mr.frz .mrarena{filter:saturate(.4) brightness(1.08);box-shadow:inset 0 0 0 3px #7FC8F8,inset 0 0 40px rgba(127,200,248,.55)}.mr.frz .mrboss *,.mr.frz .mrsl,.mr.frz .dgz *{animation-play-state:paused!important}.mr.frz .mrtime{color:#7FC8F8}
 .mrsk button{position:relative;overflow:hidden;border:2px solid #000;border-radius:12px;background:linear-gradient(180deg,#FFF3D6,#F2C14E);color:#2B1D16;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:74px}
 .mrsk button:active{transform:translateY(2px)}.mrsk .ic{font-size:22px}.mrsk .nm{font-size:10px;line-height:1.1;text-align:center;font-weight:700}.mrsk .dm{font-size:11px;color:#C2272D;font-weight:900}
 .mrsk .cdv{position:absolute;left:0;right:0;bottom:0;height:var(--cd,0%);background:rgba(0,0,0,.45);pointer-events:none}.mrsk button:disabled{filter:grayscale(.7);opacity:.6}

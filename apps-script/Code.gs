@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.13-k23';  // k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.13-k24';  // k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -35,7 +35,7 @@ var SHEETS = {
   mq:   { name: '의뢰', head: ['아이디', '시작', '마감', '내용', '만든시각', '선생님', '번호'] },
   lib:  { name: '도서관', head: ['아이디', '저장시각', '기록', '성장'] },
   lerr: { name: '도서관오류', head: ['시각', '아이디', '이름', '기기', '구분', '종류', '장소', '근처', 'x', 'z', '내용', '버전', '브라우저', '닉네임', '확인'] },
-  boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지'] }
+  boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지', '추가'] }
 };
 var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13, zone: 14, coach: 15, cname: 16 };  // cname: 선생님이 바꿔 준 캐릭터 이름 (빈칸 = 아이가 만든 이름 그대로)
   // coach: 코칭 요일 숫자 (0=일 1=월 … 6=토, 예: '14' = 월·목)  // zone: 왕국 구역 1~4 (빈칸 = 1구역, 선생님이 [해금]으로 올림)
@@ -357,7 +357,7 @@ function soloSum_(id) {
 }
 function soloRows_() {
   var sh = sheet_('boss'), last = sh.getLastRow();
-  return last < 2 ? [] : sh.getRange(2, 1, last - 1, SHEETS.boss.head.length).getValues();
+  return last < 2 ? [] : sh.getRange(2, 1, last - 1, Math.min(SHEETS.boss.head.length, sh.getMaxColumns())).getValues();   /* 옛 시트는 '추가' 칸이 없을 수 있어요 (k24) */
 }
 function soloBrief_() {
   var cache = CacheService.getScriptCache(), hit = cache.get('sb');
@@ -398,9 +398,17 @@ function bossSubmit_(b) {
   if (s.score > cap) fail_('점수가 이상해서 받지 않았어요', 'sb_cap');
   var lock = raidLock_();
   try {
-    var dup = soloRows_().filter(function (r) { return String(r[1]) === u.id && String(r[3]) === kind && String(r[4]) === P.pid && dstr_(r[5]) === day; }).length;
-    if (dup >= (MR.C.solo.tries || 1)) fail_('오늘 정식 도전 ' + (MR.C.solo.tries || 1) + '번을 이미 올렸어요', 'sb_done');
-    sheet_('boss').appendRow([new Date(), u.id, c.name || u.id, kind, P.pid, day, s.score, s.dm, s.sp, s.dg, s.h, s.sec, b.win ? 'Y' : '', E.raw]);
+    var mine = soloRows_().filter(function (r) { return String(r[1]) === u.id && String(r[3]) === kind && String(r[4]) === P.pid; });
+    var dup = mine.filter(function (r) { return dstr_(r[5]) === day; }).length, T = MR.C.solo.tries || 1, A = MR.C.solo.again, extra = '';
+    if (dup >= T) {   /* k24 다시 도전 기회: 그 기간 아직 못 잡았으면 again.tries번 더 ('추가' 칸 B) */
+      var okA = A && (A.pids || []).indexOf(P.pid) >= 0 && !mine.some(function (r) { return String(r[12]) === 'Y'; }) &&
+        mine.filter(function (r) { return String(r[14]) === 'B'; }).length < (A.tries || 1);
+      if (!okA) fail_('오늘 정식 도전 ' + T + '번을 이미 올렸어요', 'sb_done');
+      extra = 'B';
+    }
+    var bsh = sheet_('boss');
+    bsh.appendRow([new Date(), u.id, c.name || u.id, kind, P.pid, day, s.score, s.dm, s.sp, s.dg, s.h, s.sec, b.win ? 'Y' : '', E.raw, extra]);
+    if (extra && !bsh.getRange(1, 15).getValue()) bsh.getRange(1, 15).setValue('추가');
     CacheService.getScriptCache().remove('sb');
   } finally { lock.releaseLock(); }
   return { score: s.score, sb: soloBrief_() };
@@ -1457,6 +1465,7 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 
 
 
+
 /* ==MR-ENGINE-START (raid-engine.js 사본, 직접 고치지 말고 ./sync-raid.sh) == */
 /* ===== 월말 보스 레이드 엔진 (MR) =====
  * 학생 앱(index.html)과 서버(apps-script/Code.gs)가 똑같은 코드를 써요.
@@ -1520,7 +1529,11 @@ var MR = (function () {
       floor: 30,                /* (옛 규칙) */
       /* v1: 공격력 = 공부 목표 달성률. 목표는 주간 150점·월간 600점을 지난 날 수만큼 나눠 셈(오늘까지).
          달성률 r(0.3~1.5)이 곧 pw. 체력은 '잘하는 아이'가 75% 공부로 겨우(시간 88%쯤), 100%면 넉넉히 잡게 맞춤 */
-      tgt: { w: 150, m: 600 }, rMin: 0.3, rMax: 1.5, tries: 2, gate: 70, pracTries: 2, wGo: 4,  /* gate: 정식 도전은 공부 달성률 70%부터(12/11 75→70) · pracTries: 연습은 하루 2번 · wGo: 주간 보스 정식 도전은 월요일+4일 = 금요일부터(12/11~, 연습은 월요일부터) */
+      tgt: { w: 150, m: 600 }, rMin: 0.3, rMax: 1.5, tries: 2, gate: 70, pracTries: 2, wGo: 4,
+      /* 다시 도전 기회(12/13~): 그 주(달) 정식 도전을 2번 넘게 하고도 아직 못 잡은 아이에게 정식 1번·연습 2번을 더 줘요. 보너스 정식은 공부 달성률 문턱 없이. pids에 기간을 넣으면 그 기간에만 */
+      again: { pids: ['w-2026-12-07', 'm-2026-12'], tries: 1, prac: 2 },
+      /* 시간 멈추기(12/13~): 혼자 싸우는 보스(주간·월간·던전)에서 한 판에 n번, ms 동안 보스 공격·타이머가 멈춰요. 내 스킬 쿨타임은 계속 흘러요 */
+      frz: { n: 2, ms: 3000 },  /* gate: 정식 도전은 공부 달성률 70%부터(12/11 75→70) · pracTries: 연습은 하루 2번 · wGo: 주간 보스 정식 도전은 월요일+4일 = 금요일부터(12/11~, 연습은 월요일부터) */
       pts: { sp: 30, dg: 200, h: 500, sec: 100 },   /* 점수 = 데미지 + 슬라임 탭×30 + 피한 불×200 + 남은 하트×500 + (잡으면) 남은 초×100 → 공부를 많이 해서 빨리 잡을수록 높아요 */
       egg: { w: [10, 7, 5], m: [20, 14, 10], wk: 3, mk: 5, wj: 2, mj: 3 },   /* 1·2·3등, 슬라임왕·회피왕, 참가 */
       subj: [
