@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.13-2155">
-<script src="../game-data.js?v=2026.12.13-2155"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.13-1314">
+<script src="../game-data.js?v=2026.12.13-1314"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-13',title:'💌 마스터에게 한마디 · 📒 열람실 방명록이 생겼어요',
+  body:'<p>달빛 숲속 도서관 열람실의 <b>⭐ 별빛 마스터</b>를 눌러 보세요. 스티커와 한마디를 남기면 선생님이 읽고 답장해 줘요. 답장이 오면 마스터 머리 위에 <b>💌 답장이 왔어요!</b>가 떠요.</p><p>열람실 오른쪽 게시판은 <b>📒 방명록</b>이에요. "나 왔다감ㅋㅋ" 한 줄 남겨 봐요! 날짜·시간은 저절로 찍혀요. 고운 말만 쓰기로 약속해요 🌱 건물 안에서 나갈 땐 위쪽 <b>🚪 산책로로 나가기</b>를 누르면 돼요.</p>'},
  {type:'notice',date:'2026-12-13',title:'📚 도서관 퀴즈 120문제 더 늘었어요',
   body:'<p>달빛 숲속 도서관에 선생님이 만든 새 문제 <b>120개</b>가 들어왔어요. 과학실·별셈 천문대·역사박물관·집현전 퀴즈에서 만날 수 있어요. 최근에 푼 문제는 뒤로 밀리니까 풀 때마다 새 문제가 먼저 나와요!</p>'},
  {type:'event',date:'2026-12-13',start:'2026-12-13',end:'2026-12-25',title:'🎁 보스 다시 도전 기회 + ⏸ 시간 멈추기 스킬',
@@ -174,6 +176,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.13-2155"></script>
+<script src="site.js?v=2026.12.13-1314"></script>
 </body>
 </html>
