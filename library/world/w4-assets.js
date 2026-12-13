@@ -54,6 +54,33 @@
     hall(g,w,d){ // 별빛 명예의 전당: 깃발 한 쌍
       for(const s of[-1,1]){ mesh(new THREE.CylinderGeometry(.04,.05,3.2,5),L('#C9A45C'),g,s*(w/2+.9),1.6,d/2+.6); const f=mesh(box(.8,.5,.02),L(s>0?'#B5A5D9':'#F2C14E'),g,s*(w/2+.9)+.42,2.85,d/2+.6); } }
   };
+
+  /* ---- 지혜의 나무 도서관: 나무집 꾸밈 (층층 데크·책장 창·덩굴·등불·꼭대기 오두막) ---- */
+  A.treeLib=(lib)=>{ const R=y=>4.4-1.2*(y/9), plank=L('#9A6A44'), plank2=L('#7E5534'), glow=L('#FFE3A3',{emissive:'#FFC86A',emissiveIntensity:.75}), ivy=[L('#5E9A5A'),L('#4F8A55'),L('#73A866')];
+    // 1층 둘레 데크 (문 위)
+    const dy=4.5, dr=5.4; mesh(new THREE.CylinderGeometry(dr,dr,.22,22),plank,lib,0,dy,0);
+    for(let i=0;i<22;i++){ const a=i/22*Math.PI*2; mesh(box(.1,.7,.1),plank2,lib,Math.cos(a)*(dr-.1),dy+.45,Math.sin(a)*(dr-.1)); }
+    const rail=mesh(new THREE.TorusGeometry(dr-.1,.05,4,22),plank2,lib,0,dy+.8,0); rail.rotation.x=Math.PI/2;
+    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+.2; const st=mesh(box(.14,2.2,.14),plank2,lib,Math.cos(a)*(R(3.4)+.7),3.4,Math.sin(a)*(R(3.4)+.7)); st.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5); }
+    // 데크에 매단 등불
+    for(let i=0;i<6;i++){ const a=i/6*Math.PI*2+.5; const x=Math.cos(a)*(dr-.2), z=Math.sin(a)*(dr-.2); mesh(box(.03,.5,.03),plank2,lib,x,dy-.35,z); mesh(box(.26,.32,.26),glow,lib,x,dy-.72,z); }
+    // 줄기에 박힌 책장 창 (앞문 쪽은 비움)
+    const books=['#C0504D','#4F81BD','#9BBB59','#F2C14E','#8064A2','#4BACC6'];
+    [[Math.PI/2+.95,2.4],[Math.PI/2-.95,2.6],[Math.PI/2+1.9,3.1],[Math.PI/2-1.9,2.9],[Math.PI/2+.6,6.3],[Math.PI/2-.7,6.6],[-Math.PI/2,5.6],[Math.PI/2+2.7,6.1]].forEach(([a,y],k)=>{
+      const r=R(y)+.02, w=new THREE.Group(); w.position.set(Math.cos(a)*r,y,Math.sin(a)*r); w.rotation.y=-a+Math.PI/2; lib.add(w);
+      mesh(box(1.1,1.25,.12),plank2,w,0,0,0); mesh(box(.9,1.05,.06),glow,w,0,0,.05);
+      for(const sy of[-.25,.25]){ mesh(box(.86,.05,.1),plank,w,0,sy-.22,.1); for(let b=0;b<5;b++) mesh(box(.12,.34+hash(k*9+b)*.08,.08),L(books[(k+b)%6]),w,-.32+b*.16,sy-.02,.11); }
+      const top=mesh(new THREE.ConeGeometry(.75,.4,4),plank,w,0,.82,0); top.rotation.y=Math.PI/4; top.scale.z=.35; });
+    // 덩굴 (줄기를 감아 올라감)
+    for(let v=0;v<3;v++) for(let i=0;i<34;i++){ const t=i/34, y=.4+t*8.2, a=v*2.1+t*6.5; if(Math.abs(Math.sin(a)-1)<.12&&y<3.8) continue; const r=R(y)+.12; const m=mesh(new THREE.IcosahedronGeometry(.2+hash(v*50+i)*.14,0),ivy[(v+i)%3],lib,Math.cos(a)*r,y,Math.sin(a)*r); m.rotation.set(i,v,0); }
+    // 가지 위 작은 오두막 (뾰족 지붕)
+    const cab=new THREE.Group(); cab.position.set(-3.6,8.4,1.2); cab.rotation.y=.5; lib.add(cab);
+    mesh(new THREE.CylinderGeometry(1.9,1.9,.18,10),plank,cab,0,0,0);
+    mesh(box(2.4,1.8,2.0),L('#B07A4E'),cab,0,1,0); for(let i=0;i<5;i++) mesh(box(2.42,.04,2.02),plank2,cab,0,.3+i*.35,0);
+    const rf=mesh(new THREE.ConeGeometry(1.95,1.4,4),L('#A4483A'),cab,0,2.55,0); rf.rotation.y=Math.PI/4; rf.scale.set(1.1,1,.95);
+    mesh(box(.7,.75,.06),glow,cab,0,1.1,1.02); mesh(box(.5,.6,.06),glow,cab,1.22,1.1,0).rotation.y=Math.PI/2;
+    mesh(box(.3,.6,.3),L('#8C7A66'),cab,.7,3.0,-.3);
+  };
   /* ---- 자연 에셋 ---- */
   A.nature=(yard,o)=>{ const ok=o.treeOK, out=[];
     const rockM=[L('#8E918B'),L('#7D817C'),L('#9C9E96')], bushM=[L('#5E8A5A'),L('#4F7A55'),L('#6E9A63')], dod=W4.facet(new THREE.DodecahedronGeometry(1,0)), ico=W4.facet(new THREE.IcosahedronGeometry(1,0));
@@ -80,7 +107,7 @@
   };
   /* ---- 툰 → 각진 로우폴리 ---- */
   W4.lowpoly=(root,skip)=>{ const cache=new Map();
-    const conv=o=>{ if(skip.has(o)) return; if(o.isMesh&&o.material&&o.material.isMeshToonMaterial){ const m=o.material, key=m.color.getHex()+'|'+m.emissive.getHex()+'|'+m.emissiveIntensity+'|'+m.transparent+'|'+m.opacity+'|'+m.side+'|'+m.vertexColors+'|'+(m.map?m.map.uuid:'');
+    const conv=o=>{ if(skip.has(o)||o.userData.look||o.userData.npc) return; if(o.isMesh&&o.material&&o.material.isMeshToonMaterial){ const m=o.material, key=m.color.getHex()+'|'+m.emissive.getHex()+'|'+m.emissiveIntensity+'|'+m.transparent+'|'+m.opacity+'|'+m.side+'|'+m.vertexColors+'|'+(m.map?m.map.uuid:'');
         let n=cache.get(key); if(!n){ const c=m.color.clone(); const hsl={}; c.getHSL(hsl); if(hsl.l<.4) c.multiplyScalar(1.25); n=new THREE.MeshLambertMaterial({color:c,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,transparent:m.transparent,opacity:m.opacity,side:m.side,map:m.map||null,vertexColors:m.vertexColors}); cache.set(key,n); }
         o.material=n; if(o.geometry&&o.geometry.index&&o.geometry.attributes.position.count<6000&&!o.isInstancedMesh){ o.geometry=o.geometry.toNonIndexed(); o.geometry.computeVertexNormals(); } }
       for(const c of o.children) conv(c); };
