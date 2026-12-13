@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>밤의 공부 마을 · 스터디아 왕국 키즈</title>
+<title>달빛도서관 · 스터디아 왕국 키즈</title>
 <meta name="claude:search" content="달빛 아래 한옥풍 온라인 도서관을 3D로 둘러보는 시안입니다. 앞마당 산책로에서 바닥을 눌러 캐릭터를 걷게 하고, 문을 누르면 열람실로 들어가 빈자리에 앉아 공부 미션을 고를 수 있습니다. 친구에게 응원 스티커를 보내고, 리본·왕관·표정으로 캐릭터를 꾸미고, 마당에서 낚시를 하고, 서당에서 친구들과 한자 겨루기, 오목 정자에서 AI 오목, 역사박물관에서 한국사 퀴즈와 명예의 전당, AI 리터러시 방에서 퀴즈를 하고, 잔잔한 집중 음악과 문 여는 소리 같은 효과음을 들을 수 있으며, 미션을 끝내면 마당에 꽃이 핍니다. 귀여운 동물 캐릭터가 있는 공부 게임 공간 시안입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -208,7 +208,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-1326"></script>
+<script src="../config.js?v=2026.12.13-1328"></script>
 <script>/* 도서관 오류 기록 (서버 k23 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
    기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
 window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
@@ -234,15 +234,15 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.13-1326';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.13-1328';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-1326"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-1326"></script>
-<script src="world/w4-build.js?v=2026.12.13-1326"></script>
-<script src="world/w4-assets.js?v=2026.12.13-1326"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-1326"></script>
+<script src="world/w4-palette.js?v=2026.12.13-1328"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-1328"></script>
+<script src="world/w4-build.js?v=2026.12.13-1328"></script>
+<script src="world/w4-assets.js?v=2026.12.13-1328"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-1328"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1409,11 +1409,11 @@ function shopDraw(){ const f=st.flowers, stg=eggStage(), cls=SA.classFl+SA.given
   if(shopTab==='class') body=`<div class="lesson">반 친구들 꽃을 모아 목표 ${CLASS_GOAL}송이를 채우면, 월말 레이드 날 <b>🌙 달빛 응원</b>으로 반 전체 공격 +5%가 돼요. (게임 안 데미지에만 적용)</div>
     <div style="font-size:16px">우리 반 꽃 <b>${Math.min(cls,CLASS_GOAL)}</b> / ${CLASS_GOAL}</div>${bar(cls,CLASS_GOAL,'#F2B544')}
     ${cls>=CLASS_GOAL?'<div class="exp">🌙 달빛 응원 준비 완료! 레이드 날 자동으로 켜져요.</div>':''}<div class="row"><button class="go" data-sx="give" ${f<1||cls>=CLASS_GOAL?'disabled':''}>🌸 1송이 보태기</button><button class="ghost" data-sx="give5" ${f<5||cls>=CLASS_GOAL?'disabled':''}>🌸 5송이 보태기</button></div>`;
-  if(shopTab==='link') body=LINK?`<div class="lesson" style="text-align:left">✅ <b>스터디아 왕국 키즈</b>와 연결됐어요 (${esc(SK_AUTH.name||SK_AUTH.id)}).<br>이 도서관은 <b>2구역 '속삭이는 숲'</b>의 <b>밤의 공부 마을</b>이에요. ⭐ 열람실 앞자리는 <b>별빛 마스터</b>(선생님) 자리예요.</div>
+  if(shopTab==='link') body=LINK?`<div class="lesson" style="text-align:left">✅ <b>스터디아 왕국 키즈</b>와 연결됐어요 (${esc(SK_AUTH.name||SK_AUTH.id)}).<br>이 도서관은 <b>2구역 '속삭이는 숲'</b>의 <b>달빛도서관</b>이에요. ⭐ 열람실 앞자리는 <b>별빛 마스터</b>(선생님) 자리예요.</div>
     <div style="font-size:14px;line-height:1.8"><b>스터디아로 가는 것</b><br>🍪 쿠키 ${SA.ck}개 → 펫 쿠키에 더해져요<br>🥚 달빛알 ${SA.eggDay}일 → 스터디아 알도 그만큼 더 자라요<br>⚡ 25분 집중 완주 ${SA.gaugeN}번 → 한 번에 궁극기 게이지 +20%<br>🌙 반 꽃 목표 ${cls>=CLASS_GOAL?'달성!':'모으는 중'}</div>
     <div style="font-size:13px;color:var(--muted);margin-top:6px">꽃은 하루 ${RULE.earnDay}송이, 게이지는 하루 ${RULE.gDay}번까지 모여요. 꽃과 아이템은 게임 안에서만 쓰이고, 랭킹 점수와 보호자 리포트는 실제 공부 체크로만 정해져요.</div>
     <div class="row"><a class="go" href="../" style="text-decoration:none;display:flex;align-items:center;justify-content:center">← 스터디아로 돌아가기</a></div>`
-    :`<div class="lesson" style="text-align:left">지금은 <b>이 기기에만</b> 저장돼요. 도서관은 혼자서도 마음껏 쓸 수 있어요.<br><br>🏰 <b>스터디아 왕국 키즈</b>를 쓰는 친구는 스터디아에 로그인한 뒤 <b>🌙 밤의 공부 마을 가기</b>로 들어오면, 쿠키·알·궁극기 게이지가 스터디아와 이어져요.</div>
+    :`<div class="lesson" style="text-align:left">지금은 <b>이 기기에만</b> 저장돼요. 도서관은 혼자서도 마음껏 쓸 수 있어요.<br><br>🏰 <b>스터디아 왕국 키즈</b>를 쓰는 친구는 스터디아에 로그인한 뒤 <b>🌙 달빛도서관 가기</b>로 들어오면, 쿠키·알·궁극기 게이지가 스터디아와 이어져요.</div>
     <div style="font-size:14px">⏱️ 25분 집중 완주 <b>${SA.gaugeN}</b>번</div>`;
   $('#infoT').textContent='🌸 달빛 꽃집';
   $('#infoB').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span>내 꽃 주머니 🌸 <b>${f}</b>송이</span><span style="font-size:12px;color:var(--muted)">${LINK?'☁️ 스터디아에 저장':'📱 이 기기에 저장'}</span></div>
@@ -1449,7 +1449,7 @@ const shopHit=new THREE.Mesh(B(4.2,4,3.6),new THREE.MeshBasicMaterial({visible:f
 const SHOPSPOT=(()=>{ COLL.push({x:shop.position.x,z:shop.position.z,r:2}); const v=new THREE.Vector3(0,0,3).applyAxisAngle(new THREE.Vector3(0,1,0),1.4).add(shop.position); return [v.x,v.z]; })();
 shopHit.userData.go=()=>walkTo([SHOPSPOT],()=>{ me.lookAt(shop.position.x,me.position.y,shop.position.z); openShop(); }); bldHits.push(shopHit);
 // 세계관 표지판(정문 옆)
-{ const l=label('👑 스터디아 왕국 · 2구역 속삭이는 숲 · 밤의 공부 마을',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,6.2,36); yard.add(l); }
+{ const l=label('👑 스터디아 왕국 · 2구역 속삭이는 숲 · 달빛도서관',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,6.2,36); yard.add(l); }
 // 펫(아기 달토끼) 따라다니기
 let pet=null;
 function petSync(){ const stg=eggStage(); if(stg===0){ if(pet){ yard.remove(pet); pet=null; } return; }
@@ -2948,7 +2948,7 @@ function skqOn(){ return LINK||SKQ_DEMO; }
 function skqChip(){ if(!SKQ||!skqOn()) return ''; skqRoll(); const L=SKQ.st.list; if(!L.length) return ''; return ` · 🌙 <b>${L.filter(q=>SKQ.st.done[q.id]).length}/${L.length}</b>`; }
 function skqHTML(){ if(!SKQ) return ''; skqRoll(); const S=SKQ.st, box='<div class="lesson" style="text-align:left;font-size:14px;margin:0 0 10px">';
   if(!skqOn()) return `${box}🌙 <b>스터디아 퀘스트</b><br>스터디아 키즈 회원은 오늘 공부 계획이 여기 퀘스트로 떠요. 도서관은 지금처럼 누구나 무료로 쓸 수 있어요.</div>`;
-  if(!S.list.length) return `${box}🌙 <b>스터디아 퀘스트</b><br>스터디아 [오늘]에서 '🌙 밤의 공부 마을 가기'로 들어오면 오늘 공부 계획이 여기 퀘스트로 떠요.</div>`;
+  if(!S.list.length) return `${box}🌙 <b>스터디아 퀘스트</b><br>스터디아 [오늘]에서 '🌙 달빛도서관 가기'로 들어오면 오늘 공부 계획이 여기 퀘스트로 떠요.</div>`;
   return `<div style="font-weight:700">🌙 스터디아 퀘스트 <span style="font-size:13px;color:var(--muted);font-weight:400">· 오늘 공부 계획에서 왔어요</span></div>
    ${S.list.map(q=>{ const d=S.done[q.id]; return `<button class="exp" data-skq="${q.id}" style="display:flex;width:100%;align-items:center;gap:8px;text-align:left;font:inherit;font-size:15px;margin:4px 0;cursor:pointer;border:2px solid #B5A5D9;color:#3B2A1E;background:#FFFDF7;${d?'opacity:.65':''}"><span style="flex:1">${d?'✅':'🌙'} ${q.t}</span><span style="font-size:12px;color:var(--muted);white-space:nowrap">${d?'완료':'바로 가기 →'}</span></button>`; }).join('')}
    <div style="font-size:12px;color:var(--muted);margin:2px 0 12px">단원 도장(열람실은 25분 완주)을 받으면 완료 · 경험치 +15 · 🌱 씨앗 +1${LINK?' · 스터디아 궁극기 게이지 +10%':''}</div>`; }
