@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.12-k18';  // k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.13-k19';  // k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -33,7 +33,7 @@ var SHEETS = {
   raid: { name: '레이드', head: ['레이드', '끝난시각', '테스트', '결과', '깎은%', '참가', '최다딜러', '막타', '응원왕', '보스체력', '친구별(아이디:데미지:응원)'] },
   ml:   { name: '편지', head: ['아이디', '날짜', '도장', '한마디', '시각', '선생님', '번호'] },
   mq:   { name: '의뢰', head: ['아이디', '시작', '마감', '내용', '만든시각', '선생님', '번호'] },
-  lib:  { name: '도서관', head: ['아이디', '저장시각', '기록'] },
+  lib:  { name: '도서관', head: ['아이디', '저장시각', '기록', '성장'] },
   boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지'] }
 };
 var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13, zone: 14, coach: 15, cname: 16 };  // cname: 선생님이 바꿔 준 캐릭터 이름 (빈칸 = 아이가 만든 이름 그대로)
@@ -119,6 +119,8 @@ var ROUTES = {
   login: login_,
   libLoad: libLoad_,
   libSave: libSave_,
+  libGrLoad: libGrLoad_,
+  libGrSave: libGrSave_,
   load: load_,
   save: save_,
   savePrivate: savePrivate_,
@@ -1164,6 +1166,39 @@ function libSave_(b) {
     else sh.appendRow([u.id, new Date(), raw]);
     if (N.given !== P.given) CacheService.getScriptCache().remove('libClass');
     return { lib: N, sum: S, cls: libClass_() };
+  } finally { lock.releaseLock(); }
+}
+
+/* 도서관 성장 기록 (경험치·레벨·퀘스트·💎 별빛 보석·나만의 정원·단원/학자 도장·지식의 조각·물고기 도감·지식 주머니)
+ * 게임 안에서만 쓰고 랭킹·보호자 리포트에는 넣지 않아요. '도서관' 탭 4번째 칸 '성장'에 JSON으로 저장.
+ * 다른 기기의 옛 기록이 새 기록을 덮지 않도록, 경험치가 줄어드는 저장은 받지 않고 서버 기록을 돌려줘요. */
+var LIBGR_MAX = 45000;
+function libGrRead_(id) {
+  var rs = rows_('lib');
+  for (var i = 0; i < rs.length; i++) if (String(rs[i][0]) === id) { var G = null; try { G = rs[i][3] ? JSON.parse(rs[i][3]) : null; } catch (e) {} return { gr: G, rowNo: i + 2 }; }
+  return { gr: null, rowNo: 0 };
+}
+function libGrXp_(G) { try { return Math.max(0, Number(G['lib3d-xp'].xp) || 0); } catch (e) { return -1; } }
+function libGrLoad_(b) {
+  var u = auth_(b, 'student');
+  return { gr: libGrRead_(u.id).gr };
+}
+function libGrSave_(b) {
+  var u = auth_(b, 'student');
+  var G = b.gr;
+  if (!G || typeof G !== 'object' || Array.isArray(G)) fail_('기록 형식이 맞지 않아요', 'bad_gr');
+  var raw = JSON.stringify(G);
+  if (raw.length > LIBGR_MAX) fail_('성장 기록이 너무 커요', 'gr_big');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var prev = libGrRead_(u.id);
+    if (prev.gr && libGrXp_(G) < libGrXp_(prev.gr)) return { gr: prev.gr, kept: 1 };
+    var sh = sheet_('lib');
+    if (!sh.getRange(1, 4).getValue()) sh.getRange(1, 4).setValue('성장').setFontWeight('bold');
+    if (prev.rowNo) { sh.getRange(prev.rowNo, 2).setValue(new Date()); sh.getRange(prev.rowNo, 4).setValue(raw); }
+    else sh.appendRow([u.id, new Date(), '{}', raw]);
+    return { gr: G };
   } finally { lock.releaseLock(); }
 }
 

@@ -1997,7 +1997,7 @@ function lfLearn(h,u){ const U=LF.units[h]; (U.need?f=>qbNeed(U.need,f):f=>f(nul
 function lfQuiz(h,u,cards,all){ const U=LF.units[h], extra=shuf(all.filter(x=>!cards.includes(x))).slice(0,1), bank=[...cards,...extra].map(it=>u.ask(it,all));
   jgClose(); runQuiz({lf:1,title:`${u.ic} ${u.t} · 확인 퀴즈`,bank,n:5,onWrong:q=>{ const w=lfWrong(h); if(!w.some(x=>x.q===q.q&&x.a===q.a)) w.unshift(Object.assign({u:u.k},q)); if(w.length>60) w.length=60; lfSave(); },
     end:(sc,ok)=>{ const key=h+':'+u.k, first=!LF.st.stamp[key]; LF.st.best[key]=Math.max(LF.st.best[key]||0,ok); let msg=''; if(ok) xpAdd('quiz:'+key,Math.min(20,ok*4));
-      if(ok>=4){ LF.st.stamp[key]=new Date().toISOString().slice(0,10); msg=first?`<div class="exp">🎖️ <b>${u.t}</b> 단원 도장을 받았어요!</div>`:'<div class="exp">🎖️ 오늘도 도장을 찍었어요!</div>'; SFX.stamp&&SFX.stamp(); if(U.onStamp) U.onStamp(u,ok); }
+      if(ok>=4){ LF.st.stamp[key]=new Date().toISOString().slice(0,10); msg=first?`<div class="exp">🎖️ <b>${u.t}</b> 단원 도장을 받았어요!</div>`:'<div class="exp">🎖️ 오늘도 도장을 찍었어요!</div>'; SFX.stamp&&SFX.stamp(); if(U.onStamp) U.onStamp(u,ok); if(typeof g4Stamp==='function') g4Stamp(h); }
       else msg='<div class="exp">4문제 이상 맞히면 단원 도장을 받아요. 오답 노트로 복습하고 다시 도전해 봐요!</div>';
       lfSave(); setTimeout(()=>{ const a=$('#qzAgain'); if(a){ a.textContent='📕 오답 노트 보기'; a.onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); lfNote(h); }; a.insertAdjacentHTML('afterend','<button class="opt" id="lfBack">← 단원 목록</button>'); $('#lfBack').onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); }; } },0);
       return msg; }}); }
@@ -2109,7 +2109,7 @@ function xpOpen(){ xpRoll(); const S=XP.st, i=xpLv(S.xp), nx=LVL[i+1], pct=nx?Ma
    <div style="font-size:14px;color:var(--muted)">경험치 ${S.xp}${nx?` · 다음 레벨까지 ${nx[0]-S.xp}`:''} · 오늘 ${S.dx}/${XPDAY} · 단원 도장 ${stamps}개</div>
    <div class="lesson" style="text-align:left;font-size:14px;margin-top:8px">📖 오늘의 배움 카드 다 보기 <b>+10</b> · ✏️ 확인 퀴즈 맞힌 문제마다 <b>+4</b>(최대 20) · 📕 오답 다시 풀기 <b>+15</b> · 🎮 퀴즈·게임 끝까지 <b>+10</b> · ⏱️ 25분 집중 완주 <b>+20</b>(하루 4번)<br><span style="color:var(--muted)">같은 보상은 하루 한 번, 하루 ${XPDAY}까지 모여요. 경험치가 쌓이면 지혜의 나무에 잎이, 단원 도장을 받으면 꽃이 피어요.</span></div>
    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">${LVL.map((l,k)=>`<div style="text-align:center;padding:6px 2px;border-radius:12px;font-size:12px;background:${k<=i?'#F6E7C1':'rgba(0,0,0,.05)'};opacity:${k<=i?1:.55}"><div style="font-size:20px">${l[1]}</div>LV.${k+1}<br>${l[2]}</div>`).join('')}</div>`;
-  $('#info').classList.add('on'); }
+  if(typeof g4Extra==='function') g4Extra(); $('#info').classList.add('on'); }
 /* 지혜의 나무: 경험치만큼 잎, 단원 도장만큼 꽃 */
 const GROW=(()=>{ const g=new THREE.Group(); lib.add(g); const C=[[0,13.5,0,6.2],[-5.5,11.5,1,4.2],[5.6,12,-.5,4.4],[0,12,-4.8,4.4],[2.5,15.5,2,3.6],[-3,15,-2,3.6],[0,11,4.6,3.4]];
   let s=20251213; const r=()=>(s=s*16807%2147483647)/2147483647; const leafG=new THREE.OctahedronGeometry(.42,0), flG=new THREE.IcosahedronGeometry(.36,0);
@@ -2214,6 +2214,140 @@ LF.units.jip={title:'📖 집현전 오늘의 배움',need:'ko',list:[
   const bk=add(new THREE.BoxGeometry(.9,.06,.6),M('#F3E6C8'),jip,x,.67,z); bk.rotation.y=.1; add(new THREE.BoxGeometry(.04,.07,.62),M('#8C2F39'),jip,x,.68,z);
   const l=label('📖 오늘의 배움',{bg:'#8C2F39',fg:'#FFF1C9',size:32}); l.position.set(x,1.7,z); jip.add(l);
   hitBox(jip,2.4,1.4,1.4,x,.6,z,()=>walkTo([[x,z+1.3]],()=>{ me.rotation.y=Math.PI; lfOpen('jip'); }),JPP).userData.lbl='📖 오늘의 배움 시작하기'; }
+/* ===== 4단계 마무리: 🎖️ 학자 도장첩 · 📜 지식의 조각 8 이야기 · 🫙 낚시 지식 유리병 =====
+   배움터 8곳(서당·박물관·영어방·과학실·천문대·AI방·오목 정자·집현전)마다
+   - 단원 도장을 처음 받으면 그곳에 숨어 있던 '지식의 조각'이 나타나고 이야기 한 장이 열려요.
+   - 그곳의 단원 도장을 모두 모으면 '학자 도장'(💎+1). 조각 8개를 다 모으면 마지막 이야기와 💎+3.
+   연못에서는 가끔 '지식 유리병'이 낚여요(배움 카드 한 장, 하루 첫 병은 경험치 +5). 기록: lib3d-g4 */
+const G4B=[['seodang','🏫','서당','한자 학자'],['museum','🏺','역사박물관','역사 학자'],['en','🦉','영어 스터디룸','영어 학자'],['sci','🔬','과학실험실','과학 학자'],['obs','🔭','별셈 천문대','별셈 학자'],['ai','🤖','AI 리터러시 방','AI 학자'],['omok','⚫','오목 정자','오목 학자'],['jip','📜','집현전 말글방','말글 학자']];
+const G4STORY={
+ pro:['달빛 책 이야기','아주 먼 옛날, 달빛 숲 한가운데에 지혜의 나무가 자랐어요. 나무 꼭대기에는 숲의 모든 배움을 담은 <b>달빛 책</b>이 있었지요.<br>어느 별똥별 밤, 세찬 바람이 불어 책장이 <b>여덟 조각</b>으로 흩어졌어요. 조각들은 마을 곳곳의 배움터로 날아가 숨었답니다.<br>배움터에서 단원 도장을 받으면, 숨어 있던 조각이 반짝 하고 나타나요.'],
+ seodang:['한 글자의 조각','서당 마루 밑에서 조각 하나가 반짝였어요. 조각에는 <b>하늘 천(天)</b> 한 글자가 새겨져 있었지요.<br>훈장님이 빙그레 웃으며 말했어요. "글자 하나에도 뜻이 가득하단다. 작은 것부터 차근차근 쌓으면 큰 책도 다시 엮을 수 있지."<br>조각 뒷면에는 이렇게 적혀 있었어요. <i>‘시작은 한 글자부터.’</i>'],
+ museum:['옛이야기의 조각','오래된 항아리 속에서 조각이 나왔어요. 조각을 빛에 비추자 옛사람들이 농사를 짓고, 글을 쓰고, 나라를 지키는 모습이 차례로 떠올랐지요.<br>조각이 속삭였어요. <i>‘지나간 일을 알면, 앞으로 갈 길이 보인단다.’</i>'],
+ en:['인사의 조각','부엉 선생님 책장 맨 위, <b>Moon</b>이라고 적힌 책 사이에 조각이 끼어 있었어요.<br>조각을 들자 먼 나라 아이들의 인사가 들려왔어요. "Hello! Nice to meet you!"<br><i>‘다른 말을 배우면, 더 많은 친구를 만날 수 있어.’</i>'],
+ sci:['물음표의 조각','비커 속 물방울이 보글보글 끓어오르더니, 하얀 김 사이로 조각이 떠올랐어요. 조각에는 커다란 물음표가 그려져 있었지요.<br><i>‘왜 그럴까? 궁금해하는 마음이 모든 발견의 시작이야.’</i>'],
+ obs:['별셈의 조각','망원경 끝에서 별 하나가 유난히 반짝였어요. 최석정 선생님이 숫자를 맞춰 보자 별이 사뿐히 내려와 조각이 되었지요.<br>"수는 하늘의 질서를 읽는 열쇠란다." 조각 위에는 가로·세로 합이 같은 작은 <b>마방진</b>이 새겨져 있었어요.'],
+ ai:['질문의 조각','로봇 선생님의 화면이 깜빡이더니 조각 하나를 보여 주었어요.<br>"나는 많은 것을 빠르게 찾아 줄 수 있어요. 하지만 맞는지 따져 보고 고르는 건 여러분의 몫이에요."<br>조각에는 <i>‘똑똑하게 묻고, 꼼꼼하게 확인하기’</i>라고 적혀 있었어요.'],
+ omok:['끝까지의 조각','오목판 한가운데, 흑돌과 백돌 사이에 조각이 놓여 있었어요. 조각을 집자 정자 처마 끝 풍경이 딸랑 울렸지요.<br><i>‘이기는 것보다 끝까지 생각하는 마음이 더 큰 힘이란다. 다 두고 나면 고맙다고 인사하는 것도 잊지 말거라.’</i>'],
+ jip:['나눔의 조각','세종대왕님 책상 위, 훈민정음 책 사이에 조각이 있었어요.<br>"누구나 쉽게 배우길 바라며 글자를 만들었느니라. 배움은 나눌수록 더 커지는 법이지."<br>조각이 다른 조각들을 부르듯 환하게 빛났어요.'],
+ fin:['다시 엮인 달빛 책','여덟 조각이 모두 모이자 조각들이 지혜의 나무 위로 날아올라 다시 한 권의 <b>달빛 책</b>이 되었어요. 책이 펼쳐지며 숲 가득 별빛이 쏟아졌지요.<br>마지막 장에는 이름 하나가 새로 적혔어요. 바로 <b>{name}</b>!<br>이제 {name}은(는) 달빛 숲 도서관의 <b>지혜 지킴이</b>예요. 🌙']};
+const G4={st:(()=>{ let s; try{ s=JSON.parse(localStorage.getItem('lib3d-g4')||'{}'); }catch(e){ s={}; } return Object.assign({fr:{},sc:{},fin:'',kb:[],seen:{}},s); })()};
+function g4Save(){ try{ localStorage.setItem('lib3d-g4',JSON.stringify(G4.st)); }catch(e){} }
+const g4Day=()=>xpToday();
+function g4Units(h){ const U=LF.units[h]; return U?U.list.map(u=>[h+':'+u.k,u]):[]; }
+function g4Has(h){ return g4Units(h).some(([k])=>LF.st.stamp[k]); }
+function g4Full(h){ const L=g4Units(h); return L.length>0&&L.every(([k])=>LF.st.stamp[k]); }
+function g4N(){ return G4B.filter(b=>G4.st.fr[b[0]]).length; }
+function g4ScN(){ return G4B.filter(b=>G4.st.sc[b[0]]).length; }
+let g4Q=[];
+/* 도장을 받을 때마다(그리고 처음 열 때 한 번) 조각·학자 도장을 확인해요. 처음 열 때는 조용히 맞춰요. */
+function g4Check(quiet){ const S=G4.st; let gem=0;
+  for(const [h,ic,nm,tt] of G4B){
+    if(g4Has(h)&&!S.fr[h]){ S.fr[h]=g4Day(); if(!quiet) g4Q.push(['fr',h]); }
+    if(g4Full(h)&&!S.sc[h]){ S.sc[h]=g4Day(); gem+=1; if(!quiet) g4Q.push(['sc',h]); } }
+  if(g4N()===8&&!S.fin){ S.fin=g4Day(); gem+=3; if(!quiet) g4Q.push(['fin']); }
+  g4Save(); g4Ring();
+  if(gem){ if(quiet){ Q.st.gem+=gem; qSave(); qDraw(); } else qGem(gem,gem>=3?'지식의 조각 8개 모두':'학자 도장'); }
+  g4Next(); }
+function g4Stamp(h){ g4Check(false); }
+/* 퀴즈 창이 닫힌 뒤에 차례로 보여 줘요 */
+let g4Wait=0;
+function g4Next(){ if(!g4Q.length||g4Wait) return; g4Wait=setInterval(()=>{ if(document.querySelector('.modal.on')||document.querySelector('#qz.on')) return; clearInterval(g4Wait); g4Wait=0; const it=g4Q.shift(); if(!it) return;
+  if(it[0]==='fr') g4StoryOpen(it[1],true); else if(it[0]==='sc') g4ScOpen(it[1]); else g4StoryOpen('fin',true); setTimeout(g4Next,300); },500); }
+function g4Close(){ $('#info').classList.remove('on'); setTimeout(g4Next,200); }
+function g4FragArt(on,big){ const s=big?96:46; return `<span class="g4frag" style="width:${s}px;height:${s}px;${on?'':'filter:grayscale(1) brightness(.75);opacity:.45'}"></span>`; }
+function g4StoryOpen(k,isNew){ const B=G4B.find(b=>b[0]===k), T=G4STORY[k], idx=B?G4B.indexOf(B)+1:0; G4.st.seen[k]=1; g4Save();
+  $('#infoT').textContent=k==='fin'?'🌕 달빛 책이 다시 엮였어요':k==='pro'?'📜 지식의 조각 이야기':`✨ 지식의 조각 · ${g4N()}/8 모음`;
+  $('#infoB').innerHTML=`<div style="text-align:center">${g4FragArt(1,1)}<div style="font:700 20px 'Gowun Batang',serif;margin-top:6px">${isNew&&B?'새 조각을 찾았어요! · ':''}${T[0]}</div>${B?`<div style="font-size:13px;color:var(--muted)">${B[1]} ${B[2]}에서 찾은 조각</div>`:''}</div>
+   <div class="lesson" style="text-align:left;font-size:15px;line-height:1.8;margin-top:8px">${T[1].replace(/\{name\}/g,esc(st.name||'친구'))}</div>
+   ${k==='fin'&&isNew?'<div class="exp" style="text-align:center">💎 별빛 보석 3개를 선물로 받았어요!</div>':''}
+   <button class="ghost" data-g4="story" style="margin-top:8px;width:100%">📜 조각 모음 보기</button>`;
+  $('#infoB').onclick=g4Click; $('#info').classList.add('on'); if(isNew){ SFX.stamp&&SFX.stamp(); } }
+function g4StoryList(){ const n=g4N();
+  $('#infoT').textContent=`📜 지식의 조각 ${n}/8`;
+  $('#infoB').innerHTML=`<div style="font-size:14px;color:var(--muted);margin-bottom:6px">배움터에서 단원 도장을 처음 받으면 그곳의 조각이 나타나요. 지혜의 나무 둘레에도 모은 조각이 떠 있어요.</div>
+   <button class="ch" data-g4s="pro" style="width:100%;text-align:left;margin-bottom:6px">📖 처음 이야기 · 달빛 책 이야기</button>
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${G4B.map(([h,ic,nm],i)=>{ const on=!!G4.st.fr[h]; return `<button class="ch" data-g4s="${h}" ${on?'':'disabled'} style="line-height:1.35;padding:6px 2px;font-size:12px">${g4FragArt(on)}<br><b>${i+1}</b> ${on?G4STORY[h][0].replace(/의 조각$/,''):'???'}<br><span style="color:var(--muted)">${ic} ${nm}</span></button>`; }).join('')}</div>
+   <button class="ch" data-g4s="fin" ${G4.st.fin?'':'disabled'} style="width:100%;text-align:left;margin-top:6px">🌕 마지막 이야기 · ${G4.st.fin?'다시 엮인 달빛 책':'조각 8개를 모으면 열려요'}</button>
+   <button class="ghost" data-g4="grow" style="margin-top:8px;width:100%">← 나의 성장으로</button>`;
+  $('#infoB').onclick=g4Click; $('#info').classList.add('on'); }
+function g4ScOpen(h){ const B=G4B.find(b=>b[0]===h);
+  $('#infoT').textContent='🎖️ 학자 도장을 받았어요!';
+  $('#infoB').innerHTML=`<div style="text-align:center"><div class="g4seal big">${B[1]}<small>${B[3]}</small></div><div style="font-size:17px;margin-top:6px"><b>${B[2]}</b>의 단원 도장을 모두 모았어요!</div><div class="exp" style="margin-top:6px">💎 별빛 보석 +1 · 도장첩에 <b>${B[3]}</b> 도장이 찍혔어요</div></div>
+   <button class="ghost" data-g4="stamp" style="margin-top:8px;width:100%">🎖️ 도장첩 보기</button>`;
+  $('#infoB').onclick=g4Click; $('#info').classList.add('on'); SFX.stamp&&SFX.stamp(); }
+function g4StampBook(){ const sp=[JP.stamp?'🎖️ 집현전 학자 도장 (네 가지 미션)':'',OB.stamp?'🎖️ 천문대 별셈 도장 (세 가지 미션)':''].filter(Boolean);
+  $('#infoT').textContent=`🎖️ 학자 도장첩 ${g4ScN()}/8`;
+  $('#infoB').innerHTML=`<div style="font-size:14px;color:var(--muted);margin-bottom:6px">배움터의 단원 도장을 모두 모으면 커다란 학자 도장이 찍히고 💎 1개를 받아요.</div>
+   <div style="display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto">${G4B.map(([h,ic,nm,tt])=>{ const L=g4Units(h), got=L.filter(([k])=>LF.st.stamp[k]).length, full=!!G4.st.sc[h];
+     return `<div class="exp" style="display:flex;align-items:center;gap:10px;text-align:left;margin:0"><div class="g4seal ${full?'':'off'}">${ic}<small>${full?tt:'?'}</small></div><div style="flex:1;line-height:1.5"><b>${nm}</b> <span style="font-size:12px;color:var(--muted)">${got}/${L.length}</span><br><span style="font-size:13px">${L.map(([k,u])=>`<span style="${LF.st.stamp[k]?'':'opacity:.35;filter:grayscale(1)'}" title="${u.t}">${u.ic}</span>`).join(' ')}</span> <span style="font-size:12px;color:var(--muted)">${full?'· '+tt+' 도장':''}</span></div></div>`; }).join('')}</div>
+   ${sp.length?`<div class="lesson" style="text-align:left;font-size:14px;margin-top:8px">특별 도장<br>${sp.join('<br>')}</div>`:''}
+   <button class="ghost" data-g4="grow" style="margin-top:8px;width:100%">← 나의 성장으로</button>`;
+  $('#infoB').onclick=g4Click; $('#info').classList.add('on'); }
+/* 🫙 지식 유리병: 배움터 카드 가운데 하나가 들어 있어요 */
+function kbPool(){ const out=[]; for(const h of ['seodang','museum','en','ai','omok']){ const U=LF.units[h]; if(!U||U.need) continue; for(const u of U.list){ let L=[]; try{ L=u.items(null,LF.st.band)||[]; }catch(e){} if(L.length) out.push([h,u,L]); } } return out; }
+function kbCard(it){ const U=LF.units[it.h], u=U&&U.list.find(x=>x.k===it.k); if(!u) return null; let L=[]; try{ L=u.items(null,LF.st.band)||[]; }catch(e){} const x=L[it.i]; return x?{u,html:u.card(x)}:null; }
+function kbCatch(){ const P=kbPool(); if(!P.length) return false; const [h,u,L]=P[Math.floor(Math.random()*P.length)], i=Math.floor(Math.random()*L.length), it={h,k:u.k,i,d:g4Day()};
+  const S=G4.st; S.kb=S.kb.filter(x=>!(x.h===h&&x.k===u.k&&x.i===i)); S.kb.unshift(it); if(S.kb.length>40) S.kb.length=40; S.kbN=(S.kbN||0)+1; g4Save();
+  SFX.stamp&&SFX.stamp(); pop(me.position.clone().setY(2.9),'🫙',yard,true); if(typeof questEv==='function') questEv('fish'); xpAdd('fishk',5);
+  g4KbShow(it,true); return true; }
+function g4KbShow(it,isNew){ const c=kbCard(it), B=G4B.find(b=>b[0]===it.h);
+  $('#infoT').textContent=isNew?'🫙 지식 유리병을 낚았어요!':'🫙 지식 카드';
+  $('#infoB').innerHTML=`<div style="font-size:14px;color:var(--muted)">${B?B[1]+' '+B[2]:''} · ${c?c.u.ic+' '+c.u.t:''}</div><div class="lesson" style="font-size:17px;line-height:1.7;margin-top:6px">${c?c.html:'카드를 찾지 못했어요'}</div>
+   ${isNew?'<div style="font-size:13px;color:var(--muted)">유리병 속 쪽지를 펴 보니 배움 카드가 들어 있었어요. 지식 주머니에 모아 둘게요. (하루 첫 병은 경험치 +5)</div>':''}
+   <button class="ghost" data-g4="bag" style="margin-top:8px;width:100%">🫙 지식 주머니 보기</button>`;
+  $('#infoB').onclick=g4Click; $('#info').classList.add('on'); }
+function g4Bag(){ const S=G4.st;
+  $('#infoT').textContent=`🫙 지식 주머니 ${S.kb.length}장`;
+  $('#infoB').innerHTML=`<div style="font-size:14px;color:var(--muted);margin-bottom:6px">연못에서 가끔 지식 유리병이 낚여요. 안에 든 배움 카드를 여기 모아요 (최근 40장).</div>
+   ${S.kb.length?`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:50vh;overflow:auto">${S.kb.map((it,i)=>{ const c=kbCard(it), B=G4B.find(b=>b[0]===it.h); return c?`<button class="ch" data-g4k="${i}" style="text-align:left;line-height:1.45;font-size:13px">${B?B[1]:''} <b>${c.u.t}</b><br><span style="color:var(--muted)">${it.d.slice(5).replace('-','/')} 낚음</span></button>`:''; }).join('')}</div>`:'<div class="exp">아직 낚은 유리병이 없어요. 연못에서 낚시를 해 봐요! 🎣</div>'}
+   <button class="ghost" data-g4="grow" style="margin-top:8px;width:100%">← 나의 성장으로</button>`;
+  $('#infoB').onclick=g4Click; $('#info').classList.add('on'); }
+function g4Click(e){ const a=e.target.closest('[data-g4]'); if(a){ const v=a.dataset.g4; if(v==='close') return g4Close(); if(v==='story') return g4StoryList(); if(v==='stamp') return g4StampBook(); if(v==='bag') return g4Bag(); if(v==='grow') return xpOpen(); }
+  const s=e.target.closest('[data-g4s]'); if(s&&!s.disabled) return g4StoryOpen(s.dataset.g4s,false);
+  const k=e.target.closest('[data-g4k]'); if(k){ const it=G4.st.kb[+k.dataset.g4k]; if(it) g4KbShow(it,false); } }
+/* 나의 성장 창 아래에 세 칸을 붙여요 */
+function g4Extra(){ $('#infoB').insertAdjacentHTML('beforeend',`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">
+   <button class="ch" data-g4="stamp" style="line-height:1.4">🎖️ 학자 도장첩<br><small>${g4ScN()}/8</small></button>
+   <button class="ch" data-g4="story" style="line-height:1.4">📜 지식의 조각<br><small>${g4N()}/8${G4B.some(b=>G4.st.fr[b[0]]&&!G4.st.seen[b[0]])?' · 새 이야기!':''}</small></button>
+   <button class="ch" data-g4="bag" style="line-height:1.4">🫙 지식 주머니<br><small>${G4.st.kb.length}장</small></button></div>`); $('#infoB').onclick=g4Click; }
+/* 지혜의 나무 둘레를 도는 조각 8개 (모은 것만 빛나요) */
+const G4RING=(()=>{ const g=new THREE.Group(); g.position.set(0,8.2,0); lib.add(g); const geo=new THREE.OctahedronGeometry(.85,0), onM=[M('#F2C14E',{emissive:'#F2B544',emissiveIntensity:.55}),M('#B5A5D9',{emissive:'#9C88D6',emissiveIntensity:.6})], core=M('#FFFFFF',{emissive:'#FFD28A',emissiveIntensity:1});
+  const L=G4B.map((b,i)=>{ const a=i/8*Math.PI*2, p=new THREE.Group(); p.position.set(Math.cos(a)*12.5,0,Math.sin(a)*12.5); const m=new THREE.Mesh(geo,onM[i%2]); m.scale.set(.75,1.35,.75); p.add(m); const c=new THREE.Mesh(new THREE.OctahedronGeometry(.3,0),core); c.position.y=1.5; p.add(c); p.visible=false; g.add(p); return p; });
+  return {g,L}; })();
+function g4Ring(){ G4B.forEach((b,i)=>{ G4RING.L[i].visible=!!G4.st.fr[b[0]]; }); }
+function g4Frame(T){ if(st.place!=='yard') return; G4RING.g.rotation.y=T*.12; G4RING.L.forEach((p,i)=>{ if(!p.visible) return; p.position.y=Math.sin(T*1.3+i)*.45; p.rotation.y=T*1.5+i; }); }
+{ const css=document.createElement('style'); css.textContent=`.g4frag{display:inline-block;vertical-align:middle;background:linear-gradient(135deg,#FFF6D0 0%,#FFE08A 35%,#B5A5D9 75%,#7E6BB8 100%);clip-path:polygon(50% 0,92% 30%,78% 100%,22% 100%,8% 30%);box-shadow:0 0 18px #FFD28A}
+.g4seal{flex:none;width:58px;height:58px;border-radius:50%;background:#C8553D;color:#FFFBF2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;line-height:1;border:3px double #FFFBF2;box-shadow:0 0 0 2px #C8553D;transform:rotate(-10deg)}
+.g4seal small{font:700 10px/1.1 'Gowun Batang',serif;margin-top:3px}.g4seal.off{background:#D9D0C0;box-shadow:0 0 0 2px #D9D0C0;opacity:.6}.g4seal.big{width:110px;height:110px;font-size:42px;margin:0 auto}.g4seal.big small{font-size:15px}`; document.head.appendChild(css); }
+g4Check(true);
+
+/* ===== 성장 기록 서버 저장 (스터디아로 로그인했을 때만) =====
+   경험치·퀘스트·별빛 보석·정원·단원 도장·학자 도장·조각·물고기 도감·지식 주머니를 '도서관' 탭 '성장' 칸에 저장해요.
+   다른 기기에서 들어와도 이어서 해요. 오답 노트는 기기에만 남아요. 서버: libGrLoad·libGrSave (k19) */
+const GRK=['lib3d-xp','lib3d-quest','lib3d-garden','lib3d-lf','lib3d-jip','lib3d-obs','lib3d-dex','lib3d-g4'];
+function grPack(){ const o={}; for(const k of GRK){ try{ const v=localStorage.getItem(k); if(!v) continue; let j=JSON.parse(v); if(k==='lib3d-lf'&&j){ j=Object.assign({},j); delete j.wr; } o[k]=j; }catch(e){} } return o; }
+function grApply(o,fresh){ o=o||{}; if(fresh) LF.st.wr={};
+  for(const k of GRK){ try{ let v=o[k]; if(k==='lib3d-lf'){ v=Object.assign({stamp:{},best:{},band:'34'},v||{},{wr:LF.st.wr||{}}); } if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  const put=(obj,v,def)=>{ for(const k of Object.keys(obj)) delete obj[k]; Object.assign(obj,def,v||{}); };
+  put(XP.st,o['lib3d-xp'],{xp:0,d:'',dx:0,got:{}}); put(Q.st,o['lib3d-quest'],{d:'',dp:{},dd:{},db:[],w:'',wp:{},wd:{},wb:[],gem:0}); put(GD.st,o['lib3d-garden'],{seed:3,plots:Array(9).fill(null),cape:'none',capes:[]});
+  { const wr=LF.st.wr; put(LF.st,o['lib3d-lf'],{stamp:{},best:{},band:'34'}); LF.st.wr=wr||{}; }
+  put(JP,o['lib3d-jip'],{done:{},best:{},stamp:0}); put(OB,o['lib3d-obs'],{done:{},best:{},stamp:0,g:'12'}); put(dex,o['lib3d-dex'],{}); put(G4.st,o['lib3d-g4'],{fr:{},sc:{},fin:'',kb:[],seen:{}});
+  xpRoll(); xpDraw(); treeGrow(); qDraw(); gdBuild(); gdCape(); g4Ring(); }
+let grLast=null, grBusy=false;
+const grXP=o=>o&&o['lib3d-xp']?+o['lib3d-xp'].xp||0:-1;
+async function grPull(){ if(!LINK) return; try{ const j=await lbCall('libGrLoad'), own=localStorage.getItem('lib3d-gr-owner'), loc=grPack();
+    if(own&&own!==SK_AUTH.id) grApply(j.gr||{},1);            /* 이 기기를 다른 친구가 쓰던 경우: 내 기록으로 바꿔요 */
+    else if(j.gr&&grXP(j.gr)>grXP(loc)) grApply(j.gr);       /* 서버 기록이 더 앞서 있으면 받아요 */
+    try{ localStorage.setItem('lib3d-gr-owner',SK_AUTH.id); }catch(e){}
+    grLast=JSON.stringify(j.gr||{}); g4Check(true); grTick(); }
+  catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); } }
+async function grTick(){ if(!LINK||grLast==null||grBusy) return; const o=grPack(), s=JSON.stringify(o); if(s===grLast) return; grBusy=true;
+  try{ const j=await lbCall('libGrSave',{gr:o}); if(j.kept){ grApply(j.gr); grLast=JSON.stringify(grPack()); } else grLast=s; }
+  catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); }
+  finally{ grBusy=false; } }
+if(LINK){ setTimeout(grPull,1200); setInterval(grTick,6000);
+  addEventListener('pagehide',()=>{ if(grLast==null) return; const o=grPack(), s=JSON.stringify(o); if(s===grLast) return; try{ fetch(SK_API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'libGrSave',token:SK_AUTH.token,gr:o})}); }catch(e){} }); }
 const PL={
  yard:{name:'입구와 산책로',sc:yard,spawn:[0,33.6],rot:Math.PI,view:{pitch:.5,dist:20},tg:[1,1,2.5],hint:'바닥을 누르면 걸어가요 · 건물을 누르면 들어가요 · 연못에서 낚시 · 나갈 땐 정문으로!'},
  room:{name:'열람실 · 모두 함께',sc:room,yardDoor:[0,LZ+5.8],spawn:[0,4.6],rot:Math.PI,view:{pitch:.8,dist:13.5},tg:[.5,1.2,2.6],hint:'빈자리를 누르면 앉아요 · 오른쪽 아래 스티커를 고르고 친구를 눌러 응원해요'},
@@ -2564,7 +2698,7 @@ function stopFishing(){ st.fishing=false; rod.visible=false; bob.visible=fline.v
 function pickFish(){ const tot=FISH.reduce((a,f)=>a+f[2],0); let r=Math.random()*tot; for(const f of FISH){ r-=f[2]; if(r<=0) return f; } return FISH[0]; }
 $('#fishAct').onclick=()=>{
   if(fs.mode==='ready'){ fs.mode='cast'; fs.t=0; const a=Math.random()*Math.PI-Math.PI/2; fs.pos.set(12.1+Math.random()*1.4,.03,12+Math.sin(a)*1.3); bob.visible=fline.visible=true; SFX.pop(); fishUI('쉿, 조용히 기다려요…','기다리는 중'); fs.wait=1.8+Math.random()*3.5; }
-  else if(fs.mode==='bite'){ const f=pickFish(); const SZ={'붕어':[10,30],'금붕어':[5,12],'잉어':[30,70],'민물새우':[2,5],'남생이':[15,25],'달빛 메기':[50,90]}[f[1]]; const sz=SZ?` ${Math.round(SZ[0]+Math.random()*(SZ[1]-SZ[0]))}cm`:''; const isNew=!dex[f[1]]; dex[f[1]]=(dex[f[1]]||0)+1; try{ localStorage.setItem('lib3d-dex',JSON.stringify(dex)); }catch(e){}
+  else if(fs.mode==='bite'){ if(typeof kbCatch==='function'&&Math.random()<.15&&kbCatch()){ fs.mode='ready'; bob.visible=fline.visible=false; fishUI('🫙 지식 유리병을 낚았어요! 지식 주머니에 모았어요','다시 던지기'); return; } const f=pickFish(); const SZ={'붕어':[10,30],'금붕어':[5,12],'잉어':[30,70],'민물새우':[2,5],'남생이':[15,25],'달빛 메기':[50,90]}[f[1]]; const sz=SZ?` ${Math.round(SZ[0]+Math.random()*(SZ[1]-SZ[0]))}cm`:''; const isNew=!dex[f[1]]; dex[f[1]]=(dex[f[1]]||0)+1; try{ localStorage.setItem('lib3d-dex',JSON.stringify(dex)); }catch(e){}
     SFX.stamp(); pop(me.position.clone().setY(2.9),f[0],yard,true); let extra=''; if(typeof questEv==='function') questEv('fish');
     if(f[1]==='한자 쪽지'){ const h=HJ[Math.floor(Math.random()*HJ.length)]; extra=` 쪽지 속 한자: ${h[0]} (${h[1]})`; }
     fs.mode='ready'; bob.visible=fline.visible=false; fishUI(`${f[0]} ${f[1]}${sz}를 낚았어요!${isNew?' 도감에 새로 등록!':''}${extra}`,'다시 던지기'); }
@@ -2756,7 +2890,7 @@ function frame(){
     if(d<.08){ st.path.shift(); if(!st.path.length){ marker.visible=false; me.position.y=BY(); const a=st.arrive; st.arrive=null; a&&a(); } }
     else { const s=Math.min(d,3.4*dt); me.position.x+=dx/d*s; me.position.z+=dz/d*s; const want=Math.atan2(dx,dz); let df=want-me.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); me.rotation.y+=df*Math.min(1,dt*10); me.position.y=BY()+Math.abs(Math.sin(T*12))*.12; st.stepT=(st.stepT||0)+dt; if(st.stepT>.3){ st.stepT=0; SFX.step(); } }
   }
-  marker.scale.setScalar(1+Math.sin(T*5)*.12); wingFrame(T);
+  marker.scale.setScalar(1+Math.sin(T*5)*.12); wingFrame(T); if(typeof g4Frame==='function') g4Frame(T);
   if(st.place==='yard'&&intro.on){ view.yaw+=dt*.08; }
   if(fs.mode&&fs.mode!=='idle'){ fishFrame(dt,T); }
   for(const s of seats) if(s.ring.visible) s.ring.material.opacity=.55+Math.sin(T*3)*.35;
