@@ -208,16 +208,16 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-0357"></script>
-<script>window.PAGE_VERSION='2026.12.13-0357';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script src="../config.js?v=2026.12.13-0414"></script>
+<script>window.PAGE_VERSION='2026.12.13-0414';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-0357"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-0357"></script>
-<script src="world/w4-build.js?v=2026.12.13-0357"></script>
-<script src="world/w4-assets.js?v=2026.12.13-0357"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-0357"></script>
+<script src="world/w4-palette.js?v=2026.12.13-0414"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-0414"></script>
+<script src="world/w4-build.js?v=2026.12.13-0414"></script>
+<script src="world/w4-assets.js?v=2026.12.13-0414"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-0414"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1981,7 +1981,7 @@ function lfOpen(h){ const U=LF.units[h]; if(!U) return; jgShow(U.title); $('#jgS
 function lfMenu(h){ const U=LF.units[h], b=LF.st.band, wr=lfWrong(h), today=new Date().toISOString().slice(0,10);
   const n=U.list.filter(u=>LF.st.stamp[h+':'+u.k]).length;
   $('#jgB').innerHTML=`<div style="font-size:14px;color:var(--muted);margin-bottom:6px">① 오늘의 배움 카드 4장 → ② 5문제 퀴즈 → ③ 틀린 문제는 오답 노트에 → 4문제 이상 맞히면 🎖️ 단원 도장</div>
-   <div class="cats"${U.noBand?' hidden':''}>${LFBANDS.map(([k,t])=>`<button class="opt" data-lfb="${k}" aria-pressed="${k===b}">${t}</button>`).join('')}</div>
+   <div class="cats"${U.noBand?' style="display:none"':''}>${LFBANDS.map(([k,t])=>`<button class="opt" data-lfb="${k}" aria-pressed="${k===b}">${t}</button>`).join('')}</div>
    <div class="grid2" style="margin-top:8px">${U.list.map(u=>{ const st=LF.st.stamp[h+':'+u.k], bs=LF.st.best[h+':'+u.k]; return `<button class="ch" data-lfu="${u.k}" style="text-align:left;line-height:1.5">${u.ic} <b>${u.t}</b><br><small style="color:var(--muted)">${st?'🎖️ 도장 받음'+(st===today?' (오늘)':''):'도장 아직'}${bs!=null?` · 최고 ${bs}/5`:''}</small></button>`; }).join('')}
    <button class="ch" data-lfw="1" style="text-align:left;line-height:1.5">📕 <b>오답 노트</b><br><small style="color:var(--muted)">${wr.length?`다시 볼 문제 ${wr.length}개`:'아직 비어 있어요'}</small></button></div>
    <div class="exp" style="margin-top:10px">🎖️ ${U.title} 단원 도장 ${n} / ${U.list.length}${n===U.list.length?' · 모든 단원을 해냈어요!':''}</div>`;
@@ -2027,6 +2027,65 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); i
 /* 방 안 오른쪽 위 '📖 오늘의 배움' 버튼 (단원이 있는 방에서만 보여요) */
 { const b=document.createElement('button'); b.id='lfBtn'; b.textContent='📖 오늘의 배움'; b.style.cssText='position:fixed;right:16px;top:150px;z-index:12;display:none;padding:9px 14px;border-radius:999px;border:0;background:#8C2F39;color:#FFF1C9;font:700 15px "Gowun Dodum",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer';
   b.onclick=()=>lfOpen(st.place); document.body.appendChild(b); setInterval(()=>{ b.style.display=LF.units[st.place]&&!document.querySelector('.modal.on')?'block':'none'; },400); }
+/* --- 3단계 마무리: 과학실·천문대·AI방·오목 정자에도 같은 틀 --- */
+const lfCon=(ask)=>(x,all)=>{ const pool=uniq(shuf(all.filter(y=>y!==x)).map(y=>y.t)).filter(v=>v!==x.t); return ask&&ask(x)||{q:`다음 설명에 알맞은 것은?<br>“${x.m}”`,a:x.t,o:[x.t,...pool.slice(0,3)],ex:x.tip}; };
+const lfConCard=x=>`<div style="font-size:13px;color:var(--muted)">${x.sub||(x.gr+'학년')}</div><b style="font-size:20px">${x.t}</b><br>${x.m}${x.tip?`<br><span style="font-size:15px;color:var(--muted)">💡 ${x.tip}</span>`:''}`;
+const lfBand=(g,b)=>String(g)===b[0]||String(g)===b[1];
+LF.units.sci={title:'📖 과학실 오늘의 배움',need:'sci',list:[['mov','🧲','운동과 에너지'],['mat','🧪','물질'],['bio','🌱','생명'],['ear','🌏','지구와 우주']].map(([ar,ic,t])=>({k:ar,ic,t,
+  items:(D,b)=>D.con.filter(x=>x.ar===ar&&lfBand(x.gr,b)),card:lfConCard,ask:lfCon()}))};
+const MATH_U=[['num','🔢','수와 자릿값',t=>true],['pm','➕','덧셈·뺄셈·혼합 계산',t=>/덧셈|뺄셈|모으기|\+|-/.test(t)&&!/분수|소수|곱|나눗|×|÷/.test(t)],['md','✖️','곱셈과 나눗셈',t=>/곱|나눗|몫|×|÷|나누기|덜어|배|약수|약분|구구/.test(t)&&!/분수|소수|분모/.test(t)],['fr','🍰','분수와 소수',t=>/분수|소수|분모|약분|통분/.test(t)]];
+const mathU=t=>{ if(/혼합|사칙/.test(t)) return 'pm'; for(const u of MATH_U.slice(1).reverse()) if(u[3](t)) return u[0]; return 'num'; };
+LF.units.obs={title:'📖 천문대 오늘의 배움',need:'math',list:MATH_U.map(([k,ic,t])=>({k,ic,t,
+  items:(D,b)=>D.con.filter(x=>mathU(x.t)===k&&lfBand(x.gr,b)),card:lfConCard,
+  ask:(x,all)=>{ const qs=(QB.math.q||[]).filter(q=>q.t===x.t&&q.gr===x.gr); return qs.length&&Math.random()<.6?Object.assign({},qs[Math.floor(Math.random()*qs.length)]):lfCon()(x,all); }}))};
+/* AI방·오목 정자: 직접 쓴 카드 (t 제목, c 설명, q 문제) */
+const lfOwn=(title,units)=>({title,noBand:1,list:units.map(([k,ic,t,L])=>({k,ic,t,items:()=>L,
+  card:x=>`<b style="font-size:20px">${x.t}</b><br>${x.c}`,
+  ask:x=>Object.assign({ex:x.c.replace(/<[^>]+>/g,'')},x.q)}))});
+LF.units.ai=lfOwn('📖 AI방 오늘의 배움',[
+ ['know','🤖','AI 알아보기',[
+  {t:'AI란?',c:'AI(인공지능)는 사람처럼 보고, 듣고, 말하고, 판단하도록 만든 컴퓨터 프로그램이에요.',q:{q:'AI(인공지능)에 대한 설명으로 알맞은 것은?',a:'사람처럼 판단하도록 만든 컴퓨터 프로그램',o:['사람처럼 판단하도록 만든 컴퓨터 프로그램','스스로 숨 쉬는 생명체','전기가 없어도 움직이는 기계','사람의 뇌를 꺼내 만든 것']}},
+  {t:'데이터로 배워요',c:'AI는 아주 많은 글·사진·소리(데이터)를 보고 규칙을 찾아요.',q:{q:'AI가 규칙을 배우려면 가장 많이 필요한 것은?',a:'데이터',o:['데이터','큰 화면','스피커','키보드']}},
+  {t:'우리 곁의 AI',c:'번역기, 음성 비서, 얼굴 인식 잠금, 추천 영상은 모두 AI를 써요.',q:{q:'다음 중 AI를 쓰는 것을 모두 고른 것은?',a:'번역기·음성 비서·얼굴 인식',o:['번역기·음성 비서·얼굴 인식','연필','종이책','나무 의자']}},
+  {t:'AI가 잘하는 일',c:'AI는 많은 자료에서 규칙(패턴)을 빨리 찾는 일을 잘해요.',q:{q:'AI가 특히 잘하는 일은?',a:'많은 자료에서 규칙 찾기',o:['많은 자료에서 규칙 찾기','친구의 마음 대신 느끼기','밥 대신 먹기','잠 대신 자기']}},
+  {t:'AI는 감정이 없어요',c:'AI 챗봇은 다정하게 말해도 진짜 감정을 느끼지는 않아요. 배운 말투를 흉내 내는 거예요.',q:{q:'AI 챗봇은 사람처럼 진짜 감정을 느낀다.',ox:1,a:'X'}},
+  {t:'추천의 비밀',c:'동영상 앱은 내가 본 영상을 바탕으로 AI가 비슷한 영상을 골라 보여 줘요.',q:{q:'비슷한 영상만 계속 추천되는 까닭은?',a:'내가 본 영상을 바탕으로 AI가 고르기 때문',o:['내가 본 영상을 바탕으로 AI가 고르기 때문','영상이 그것밖에 없어서','선생님이 정해서','우연히']}}]],
+ ['check','🔍','똑똑하게 확인하기',[
+  {t:'AI도 틀려요',c:'AI는 틀린 내용도 그럴듯하게 말할 수 있어요. 중요한 것은 꼭 다시 확인해요.',q:{q:'AI가 알려 준 답은 언제나 맞다.',ox:1,a:'X'}},
+  {t:'두 군데 이상 확인',c:'중요한 내용은 교과서, 선생님, 믿을 만한 누리집 등 여러 곳에서 확인해요.',q:{q:'인터넷 소식이 진짜인지 확인하는 좋은 방법은?',a:'믿을 만한 여러 곳에서 찾아본다',o:['믿을 만한 여러 곳에서 찾아본다','댓글이 많으면 믿는다','제목만 보고 믿는다','바로 친구에게 퍼뜨린다']}},
+  {t:'딥페이크',c:'딥페이크는 AI로 얼굴이나 목소리를 진짜처럼 바꾼 가짜 영상이에요.',q:{q:'"딥페이크"란?',a:'AI로 얼굴·목소리를 바꾼 가짜 영상',o:['AI로 얼굴·목소리를 바꾼 가짜 영상','깊은 바다 사진','AI 노래 순위','밝은 사진 필터']}},
+  {t:'AI 편향',c:'AI가 배운 데이터가 한쪽으로 치우치면 AI의 답도 치우칠 수 있어요.',q:{q:'"AI 편향"이란?',a:'치우친 데이터 때문에 답도 치우치는 것',o:['치우친 데이터 때문에 답도 치우치는 것','AI가 너무 빠른 것','AI가 고장 난 것','AI가 잠자는 것']}},
+  {t:'이상한 답이 나오면',c:'답이 이상하면 질문을 바꿔 다시 묻거나, 다른 자료로 확인해요.',q:{q:'AI 답이 이상할 때 할 일은?',a:'다시 묻거나 다른 자료로 확인한다',o:['다시 묻거나 다른 자료로 확인한다','그대로 믿는다','바로 숙제에 낸다','친구에게 퍼뜨린다']}},
+  {t:'질문 잘하기',c:'원하는 것을 자세하고 구체적으로 말하면 더 알맞은 답을 얻어요.',q:{q:'AI에게 질문을 잘하는 방법은?',a:'원하는 것을 자세하고 구체적으로 말한다',o:['원하는 것을 자세하고 구체적으로 말한다','한 글자만 쓴다','아무 말이나 쓴다','소리를 지른다']}}]],
+ ['safe','🛡️','안전하고 바르게',[
+  {t:'개인정보 지키기',c:'이름, 주소, 전화번호, 학교, 비밀번호, 얼굴 사진은 AI에게도 알려 주지 않아요.',q:{q:'AI 챗봇에게 알려 주면 안 되는 것은?',a:'우리 집 주소와 전화번호',o:['우리 집 주소와 전화번호','좋아하는 동물','궁금한 과학 질문','좋아하는 색']}},
+  {t:'친구 사진도 소중해요',c:'친구 사진을 AI로 바꾸거나 올릴 때는 꼭 허락을 받아요. 놀리는 데 쓰면 안 돼요.',q:{q:'친구 사진을 AI로 우스꽝스럽게 바꿔 허락 없이 올려도 된다.',ox:1,a:'X'}},
+  {t:'숙제와 AI',c:'AI는 생각을 돕는 도구예요. 내 생각으로 다시 쓰고, AI를 썼다고 밝혀요.',q:{q:'AI로 숙제를 도움받을 때 바른 방법은?',a:'내 생각으로 다시 쓰고 AI를 썼다고 밝힌다',o:['내 생각으로 다시 쓰고 AI를 썼다고 밝힌다','AI 답을 그대로 베낀다','AI를 쓴 걸 숨긴다','친구 이름으로 낸다']}},
+  {t:'AI 그림 쓰기',c:'AI가 만든 그림을 쓸 때는 AI로 만들었다고 밝히고, 사용 규칙을 확인해요.',q:{q:'AI 그림을 발표 자료에 쓸 때 할 일은?',a:'AI로 만들었다고 밝힌다',o:['AI로 만들었다고 밝힌다','내가 그렸다고 한다','아무 말도 안 한다','친구가 그렸다고 한다']}},
+  {t:'이상한 메시지',c:'AI나 낯선 사람이 돈, 비밀번호, 만남을 요구하면 바로 어른에게 알려요.',q:{q:'낯선 메시지가 비밀번호를 물어보면?',a:'답하지 않고 어른에게 알린다',o:['답하지 않고 어른에게 알린다','바로 알려 준다','친구 비밀번호를 대신 준다','모른 척 계속 대화한다']}},
+  {t:'쉬어 가기',c:'AI 앱도 오래 쓰면 눈과 몸이 지쳐요. 정해진 시간만 쓰고 쉬어요.',q:{q:'AI 앱을 쓸 때 좋은 습관은?',a:'정해진 시간만 쓰고 쉰다',o:['정해진 시간만 쓰고 쉰다','밤새 쓴다','밥 먹으며 계속 쓴다','쉬지 않고 쓴다']}}]]]);
+LF.units.omok=lfOwn('📖 오목 정자 오늘의 배움',[
+ ['rule','⚫','오목 규칙',[
+  {t:'다섯 개를 잇자',c:'자기 돌 다섯 개를 가로·세로·대각선으로 먼저 한 줄로 이으면 이겨요.',q:{q:'오목에서 이기려면 돌 몇 개를 한 줄로 이어야 할까요?',a:'5개',o:['5개','3개','4개','7개']}},
+  {t:'흑이 먼저',c:'검은 돌(흑)이 먼저 두고, 흰 돌(백)과 한 번씩 번갈아 둬요.',q:{q:'오목은 어느 돌이 먼저 둘까요?',a:'검은 돌',o:['검은 돌','흰 돌','아무나 두 번','진 사람']}},
+  {t:'선 위 교차점',c:'돌은 칸 안이 아니라 가로줄과 세로줄이 만나는 점(교차점)에 둬요.',q:{q:'오목 돌은 판의 어디에 둘까요?',a:'줄과 줄이 만나는 점',o:['줄과 줄이 만나는 점','네모 칸 가운데','판 바깥','아무 데나']}},
+  {t:'대각선도 돼요',c:'가로·세로뿐 아니라 비스듬한 대각선으로 다섯 개를 이어도 이겨요.',q:{q:'대각선으로 다섯 개를 이어도 이긴다.',ox:1,a:'O'}},
+  {t:'한 번 둔 돌은 그대로',c:'한 번 놓은 돌은 옮기거나 빼지 않아요. 잘 생각하고 둬요.',q:{q:'한 번 놓은 돌은 다시 옮길 수 있다.',ox:1,a:'X'}},
+  {t:'가운데부터',c:'첫 돌은 보통 판 한가운데(천원)에 둬요. 사방으로 뻗어 나가기 좋아요.',q:{q:'첫 돌을 가운데에 두면 좋은 까닭은?',a:'사방으로 뻗어 나가기 좋아서',o:['사방으로 뻗어 나가기 좋아서','돌이 덜 들어서','규칙이라서 꼭 해야 해서','빨리 끝나서']}}]],
+ ['attack','🔥','공격하는 법',[
+  {t:'열린 셋',c:'양쪽 끝이 비어 있는 돌 세 개 줄을 "열린 셋"이라고 해요. 상대가 꼭 막아야 해요.',q:{q:'"열린 셋"은 어떤 모양일까요?',a:'양쪽 끝이 빈 세 개 줄',o:['양쪽 끝이 빈 세 개 줄','한쪽이 막힌 두 개 줄','흩어진 세 개','판 모서리의 세 개']}},
+  {t:'열린 넷',c:'양쪽 끝이 빈 네 개 줄은 한쪽을 막아도 다른 쪽에 두면 이겨요.',q:{q:'양쪽 끝이 빈 넷을 만들면 어떻게 될까요?',a:'상대가 한쪽만 막을 수 있어 이긴다',o:['상대가 한쪽만 막을 수 있어 이긴다','바로 진다','무승부가 된다','다시 시작한다']}},
+  {t:'두 줄 동시에',c:'한 수로 위협하는 줄을 두 개 만들면 상대가 둘 다 막기 어려워요.',q:{q:'한 수로 위협 줄을 두 개 만들면 좋은 까닭은?',a:'상대가 둘 다 막기 어려워서',o:['상대가 둘 다 막기 어려워서','돌을 아낄 수 있어서','규칙이라서','판이 넓어져서']}},
+  {t:'돌을 가까이',c:'돌을 멀리 흩지 말고 서로 가까이 두면 이어질 기회가 많아요.',q:{q:'공격할 때 돌을 어떻게 두면 좋을까요?',a:'내 돌끼리 가까이 둔다',o:['내 돌끼리 가까이 둔다','멀리 흩어 둔다','모서리에만 둔다','상대 돌에서만 멀리 둔다']}},
+  {t:'징검다리 셋',c:'●●_● 처럼 한 칸 띈 모양도 셋이에요. 빈칸을 채우면 넷이 돼요.',q:{q:'●●_● 모양에서 빈칸을 채우면?',a:'넷이 된다',o:['넷이 된다','둘이 된다','진다','아무 일도 없다']}},
+  {t:'먼저 생각하기',c:'두기 전에 "다음에 상대는 어디에 둘까?" 한 번 더 생각해요.',q:{q:'돌을 두기 전에 하면 좋은 생각은?',a:'상대가 다음에 어디 둘지 생각한다',o:['상대가 다음에 어디 둘지 생각한다','아무 데나 빨리 둔다','눈 감고 둔다','상대 돌을 센다']}}]],
+ ['defend','🛡️','막는 법과 예절',[
+  {t:'넷은 무조건 막기',c:'상대 돌이 넷이 되면 바로 막아야 해요. 안 막으면 다음 수에 져요.',q:{q:'상대 돌이 넷이 되었을 때 할 일은?',a:'바로 막는다',o:['바로 막는다','내 공격을 먼저 한다','모른 척한다','판을 섞는다']}},
+  {t:'열린 셋 막기',c:'상대가 열린 셋을 만들면 한쪽 끝을 막아 열린 넷이 되지 않게 해요.',q:{q:'상대의 열린 셋은 어떻게 막을까요?',a:'한쪽 끝에 돌을 둔다',o:['한쪽 끝에 돌을 둔다','멀리 떨어진 곳에 둔다','막지 않는다','내 돌을 뺀다']}},
+  {t:'막으면서 공격',c:'막는 자리가 내 줄도 이어 주는 자리라면 가장 좋은 수예요.',q:{q:'가장 좋은 수비 자리는?',a:'막으면서 내 줄도 잇는 자리',o:['막으면서 내 줄도 잇는 자리','아무것도 안 하는 자리','판 바깥','상대 줄을 잇는 자리']}},
+  {t:'인사로 시작',c:'"잘 부탁해", "잘 뒀어" 하고 인사로 시작하고 끝내요.',q:{q:'대국이 끝나면 하면 좋은 말은?',a:'"잘 뒀어, 고마워"',o:['"잘 뒀어, 고마워"','"너무 못한다"','"다신 안 해"','아무 말 없이 나간다']}},
+  {t:'기다려 주기',c:'상대가 생각할 때는 재촉하지 않고 조용히 기다려요.',q:{q:'상대가 오래 생각할 때 나는?',a:'조용히 기다린다',o:['조용히 기다린다','빨리 두라고 재촉한다','대신 둔다','판을 흔든다']}},
+  {t:'지면 배우기',c:'졌을 때는 어디서 놓쳤는지 돌아보면 다음에 더 잘 둘 수 있어요.',q:{q:'졌을 때 좋은 태도는?',a:'어디서 놓쳤는지 돌아본다',o:['어디서 놓쳤는지 돌아본다','판을 던진다','상대를 탓한다','다시는 안 둔다']}}]]]);
 /* --- 집현전 국어 3단원 --- */
 LF.units.jip={title:'📖 집현전 오늘의 배움',need:'ko',list:[
   {k:'spell',ic:'✏️',t:'맞춤법',items:(D,b)=>D.spell.filter(x=>x.game&&x.g===b),card:x=>`<div style="font-size:13px;color:var(--muted)">${x.rule}</div>⭕ <b>${x.o1}</b><br>❌ <s>${x.x1}</s><br><span style="font-size:15px">${x.ex}</span>`,
