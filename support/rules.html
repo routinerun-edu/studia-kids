@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.13-1200">
-<script src="../game-data.js?v=2026.12.13-1200"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.13-2118">
+<script src="../game-data.js?v=2026.12.13-2118"></script>
 </head>
 <body data-page="rules">
 
@@ -127,6 +127,8 @@
         <tr><td>시간·체력</td><td>3분 · 2,300</td><td>5분 · 3,450</td></tr>
         <tr><td>공격력 = 공부 달성률</td><td>그 주 공부 포인트 ÷ (150 × 지난 날 수 ÷ 7)</td><td>그 달 공부 포인트 ÷ (600 × 지난 날 수 ÷ 기간 날 수)</td></tr>
         <tr><td>도전 조건</td><td colspan="2">정식 도전은 달성률 <b>70%부터</b>(12/11 75→70, 미만이면 경고음 + 잠김), 하루 2번. 주간 보스는 그 주 <b>금요일부터</b> 정식 도전(월~목은 🔒 + 안내). 연습은 하루 2번(월요일부터).</td></tr>
+        <tr><td>🎁 다시 도전 기회 (12/13~)</td><td colspan="2">그 기간 정식 도전을 2번 넘게 하고도 못 잡았으면 <b>정식 +1번(달성률 문턱 없음) · 연습 +2번</b>. 이번 주(12/7~12/13)·이번 달(12월) 보스에 적용 (MR.C.solo.again)</td></tr>
+        <tr><td>⏸ 시간 멈추기 (12/13~)</td><td colspan="2">한 판에 <b>2번</b>, 1번에 <b>3초</b>: 보스 반격·불·슬라임·타이머가 멈춤. 내 스킬 쿨타임은 계속 흘러요. 남은 시간 점수는 멈춘 시간만큼 늘지 않아요. 던전도 같아요, 월말 레이드는 없음</td></tr>
         <tr><td>달성률 범위</td><td colspan="2">30% ~ 150% (스킬 데미지 = 기본 × 달성률). 보스 체력은 그대로: 잘하는 아이 기준 75%면 시간 88%쯤에 겨우, 100%면 65%쯤에 처치</td></tr>
         <tr><td>슬라임 1번 누르기</td><td colspan="2">달성률 × 6 데미지 (한 판 80번까지)</td></tr>
         <tr><td>불뿜기 (1~4단계)</td><td>20 · 17 · 14 · 10초마다</td><td>18 · 15 · 12 · 9초마다</td></tr>
@@ -239,7 +241,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.12.13-1200"></script>
+<script src="site.js?v=2026.12.13-2118"></script>
 <script>
 (function(){const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
@@ -255,6 +257,6 @@ $('ck').innerHTML='<div class="cgrid ck">'+SK.ORDER.map(a=>{const A=SK.ACT[a];re
 
 SK.hydrate(document)})();
 </script>
-<script src="doc-ui.js?v=2026.12.13-1200"></script>
+<script src="doc-ui.js?v=2026.12.13-2118"></script>
 </body>
 </html>
