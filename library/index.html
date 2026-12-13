@@ -219,7 +219,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.13-2309"></script>
+<script src="../config.js?v=2026.12.13-2311"></script>
 <script>/* 도서관 오류 기록 (서버 k23 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
    기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
 window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
@@ -245,15 +245,15 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.13-2309';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.13-2311';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.13-2309"></script>
-<script src="world/w4-terrain.js?v=2026.12.13-2309"></script>
-<script src="world/w4-build.js?v=2026.12.13-2309"></script>
-<script src="world/w4-assets.js?v=2026.12.13-2309"></script>
-<script src="world/w4-stickers.js?v=2026.12.13-2309"></script>
+<script src="world/w4-palette.js?v=2026.12.13-2311"></script>
+<script src="world/w4-terrain.js?v=2026.12.13-2311"></script>
+<script src="world/w4-build.js?v=2026.12.13-2311"></script>
+<script src="world/w4-assets.js?v=2026.12.13-2311"></script>
+<script src="world/w4-stickers.js?v=2026.12.13-2311"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -2515,7 +2515,7 @@ const G4STORY={
  pro:['달빛 책 이야기','아주 먼 옛날, 달빛 숲 한가운데에 지혜의 나무가 자랐어요. 나무 꼭대기에는 숲의 모든 배움을 담은 <b>달빛 책</b>이 있었지요.<br>어느 별똥별 밤, 세찬 바람이 불어 책장이 <b>여덟 조각</b>으로 흩어졌어요. 조각들은 마을 곳곳의 배움터로 날아가 숨었답니다.<br>배움터에서 단원 도장을 받으면, 숨어 있던 조각이 반짝 하고 나타나요.'],
  seodang:['한 글자의 조각','서당 마루 밑에서 조각 하나가 반짝였어요. 조각에는 <b>하늘 천(天)</b> 한 글자가 새겨져 있었지요.<br>훈장님이 빙그레 웃으며 말했어요. "글자 하나에도 뜻이 가득하단다. 작은 것부터 차근차근 쌓으면 큰 책도 다시 엮을 수 있지."<br>조각 뒷면에는 이렇게 적혀 있었어요. <i>‘시작은 한 글자부터.’</i>'],
  museum:['옛이야기의 조각','오래된 항아리 속에서 조각이 나왔어요. 조각을 빛에 비추자 옛사람들이 농사를 짓고, 글을 쓰고, 나라를 지키는 모습이 차례로 떠올랐지요.<br>조각이 속삭였어요. <i>‘지나간 일을 알면, 앞으로 갈 길이 보인단다.’</i>'],
- en:['인사의 조각','부엉 선생님 책장 맨 위, <b>Moon</b>이라고 적힌 책 사이에 조각이 끼어 있었어요.<br>조각을 들자 먼 나라 아이들의 인사가 들려왔어요. "Hello! Nice to meet you!"<br><i>‘다른 말을 배우면, 더 많은 친구를 만날 수 있어.’</i>'],
+ en:['인사의 조각','헐버트 선생님 책장 맨 위, <b>Moon</b>이라고 적힌 책 사이에 조각이 끼어 있었어요.<br>조각을 들자 먼 나라 아이들의 인사가 들려왔어요. "Hello! Nice to meet you!"<br><i>‘다른 말을 배우면, 더 많은 친구를 만날 수 있어.’</i>'],
  sci:['물음표의 조각','비커 속 물방울이 보글보글 끓어오르더니, 하얀 김 사이로 조각이 떠올랐어요. 조각에는 커다란 물음표가 그려져 있었지요.<br><i>‘왜 그럴까? 궁금해하는 마음이 모든 발견의 시작이야.’</i>'],
  obs:['별셈의 조각','망원경 끝에서 별 하나가 유난히 반짝였어요. 최석정 선생님이 숫자를 맞춰 보자 별이 사뿐히 내려와 조각이 되었지요.<br>"수는 하늘의 질서를 읽는 열쇠란다." 조각 위에는 가로·세로 합이 같은 작은 <b>마방진</b>이 새겨져 있었어요.'],
  ai:['질문의 조각','로봇 선생님의 화면이 깜빡이더니 조각 하나를 보여 주었어요.<br>"나는 많은 것을 빠르게 찾아 줄 수 있어요. 하지만 맞는지 따져 보고 고르는 건 여러분의 몫이에요."<br>조각에는 <i>‘똑똑하게 묻고, 꼼꼼하게 확인하기’</i>라고 적혀 있었어요.'],
