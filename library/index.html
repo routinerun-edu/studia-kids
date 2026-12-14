@@ -1832,15 +1832,15 @@ addNpc('부엉박사','#C9B8E8',{face:'wink',acc:'glasses'},{x:6,z:-2,role:'똑�
 addNpc('개굴선생','#A8D8A0',{face:'basic',acc:'crown'},{bench:BENCH[1].userData.bench,spot:1,role:'느긋함',lines:['개굴~ 쉬는 것도 공부의 일부란다.','한 번에 한 칸씩 폴짝! 그럼 어디든 갈 수 있어.','{이름}, 숨 한 번 크게 쉬고 다시 시작해 볼까?','작은 연못도 매일 채우면 바다가 된단다 🐸']});
 
 /* ---------- 영어 스터디룸 앞 색종이 알파벳 ---------- */
-(()=>{ const [dx,dz]=BDOOR.en, cx=BDOOR.en[0], cz=BDOOR.en[1]; const L='ABCDEFGHIJ', C=['#F27A7A','#F2B544','#F2E06B','#8FCB9B','#7FB8F0','#B49AF0','#F59AC4','#7FD6C8','#F2A86B','#9FB8F2'];
+(()=>{ const [dx,dz]=BDOOR.en, cx=BDOOR.en[0], cz=BDOOR.en[1]; const L='AB', C=['#F27A7A','#7FB8F0']; /* 12-14 사용자: 길과 겹쳐 지저분 → 길 양옆 두 개만 */
   const ang=Math.atan2(cx,cz); // 건물 쪽에서 마당 가운데를 향함
-  for(let i=0;i<L.length;i++){ const side=i<5?-1:1, k=i%5, r=1.6+k*1.05, lat=side*(1.9+(k%2)*.5);
-    const fx=-Math.sin(ang), fz=-Math.cos(ang), px=-fz, pz=fx; // 마당 방향, 옆 방향
+  for(let i=0;i<L.length;i++){ const side=i?1:-1, r=2.6, lat=side*1.9;
+    const fx=Math.sin(1.186), fz=Math.cos(1.186), px=-fz, pz=fx; // 문 앞 길 방향(건물 rot 1.186), 옆 방향
     const x=cx+fx*r+px*lat, z=cz+fz*r+pz*lat;
     const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.fillStyle=C[i]; g.fillRect(0,0,128,128); g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=8; g.strokeRect(8,8,112,112);
     g.fillStyle='#fff'; g.font='700 84px "Gowun Batang", serif'; g.textAlign='center'; g.textBaseline='middle'; g.shadowColor='rgba(0,0,0,.25)'; g.shadowBlur=6; g.fillText(L[i],64,70);
     const t=new THREE.CanvasTexture(c); const card=new THREE.Mesh(new THREE.PlaneGeometry(.7,.7),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:.9}));
-    card.position.set(x,1.15,z); card.rotation.set(0,Math.atan2(fx,fz)+Math.PI+(Math.random()-.5)*.5,(Math.random()-.5)*.3); card.castShadow=true; yard.add(card);
+    card.position.set(x,1.15,z); card.rotation.set(0,Math.atan2(fx,fz)-side*.25,0); /* 마당에서 볼 때 글자가 바로 보이게 */ card.castShadow=true; yard.add(card);
     add(new THREE.CylinderGeometry(.03,.03,.9,6),M('#8A5A3A'),yard,x,.45,z); } })();
 /* ---------- 마당 친구들(성격·인사 말풍선, 겉모습은 다른 친구와 같음) ---------- */
 function botModel(body,ant){ const g=new THREE.Group();
