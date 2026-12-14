@@ -227,7 +227,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.14-0340"></script>
+<script src="../config.js?v=2026.12.14-1355"></script>
 <script>/* 도서관 오류 기록 (서버 k23 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
    기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
 window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
@@ -253,15 +253,15 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.14-0340';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-1355';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.14-0340"></script>
-<script src="world/w4-terrain.js?v=2026.12.14-0340"></script>
-<script src="world/w4-build.js?v=2026.12.14-0340"></script>
-<script src="world/w4-assets.js?v=2026.12.14-0340"></script>
-<script src="world/w4-stickers.js?v=2026.12.14-0340"></script>
+<script src="world/w4-palette.js?v=2026.12.14-1355"></script>
+<script src="world/w4-terrain.js?v=2026.12.14-1355"></script>
+<script src="world/w4-build.js?v=2026.12.14-1355"></script>
+<script src="world/w4-assets.js?v=2026.12.14-1355"></script>
+<script src="world/w4-stickers.js?v=2026.12.14-1355"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -437,9 +437,9 @@ const treeOK=(x,z)=>!TREE_NO.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)&&!(Math.abs(
 function pine(x,z,s=1){ if(!treeOK(x,z)) return; W4.pine(yard,x,z,s); return; add(new THREE.CylinderGeometry(.15*s,.22*s,1*s,10),M('#6B4128'),yard,x,.5*s,z); for(let i=0;i<3;i++) add(new THREE.ConeGeometry((1.3-i*.3)*s,1.5*s,16),M(['#2F6B50','#3A7A5A','#4A8A66'][i]),yard,x,(1.3+i*.75)*s,z); }
 const TREEC=['#4F9A5E','#5FA86B','#6BB477','#F29BB4'];
 function round(x,z,s=1){ if(!treeOK(x,z)) return; const c=TREEC[Math.abs(Math.round(x*3+z*7))%TREEC.length]; W4.tree(yard,x,z,s,0,c==='#F29BB4'); return; add(new THREE.CylinderGeometry(.14*s,.24*s,1.3*s,10),M('#7A5134'),yard,x,.65*s,z); add(new THREE.SphereGeometry(1*s,20,14),M(c),yard,x,1.95*s,z); add(new THREE.SphereGeometry(.7*s,16,12),M(c),yard,x+.55*s,1.75*s,z+.3*s); add(new THREE.SphereGeometry(.65*s,16,12),M(c),yard,x-.5*s,1.8*s,z-.25*s); }
-[[-3,-28,1.1],[6,-25,1.2],[-22,-14,1.1],[-5,-23,1],[26,1,1.1],[-30,-9,1],[-10,22,1],[13,23,1.1],[27,-15,1],[-28,-17,1.1],[24,19,1],[-25,18,1.2]].forEach(([x,z,k])=>pine(x*1.3,z*1.3,k));
+[[-3,-28,1.1],[6,-25,1.2],[-22,-14,1.1],[-30,-9,1],[27,-15,1],[-28,-17,1.1],[24,19,1],[-25,18,1.2]].forEach(([x,z,k])=>pine(x*1.3,z*1.3,k));
 [[-7,-6,.9],[7.5,-6,1],[-13,17,1],[4,18,1],[-4,11,.9],[26,-12,1]].forEach(([x,z,k])=>round(x*1.3,z*1.3,k));
-[[-14,-6,1],[13,1.5,.9],[-10,14,1.1],[8,16,1],[30,4,1.1],[-36,9,1],[34,-20,1],[-6,25,1.1],[14,26,1],[-24,22,1.2],[0,-26,1.2],[24,-14,.9],[-20,-22,1]].forEach(a=>round(...a));
+[[-14,-6,1],[30,4,1.1],[-36,9,1],[34,-20,1],[-24,22,1.2],[24,-14,.9],[-20,-22,1]] /* 12-14 사용자: 중간 숲 줄이기 */.forEach(a=>round(...a));
 [[-40,-4,1.2],[39,6,1.1],[24,-33,1.2],[-30,-31,1.1],[-40,18,1],[40,-10,1.1]].forEach(a=>pine(...a));
 const bm=M('#9A6A44'), BENCH=[];
 function makeBench(x,z,ry){ const b=new THREE.Group(); b.position.set(x,0,z); b.rotation.y=ry; yard.add(b);
@@ -474,7 +474,7 @@ const KG={open:false,glow:null,swirl:null,lock:null,fl:[]};
   const lin=add(B(3,.5,.8),stM,kg,0,2.17,.1); lin.rotation.z=.03;
   add(new THREE.ConeGeometry(.3,.55,4),dkM,kg,0,2.7,.1).rotation.y=Math.PI/4;
   /* 윗돌 현판: 왕국 문 */
-  { const pq=cplane(1.9,.42,512,112,.35); pq.g.fillStyle='#3B2F5C'; pq.g.fillRect(0,0,512,112); pq.g.strokeStyle='#C9A45C'; pq.g.lineWidth=8; pq.g.strokeRect(4,4,504,104); pq.g.fillStyle='#F3E9FF'; pq.g.font='700 62px "Gowun Batang", serif'; pq.g.textAlign='center'; pq.g.textBaseline='middle'; pq.g.fillText('王 國 門',256,60); pq.t.needsUpdate=true; pq.m.position.set(0,2.17,.52); kg.add(pq.m); }
+  { const pq=cplane(1.9,.42,512,112,.35); pq.g.fillStyle='#3B2F5C'; pq.g.fillRect(0,0,512,112); pq.g.strokeStyle='#C9A45C'; pq.g.lineWidth=8; pq.g.strokeRect(4,4,504,104); pq.g.fillStyle='#F3E9FF'; pq.g.font='700 56px "Gowun Batang", serif'; pq.g.textAlign='center'; pq.g.textBaseline='middle'; pq.g.fillText('스터디아 왕국',256,60); pq.t.needsUpdate=true; pq.m.position.set(0,2.17,.52); kg.add(pq.m); }
   /* 문 안쪽: 어두운 입구 + 보랏빛 소용돌이(열린 문) */
   const hole=add(B(1.4,1.75,.3),M('#1A1626'),kg,0,.88,-.05); hole.castShadow=false;
   const sw=new THREE.Mesh(new THREE.CircleGeometry(.62,28),new THREE.MeshBasicMaterial({color:'#B5A5D9',transparent:true,opacity:.0,depthWrite:false})); sw.position.set(0,.95,.12); kg.add(sw); KG.swirl=sw;
@@ -552,7 +552,7 @@ function building(x,z,rot,w,d,wallC,roofC,name,to,extra){ x*=1.6; z*=1.6; wallC=
   const l=label(name,{size:44}); l.position.set(x,5,z); yard.add(l);
 }
 building(23.75,-5.625,-1.597,5,3.6,'#EADFC8','#2C3140','漢 서당 · 한자 겨루기','seodang');
-building(-23.75,-5.625,1.597,6,4,'#D8CFC0','#5B4A3C','🏛️ 역사박물관','museum',g=>{ for(let i=-2;i<=2;i++) add(new THREE.CylinderGeometry(.16,.18,2.4,10),M('#EFE8DA'),g,i*1.3,1.6,2.25); });
+building(-23.75,-5.625,1.597,6,4,'#D8CFC0','#5B4A3C','🏛️ 역사박물관','museum',g=>{ for(let i=-2;i<=2;i++) if(i) add(new THREE.CylinderGeometry(.16,.18,2.4,10),M("#EFE8DA"),g,i*1.3,1.6,2.25); });
 building(18.75,13.1,-1.67,5,3.6,'#E3ECF5','#3A5A8C','🤖 AI 리터러시 방','ai',g=>{ add(new THREE.CylinderGeometry(.03,.03,.9,6),M('#9AA7B8'),g,0,4.6,0); add(new THREE.SphereGeometry(.14,12,10),M('#7FD3FF',{emissive:'#7FD3FF',emissiveIntensity:1}),g,0,5.1,0); });
 /* 정문: 들어오고 나가는 곳 */
 const gate=new THREE.Group(); gate.position.set(0,0,36); yard.add(gate);
@@ -597,12 +597,13 @@ const marker=new THREE.Mesh(new THREE.TorusGeometry(.4,.05,8,28),new THREE.MeshB
 const room=new THREE.Scene(); room.background=new THREE.Color('#2a1d14');
 room.add(new THREE.HemisphereLight('#ffe2b8','#4a3020',.8));
 const rl=new THREE.DirectionalLight('#ffe9c9',.35); rl.position.set(4,10,6); rl.castShadow=true; Object.assign(rl.shadow.camera,{left:-12,right:12,top:12,bottom:-12}); room.add(rl);
-const floor=add(B(18,.2,16),M('#B98A5E'),room,0,-.1,2);
-for(let i=-8;i<=8;i+=1.2) add(B(.03,.01,16),M('#9C7048'),room,i,.005,2);
-add(B(18,6,.3),M('#E9D9BC'),room,0,3,-6);
-for(const s of[-1,1]) add(B(.3,6,12),M('#E2CFAE'),room,s*9,3,0);
-add(B(18,.35,.35),woodM,room,0,.2,-5.8); add(B(18,.35,.35),woodM,room,0,5.2,-5.8);
-for(const x of[-6,-2,2,6]){
+/* 12-14 사용자 '아늑한데 답답해' → 가로 18→24 (벽 ±12), 의자 간격·탁자도 조금 넓게 */
+const floor=add(B(24,.2,16),M('#B98A5E'),room,0,-.1,2);
+for(let i=-11.6;i<=11.6;i+=1.2) add(B(.03,.01,16),M('#9C7048'),room,i,.005,2);
+add(B(24,6,.3),M('#E9D9BC'),room,0,3,-6);
+for(const s of[-1,1]) add(B(.3,6,12),M('#E2CFAE'),room,s*12,3,0);
+add(B(24,.35,.35),woodM,room,0,.2,-5.8); add(B(24,.35,.35),woodM,room,0,5.2,-5.8);
+for(const x of[-8.4,-2.8,2.8,8.4]){
   const w=new THREE.Group(); w.position.set(x,3.1,-5.82); room.add(w);
   add(B(3,2,.1),M('#5B3A24'),w,0,0,0); add(B(2.7,1.7,.05),M('#1F2C4A',{emissive:'#1F2C4A',emissiveIntensity:.6}),w,0,0,.05);
   if(x===2){ const mm=add(new THREE.CircleGeometry(.3,20),new THREE.MeshBasicMaterial({color:'#F7E7B4'}),w,.6,.4,.09); mm.castShadow=false; }
@@ -611,20 +612,20 @@ for(const x of[-6,-2,2,6]){
 }
 const BOOKC=['#3A6A8C','#E8644A','#F2D16B','#4F8A5E','#F6EFE0','#D6B4E8'];
 for(const s of[-1,1]){
-  const sh=new THREE.Group(); sh.position.set(s*8.6,0,0); room.add(sh);
+  const sh=new THREE.Group(); sh.position.set(s*11.6,0,0); room.add(sh);
   add(B(.6,4.4,7),woodM,sh,0,2.2,0);
   for(let r=0;r<4;r++) for(let i=0;i<12;i++){ const h=.6+Math.random()*.25; add(B(.4,h,.32),M(BOOKC[(i+r*3)%6]),sh,-s*.08,.5+r*1+h/2,-3+i*.5); }
 }
 const table=new THREE.Group(); room.add(table);
-add(B(12,.18,2.2),M('#A0683F'),table,0,1.05,0);
-for(const x of[-5.6,5.6]) for(const z of[-.9,.9]) add(B(.18,1,.18),woodM,table,x,.5,z);
+add(B(13.6,.18,2.2),M('#A0683F'),table,0,1.05,0);
+for(const x of[-6.4,6.4]) for(const z of[-.9,.9]) add(B(.18,1,.18),woodM,table,x,.5,z);
 for(const x of[-4,0,4]){ const lamp=add(new THREE.SphereGeometry(.45,16,12),M('#F7D9A0',{emissive:'#F2B544',emissiveIntensity:.9,flatShading:false}),room,x,3.6,0); lamp.scale.y=1.2; add(new THREE.CylinderGeometry(.02,.02,1.4,4),woodM,room,x,4.7,0); const p=new THREE.PointLight('#FFC27A',.9,9); p.position.set(x,3.2,0); room.add(p); }
-for(let i=0;i<9;i++) add(B(.5,.1+Math.random()*.15,.35),M(BOOKC[i%6]),table,-4.8+i*1.2,1.2,(i%2?.4:-.4));
+for(let i=0;i<9;i++) add(B(.5,.1+Math.random()*.15,.35),M(BOOKC[i%6]),table,-5.6+i*1.4,1.2,(i%2?.4:-.4));
 /* 이름, 색, 미션, 오늘 도장, 진행(분), 목표(분, 0=자유), 꾸미기 */
 const FR={1:['꿀단지곰','#A9C4EB',1,2,12,25,{acc:'glasses',face:'basic'}],2:['말랑찹쌀','#A8D5BA',2,1,31,50,{acc:'none',face:'smile'}],3:['팝콘공주','#F2D16B',3,0,8,0,{acc:'crown',face:'star'}],5:['꼬리살랑','#E8A0A0',1,3,22,25,{acc:'ribbon',face:'wink'}],7:['부엉박사','#D6B4E8',0,2,40,50,{acc:'flower',face:'smile'}],9:['개굴선생','#A8D5BA',2,1,5,25,{acc:'ribbon',face:'basic'}]};
 const seats=[], picks=[];
 for(let i=0;i<10;i++){
-  const side=i<5?-1:1, x=-4.4+(i%5)*2.2, z=side*1.75, rot=side<0?0:Math.PI;
+  const side=i<5?-1:1, x=-5.2+(i%5)*2.6, z=side*1.75, rot=side<0?0:Math.PI;
   const ch=new THREE.Group(); ch.position.set(x,0,z); ch.rotation.y=rot; room.add(ch);
   add(B(.9,.1,.8),M('#8A5A38'),ch,0,.5,0); add(B(.9,.45,.1),M('#8A5A38'),ch,0,.78,-.42);
   for(const a of[-.38,.38]) for(const b of[-.33,.33]) add(B(.08,.5,.08),woodM,ch,a,.25,b);
@@ -1428,25 +1429,25 @@ function speakEn(w){ const k=w.replace(/\(.*?\)/g,'').trim().toLowerCase().repla
 }
 function speakTTS(w){ try{ const u=new SpeechSynthesisUtterance(w.replace(/\(.*?\)/g,'')); u.lang='en-US'; u.rate=.9; const V=enVoices(); const v=V.find(x=>x.name===enVoiceName)||V[0]; if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b){ e.stopImmediatePropagation(); speakEn(b.dataset.say); } },true);
-const enS=shell('#17142a','#8C7B6A','#4A4466',18,12), enr=enS.sc, ENP=[];
+const enS=shell('#17142a','#8C7B6A','#4A4466',24,12), enr=enS.sc, ENP=[]; /* 12-14 사용자 '영어방도 좁아' → 가로 18→24 */
 enS.sc.children.forEach(o=>{ if(o.isHemisphereLight) o.intensity=.75; });
-lamp(enr,-4,.5,3.8,'#FFE6C4'); lamp(enr,4,.5,3.8,'#FFE6C4');
+lamp(enr,-9.6,1.6,3.8,'#FFE6C4'); lamp(enr,9.6,1.6,3.8,'#FFE6C4');
 plaque(enr,'English Study Room',0,3.75,-5.82,4.4,'#3B2F5C','#FFF1CC');
-{ const p=cplane(4,1.6,800,320,.25); const {g}=p; g.fillStyle='#2E2650'; g.fillRect(0,0,800,320); const C=['#F27A7A','#F2B544','#F2E06B','#8FCB9B','#7FB8F0','#B49AF0']; 'ABCDEF'.split('').forEach((c,i)=>{ g.fillStyle=C[i]; g.font='700 120px "Gowun Dodum",sans-serif'; g.textAlign='center'; g.fillText(c,70+i*132,170); }); g.fillStyle='#FFF1CC'; g.font='700 44px "Gowun Dodum",sans-serif'; g.fillText('Hello! 오늘의 단어를 만나요',400,270); p.t.needsUpdate=true; p.m.position.set(-5,2.9,-5.82); enr.add(p.m); }
+{ const p=cplane(4,1.6,800,320,.25); const {g}=p; g.fillStyle='#2E2650'; g.fillRect(0,0,800,320); const C=['#F27A7A','#F2B544','#F2E06B','#8FCB9B','#7FB8F0','#B49AF0']; 'ABCDEF'.split('').forEach((c,i)=>{ g.fillStyle=C[i]; g.font='700 120px "Gowun Dodum",sans-serif'; g.textAlign='center'; g.fillText(c,70+i*132,170); }); g.fillStyle='#FFF1CC'; g.font='700 44px "Gowun Dodum",sans-serif'; g.fillText('Hello! 오늘의 단어를 만나요',400,270); p.t.needsUpdate=true; p.m.position.set(-6.6,2.05,-5.82); enr.add(p.m); }
 /* 헐버트 선생님 자리(아래 '위인 선생님' 묶음에서 만들어요) */ add(B(2.4,.6,.8),M('#6B5A8C'),enr,0,.3,-3.2);
 // 공부 자리 (뒤쪽 책상)
-for(let i=0;i<4;i++){ const x=-6+i*4, z=5.6; add(B(2,.75,.9),M('#7A6A58'),enr,x,.38,z); add(B(.8,.05,.55),M('#FFF6E0'),enr,x-.2,.78,z); add(new THREE.SphereGeometry(.12,10,8),M('#F27A7A',{flatShading:false}),enr,x+.6,.88,z);
+for(let i=0;i<4;i++){ const x=-8.4+i*5.6, z=5.6; add(B(2,.75,.9),M('#7A6A58'),enr,x,.38,z); add(B(.8,.05,.55),M('#FFF6E0'),enr,x-.2,.78,z); add(new THREE.SphereGeometry(.12,10,8),M('#F27A7A',{flatShading:false}),enr,x+.6,.88,z);
   add(B(.8,.45,.6),M('#5B4F7A'),enr,x,.23,z+1); hitBox(enr,2.2,1.4,2.2,x,.7,z+.4,()=>walkTo([[x,z+1.9]],()=>{ me.rotation.y=Math.PI; openEnStudy(enLv,enSeg); }),ENP); }
 { const l=label('📖 공부 자리 · 단어 카드와 발음 듣기',{bg:'#5B7A4A',fg:'#F6EFE0',size:38}); l.position.set(0,1.8,5.6); enr.add(l); }
 // 퀴즈 자리 (앞쪽 둥근 탁자 2개)
-for(const x of[-3.6,3.6]){ const z=.8; add(new THREE.CylinderGeometry(1.1,1.1,.12,24),M('#B49AF0'),enr,x,.85,z); add(new THREE.CylinderGeometry(.12,.2,.8,10),M('#5B4F7A'),enr,x,.4,z);
+for(const x of[-5,5]){ const z=.8; add(new THREE.CylinderGeometry(1.1,1.1,.12,24),M('#B49AF0'),enr,x,.85,z); add(new THREE.CylinderGeometry(.12,.2,.8,10),M('#5B4F7A'),enr,x,.4,z);
   for(let k=0;k<4;k++){ const a=k/4*Math.PI*2+Math.PI/4; add(new THREE.CylinderGeometry(.32,.32,.45,14),M(['#F27A7A','#F2B544','#8FCB9B','#7FB8F0'][k]),enr,x+Math.cos(a)*1.7,.23,z+Math.sin(a)*1.7); }
   hitBox(enr,3.6,1.4,3.6,x,.7,z,()=>walkTo([[x,z+2.2]],()=>{ me.rotation.y=Math.PI; pickEn(); }),ENP); }
 { const l=label('✏️ 퀴즈 자리 · 단계별 도전',{bg:'#8C2F39',fg:'#F6EFE0',size:38}); l.position.set(0,1.7,.8); enr.add(l); }
-const enRB=cplane(3.2,2.1,640,420,.3); enRB.m.position.set(5.4,2.9,-5.8); enr.add(enRB.m); let enRk='en-1';
+const enRB=cplane(3.2,2.1,640,420,.3); enRB.m.position.set(6.6,2.3,-5.8); enr.add(enRB.m); let enRk='en-1';
 function drawEnRank(){ const {g,t}=enRB, L=RK[enRk], nm=RKG.en.tabs.find(x=>x[0]===enRk)[1]; g.fillStyle='#2E2650'; g.fillRect(0,0,640,420); g.strokeStyle='#B49AF0'; g.lineWidth=8; g.strokeRect(8,8,624,404); g.fillStyle='#FFF1CC'; g.textAlign='center'; g.font='700 42px "Gowun Dodum",sans-serif'; g.fillText(`🏆 영어 ${nm} 랭킹`,320,68);
   g.font='700 36px "Gowun Dodum",sans-serif'; L.slice(0,4).forEach((f,i)=>{ g.fillStyle=i?'#EDE6FF':'#FFE08A'; g.textAlign='left'; g.fillText(`${i+1}. ${f.n}${i?'':' 🌈'}`,60,145+i*70); g.textAlign='right'; g.fillText(`${f.s}점`,580,145+i*70); }); t.needsUpdate=true; }
-drawEnRank(); hitBox(enr,3.4,2.2,.4,5.4,2.9,-5.6,()=>showRank('en',enRk),ENP);
+drawEnRank(); hitBox(enr,3.4,2.2,.4,6.6,2.3,-5.6,()=>showRank('en',enRk),ENP);
 let enLv='1', enSeg=SEGS[0], enFlip=false;
 function segChips(lv,cur,attr){ return lv!=='800'?'':`<div class="sub" style="margin:8px 0 4px">학습구간 (50단어씩 · 90% 맞히면 통과 ✅)</div><div class="cats">${SEGS.map(s=>`<button class="opt" data-${attr}="${s}" aria-pressed="${s===cur}">${enPass[s]?'✅ ':''}${s}</button>`).join('')}</div>`; }
 function openEnStudy(lv,seg){ enLv=lv; enSeg=seg||SEGS[0]; const W=enWords(lv,lv==='800'?enSeg:null); $('#infoT').textContent='📖 영어 단어 카드';
@@ -1648,7 +1649,7 @@ let MASTER=null;
   add(new THREE.CylinderGeometry(.07,.07,.4,6),M('#C9A45C'),g,.8,1.08,0); add(new THREE.OctahedronGeometry(.16),M('#F2E06B',{emissive:'#F2C14E',emissiveIntensity:.8}),g,.8,1.4,0);
   const l=label('⭐ 별빛 마스터 책상',{bg:'#2C3140',fg:'#F7E7B4',size:30}); l.position.set(0,1.75,.2); g.add(l); }
 /* 별빛 마스터(선생님)는 열람실 왼쪽 앞 단상 위에서 웃으며 맞아 줘요 (사용자 요청: 책상 뒤 말고 왼쪽) */
-const MPOD={x:-7.1,z:4.6,rot:Math.PI*.3};
+const MPOD={x:-9.4,z:4.6,rot:Math.PI*.3};
 { const g=new THREE.Group(); g.position.set(MPOD.x,0,MPOD.z); g.rotation.y=MPOD.rot; room.add(g);
   add(new THREE.CylinderGeometry(1.05,1.15,.7,8),M('#7A4E30'),g,0,.35,0); add(new THREE.CylinderGeometry(1.12,1.12,.07,8),M('#C9A45C'),g,0,.735,0); add(new THREE.CylinderGeometry(.8,.8,.03,8),M('#B23A48'),g,0,.785,0);
   add(B(1,.32,.3),M('#7A4E30'),g,0,.16,1.2); add(B(1.05,.04,.34),M('#C9A45C'),g,0,.34,1.2);
@@ -1678,7 +1679,7 @@ async function ntLoad(force){ if(!LINK){ NT.guest=ntSoloGet(); ntBoard(); return
 const ntMaster=hitBox(room,2.2,2.6,2.2,MPOD.x,1.3,MPOD.z,()=>ntGo('master'),picks); ntMaster.userData.lbl='💌 마스터에게 한마디';
 let ntTag=null; function ntMark(){ const n=ntNewReply(); if(ntTag){ room.remove(ntTag); ntTag=null; }
   ntTag=label(n?`💌 마스터 답장·하트가 ${n}개 왔어요!`:'💌 한마디 남기기',{bg:n?'#E8644A':'#6B5BA8',fg:'#FFF8EA',size:30}); ntTag.position.set(MPOD.x,3.35,MPOD.z); room.add(ntTag); }
-const GB={x:7.3,z:5.3}; const gbG=new THREE.Group(); gbG.position.set(GB.x,0,GB.z); gbG.rotation.y=-Math.PI/5; room.add(gbG);
+const GB={x:9.6,z:5.3}; const gbG=new THREE.Group(); gbG.position.set(GB.x,0,GB.z); gbG.rotation.y=-Math.PI/5; room.add(gbG);
 add(B(.12,1.5,.12),woodM,gbG,-1.05,.75,0); add(B(.12,1.5,.12),woodM,gbG,1.05,.75,0); add(B(2.5,1.75,.12),M('#7A4E30'),gbG,0,2.05,0);
 const gbC=document.createElement('canvas'); gbC.width=640; gbC.height=440; const gbT=new THREE.CanvasTexture(gbC);
 { const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.58),new THREE.MeshBasicMaterial({map:gbT})); pl.position.set(0,2.05,.065); gbG.add(pl);
@@ -1832,15 +1833,15 @@ addNpc('부엉박사','#C9B8E8',{face:'wink',acc:'glasses'},{x:6,z:-2,role:'똑�
 addNpc('개굴선생','#A8D8A0',{face:'basic',acc:'crown'},{bench:BENCH[1].userData.bench,spot:1,role:'느긋함',lines:['개굴~ 쉬는 것도 공부의 일부란다.','한 번에 한 칸씩 폴짝! 그럼 어디든 갈 수 있어.','{이름}, 숨 한 번 크게 쉬고 다시 시작해 볼까?','작은 연못도 매일 채우면 바다가 된단다 🐸']});
 
 /* ---------- 영어 스터디룸 앞 색종이 알파벳 ---------- */
-(()=>{ const [dx,dz]=BDOOR.en, cx=BDOOR.en[0], cz=BDOOR.en[1]; const L='ABCDEFGHIJ', C=['#F27A7A','#F2B544','#F2E06B','#8FCB9B','#7FB8F0','#B49AF0','#F59AC4','#7FD6C8','#F2A86B','#9FB8F2'];
+(()=>{ const [dx,dz]=BDOOR.en, cx=BDOOR.en[0], cz=BDOOR.en[1]; const L='AB', C=['#F27A7A','#7FB8F0']; /* 12-14 사용자: 길과 겹쳐 지저분 → 길 양옆 두 개만 */
   const ang=Math.atan2(cx,cz); // 건물 쪽에서 마당 가운데를 향함
-  for(let i=0;i<L.length;i++){ const side=i<5?-1:1, k=i%5, r=1.6+k*1.05, lat=side*(1.9+(k%2)*.5);
-    const fx=-Math.sin(ang), fz=-Math.cos(ang), px=-fz, pz=fx; // 마당 방향, 옆 방향
+  for(let i=0;i<L.length;i++){ const side=i?1:-1, r=2.6, lat=side*1.9;
+    const fx=Math.sin(1.186), fz=Math.cos(1.186), px=-fz, pz=fx; // 문 앞 길 방향(건물 rot 1.186), 옆 방향
     const x=cx+fx*r+px*lat, z=cz+fz*r+pz*lat;
     const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.fillStyle=C[i]; g.fillRect(0,0,128,128); g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=8; g.strokeRect(8,8,112,112);
     g.fillStyle='#fff'; g.font='700 84px "Gowun Batang", serif'; g.textAlign='center'; g.textBaseline='middle'; g.shadowColor='rgba(0,0,0,.25)'; g.shadowBlur=6; g.fillText(L[i],64,70);
     const t=new THREE.CanvasTexture(c); const card=new THREE.Mesh(new THREE.PlaneGeometry(.7,.7),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:.9}));
-    card.position.set(x,1.15,z); card.rotation.set(0,Math.atan2(fx,fz)+Math.PI+(Math.random()-.5)*.5,(Math.random()-.5)*.3); card.castShadow=true; yard.add(card);
+    card.position.set(x,1.15,z); card.rotation.set(0,Math.atan2(fx,fz)-side*.25,0); /* 마당에서 볼 때 글자가 바로 보이게 */ card.castShadow=true; yard.add(card);
     add(new THREE.CylinderGeometry(.03,.03,.9,6),M('#8A5A3A'),yard,x,.45,z); } })();
 /* ---------- 마당 친구들(성격·인사 말풍선, 겉모습은 다른 친구와 같음) ---------- */
 function botModel(body,ant){ const g=new THREE.Group();
@@ -1886,7 +1887,7 @@ setInterval(()=>{ if(TOD.mode==='auto' && todAuto()!==TOD.cur) setTOD('auto'); }
    과목별 이번 주 1~3등을 유물처럼 진열장에 전시하고, 입구 정면 게시판에 종합 주간·월간 랭킹을 보여 줘요.
    종합 점수: 과목 1등 10 · 2등 8 · 3등 6 · 4~10등 3 + 25분 집중 완주 1번당 1점(하루 4번까지). 꽃·아이템은 넣지 않아요.
    전시는 1~3등만, 4등 아래는 나에게만 '내 순위'로 보여요. (시안에서는 친구 기록이 예시예요) */
-building(12,-27,-.46,6.4,4.4,'#F1E6CF','#7A5A2E','🌟 별빛 명예의 전당','hall',g=>{ for(let i=-2;i<=2;i++) add(new THREE.CylinderGeometry(.15,.17,2.4,10),M('#F7EEDB'),g,i*1.45,1.6,2.45); const s=add(new THREE.OctahedronGeometry(.35),M('#F2C14E',{emissive:'#F2B544',emissiveIntensity:.9}),g,0,5.2,0); s.userData.spin=1; HALLSTAR=s; });
+building(12,-27,-.46,6.4,4.4,'#F1E6CF','#7A5A2E','🌟 별빛 명예의 전당','hall',g=>{ for(let i=-2;i<=2;i++) if(i) add(new THREE.CylinderGeometry(.15,.17,2.4,10),M("#F7EEDB"),g,i*1.45,1.6,2.45); const s=add(new THREE.OctahedronGeometry(.35),M('#F2C14E',{emissive:'#F2B544',emissiveIntensity:.9}),g,0,5.2,0); s.userData.spin=1; HALLSTAR=s; });
 var HALLSTAR;
 const hlS=shell('#1a1730','#6B5640','#3E3352',20,14), hall=hlS.sc, HLP=[];
 lamp(hall,-4,1,4,'#FFD58A'); lamp(hall,4,1,4,'#FFD58A');
@@ -1986,20 +1987,28 @@ hBuild();
    대표 NPC 세종대왕 (대사는 게임 속 창작, 역사 사실은 정확하게)
    놀이 4가지: 한글 블록 조립 · 맞춤법 두더지 · 속담 구슬 쏘기 · 훈민정음 미션
    네 가지를 모두 해내면 '집현전 학자 도장'. 점수 합은 명예의 전당 국어 진열장(RK 'ko')으로 들어가요. */
-const jpS=shell('#24170f','#B58A5A','#E9D7B4',18,12), jip=jpS.sc, JPP=[];
-lamp(jip,-4,.5,3.8,'#FFC27A'); lamp(jip,4,.5,3.8,'#FFC27A');
-plaque(jip,'集賢殿 · 집현전 말글방',0,4.9,-5.82,4.6,'#2F5A4E','#FFE7A8');
+const jpS=shell('#24170f','#B58A5A','#E9D7B4',24,12), jip=jpS.sc, JPP=[]; /* 12-14 사용자 '방 좁아' → 가로 18→24 */
+const SJX=6.4, SJZ=-3.7; /* 세종대왕 자리: 훈민정음 병풍을 가리지 않게 오른쪽으로 */
+lamp(jip,-9.6,1.6,3.8,'#FFC27A'); lamp(jip,9.6,1.6,3.8,'#FFC27A');
+plaque(jip,'集賢殿 · 집현전 말글방',0,4.18,-5.8,4,'#2F5A4E','#FFE7A8'); /* 12-14 사용자: 현판이 단청 띠에 가려 잘림 → 아래로 */
 // 단청 띠 · 붉은 기둥
-for(const [y,c] of [[5.2,'#2F8A7A'],[5.0,'#E8A33A'],[4.85,'#B23A2E']]) add(rbox(17.6,.16,.12,.04),M(c),jip,0,y,-5.75);
-for(const x of[-8.3,-4.5,4.5,8.3]) add(new THREE.CylinderGeometry(.22,.26,5.4,16),M('#B23A2E'),jip,x,2.7,-5.4);
+for(const [y,c] of [[5.2,'#2F8A7A'],[5.0,'#E8A33A'],[4.85,'#B23A2E']]) add(rbox(23.6,.16,.12,.04),M(c),jip,0,y,-5.75);
+for(const x of[-11.3,-3.55,3.55,11.3]) add(new THREE.CylinderGeometry(.22,.26,5.4,16),M('#B23A2E'),jip,x,2.7,-5.4);
 // 훈민정음 병풍 (뒷벽 가운데)
 { const p=cplane(6,2.6,1200,520,.25), g=p.g; g.fillStyle='#F3E6C8'; g.fillRect(0,0,1200,520); g.strokeStyle='#8A5A38'; g.lineWidth=10; for(let i=0;i<=6;i++){ g.beginPath(); g.moveTo(i*200,0); g.lineTo(i*200,520); g.stroke(); }
   g.fillStyle='#2B2A33'; g.font='700 64px "Gowun Batang", serif'; g.textAlign='center'; const L=['ㄱㄴㄷㄹ','ㅁㅂㅅㅇ','ㅈㅊㅋㅌ','ㅍㅎ ㆁㆆ','ㅿ ·ㅡㅣ','ㅗㅏㅜㅓ'];
-  L.forEach((t,i)=>{ [...t].forEach((ch,k)=>g.fillText(ch,100+i*200,120+k*100)); }); g.fillStyle='#B23A2E'; g.font='700 30px sans-serif'; g.fillText('훈민정음 28자 (자음 17 · 모음 11)',600,505); p.t.needsUpdate=true; p.m.position.set(0,2.3,-5.7); jip.add(p.m); }
+  L.forEach((t,i)=>{ [...t].forEach((ch,k)=>g.fillText(ch,100+i*200,120+k*100)); }); g.fillStyle='#B23A2E'; g.font='700 30px sans-serif'; g.fillText('훈민정음 28자 (자음 17 · 모음 11)',600,505); p.t.needsUpdate=true; p.m.position.set(0,2.25,-5.7); jip.add(p.m); }
 // 책장 (양쪽 벽)
-for(const sx of[-1,1]){ add(rbox(.6,3.2,4.2,.08),M('#7A5134'),jip,sx*8.6,1.6,-1.5); for(let r=0;r<4;r++) for(let k=0;k<9;k++){ const c=['#B23A2E','#2F5A4E','#E8A33A','#3A5A8C','#F3E6C8'][(r*3+k)%5]; add(B(.35,.55,.36),M(c),jip,sx*8.45,.45+r*.75,-3.3+k*.42); } }
+{ const QX=0, QZ=4.4; add(rbox(2.6,1.05,.55,.06),M('#7A5134'),jip,QX,.53,QZ); for(let r=0;r<2;r++) for(let k=0;k<6;k++){ const c=['#B23A2E','#2F5A4E','#E8A33A','#3A5A8C','#F3E6C8'][(r*3+k)%5]; add(B(.32,.4,.3),M(c),jip,QX-1+k*.4,.3+r*.48,QZ+.16); } } /* 12-14 사용자: 국어 문제집 퀴즈는 오늘의 배움 책상 앞 낮은 책꽂이로 */
+// 🗂️ 국어 개념(낱말) 카드판: 뒷벽 훈민정음 병풍 왼쪽 (12-14 사용자 요청)
+{ const p=cplane(4.6,2.6,920,520,.25), g=p.g; g.fillStyle='#6B4128'; g.fillRect(0,0,920,520); g.fillStyle='#2F5A4E'; g.fillRect(14,14,892,492);
+  g.fillStyle='#FFE7A8'; g.textAlign='center'; g.font='700 50px "Gowun Batang", serif'; g.fillText('국어 개념 카드',460,84);
+  const C=[['맞춤법','돼요'],['속담','티끌 모아'],['사자성어','일석이조'],['낱말 뜻','배려'],['띄어쓰기','할 수 있다'],['높임말','드세요']];
+  C.forEach(([a,b],i)=>{ const cx=40+(i%3)*290, cy=120+Math.floor(i/3)*190; g.fillStyle='#F6EAD0'; g.fillRect(cx,cy,260,165); g.fillStyle='#B23A2E'; g.fillRect(cx,cy,260,40);
+    g.fillStyle='#FFF1C9'; g.font='700 26px "Gowun Dodum", sans-serif'; g.fillText(a,cx+130,cy+30); g.fillStyle='#2B2A33'; g.font='700 40px "Gowun Batang", serif'; g.fillText(b,cx+130,cy+118); });
+  p.t.needsUpdate=true; p.m.position.set(-7.4,2.45,-5.7); jip.add(p.m); add(rbox(4.9,2.9,.12,.04),M('#7A5134'),jip,-7.4,2.45,-5.8); }
 // 세종대왕 NPC (3등신 · 붉은 곤룡포 · 익선관)
-const SJ=new THREE.Group(); SJ.position.set(0,.25,-3.6); SJ.scale.setScalar(1.3); jip.add(SJ);
+const SJ=new THREE.Group(); SJ.position.set(SJX,.25,SJZ); SJ.scale.setScalar(1.3); jip.add(SJ);
 { const robe=M('#C0392B'), skin=M('#F6D7B8'), gold=M('#F2C14E',{emissive:'#C99A2E',emissiveIntensity:.3}), blk=M('#2B2A33');
   const body=add(new THREE.CylinderGeometry(.55,.8,1.3,24),robe,SJ,0,.65,0); add(new THREE.CylinderGeometry(.82,.82,.1,24),M('#9C2A20'),SJ,0,.05,0);
   add(new THREE.CircleGeometry(.24,24),gold,SJ,0,.85,.62).rotation.x=-.25; add(rbox(1.2,.12,.9,.05),M('#2F5A4E'),SJ,0,.55,0); // 흉배 · 옥대
@@ -2008,15 +2017,15 @@ const SJ=new THREE.Group(); SJ.position.set(0,.25,-3.6); SJ.scale.setScalar(1.3)
   SJ.userData.eyes=eyes; add(new THREE.TorusGeometry(.12,.025,6,12,Math.PI),blk,SJ,0,1.62,.52).rotation.z=Math.PI; // 미소
   add(new THREE.ConeGeometry(.07,.22,10),blk,SJ,0,1.42,.48).rotation.x=Math.PI; // 수염
   add(new THREE.SphereGeometry(.5,24,14,0,Math.PI*2,0,Math.PI/2),blk,SJ,0,2.05,-.05); add(new THREE.CylinderGeometry(.5,.52,.18,24),blk,SJ,0,2.02,-.05); // 익선관
-  for(const s of[-1,1]){ const w=add(new THREE.SphereGeometry(.2,14,10),blk,SJ,s*.28,2.45,-.32); w.scale.set(.9,1.2,.25); }
+  for(const s of[-1,1]){ const w=add(new THREE.SphereGeometry(.2,14,10),M('#F2C14E',{emissive:'#C99A2E',emissiveIntensity:.25}),SJ,s*.28,2.45,-.32); /* 12-14 사용자: 익선관 날개 노란색 */ w.scale.set(.9,1.2,.25); }
   const arm=new THREE.Group(); arm.position.set(.62,1.1,0); SJ.add(arm); add(new THREE.CylinderGeometry(.14,.18,.7,12),robe,arm,0,-.3,0); add(new THREE.SphereGeometry(.13,12,10),skin,arm,0,-.68,0); SJ.userData.arm=arm;
   const arm2=add(new THREE.CylinderGeometry(.14,.18,.7,12),robe,SJ,-.62,.8,0); arm2.rotation.z=-.2;
   const bk=add(rbox(.5,.08,.36,.02),M('#2F5A4E'),SJ,-.55,.55,.3); bk.rotation.z=.3; } // 책
-const sjL=label('👑 세종대왕 · 말을 걸어 보세요',{bg:'#7A2A20',fg:'#FFE7A8',size:36}); sjL.position.set(0,3.9,-3.1); jip.add(sjL);
-add(rbox(3,.25,1.6,.08),M('#8A5A38'),jip,0,.12,-3.6); // 단
-hitBox(jip,1.8,2.8,1.6,0,1.4,-3.6,()=>walkTo([[0,-2]],()=>{ me.rotation.y=Math.PI; sjTalk(); }),JPP).userData.lbl='👑 세종대왕과 이야기하기';
+const sjL=label('👑 세종대왕 · 말을 걸어 보세요',{bg:'#7A2A20',fg:'#FFE7A8',size:36}); sjL.position.set(SJX,3.9,SJZ+.5); jip.add(sjL);
+add(rbox(3,.25,1.6,.08),M('#8A5A38'),jip,SJX,.12,SJZ); // 단
+hitBox(jip,1.8,2.8,1.6,SJX,1.4,SJZ,()=>walkTo([[SJX,SJZ+1.6]],()=>{ me.rotation.y=Math.PI; sjTalk(); }),JPP).userData.lbl='👑 세종대왕과 이야기하기';
 // 놀이 책상 4개
-const JST=[['hangul','🔤 한글 블록 조립',-5,-1.2],['mole','🔨 맞춤법 두더지',-5,2.8],['marble','🎯 속담 구슬 쏘기',5,-1.2],['quiz','📜 훈민정음 미션',5,2.8]];
+const JST=[['hangul','🔤 한글 블록 조립',-7,-.6],['mole','🔨 맞춤법 두더지',-7,3.4],['marble','🎯 속담 구슬 쏘기',7,.4],['quiz','📜 훈민정음 미션',7,3.9]];
 JST.forEach(([k,t,x,z])=>{ add(rbox(2.4,.7,1.3,.12),M('#9A6A44'),jip,x,.35,z); add(rbox(2.6,.1,1.5,.05),M('#7A5134'),jip,x,.75,z); add(rbox(.5,.06,.36,.03),M('#2B2A33'),jip,x-.6,.82,z); add(new THREE.CylinderGeometry(.03,.03,.5,8),M('#E8D2A8'),jip,x+.5,.85,z).rotation.z=1.2;
   for(const sx of[-.7,.7]) add(new THREE.CylinderGeometry(.4,.42,.12,20),M(k==='quiz'||k==='mole'?'#3A5A8C':'#8C2F39'),jip,x+sx,.06,z+1.2);
   const l=label(t,{bg:'#2F5A4E',fg:'#FFE7A8',size:32}); l.position.set(x,2.1,z); jip.add(l);
@@ -2032,8 +2041,8 @@ const SJLINES=['어서 오너라, 꼬마 학자야. 오늘은 우리말과 글�
 let sjI=0; function sjTalk(){ const n=['hangul','mole','marble','quiz'].filter(x=>JP.done[x]).length;
   $('#infoT').textContent='👑 세종대왕';
   $('#infoB').innerHTML=`<div class="lesson" style="text-align:left">“${SJLINES[sjI++%SJLINES.length]}”<div style="font-size:12px;color:var(--muted);margin-top:4px">※ 게임 속에서 지어낸 말이에요. 아래 역사 사실은 실제예요.</div></div>
-   <div style="font-size:15px;line-height:1.7"><b>📖 오늘의 배움</b><br>세종대왕은 1443년에 백성 누구나 쉽게 배우는 글자 <b>훈민정음</b>(백성을 가르치는 바른 소리)을 만들고, 1446년에 세상에 널리 알렸어요. 처음 글자는 자음 17자와 모음 11자, 모두 28자였어요.</div>
-   <div class="cats" style="margin-top:10px">${JST.map(([k,t])=>`<button class="opt" data-jp="${k}" aria-pressed="${!!JP.done[k]}">${JP.done[k]?'✅ ':''}${t}</button>`).join('')}</div>
+   <div style="font-size:15px;line-height:1.7"><b>📜 세종대왕 이야기</b><br>세종대왕은 1443년에 백성 누구나 쉽게 배우는 글자 <b>훈민정음</b>(백성을 가르치는 바른 소리)을 만들고, 1446년에 세상에 널리 알렸어요. 처음 글자는 자음 17자와 모음 11자, 모두 28자였어요.</div>
+   <div style="font-size:13px;color:var(--muted);margin-top:10px">👇 방 책상에 있는 놀이를 여기서 바로 열 수도 있어요</div><div class="cats" style="margin-top:4px">${JST.map(([k,t])=>`<button class="opt" data-jp="${k}" aria-pressed="${!!JP.done[k]}">${JP.done[k]?'✅ ':''}${t}</button>`).join('')}</div>
    <div class="exp" style="margin-top:8px">${JP.stamp?'🎖️ 집현전 학자 도장을 받았어요!':`집현전 학자 도장까지 ${4-n}가지 남았어요 (${n}/4)`}${Object.keys(JP.best).length?` · 내 기록 ${Object.values(JP.best).reduce((a,b)=>a+b,0)}점`:''}</div>`;
   $('#info').classList.add('on'); sjWave=1.6; }
 $('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-jp]'); if(b){ $('#info').classList.remove('on'); jipOpen(b.dataset.jp); } });
@@ -2055,13 +2064,13 @@ function speakKo(t){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const hgSplit=ch=>{ const c=ch.charCodeAt(0)-0xAC00; return [CHO[Math.floor(c/588)],JUNG[Math.floor(c%588/28)],JONG[c%28]]; };
 const hgJoin=(a,b,c)=>String.fromCharCode(0xAC00+(CHO.indexOf(a)*21+JUNG.indexOf(b))*28+JONG.indexOf(c||''));
-const HGW=[['나무','🌳'],['바다','🌊'],['하늘','☁️'],['사과','🍎'],['학교','🏫'],['달빛','🌙'],['꽃','🌸'],['책','📚'],['토끼','🐰'],['별','⭐'],['우산','☂️'],['한글','가']];
+const HGW=[['나무','🌳'],['바다','🌊'],['하늘','☁️'],['사과','🍎'],['학교','🏫'],['달빛','🌙'],['꽃','🌸'],['책','📚'],['토끼','🐰'],['별','⭐'],['우산','☂️'],['한글','🔤']];
 function jpHangul(){ const words=shuf(HGW).slice(0,6); let wi=0, si=0, pick=[], score=0, miss=0;
   const draw=()=>{ if(wi>=words.length){ $('#jgB').innerHTML=`<div style="text-align:center"><div style="font:700 36px 'Gowun Batang',serif">${score}점</div><div>낱말 ${words.length}개를 조립했어요!</div>${jpFinish('hangul',score,true)}<button class="go" id="hgA" style="margin-top:10px">다시 하기</button></div>`; $('#hgA').onclick=jpHangul; return; }
     const [w,ic]=words[wi], ch=w[si], parts=hgSplit(ch), step=pick.length, need=parts[2]?3:2;
     const pool=step===0?CHO:step===1?JUNG:JONG.slice(1).join(''); const right=parts[step]; const opts=shuf([right,...shuf([...pool].filter(x=>x!==right)).slice(0,5)]);
     const cur=pick.length===0?'□':pick.length===1?pick[0]+'□':hgJoin(pick[0],pick[1],pick[2]||'');
-    $('#jgB').innerHTML=`<div style="text-align:center;font-size:15px;color:var(--muted)">${wi+1}/${words.length} · ${ic} 이 낱말을 만들어요: <b style="font-size:20px;color:#2B2A33">${w.split('').map((c,i)=>i<si?c:i===si?'[ ? ]':'○').join(' ')}</b></div>
+    $('#jgB').innerHTML=`<div style="text-align:center;font-size:15px;color:var(--muted)">${wi+1}/${words.length} · ${ic} 낱말 <b style="font-size:20px;color:#2B2A33">‘${w}’</b> 만들기 · 지금 만들 글자: ${w.split('').map((c,i)=>i===si?`<b style="display:inline-block;font-size:22px;color:#B23A2E;border:2px solid #F2C14E;border-radius:8px;padding:0 6px;background:#FFF3D6">${c}</b>`:`<span style="font-size:18px;color:${i<si?'#2B2A33':'#B8AE9C'}">${c}</span>`).join(' ')}</div>
       <div class="bigch" id="hgBig">${cur}</div><div style="text-align:center;font-weight:700">${['① 첫소리(자음)를 고르세요','② 가운뎃소리(모음)를 고르세요','③ 받침을 고르세요'][step]}</div>
       <div class="hb">${opts.map(o=>`<button data-h="${o}">${o}</button>`).join('')}</div>${step===2||need===3?'':''}<div style="font-size:13px;color:var(--muted);text-align:center">자음과 모음을 모아 쓰면 한 글자가 돼요. 받침은 글자 아래에 붙어요.</div>`; };
   $('#jgB').onclick=e=>{ const b=e.target.closest('[data-h]'); if(!b) return; const [w]=words[wi], parts=hgSplit(w[si]), step=pick.length, right=parts[step];
@@ -2178,10 +2187,10 @@ function koCards(){ qbNeed('ko',D=>{ const by=(ar)=>D[ar].slice(); cardView({tit
 qbOn('ko',D=>{ const have=new Set(SPELL.map(s=>s[0])); D.spell.filter(s=>s.game&&s.o1.length<=9&&s.x1.length<=9&&!have.has(s.o1)).forEach(s=>SPELL.push([s.o1,s.x1,s.ex]));
   const hp=new Set(PROV.map(p=>p[0]+' '+p[1])); D.prov.forEach(p=>{ const w=p.t.split(' '); if(w.length<4||hp.has(p.t)) return; const c=Math.ceil(w.length/2); PROV.push([w.slice(0,c).join(' '),w.slice(c).join(' '),p.m]); }); });
 // 책장 두 곳: 왼쪽 개념 카드, 오른쪽 문제집 퀴즈
-{ const l1=label('🗂️ 국어 개념 카드',{bg:'#2F5A4E',fg:'#FFE7A8',size:32}); l1.position.set(-8,3.6,-1.5); jip.add(l1);
-  const l2=label('📚 국어 문제집 퀴즈',{bg:'#2F5A4E',fg:'#FFE7A8',size:32}); l2.position.set(8,3.6,-1.5); jip.add(l2);
-  hitBox(jip,1,3.2,4.2,-8.6,1.6,-1.5,()=>walkTo([[-7.3,-1.5]],()=>{ me.rotation.y=-Math.PI/2; koCards(); }),JPP).userData.lbl='🗂️ 국어 개념 카드 보기';
-  hitBox(jip,1,3.2,4.2,8.6,1.6,-1.5,()=>walkTo([[7.3,-1.5]],()=>{ me.rotation.y=Math.PI/2; koPick(); }),JPP).userData.lbl='📚 국어 문제집 퀴즈 풀기'; }
+{ const l1=label('🗂️ 국어 개념 카드',{bg:'#2F5A4E',fg:'#FFE7A8',size:32}); /* 판 위에 제목이 있어 따로 이름표는 달지 않아요 */
+  const l2=label('📚 국어 문제집 퀴즈',{bg:'#2F5A4E',fg:'#FFE7A8',size:32}); l2.position.set(0,1.75,4.4); jip.add(l2);
+  hitBox(jip,4.6,2.8,.8,-7.4,2.45,-5.4,()=>walkTo([[-7.4,-3.1]],()=>{ me.rotation.y=Math.PI; koCards(); }),JPP).userData.lbl='🗂️ 국어 개념 카드 보기';
+  hitBox(jip,2.8,1.3,.9,0,.6,4.4,()=>walkTo([[0,5.6]],()=>{ me.rotation.y=Math.PI; koPick(); }),JPP).userData.lbl='📚 국어 문제집 퀴즈 풀기'; }
 
 /* ===== 과학 (실험실) ===== */
 qbOn('sci',D=>{ D.q.forEach(x=>{ const k=x.ar+x.gr; (SCI[k]=SCI[k]||[]).push({q:x.q,a:x.a,o:x.o,ex:x.ex}); });
@@ -2857,13 +2866,13 @@ jnSave();
 /* ---------- 🖼️ 배움터 위인 소개 액자 (사용자 요청: 세종대왕·최석정·헐버트·장영실을 기억할 수 있게) ----------
    방 뒷벽 왼쪽에 걸린 액자. 누르면 더 자세한 이야기. 내용은 널리 알려진 역사 사실만. */
 const HEROES={
- jip:{sc:()=>jip,picks:()=>JPP,ic:'👑',n:'세종대왕',y:'1397~1450 · 조선 제4대 임금',c:'#7A2A20',
+ jip:{wx:11.85,sc:()=>jip,picks:()=>JPP,ic:'👑',n:'세종대왕',y:'1397~1450 · 조선 제4대 임금',c:'#7A2A20',
   l:['백성이 쉽게 배우는 글자','훈민정음(한글)을 만들었어요','(1443년 창제 · 1446년 반포)','집현전 학자들과 함께 연구'],
   more:'<p>세종대왕은 조선의 넷째 임금이에요. 글을 몰라 억울한 일을 당하는 백성을 안타깝게 여겨 <b>1443년 훈민정음</b>을 만들고 <b>1446년</b> 널리 알렸어요. 지금 우리가 쓰는 <b>한글</b>이에요.</p><p>집현전에 뛰어난 학자들을 모아 함께 공부했고, 장영실 같은 과학자를 아껴 <b>측우기·해시계(앙부일구)·물시계(자격루)</b>를 만들게 했어요. 농사 책 『농사직설』도 펴냈어요.</p><p>💡 기억해요: 한글날(10월 9일)은 훈민정음을 널리 알린 날을 기념해요.</p>'},
  obs:{sc:()=>obs,picks:()=>OBP,ic:'📐',n:'최석정',y:'1646~1715 · 조선 숙종 때 영의정',c:'#2A2F66',
   l:['나랏일을 하면서도','수학을 사랑한 학자','수학책 『구수략』을 쓰고','9×9 마방진을 남겼어요'],
   more:'<p>최석정은 조선 숙종 때 가장 높은 벼슬인 <b>영의정</b>을 여러 번 지낸 학자예요. 바쁜 나랏일 속에서도 수학을 연구했어요.</p><p>그가 쓴 수학책 <b>『구수략』</b>에는 가로·세로의 합이 같아지게 수를 늘어놓는 <b>9×9 마방진(직교 라틴 방진)</b>이 실려 있어요. 서양의 수학자 오일러가 비슷한 연구를 한 것보다 <b>60년쯤 앞서</b> 있어서 지금도 세계 수학자들이 놀라워해요.</p><p>💡 천문대의 <b>마방진 놀이</b>가 바로 최석정 선생님의 연구에서 왔어요.</p>'},
- en:{sc:()=>enr,picks:()=>ENP,ic:'📘',n:'호머 헐버트',y:'1863~1949 · 미국에서 온 선생님',c:'#3A4E7A',
+ en:{wx:11.85,sc:()=>enr,picks:()=>ENP,ic:'📘',n:'호머 헐버트',y:'1863~1949 · 미국에서 온 선생님',c:'#3A4E7A',
   l:['조선 학생에게 영어를 가르치고','한글 교과서 『사민필지』를 쓴','한글을 사랑한 외국인','독립을 도운 우리 편 친구'],
   more:'<p>호머 헐버트는 미국 사람이에요. <b>1886년</b> 조선의 새 학교 <b>육영공원</b>에 선생님으로 와서 학생들에게 영어와 세계 지식을 가르쳤어요.</p><p>한글이 배우기 쉽고 훌륭한 글자라는 것을 알고, <b>1891년</b> 한글로 된 세계 지리 교과서 <b>『사민필지』</b>를 썼어요. 한글의 우수성을 세계에 알리는 글도 많이 썼어요.</p><p>나라가 어려울 때는 고종 임금을 도와 우리나라의 독립을 세계에 호소했어요. 그래서 우리나라는 그에게 <b>건국훈장 독립장</b>을 드렸어요. 한국 땅에 묻히고 싶다는 뜻대로 서울 <b>양화진</b>에 잠들어 있어요.</p><p>💡 영어를 배우는 우리처럼, 헐버트 선생님은 한글을 배우고 사랑했어요.</p>'},
  sci:{sc:()=>lab,picks:()=>SCP,ic:'⚙️',n:'장영실',y:'15세기 · 세종 때 과학자',c:'#2F5A4E',
@@ -2878,20 +2887,20 @@ function heroFrame(k){ const H=HEROES[k], sc=H.sc(), cp=cplane(2.5,3.1,500,620,.
   g.strokeStyle='#C9A45C'; g.lineWidth=3; g.beginPath(); g.moveTo(80,490); g.lineTo(420,490); g.stroke();
   g.fillStyle='#B23A48'; g.font='700 24px "Gowun Dodum",sans-serif'; g.fillText('👆 눌러서 더 알아보기',250,548); cp.t.needsUpdate=true;
   /* 왼쪽 옆벽(x=-9) 눈높이: 위 메뉴·등불에 가리지 않게 */
-  const x=-8.85+.06, z=1.5, y=2.05; cp.m.rotation.y=Math.PI/2; cp.m.scale.setScalar(.9); cp.m.position.set(x,y,z); sc.add(cp.m); add(B(.08,3,2.4),M("#C9A45C"),sc,x-.05,y,z);
+  const x=-(H.wx||8.85)+.06, z=1.5, y=2.05; cp.m.rotation.y=Math.PI/2; cp.m.scale.setScalar(.9); cp.m.position.set(x,y,z); sc.add(cp.m); add(B(.08,3,2.4),M("#C9A45C"),sc,x-.05,y,z);
   const h=hitBox(sc,.8,2.7,2.2,x+.3,y,z,()=>heroOpen(k),H.picks()); h.userData.lbl=`${H.ic} ${H.n} 이야기 보기`; }
 function heroOpen(k){ const H=HEROES[k]; $('#infoT').textContent=`${H.ic} ${H.n}`; $('#infoB').innerHTML=`<div style="color:var(--muted);font-size:14px;margin-top:-6px">${H.y}</div><div style="font-size:16px;line-height:1.75">${H.more}</div>`; $('#info').classList.add('on'); SFX.pop(); }
 for(const k in HEROES) heroFrame(k);
 const PL={
  yard:{name:'입구와 산책로',sc:yard,spawn:[0,33.6],rot:Math.PI,view:{pitch:.5,dist:20},tg:[1,1,2.5],hint:'바닥을 누르면 걸어가요 · 건물을 누르면 들어가요 · 연못에서 낚시 · 나갈 땐 정문으로!'},
- room:{name:'열람실 · 모두 함께',sc:room,yardDoor:[0,LZ+5.8],spawn:[0,4.6],rot:Math.PI,view:{pitch:.8,dist:13.5},tg:[.5,1.2,2.6],hint:'빈자리를 누르면 앉아요 · 오른쪽 아래 스티커를 고르고 친구를 눌러 응원해요'},
+ room:{name:'열람실 · 모두 함께',sc:room,yardDoor:[0,LZ+5.8],spawn:[0,4.6],rot:Math.PI,view:{pitch:.78,dist:15},tg:[.5,1.2,2.6],hint:'빈자리를 누르면 앉아요 · 오른쪽 아래 스티커를 고르고 친구를 눌러 응원해요'},
  seodang:{name:'서당 · 한자 겨루기',sc:seod,fl:sdS.fl,picks:SD.picks,bounds:[-8,8,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.75,dist:14},tg:[.5,1.2,2.4],yardDoor:BDOOR.seodang,hint:'앞쪽 방석은 퀴즈 자리, 뒤쪽 책상은 공부 자리예요 · 오른쪽 판은 급수 랭킹'},
  omok:{name:'오목 정자',sc:omS,fl:omF,picks:OMP,bounds:[-7.4,7.4,-5.4,5.4],spawn:[0,5],rot:Math.PI,view:{pitch:.8,dist:13},tg:[.5,1,2],yardDoor:PAVDOOR,hint:'방석을 누르면 앉아요 · 앉으면 상대 실력(초보·중수·고수)을 골라요 · 오목은 하루 30분까지'},
  museum:{name:'역사박물관',sc:mus,fl:msS.fl,picks:MSP,bounds:[-8.5,8.5,-5.5,8],spawn:[0,7],rot:Math.PI,view:{pitch:.6,dist:14},tg:[.5,1.4,3],yardDoor:BDOOR.museum,hint:'가운데 책상에서 어휘 카드·시대 정리표 공부 · 유물을 누르면 설명 · 퀴즈 책상에서 한국사 퀴즈 · 명예의 전당에 이름을 올려요'},
  sci:{name:'과학실험실',sc:lab,fl:scS.fl,picks:SCP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.sci,hint:'장영실 선생님께 말을 걸어 보세요 · 실험대를 눌러 분야를 고르고, 학년을 골라 개념 퀴즈를 풀어요 · 오른쪽 칠판은 랭킹'},
- en:{name:'영어 스터디룸',sc:enr,fl:enS.fl,picks:ENP,bounds:[-8,8,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.72,dist:14},tg:[.5,1.2,2.4],yardDoor:BDOOR.en,hint:'뒤쪽 책상은 공부 자리(발음 듣기), 앞쪽 탁자는 퀴즈 자리 · 헐버트 선생님께 말을 걸어 보세요 · 오른쪽 판은 랭킹'},
+ en:{name:'영어 스터디룸',sc:enr,fl:enS.fl,picks:ENP,bounds:[-11,11,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.5,dist:15.5},tg:[.5,1.5,3.6],yardDoor:BDOOR.en,hint:'뒤쪽 책상은 공부 자리(발음 듣기), 앞쪽 탁자는 퀴즈 자리 · 헐버트 선생님께 말을 걸어 보세요 · 오른쪽 판은 랭킹'},
  hall:{name:'별빛 명예의 전당',sc:hall,fl:hlS.fl,picks:HLP,bounds:[-6.6,6.6,-5.6,8],spawn:[0,5.6],rot:Math.PI,view:{pitch:.34,dist:11},tg:[.5,1.4,3],yardDoor:BDOOR.hall,hint:'진열장에는 이번 주 과목별 1~3등이 전시돼요 · 정면 게시판은 종합 주간·월간 랭킹 · 오른쪽 안쪽은 지난 전시실'},
- jip:{name:'집현전 말글방',sc:jip,fl:jpS.fl,picks:JPP,bounds:[-8,8,-2.4,8],spawn:[0,7],rot:Math.PI,view:{pitch:.42,dist:12.5},tg:[.5,1.3,2.6],hint:'세종대왕님께 말을 걸어 보세요 · 네 책상에서 한글 블록·맞춤법 두더지·속담 구슬·훈민정음 미션 · 모두 해내면 집현전 학자 도장'},
+ jip:{name:'집현전 말글방',sc:jip,fl:jpS.fl,picks:JPP,bounds:[-11,11,-3.2,8],spawn:[0,7],rot:Math.PI,view:{pitch:.4,dist:14.5},tg:[.5,1.6,3.8],hint:'세종대왕님께 말을 걸어 보세요 · 네 책상에서 한글 블록·맞춤법 두더지·속담 구슬·훈민정음 미션 · 모두 해내면 집현전 학자 도장'},
  obs:{name:'별셈 천문대',sc:obs,fl:obS.fl,picks:OBP,bounds:[-8,8,-2.4,8],spawn:[0,7],rot:Math.PI,view:{pitch:.42,dist:12.5},tg:[.5,1.3,2.6],hint:'최석정 선생님께 말을 걸어 보세요 · 셈 구슬 쏘기·수 개념 카드·확인 문제·마방진 놀이 · 세 가지를 해내면 천문대 별셈 도장'},
  ai:{name:'AI 리터러시 방',sc:air,fl:aiS.fl,picks:AIP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.ai,hint:'책상은 배우는 자리, 로봇 선생님은 퀴즈 보는 곳 · 오른쪽 화면은 랭킹'}};
 /* ===== 🏡 나의 집 (12-13 사용자 요청): 내 업적·내 랭킹 보기, 거울 앞 꾸미기, 꽃으로 산 가구 놓기, 집 옆은 나의 텃밭 =====
@@ -3008,7 +3017,7 @@ var FOUNT;
 const SOON=[];
 function soonBuilding(x,z,rot,w,d,wallC,roofC,name,msg,extra){ building(x,z,rot,w,d,wallC,roofC,name,'_s'+SOON.length,extra); const k='_s'+SOON.length, dp=BDOOR[k]; delete BDOOR[k];
   const h=bldHits[bldHits.length-1]; h.userData.go=()=>walkTo([dp],()=>flash(msg)); SOON.push({x:dp[0],z:dp[1],name,msg}); }
-building(-13.125,-10.625,1.249,6,4.2,'#F3E3C3','#3E5F8A','📜 집현전 말글방','jip',g=>{ for(let i=-2;i<=2;i++) add(new THREE.CylinderGeometry(.14,.16,2.4,10),M('#B23A2E'),g,i*1.35,1.6,2.25); add(B(6.2,.25,.1),M('#2F8A7A'),g,0,2.7,2.15); add(B(6.2,.12,.1),M('#E8A33A'),g,0,2.55,2.16); });
+building(-13.125,-10.625,1.249,6,4.2,'#F3E3C3','#3E5F8A','📜 집현전 말글방','jip',g=>{ for(let i=-2;i<=2;i++) if(i) add(new THREE.CylinderGeometry(.14,.16,2.4,10),M("#B23A2E"),g,i*1.35,1.6,2.25); add(B(6.2,.25,.1),M('#2F8A7A'),g,0,2.7,2.15); add(B(6.2,.12,.1),M('#E8A33A'),g,0,2.55,2.16); });
 PL.jip.yardDoor=BDOOR.jip;
 building(13.125,-10.625,-1.249,4.6,4.6,'#E6E0F2','#4A4C8C','✨ 별셈 천문대','obs',g=>{ const dm=add(new THREE.SphereGeometry(2,20,12,0,Math.PI*2,0,Math.PI/2),M('#D8DCEB',{flatShading:false}),g,0,4.4,0); const tl=add(new THREE.CylinderGeometry(.22,.3,2.4,10),M('#5A5F8C'),g,.6,5.5,.6); tl.rotation.z=-.7; tl.rotation.x=.5; add(new THREE.SphereGeometry(.12,8,6),M('#FFE7A8',{emissive:'#F2C14E',emissiveIntensity:1}),g,-1.2,5.6,0); });
 PL.obs.yardDoor=BDOOR.obs;
@@ -3254,7 +3263,7 @@ setInterval(()=>{ const on=st.place==='room'&&!intro.on; if(on) rbSync(!!RB.was)
    연습 친구는 들어가지 않아요. 혼자 모드는 내 기록만. 열람실 왼쪽 뒤 이젤 판을 누르면 자세히 봐요. */
 const RRK={d:null,t:0};
 const rrB=cplane(2.6,2,640,492,.3);
-{ const eg=new THREE.Group(); eg.position.set(-7.1,0,-4.3); eg.rotation.y=Math.PI/5; room.add(eg);
+{ const eg=new THREE.Group(); eg.position.set(-9.6,0,-4.3); eg.rotation.y=Math.PI/5; room.add(eg);
   for(const x of[-1.1,1.1]) add(B(.12,3,.12),woodM,eg,x,1.5,-.12); add(B(2.5,.1,.3),woodM,eg,0,1,.0); rrB.m.position.set(0,2.05,0); eg.add(rrB.m);
   hitBox(room,2.6,2.4,1.2,-7.1,2,-4.3,()=>rrOpen(),picks).userData.lbl='이번 주 집중 랭킹 보기'; }
 function rrWeek(){ const d=new Date(), a=new Date(d); a.setDate(d.getDate()-(d.getDay()+6)%7); const b=new Date(a); b.setDate(a.getDate()+7); const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); return [f(a),f(b)]; }
@@ -3341,7 +3350,7 @@ function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.
 async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
   try{ omPvpShow(await lbCall('libOmMove',{t:OMP2.t,i})); }catch(e){ $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; if(j) setTimeout(()=>omPvpShow(j),1200); } }
 function omPvpLeave(){ if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,view};
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,yc:yardCollide,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,view};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
@@ -3760,13 +3769,46 @@ function click(e){
     if(seat&&!seat.who){ if(st.sitting) standUp(); return walkTo(route(seat.x,seat.z+seat.side*1),()=>sit(seat)); }
     if(seat) return;
     if(st.sitting) standUp();
-    let {x,z}=h.point; x=Math.max(-7.6,Math.min(7.6,x)); z=Math.max(-5,Math.min(5.5,z)); if(Math.abs(x)<6.4&&Math.abs(z)<2.9) z=z<0?-2.9:2.9;
+    let {x,z}=h.point; x=Math.max(-10.6,Math.min(10.6,x)); z=Math.max(-5,Math.min(5.5,z)); if(Math.abs(x)<7.2&&Math.abs(z)<2.9) z=z<0?-2.9:2.9;
     walkTo(route(x,z));
   }
 }
-function route(x,z){ const p=me.position; if(Math.sign(z)!==Math.sign(p.z)&&Math.abs(p.x)<6.6){ const ex=(x+p.x)/2<0?-7:7; return [[ex,p.z],[ex,z],[x,z]]; } return [[x,z]]; }
+function route(x,z){ const p=me.position; if(Math.sign(z)!==Math.sign(p.z)&&Math.abs(p.x)<7.4){ const ex=(x+p.x)/2<0?-8:8; return [[ex,p.z],[ex,z],[x,z]]; } return [[x,z]]; }
 function BY(){ return st.place==='omok'?.4:st.place==='yard'?HYP(me.position.x,me.position.z):0; }
-function walkTo(path,arrive){ if(st.bench){ st.bench=false; me.position.y=BY(); } if(st.place==='yard') path=hillRoute(riverRoute(path.map(([x,z])=>freeSpot(x,z)))).map(([x,z])=>freeSpot(x,z)); st.path=path.slice(); st.arrive=arrive||null; const [x,z]=path[path.length-1]; marker.position.set(x,.06+(st.place==='yard'?HYP(x,z):BY()),z); marker.visible=true; }
+/* ---------- 🧭 마당 길찾기 (12-14 사용자 '끼임 없게'): 0.5m 격자 A* ----------
+   예전엔 목적지까지 곧장 걷다가 건물·분수대에 막혀 1.6초 뒤 멈췄어요(모의 실험 160번 중 74번 막힘).
+   이제 건물·분수대·꽃집·정원·폭포·왕국 문(COLL)과 강, 절벽(층이 바뀌는 곳은 다리·돌계단·경사로만)을 피해서 길을 찾아요. */
+const NAV={g:null,n:0,S:.5,R:50};
+function navBuild(){ const S=NAV.S, R=NAV.R, W=Math.round(R*2/S)+1, blk=new Uint8Array(W*W), lv=new Uint8Array(W*W), ps=new Uint8Array(W*W);
+  for(let j=0;j<W;j++) for(let i=0;i<W;i++){ const x=-R+i*S, z=-R+j*S, k=j*W+i;
+    if(Math.hypot(x,z)>R-.6||(HY(x,z)<-.3&&!onBridge(x,z))){ blk[k]=1; continue; }
+    let b=0; for(const c of COLL){ const dx=x-c.x, dz=z-c.z, d=Math.hypot(dx,dz);
+      if(c.box){ if(d>=c.r+.5) continue; const [hw,hd,ro]=c.box, cs=Math.cos(ro), sn=Math.sin(ro), lx=dx*cs-dz*sn, lz=dx*sn+dz*cs; if(Math.abs(lx)<hw+.3&&Math.abs(lz)<hd+.3){ b=1; break; } }
+      else if(d<c.r+.3){ b=1; break; } }
+    blk[k]=b; lv[k]=w4Level(x,z); ps[k]=w4Passage(x,z)?1:0; }
+  NAV.g={W,blk,lv,ps}; NAV.n=COLL.length; }
+function navCell(x,z){ const {W}=NAV.g; return [Math.max(0,Math.min(W-1,Math.round((x+NAV.R)/NAV.S))),Math.max(0,Math.min(W-1,Math.round((z+NAV.R)/NAV.S)))]; }
+function navStep(a,b){ const g=NAV.g; return !g.blk[b]&&(g.lv[a]===g.lv[b]||g.ps[a]||g.ps[b]); }
+function navNear(i,j){ const {W,blk}=NAV.g; if(!blk[j*W+i]) return j*W+i; for(let r=1;r<12;r++) for(let dj=-r;dj<=r;dj++) for(let di=-r;di<=r;di++){ if(Math.max(Math.abs(di),Math.abs(dj))!==r) continue; const a=i+di, b=j+dj; if(a<0||b<0||a>=W||b>=W) continue; if(!blk[b*W+a]) return b*W+a; } return -1; }
+function navLOS(a,b){ const {W}=NAV.g, ax=a%W, az=(a/W)|0, bx=b%W, bz=(b/W)|0, n=Math.ceil(Math.hypot(bx-ax,bz-az)*2); let prev=a;
+  for(let t=1;t<=n;t++){ const i=Math.round(ax+(bx-ax)*t/n), j=Math.round(az+(bz-az)*t/n), k=j*W+i; if(k!==prev){ if(!navStep(prev,k)) return false; prev=k; } } return true; }
+function navPath(x0,z0,x1,z1){ if(!NAV.g||NAV.n!==COLL.length) navBuild(); const g=NAV.g, W=g.W;
+  const s=navNear(...navCell(x0,z0)), e=navNear(...navCell(x1,z1)); if(s<0||e<0) return null; if(s===e) return [[x1,z1]];
+  const G=new Float32Array(W*W).fill(1e9), from=new Int32Array(W*W).fill(-1), done=new Uint8Array(W*W), H=[]; const ex=e%W, ez=(e/W)|0;
+  const h=k=>Math.hypot(k%W-ex,((k/W)|0)-ez);
+  const push=(k,f)=>{ H.push([f,k]); let i=H.length-1; while(i){ const p=(i-1)>>1; if(H[p][0]<=H[i][0]) break; [H[p],H[i]]=[H[i],H[p]]; i=p; } };
+  const pop=()=>{ const top=H[0], last=H.pop(); if(H.length){ H[0]=last; let i=0; for(;;){ const l=i*2+1, r=l+1; let m=i; if(l<H.length&&H[l][0]<H[m][0]) m=l; if(r<H.length&&H[r][0]<H[m][0]) m=r; if(m===i) break; [H[m],H[i]]=[H[i],H[m]]; i=m; } } return top; };
+  G[s]=0; push(s,h(s)); let found=false, it=0;
+  while(H.length&&it++<120000){ const [,k]=pop(); if(done[k]) continue; done[k]=1; if(k===e){ found=true; break; } const i=k%W, j=(k/W)|0;
+    for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ if(!di&&!dj) continue; const a=i+di, b=j+dj; if(a<0||b<0||a>=W||b>=W) continue; const n=b*W+a; if(done[n]||!navStep(k,n)) continue;
+      if(di&&dj&&(!navStep(k,j*W+a)||!navStep(k,b*W+i))) continue; const c=G[k]+(di&&dj?1.414:1); if(c<G[n]){ G[n]=c; from[n]=k; push(n,c+h(n)); } } }
+  if(!found) return null;
+  const cells=[]; for(let k=e;k!==-1;k=from[k]) cells.push(k); cells.reverse();
+  const out=[]; let cur=0; while(cur<cells.length-1){ let nx=cur+1; for(let t=cells.length-1;t>cur+1;t--) if(navLOS(cells[cur],cells[t])){ nx=t; break; } out.push(cells[nx]); cur=nx; }
+  const pts=out.map(k=>[-NAV.R+(k%W)*NAV.S,-NAV.R+((k/W)|0)*NAV.S]); pts[pts.length-1]=g.blk[navCell(x1,z1)[1]*W+navCell(x1,z1)[0]]?pts[pts.length-1]:[x1,z1]; return pts; }
+function navRoute(path){ const out=[]; let cx=me.position.x, cz=me.position.z;
+  for(const [x,z] of path){ const p=navPath(cx,cz,x,z); if(!p) return null; out.push(...p); cx=x; cz=z; } return out; }
+function walkTo(path,arrive){ if(st.bench){ st.bench=false; me.position.y=BY(); } if(st.place==='yard'){ const fp=path.map(([x,z])=>freeSpot(x,z)); path=navRoute(fp)||hillRoute(riverRoute(fp)).map(([x,z])=>freeSpot(x,z)); } st.path=path.slice(); st.arrive=arrive||null; const [x,z]=path[path.length-1]; marker.position.set(x,.06+(st.place==='yard'?HYP(x,z):BY()),z); marker.visible=true; }
 function pop(pos,emo,sc,quiet){ if(!quiet) SFX.pop(); const t=W4STK.by[emo]?W4STK.sprite(emo):label(emo,{bg:'rgba(0,0,0,0)',fg:'#000',size:64,k:.008}); t.position.copy(pos); (sc||PL[st.place].sc).add(t); thumbs.push({t,life:1.2,sc:t.parent,base:t.scale.x}); }
 function cheer(seat){ pop(new THREE.Vector3(seat.x+(Math.random()-.5)*.4,3.2,seat.z),st.emo,room); if(seat.who&&seat.who.name&&typeof loveAdd==='function') loveAdd(seat.who.name,new THREE.Vector3(seat.x,2.6,seat.z)); }
 
@@ -3778,12 +3820,12 @@ const JOY={on:false,x:0,y:0,id:null};
 (()=>{ const j=$('#joy'), k=j.querySelector('i'), R0=46;
   function set(e){ const r=j.getBoundingClientRect(); let dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2); const d=Math.hypot(dx,dy); if(d>R0){ dx*=R0/d; dy*=R0/d; } JOY.x=dx/R0; JOY.y=dy/R0; k.style.transform=`translate(${dx}px,${dy}px)`; }
   j.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); JOY.on=true; JOY.id=e.pointerId; j.setPointerCapture(e.pointerId); set(e);
-    if(st.sitting&&typeof standUp==='function') standUp(); if(st.seat2&&!(SD.on)) leaveSeat2(); if(st.bench){ st.bench=false; me.position.y=BY(); } st.path=[]; st.arrive=null; marker.visible=false; });
+    if(st.fishing) stopFishing(); if(st.sitting&&typeof standUp==='function') standUp(); if(st.seat2&&!(SD.on)) leaveSeat2(); if(st.bench){ st.bench=false; me.position.y=BY(); } st.path=[]; st.arrive=null; marker.visible=false; });
   j.addEventListener('pointermove',e=>{ if(JOY.on&&e.pointerId===JOY.id) set(e); });
   const end=e=>{ if(e.pointerId!==JOY.id) return; JOY.on=false; JOY.x=JOY.y=0; k.style.transform=''; if(!st.path.length) me.position.y=st.bench?me.position.y:BY(); };
   j.addEventListener('pointerup',end); j.addEventListener('pointercancel',end); })();
 const KEYS={};
-function joyStart(){ if(st.sitting&&typeof standUp==='function') standUp(); if(st.seat2&&!(SD.on)) leaveSeat2(); if(st.bench){ st.bench=false; me.position.y=BY(); } st.path=[]; st.arrive=null; marker.visible=false; }
+function joyStart(){ if(st.fishing) stopFishing(); if(st.sitting&&typeof standUp==='function') standUp(); if(st.seat2&&!(SD.on)) leaveSeat2(); if(st.bench){ st.bench=false; me.position.y=BY(); } st.path=[]; st.arrive=null; marker.visible=false; }
 function typing(){ const a=document.activeElement; return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable); }
 function modalOpen(){ return !!document.querySelector('.modal.on')||!intro||intro.on; }
 const MOVEK={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
@@ -3799,9 +3841,9 @@ function joyFrame(dt,T){ let jx=JOY.x, jy=JOY.y;
   let x=me.position.x+mx*sp, z=me.position.z+mz*sp;
   if(st.place==='yard'){ const d=Math.hypot(x,z); if(d>50){ x*=50/d; z*=50/d; } if(HY(x,z)<-.3&&!onBridge(x,z)){ x=me.position.x; z=me.position.z; }
     else if(w4Level(x,z)!==w4Level(me.position.x,me.position.z)&&!w4Passage(x,z)&&!w4Passage(me.position.x,me.position.z)){ x=me.position.x; z=me.position.z; } /* 4.0: 바위 절벽은 못 올라가요 */ }
-  else if(st.place==='room'){ x=Math.max(-8,Math.min(8,x)); z=Math.max(-5,Math.min(7,z)); }
+  else if(st.place==='room'){ x=Math.max(-11,Math.min(11,x)); z=Math.max(-5,Math.min(7,z)); }
   else { const [x0,x1,z0,z1]=PL[st.place].bounds; x=Math.max(x0,Math.min(x1,x)); z=Math.max(z0,Math.min(z1,z)); }
-  me.position.x=x; me.position.z=z; const want=Math.atan2(mx,mz); let df=want-me.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); me.rotation.y+=df*Math.min(1,dt*10);
+  me.position.x=x; me.position.z=z; const want=Math.atan2(mx,mz); let df=want-me.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); me.rotation.y+=df*Math.min(1,dt*16);
   me.position.y=BY()+Math.abs(Math.sin(T*12))*.12; st.stepT=(st.stepT||0)+dt; if(st.stepT>.3){ st.stepT=0; SFX.step(); } }
 $('#emoBtn').onclick=e=>{ e.stopPropagation(); const o=!$('#emo').classList.contains('open'); $('#emo').classList.toggle('open',o); $('#emoBtn').setAttribute('aria-expanded',o); };
 document.addEventListener('pointerdown',e=>{ if($('#emo').classList.contains('open')&&!e.target.closest('#emo')&&!e.target.closest('#emoBtn')){ $('#emo').classList.remove('open'); $('#emoBtn').setAttribute('aria-expanded',false); } });
@@ -3854,7 +3896,7 @@ function frame(){
   if(st.path.length){
     const [x,z]=st.path[0], dx=x-me.position.x, dz=z-me.position.z, d=Math.hypot(dx,dz);
     if(d<.08){ st.path.shift(); if(!st.path.length){ marker.visible=false; me.position.y=BY(); const a=st.arrive; st.arrive=null; a&&a(); } }
-    else { const s=Math.min(d,3.4*dt); me.position.x+=dx/d*s; me.position.z+=dz/d*s; const want=Math.atan2(dx,dz); let df=want-me.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); me.rotation.y+=df*Math.min(1,dt*10); me.position.y=BY()+Math.abs(Math.sin(T*12))*.12; st.stepT=(st.stepT||0)+dt; if(st.stepT>.3){ st.stepT=0; SFX.step(); } }
+    else { const s=Math.min(d,3.4*dt); me.position.x+=dx/d*s; me.position.z+=dz/d*s; const want=Math.atan2(dx,dz); if(st.place==='yard'&&!down&&d>.6){ let dy=want+Math.PI-view.yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); view.yaw+=dy*Math.min(1,dt*2.2); } /* 12-14 사용자: 눌러서 걸을 때 화면도 가는 쪽을 따라 앞을 봐요 */ let df=want-me.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); me.rotation.y+=df*Math.min(1,dt*16); me.position.y=BY()+Math.abs(Math.sin(T*12))*.12; st.stepT=(st.stepT||0)+dt; if(st.stepT>.3){ st.stepT=0; SFX.step(); } }
   }
   marker.scale.setScalar(1+Math.sin(T*5)*.12); wingFrame(T); mpFrame(dt,T); if(typeof g4Frame==='function') g4Frame(T);
   if(st.place==='yard'&&intro.on){ view.yaw+=dt*.08; }
