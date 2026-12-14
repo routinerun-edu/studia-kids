@@ -1,5 +1,5 @@
 /* ===== 햇살 마을 건물 역할 (2026-12-13 시안, ?bld=1) =====
- * 🐾 꼬마 기사 훈련장: 내가 키운 파트너 펫 vs 반 친구 펫, 자동 대결 (하루 5판, 이기면 🍪2·져도 🍪1, 훈련 점수)
+ * 🐾 펫 배틀 경기장: 내가 키운 파트너 펫 vs 반 친구 펫, 자동 대결 (하루 5판, 이기면 🍪2·져도 🍪1, 훈련 점수)
  * 🏰 망루 성: 꾸준 기사단 본부. 매달 마지막 토요일 밤 반 전체가 모이는 월말 레이드 장소
  * 🌀 보스 문: 주간 보스 문(금~일 열림)·월간 보스 문(1일~레이드 전날) — 지도에 나타나는 던전 문
  * 📮 깃털 우체국: 별빛 마스터 편지 + 친구에게 쪽지(정해진 응원 문장·스티커만, 하루 3통, 서버 k28 kidNotes·kidNote, 선생님도 볼 수 있어요) */
@@ -32,10 +32,10 @@ const RELTX=r=>r>0?'<em class="up">🔺 유리</em>':r<0?'<em class="dn">🔻 �
 /* 이번 주 순위 (친구 요약 ar.wk 가 같은 주인 것만) */
 function weekBoard(me){const a=A(),wk=wkKey(),r=ast();let L=[];try{L=(a.roster?a.roster():[]).filter(p=>p.id!==a.UID&&p.id!=='me'&&p.d&&p.d.char&&p.d.v1&&p.d.v1.pet&&p.d.v1.pet.ar&&p.d.v1.pet.ar.wk===wk).map(p=>({n:p.d.char.name,wp:+p.d.v1.pet.ar.wp||0}))}catch(e){}
   if(!L.length&&V.DEMO)L=[{n:'하늘이',wp:33},{n:'도토리',wp:24},{n:'콩이',wp:18}];L.push({n:'나',wp:r.wp||0,me:1});L.sort((x,y)=>y.wp-x.wp);return L.slice(0,5)}
-/* ---------- 🐾 꼬마 기사 훈련장 ---------- */
+/* ---------- 🐾 펫 배틀 경기장 ---------- */
 V.arena=function(){if(P2())return arena2();const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.day[t]||0),L=rivals();
   const sh=document.createElement('div');sh.className='sheet varena';
-  sh.innerHTML=`<div class="in"><div class="row between"><h2>🐾 꼬마 기사 훈련장</h2><button class="chip" id="x">나가기</button></div>
+  sh.innerHTML=`<div class="in"><div class="row between"><h2>🐾 펫 배틀 경기장</h2><button class="chip" id="x">나가기</button></div>
    <p class="small">내가 키운 파트너 펫이 반 친구 펫과 <b>자동으로</b> 겨뤄요. 하루 ${ARENA.day}판 · 이기면 🍪 +${ARENA.win}, 져도 🍪 +${ARENA.lose}. 랭킹 점수와는 상관없어요.</p>
    <div class="vastat"><span>🏆 훈련 점수 <b>${r.pt}</b></span><span>✅ ${r.w}승 ${r.l}패</span><span>🎟️ 오늘 남은 판 <b>${left}</b></span></div>
    ${me?`<div class="vame"><span data-spr="pet_${me.id}" data-sc="4"></span><b>${E(eggName(me))}</b><small>Lv${me.lv} · 체력 ${stat(me).hp} · 힘 ${Math.round(stat(me).atk)}</small></div>`:'<p class="small muted">파트너 펫이 있어야 나갈 수 있어요. 펫 둥지에서 알을 키워 봐요!</p>'}
@@ -43,14 +43,14 @@ V.arena=function(){if(P2())return arena2();const a=A(),me=myPet(),r=ast(),t=a.TO
    <div class="varl">${L.map((x,i)=>`<button type="button" class="varv" data-i="${i}"><span data-spr="pet_${x.pet.id}" data-sc="3"></span><b>${E(x.n)}의 ${E(eggName(x.pet))}</b><small>Lv${x.pet.lv||1}</small></button>`).join('')||'<p class="small muted">아직 펫을 키운 친구가 없어요.</p>'}</div></div>`;
   a.phone.appendChild(sh);a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();
   sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!me){a.toast('파트너 펫이 필요해요');return}if(left<=0&&!V.DEMO){a.toast('오늘 훈련은 끝! 내일 또 와요');return}sh.remove();fight(me,L[+b.dataset.i])})};
-/* 펫 2.0 훈련장: 능력치·상성으로 계산, 추천 상대, 이번 주 점수·순위 */
+/* 펫 2.0 펫 배틀 경기장: 능력치·상성으로 계산, 추천 상대, 이번 주 점수·순위 */
 function arena2(){const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.day[t]||0),C=SK.P2.arena;let L=rivals();
   if(me)L.forEach(x=>{x.rel=SK.PS.rel(me.id,x.pet.id);x.gap=Math.abs(x.pw-me.pw)});const rec=me?L.slice().sort((x,y)=>x.gap-y.gap).slice(0,3):[];const rest=L.filter(x=>!rec.includes(x));
   const art=(p,px)=>SK.PET_ART[p.id]?SK.petImg(p.id,p.es||p.st,px):`<span data-spr="pet_${p.id}" data-sc="3"></span>`;
   const row=(x,i)=>`<button type="button" class="varv2" data-i="${L.indexOf(x)}">${art(x.pet,48)}<span class="vanm"><b>${E(x.n)}의 ${E(eggName(x.pet))}</b><small>${TY(x.pet.id)} Lv${x.pet.lv||1}</small></span><span class="vapw">⚔️ ${x.pw}<small>${me?RELTX(x.rel)+(x.pw-me.pw>=C.upset?' · 역전승 +'+C.upsetPt:''):''}</small></span></button>`;
   const wb=weekBoard(me),ww=r.ww||0;
   const sh=document.createElement('div');sh.className='sheet varena';
-  sh.innerHTML=`<div class="in"><div class="row between"><h2>⚔️ 꼬마 기사 훈련장</h2><button class="chip" id="x">나가기</button></div>
+  sh.innerHTML=`<div class="in"><div class="row between"><h2>⚔️ 펫 배틀 경기장</h2><button class="chip" id="x">나가기</button></div>
    <p class="small">파트너 펫이 반 친구 펫과 <b>자동으로</b> 겨뤄요. 능력치와 속성 상성으로 정해져요. 하루 ${ARENA.day}판 · 이기면 훈련 점수 +${C.winPt}·🍪 +${ARENA.win}, 져도 +${C.losePt}·🍪 +${ARENA.lose}. 공부 랭킹과는 따로예요.</p>
    <div class="vastat"><span>🏆 이번 주 <b>${r.wp||0}</b>점</span><span>✅ ${ww}승</span><span>🎟️ 남은 판 <b>${left}</b></span></div>
    <div class="vawin"><b>🧩 이번 주 ${C.weekWin}승이면 히든 알 조각!</b> ${Math.min(ww,C.weekWin)}/${C.weekWin}<div class="vabar"><i style="width:${Math.min(100,ww/C.weekWin*100)}%"></i></div></div>
