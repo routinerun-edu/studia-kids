@@ -39,6 +39,22 @@ V.story=[
   '아이가 떨어뜨린 씨앗 주머니에 이름이 적혀 있었어요. "미루." 주머니 안 쪽지에는 "가시덩굴 문이 닫히면 아무도 숲에 못 들어와"라고 쓰여 있었어요.',
   '숲 끝 나무가 모두 깨어났어요. 보리가 말했어요. "숲으로 들어가려면 가시덩굴 수호자를 만나야 해. 다음 달, 숲의 문 앞에서 보자." (2장 끝)']}
 ];
+/* 이야기 장면(대화식): 위에 인물이 서고, 아래 대화창에 이름표 + 대사가 한 줄씩. [누가, 대사]
+ * n=이야기(해설) m=별빛 마스터 me=나 pet=내 파트너 펫 bat=눈보라 박쥐 note=쪽지 tree=꾸벅 나무 bori=부엉 사서 보리 miru=후드 쓴 아이 */
+V.vn={1:[
+ [['n','눈이 펑펑 내린 아침, 햇살 마을 광장의 등불 하나가 꺼져 있었어요.'],['m','{name}, 꾸준 기사단에 온 걸 환영해.'],['m','오늘부터 너는 등불지기란다. 공부를 하나 할 때마다 등불이 하나씩 켜지지.'],['me','제가… 등불지기요? 좋아요, 해 볼게요!']],
+ [['n','길가 나무 뒤에서 얼음 슬라임들이 튀어나왔어요. 몸에서 잿빛 김이 났어요.'],['n','{pet}이(가) 꼬리를 흔들며 앞장섰어요.'],['pet','공부한 빛으로 길을 비춰 보자!']],
+ [['n','첫 번째 햇살 조각을 찾았어요!'],['n','조각을 등불에 넣자 광장이 다시 환해졌어요.'],['m','잘했구나, {name}. 봐, 마을 사람들이 창문을 열고 손을 흔들어.']],
+ [['n','돌다리에서 눈보라 박쥐 떼가 속삭였어요.'],['bat','이따 해… 내일 해…'],['n','하지만 매일 조금씩 쌓은 궁극기가 반짝이자, 박쥐들이 놀라 날아갔어요.'],['me','이따 말고, 지금 할 거야!']],
+ [['n','언덕 꼭대기에서 오래된 쪽지를 주웠어요.'],['note','그늘 군단의 겨울 장군이 달의 마지막 토요일 밤, 망루 성문으로 온다.'],['n','쪽지 끝에 커다란 왕관 그림자가 그려져 있었어요.'],['me','겨울 장군…? 마스터께 알려야겠어!']],
+ [['n','{name}은(는) 마지막 햇살 조각으로 등불을 모두 켰어요.'],['m','숲 끝 나무들이 요즘 자꾸 졸고 있구나.'],['m','다음 달엔 거기로 가 보자.'],['n','― 1장 끝 ―']]],
+ 2:[
+ [['n','새해 아침, 마을 끝 숲의 나무 몇 그루가 잿빛이 되어 꾸벅꾸벅 졸고 있었어요.'],['tree','내일… 내일…'],['me','나무가 잠꼬대를 해!']],
+ [['n','달빛도서관에서 부엉 사서 보리가 날아왔어요.'],['bori','부엉. 그늘이 숲 끝부터 번지고 있단다.'],['bori','등불 빛을 쬐어 주면 나무가 깨어나.']],
+ [['n','{name}이(가) 공부한 빛을 꾸벅 나무에 비추자 잎이 초록으로 돌아왔어요.'],['pet','와아! 나무가 깨어났어!'],['n','{pet}이(가) 신이 나서 나무 둘레를 뛰었어요.']],
+ [['n','밤이 되자 나무 사이로 작은 그림자가 보였어요.'],['n','후드를 쓴 아이가 잿빛 씨앗을 뿌리며 흥얼거렸어요.'],['miru','나중에, 나중에, 다 나중에~']],
+ [['n','아이가 떨어뜨린 씨앗 주머니에 이름이 적혀 있었어요. "미루."'],['note','가시덩굴 문이 닫히면 아무도 숲에 못 들어와.'],['me','미루… 누굴까?']],
+ [['n','숲 끝 나무가 모두 깨어났어요.'],['bori','숲으로 들어가려면 가시덩굴 수호자를 만나야 해.'],['bori','다음 달, 숲의 문 앞에서 보자.'],['n','― 2장 끝 ―']]]};
 /* 이야기 속 건물 이름 (화면 이름은 그대로, 들어가기 버튼에 작은 글씨로) */
 V.storyName={board:'햇살 임무 게시판',news:'기사단 소식판',adv:'등불 꼬불길',raid:'망루 성문',boss:'기사단 훈련장',pet:'습관 알 둥지',post:'깃털 우체국',home:'등불지기의 집',rank:'새벽 달리기 광장'};
 /* 그늘 번짐 · 오늘의 빛: 별빛 마스터 한마디 */
@@ -248,9 +264,7 @@ V.renderAdv=function(){if(A.UI.advV==='map'&&typeof A.zoneMapHTML==='function'){
 /* 새 장의 1쪽(여는 이야기)은 모험 길에 처음 들어오면 바로 보여 줘요. 처음 읽을 때 🥚 +5 */
 function pagesOf(ch){const p=(adv().pg[ch.ch]||[]).slice();if(p.indexOf(0)<0)p.push(0);return p.sort((x,y)=>x-y)}
 function openingPage(ch){const a=adv(),pg=a.pg[ch.ch]=a.pg[ch.ch]||[];if(pg.indexOf(0)>=0||document.querySelector('.modal'))return;pg.push(0);give('egg',5);A.save();snd('magic');
-  const m=document.createElement('div');m.className='modal vopen';
-  m.innerHTML=`<div class="card vev" style="max-width:340px;text-align:center"><div style="font-size:40px">📖</div><h3>${E(ch.t)} · 1쪽</h3><p class="tiny muted" style="margin:0">새 이야기가 시작돼요!</p><p class="small vtale">${E(fill(ch.pages[0]))}</p><p class="tiny muted">🥚 알 부화 +5 · 다음 쪽은 모험 길 6번째 칸 📜 이야기 돌에서 열려요</p><button class="btn" type="button">⚔️ 모험 시작!</button></div>`;
-  A.phone.appendChild(m);m.querySelector('button').onclick=()=>{m.remove();A.render()}}
+  vnScene(ch,0,{rew:'🥚 +5 · 다음 쪽은 모험 길 6번째 칸 📜',btn:'⚔️ 모험 시작!'}).then(()=>A.render())}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function trip(){const a=adv(),t=A.TODAY(),d=dayLog(t);if(V.busy)return;V.busy=1;
   A.S.gauge=Math.max(0,(A.S.gauge||0)-V.trip.cost);d.tr++;A.save();snd('confirm');
@@ -290,14 +304,36 @@ async function nodeEvent(ty,i,o){const a=adv();
     give('pc',1);give('ck',1);snd('magic');await modal(`<div style="font-size:40px">🏆</div><h3>${E(M.n)}을(를) 물리쳤어요!</h3><p class="small">🧩 장비 조각 +1 · 🍪 +1</p><button class="btn" data-ok="1">계속 가기</button>`);return `👾 ${M.n} 처치: 🧩+1 · 🍪+1`}
   if(ty==='story'){const ch=chapter(),k=pageOf(i),pg=a.pg[ch.ch]=a.pg[ch.ch]||[];const fresh=pg.indexOf(k)<0&&k<ch.pages.length;
     if(fresh){pg.push(k);give('egg',5)}else give('ck',2);
-    await modal(`<div style="font-size:40px">📜</div><h3>${E(ch.t)} · ${k+1}쪽</h3><p class="small vtale">${E(fill(ch.pages[Math.min(k,ch.pages.length-1)]))}</p><p class="tiny muted">${fresh?'새 이야기! 🥚 알 부화 +5':'다시 읽은 이야기 · 🍪 +2'}</p><button class="btn" data-ok="1">계속 가기</button>`);return fresh?`📜 이야기 ${k+1}쪽 · 🥚+5`:'📜 이야기 · 🍪+2'}}
+    await vnScene(ch,Math.min(k,ch.pages.length-1),{rew:fresh?'새 이야기! 🥚 +5':'다시 읽은 이야기 · 🍪 +2',btn:'계속 가기 ▶'});return fresh?`📜 이야기 ${k+1}쪽 · 🥚+5`:'📜 이야기 · 🍪+2'}}
+/* 대화식 이야기 장면. 화면을 누르면 글자가 다 나오고, 한 번 더 누르면 다음 대사 */
+function vnWho(k){const P=A.partner&&A.partner();
+  return {n:{nm:'',art:''},m:{nm:SK.MASTER.name,art:`<span data-spr="${SK.MASTER.spr||'master'}" data-sc="9"></span>`},
+   me:{nm:(A.S.char&&A.S.char.name)||'나',art:SK.heroTag(A.S.char,8)},pet:{nm:chName(),art:P?`<span data-spr="pet_${P.id}" data-sc="8"></span>`:'<i>🐾</i>'},
+   bat:{nm:'눈보라 박쥐',art:'<span data-spr="v_bat" data-sc="9"></span>'},note:{nm:'오래된 쪽지',art:'<i>📜</i>'},tree:{nm:'꾸벅 나무',art:'<i>🌳</i>'},
+   bori:{nm:'부엉 사서 보리',art:'<i>🦉</i>'},miru:{nm:'후드 쓴 아이',art:'<span data-spr="v_imp" data-sc="9"></span>'}}[k]||{nm:'',art:''}}
+let VNBG={};
+function vnScene(ch,k,opt){opt=opt||{};return new Promise(res=>{const L=(V.vn[ch.ch]&&V.vn[ch.ch][k])||[['n',ch.pages[k]||'']];
+  const eff=ch.ch>=2&&k<2?2:0;if(!(eff in VNBG)&&V._overview)try{VNBG[eff]=V._overview(eff)}catch(e){VNBG[eff]=''}
+  const m=document.createElement('div');m.className='modal vnv';let i=0,typing=null,full='';
+  m.innerHTML=`<div class="vnst"${VNBG[eff]?` style="background-image:url(${VNBG[eff]})"`:''}><b class="vnpg">${E(ch.t)} · ${k+1}쪽</b><button type="button" class="vnskip">건너뛰기 ⏭</button><div class="vnart"></div></div>
+   <div class="vnbox"><b class="vnnm"></b><p class="vntx"></p><div class="vnfoot"><span class="vnrew"></span><i class="vnarr">▼</i></div></div>`;
+  A.phone.appendChild(m);const art=m.querySelector('.vnart'),nm=m.querySelector('.vnnm'),tx=m.querySelector('.vntx'),arr=m.querySelector('.vnarr');
+  const end=()=>{clearInterval(typing);m.remove();res()};
+  const show=()=>{const [w,t]=L[i],W=vnWho(w);full=fill(t);
+    if(W.art){art.innerHTML=W.art;art.className='vnart on'+(w==='me'?' me':'');A.hydrate(art)}else art.className='vnart';
+    nm.textContent=W.nm;nm.hidden=!W.nm;tx.className='vntx'+(w==='n'?' nar':w==='note'?' note':'');
+    const last=i===L.length-1;m.querySelector('.vnrew').textContent=last&&opt.rew?opt.rew:'';arr.textContent=last?(opt.btn||'닫기 ▶'):'▼';arr.classList.toggle('lastb',last);
+    clearInterval(typing);let n=0;tx.textContent='';typing=setInterval(()=>{n+=1;tx.textContent=full.slice(0,n);if(n>=full.length){clearInterval(typing);typing=null}},28)};
+  const next=()=>{if(typing){clearInterval(typing);typing=null;tx.textContent=full;return}snd('click');if(i<L.length-1){i++;show()}else end()};
+  m.addEventListener('click',e=>{if(e.target.closest('.vnskip')){snd('click');end();return}next()});show()})}
+V.vnScene=vnScene;
 function fill(s){return String(s).replace(/\{name\}/g,(A.S.char&&A.S.char.name)||'용사').replace(/\{pet\}/g,chName())}
 function storySheet(ch){const a=adv(),pg=pagesOf(ch),sh=document.createElement('div');sh.className='sheet';
   sh.innerHTML=`<div class="in"><div class="row between"><h2>📖 ${E(ch.t)}</h2><button class="chip" id="x">닫기</button></div>
    <div class="card" style="background:#FFF6D8"><b>🗺️ 모험 길을 돌면 내가 강해져요</b><p class="small" style="margin:4px 0 0">공부 체크 → ⚡ 궁극기 게이지 → 모험 길! 몬스터·상자에서 모은 🧩 장비 조각으로 🏠 내 집에서 ${V.eq.w.ic} 검(무기) · ${V.eq.s.ic} 방패(갑옷) · ${V.eq.c.ic} 부적(아이템)을 강화할 수 있어요. 길을 갈수록 이야기도 한 쪽씩 열려요.</p></div>
-   ${ch.pages.map((p,i)=>pg.indexOf(i)>=0?`<div class="card"><b>${i+1}쪽</b><p class="small vtale">${E(fill(p))}</p></div>`:`<div class="card" style="opacity:.55"><b>${i+1}쪽</b><p class="small">🔒 공부 체크로 ⚡ 궁극기 게이지를 모아 모험 길 ${i*6}번째 칸 📜에 가면 열려요</p></div>`).join('')}
+   ${ch.pages.map((p,i)=>pg.indexOf(i)>=0?`<button type="button" class="card vnpick" data-vn="${i}"><b>${i+1}쪽 <span>▶ 보기</span></b><p class="small vtale">${E(fill(((V.vn[ch.ch]||[])[i]||[['n',p]])[0][1]))}</p></button>`:`<div class="card" style="opacity:.55"><b>${i+1}쪽</b><p class="small">🔒 공부 체크로 ⚡ 궁극기 게이지를 모아 모험 길 ${i*6}번째 칸 📜에 가면 열려요</p></div>`).join('')}
    <p class="tiny muted">1쪽은 장이 열리자마자 읽을 수 있고, 나머지는 모험 길을 6칸 갈 때마다 한 쪽씩 열려요. 이야기는 한 달에 한 장씩 새로 열려요.</p></div>`;
-  A.phone.appendChild(sh);sh.querySelector('#x').onclick=()=>sh.remove()}
+  A.phone.appendChild(sh);sh.querySelector('#x').onclick=()=>sh.remove();sh.querySelectorAll('[data-vn]').forEach(b=>b.onclick=()=>{snd('click');vnScene(ch,+b.dataset.vn)})}
 
 /* village-town.js 가 쓰는 도우미 */
 V.fill=fill;V.badge=badge;V.board=()=>boardSheet();V.hello=ms=>helloModal(ms);V.st=st;V.env=()=>A;V.snd=snd;V.esc=E;V.chName=chName;
@@ -361,7 +397,22 @@ const css=`.vtown,.vadv{display:flex;flex-direction:column;gap:8px}
 .vhero.adv{transform:translate(-50%,-80%)}
 .vmob{display:inline-block;cursor:pointer;margin:6px auto}.vmob.hurt{animation:vhurt .25s}
 @keyframes vhurt{30%{transform:translateX(-6px);filter:brightness(2)}60%{transform:translateX(6px)}}
-.vtale{line-height:1.6;text-align:left}.vback{border:0;background:#2B1D16;color:#fff;border-radius:12px;padding:6px 12px;font-weight:700;font-family:inherit;margin-bottom:6px;cursor:pointer}
+.vtale{line-height:1.6;text-align:left}
+.modal.vnv{padding:0;flex-direction:column;align-items:stretch;justify-content:flex-end;background:rgba(10,8,20,.55);cursor:pointer;user-select:none}
+.vnst{position:relative;flex:1 1 auto;min-height:0;background:#9BD27A center 45%/170% auto no-repeat;image-rendering:pixelated;border-bottom:4px solid #22183A;overflow:hidden}
+.vnst:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 45% 38% at 50% 88%,rgba(255,240,200,.55),rgba(255,240,200,0) 70%),linear-gradient(rgba(20,10,40,.15),rgba(20,10,40,.45))}
+.vnpg{position:absolute;left:10px;top:10px;z-index:2;background:rgba(34,24,58,.85);color:#FFE49A;font-size:12px;padding:4px 10px;border-radius:10px}
+.vnskip{position:absolute;right:10px;top:10px;z-index:2;border:0;background:rgba(34,24,58,.85);color:#fff;font:inherit;font-size:12px;padding:5px 10px;border-radius:10px;cursor:pointer}
+.vnart{position:absolute;left:50%;bottom:-6px;z-index:3;transform:translateX(-50%) translateY(30px);opacity:0;transition:.25s;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.vnart.on{opacity:1;transform:translateX(-50%) translateY(0)}.vnart i{font-style:normal;font-size:150px;line-height:1;display:block}
+.vnbox{position:relative;flex:none;background:linear-gradient(#2E2350,#1E1636);color:#FFF6E0;padding:26px 18px 14px;min-height:150px;border-top:3px solid #8C7BD6}
+.vnnm{position:absolute;left:14px;top:-17px;background:#6B4FD0;color:#fff;border:3px solid #22183A;border-radius:10px;padding:3px 14px;font-size:15px;box-shadow:0 3px 0 #22183A}
+.vntx{margin:0;font-size:17px;line-height:1.65;min-height:3.3em;word-break:keep-all}.vntx.nar{color:#E6DCC8;font-style:italic}.vntx.note{color:#FFE49A;font-family:serif}
+.vnfoot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:#FFE49A}
+.vnarr{font-style:normal;animation:vnb 1s infinite}.vnarr.lastb{animation:none;background:#FF7A2F;color:#fff;border:2px solid #22183A;border-radius:10px;padding:6px 14px;font-size:15px;font-weight:800;box-shadow:0 3px 0 #22183A}
+@keyframes vnb{50%{transform:translateY(3px)}}
+.vnpick{display:block;width:100%;text-align:left;font:inherit;cursor:pointer}.vnpick b{display:flex;justify-content:space-between}.vnpick b span{color:#6B4FD0;font-size:13px}
+.vnpick .vtale{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.vback{border:0;background:#2B1D16;color:#fff;border-radius:12px;padding:6px 12px;font-weight:700;font-family:inherit;margin-bottom:6px;cursor:pointer}
 @media (prefers-reduced-motion: reduce){.vhero,.vhero>span{transition:none;animation:none}}`;
 const tag=document.createElement('style');tag.textContent=css;document.head.appendChild(tag);
 })();
