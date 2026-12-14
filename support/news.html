@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-0747">
-<script src="../game-data.js?v=2026.12.14-0747"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-0757">
+<script src="../game-data.js?v=2026.12.14-0757"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-14',title:'🌙 달빛도서관 안내가 그림 가이드북으로 새 단장했어요',
+  body:'<p><a href="library-guide.html">달빛 숲속 도서관 이용 안내</a>가 도서관 내용으로만 꽉 찼어요. 마을 지도, 열한 곳 배움터 사진, 오늘의 배움, 25분 집중, 레벨·도장·퀘스트, 도서관 약속까지 한 번에 볼 수 있어요.</p>'},
  {type:'notice',date:'2026-12-14',title:'📘 안내서가 🏰 스터디아 키즈 · 🌙 달빛도서관 두 개로 나뉘었어요',
   body:'<p>헷갈리지 않게 따로따로 만들었어요. 두 안내 모두 첫 칸에서 두 곳이 어떻게 다른지 먼저 보여 드려요.</p><ul><li>🏰 <a href="kids-guide.html">스터디아 키즈 이용 안내</a>: 매일 공부 체크하는 앱</li><li>🌙 <a href="library-guide.html">달빛도서관 이용 안내</a>: 친구들과 함께 공부하는 3D 도서관 (밤하늘 색)</li></ul>'},
  {type:'notice',date:'2026-12-14',title:'🎟️ 도서관 무료 체험은 나가면 처음부터',
@@ -232,6 +234,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.14-0747"></script>
+<script src="site.js?v=2026.12.14-0757"></script>
 </body>
 </html>
