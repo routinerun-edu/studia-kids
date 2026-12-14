@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-1433">
-<script src="../game-data.js?v=2026.12.14-1433"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-1545">
+<script src="../game-data.js?v=2026.12.14-1545"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,10 +26,15 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+<<<<<<< HEAD
  {type:'notice',date:'2026-12-14',title:'⚙️ 과학실에 장영실의 실험 공방이 열렸어요 (✨ 새 기능)',
   body:'<p>달빛 숲속 도서관 과학실험실 뒤쪽 왼편 나무 책상에서 <b>직접 실험</b>할 수 있어요. 예상하기 → 바꿔 보기 → 결과 보기 → 정리하기 순서로 5분이면 끝나요.</p><ul><li>🧲 자석 · 🔦 그림자 · 💧 물의 상태 변화 · 🧂 섞인 것 나누기 · 🍬 녹는 양 · 🌡️ 열의 이동 · 💡 전구 밝기 · 🌙 달 모양</li><li>도장 4개를 모으면 ⭐ 특별 실험 <b>자격루 물시계</b>가 열려요</li><li>8개를 다 모으면 칭호 <b>꼬마 장영실</b> + 💎 2</li></ul>'},
  {type:'notice',date:'2026-12-14',title:'🏘️ 햇살 마을 업데이트가 오늘 모두에게 열렸어요!',
   body:'<p>12월 27일까지 기다리지 않아도 돼요! 오늘부터 모든 친구의 첫 화면이 <b>걸어 다니는 햇살 마을</b>이에요.</p><ul><li>🪧 <b>햇살 임무 게시판</b>: 오늘 공부 체크 · 🌙 도서관 임무</li><li>📜 <b>기사단 소식판</b>: 새 소식·공지·이벤트</li><li>🗺️ <b>모험 길</b>: 궁극기 30%로 3칸 모험, 📖 이야기 1장 「꺼진 등불」(1월엔 2장)</li><li>🐾 <b>펫 2.0</b>: 능력치·상성·각성/신화·Lv50 · <b>펫 배틀 경기장</b> 하루 5판 · 이번 주 1·2·3등 시상대</li><li>🏁 <b>달리기 광장</b>: 추월 레이스 · ⚡ 체크 대시</li><li>🏠 내 집 · 🐾 펫 둥지 · 📮 깃털 우체국 · 🏰 망루 성 · 주간/월간 보스 문</li></ul><p><b>점수·레벨·연속 기록·칭호·알, 전설까지 키운 펫과 펫 레벨은 모두 그대로예요.</b> 처음 들어가면 별빛 마스터가 마을을 안내해 줘요. 옛 화면이 편하면 [나] → 📋 옛 화면으로 보기. 월말 레이드 시간(12/26 밤 10시, 1월부터 9시 30분)은 그대로예요.</p>'},
+=======
+ {type:'notice',date:'2026-12-14',title:'🪭 국어 1등 날개가 한지 부채 날개로 바뀌었어요',
+  body:'<p>달빛 숲속 도서관 집현전 말글방 국어 랭킹 1등 날개가 <b>한지 부채 날개</b>로 새로 바뀌었어요. 부채 끝으로 갈수록 먹빛이 번지고 붉은 낙관이 찍혀 있어요. 이미 1등인 친구는 바로 새 날개로 보여요.</p>'},
+>>>>>>> a0ac9aa (국어 1등 날개를 한지 부채 날개로 (사용자 선택), 가이드·규칙·새 소식 반영)
  {type:'notice',date:'2026-12-14',title:'🏅 펫 배틀 1·2·3등 시상대 (✨ 새 기능)',
   body:'<p>펫 배틀 경기장에 이번 주 1·2·3등 시상대가 생겼어요. 지난주 1·2·3등은 경기장에 들어가면 시상식! 🥇 [이번 주 펫 배틀 왕] + 🍪15 · 🥈 [펫 배틀 은메달] + 🍪10 · 🥉 [펫 배틀 동메달] + 🍪10. 대결도 더 신나게: 맞으면 뒤로 밀리고, 💥 불꽃이 튀고, 마지막엔 K.O.!</p>'},
  {type:'notice',date:'2026-12-14',title:'📖 이야기가 대화 장면이 됐어요 · 1쪽은 바로! (✨ 새 기능)',
@@ -222,6 +227,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.14-1433"></script>
+<script src="site.js?v=2026.12.14-1545"></script>
 </body>
 </html>
