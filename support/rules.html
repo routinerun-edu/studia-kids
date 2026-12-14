@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-1438">
-<script src="../game-data.js?v=2026.12.14-1438"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-1423">
+<script src="../game-data.js?v=2026.12.14-1423"></script>
 </head>
 <body data-page="rules">
 
@@ -34,6 +34,7 @@
         <tr><td>[다음 ▶] 코스</td><td>공부한 날 3일 미만 또는 3일 넘게 쉬다 온 날: 공부 체크 → 펫 인사 → (편지) → 모험 1번(게이지 30% 있을 때) → 마음 체크</td></tr>
         <tr><td>모험 1번</td><td>궁극기 게이지 −30% → 3칸, 하루 3번. 마을 문 밖 숲길(모험 들판)로 나가 3가지를 차례로 만나고 돌아와요</td></tr>
         <tr><td>칸 (6칸 반복, 12/14~)</td><td>✨ 아이템(🍪1 또는 🧩1) · 👾 몬스터(🧩2·🍪1) · ✨ · 🎁 상자(🍪3 + 🥚3 또는 🧩1) · 👾 · 📜 이야기(새 쪽 🥚5, 다시 읽기 🍪2)</td></tr>
+        <tr><td>몬스터 체력 (12/14~)</td><td>기본 8~12 × 마을 배율 + 바퀴마다 +3 + <b>장비 Lv 합계(검+방패+부적) × 4</b>. 내 공격력은 1 + 장비 Lv 합계라서, 장비를 올리면 빨리 이기지만 한 방에 끝나진 않아요: 장비 없을 때 약 9번 → 장비 있으면 보통 4~5번, ⭐ 화난 몬스터 6~7번</td></tr>
         <tr><td>한 장</td><td>30칸 · 이야기 6쪽 · 한 달에 한 장(12월 1장, 1월 2장). <b>1쪽은 모험 길 첫 진입 때 바로</b>(🥚5), 2~6쪽은 6·12·18·24·30칸. 대화 장면(인물+대화창, 건너뛰기 없음). 다 가면 다음 바퀴(몬스터 체력 +3)</td></tr>
         <tr><td>먼저 간 기사</td><td>이번 장 30칸 완주(6쪽 이야기 돌) → 🏇 칭호(달마다 ×n) + 다음 장 1~2쪽 먼저 보기, 길 끝 🚪 [들어가기]. 다음 장 3~6쪽은 그달 1일</td></tr>
         <tr><td>구역 넘어가기</td><td>선생님 해금(기준 그대로) → 관문 이야기 장면(질 수 없는 연출) → 해금 보상 창. 모험 길: 햇살 ×1 · 숲 체력 ×1.6, 🍪🧩 +1 · 봉우리 ×2.6, +2 · 성채 ×4, +3 (🥚·이야기 보상은 그대로). 장 무대 마을 전이면 앞 2쪽만, 들어가면 밀린 쪽 한꺼번에</td></tr>
@@ -208,7 +209,7 @@
         <tr><td>수정 유니콘</td><td>🔮 불 경고 1초 먼저 · 데미지 +10%</td></tr><tr><td>불사조(불씨알)</td><td>🔥 하트가 1개 남으면 한 번 하트 +2</td></tr>
         <tr><td>이슬 나비 💚</td><td>40초마다 하트 1개 회복</td></tr><tr><td>진주 해마 💚</td><td>처음에 물방울 보호막 1개</td></tr>
       </tbody></table></div>
-      <p><b>모험 들판 하트</b>: 하트 5개로 출발해요. 몬스터를 때릴 때마다 <b>30%</b> 확률로 반격(하트 -1)! 하트를 다 잃으면 마을로 돌아오고 그 칸은 다음 모험에서 다시 만나요. 힐 펫과 함께면 쉬워요: 이슬 나비(잡을 때마다 하트 +2) · 진주 해마(하트 2개 이하면 +3, 2번) · 반딧불 사슴(잡을 때마다 +1) · 나무 정령(2개 이하면 +2, 2번) · 불사조(한 번 되살아남).</p>
+      <p><b>모험 들판 하트</b>: 하트 5개로 출발해요. 몬스터를 때릴 때마다 <b>30%</b> 확률로 반격(하트 -1)! <b>⭐ 화난 몬스터</b>(장비 Lv 합계 3 이상부터 몬스터의 25%): 체력 ×1.5 · 반격 <b>40%</b> · 처치 🧩 +1 더. 하트를 다 잃으면 마을로 돌아오고 그 칸은 다음 모험에서 다시 만나요. 힐 펫과 함께면 쉬워요: 이슬 나비(잡을 때마다 하트 +2) · 진주 해마(하트 2개 이하면 +3, 2번) · 반딧불 사슴(잡을 때마다 +1) · 나무 정령(2개 이하면 +2, 2번) · 불사조(한 번 되살아남).</p>
     </section>
     <section id="petcare"><h2>🏠 펫 돌보기 (✨ 새 기능 · 11/29~)</h2>
       <table><tbody>
@@ -293,7 +294,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.12.14-1438"></script>
+<script src="site.js?v=2026.12.14-1423"></script>
 <script>
 (function(){const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
@@ -309,6 +310,6 @@ $('ck').innerHTML='<div class="cgrid ck">'+SK.ORDER.map(a=>{const A=SK.ACT[a];re
 
 SK.hydrate(document)})();
 </script>
-<script src="doc-ui.js?v=2026.12.14-1438"></script>
+<script src="doc-ui.js?v=2026.12.14-1423"></script>
 </body>
 </html>
