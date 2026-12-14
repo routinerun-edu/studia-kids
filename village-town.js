@@ -182,7 +182,7 @@ function buildSheet(roof){const R=rng(77),snow=SNOW(),S={};
     arch(g,43,46,18,22,'#4A3448',AR.o);for(let x=46;x<59;x+=3)rect(x,50,1,18,IRON.l);
     [[8,0,PINK],[94,0,rp('#7FB8F0')],[30,6,GOLD],[72,6,rp('#8ED67B')]].forEach(([x,y,P])=>{rect(x,y,1,24,IRON.o);vol(g,W,H,(xx,yy)=>xx>=x+1&&xx<x+10&&yy>=y&&yy<y+6-((xx-x)>6?(xx-x-6):0)*0,P,{r:1})});
     if(snow){rect(4,22,96,1,'#FFFFFF');for(let x=8;x<98;x+=6)rect(x,21,3,1,'#FFFFFF')}S.boss=c}
-  /* 광장 게시판 */
+  /* 햇살 임무 게시판 (기사단 소식판은 이 그림을 다른 색으로) */
   {const W=56,H=52,[c,g]=cv(W,H);const {px,rect}=kit(g);shadow(g,28,H-3,24,3);
     vol(g,W,H,rM(6,14,5,36),WOOD,{r:1});vol(g,W,H,rM(45,14,5,36),WOOD,{r:1});
     vol(g,W,H,rM(4,16,48,26),DWOOD,{r:1});vol(g,W,H,rM(6,18,44,22),rp('#D8A86C'),{r:2,tex:(x,y)=>(y%4===0?-1:0)});
@@ -258,7 +258,8 @@ const BUILD=[
  {k:'raid',n:'레이드 성문',spr:'raid',x:15, y:9,   foot:[11,4,8,5],door:[15,10.4]},
  {k:'moon',n:'달빛도서관',    spr:'moon',x:25, y:6,   foot:[23,1,5,5],door:[25,7.2]},
  {k:'boss',n:'꼬마 기사 훈련장',spr:'boss',x:6,  y:20.4,foot:[3,16,7,4],door:[6,21.4]},
- {k:'board',n:'광장 게시판',spr:'board',x:15,y:15.4,foot:[13,13,4,2],door:[15,16.6]},
+ {k:'board',n:'햇살 임무 게시판',spr:'board',x:15,y:15.4,foot:[13,13,4,2],door:[15,16.6]},
+ {k:'news',n:'기사단 소식판',spr:'news',x:21.5,y:14.4,foot:[20,12,3,2],door:[21.5,15.4]},
  {k:'pet', n:'펫 둥지',    spr:'pet', x:24, y:20.4,foot:[22,16,5,4],door:[24.5,21.4]},
  {k:'post',n:'우체국',     spr:'post',x:7,  y:30.4,foot:[5,26,5,4],door:[7,31.4]},
  {k:'home',n:'내 집',      spr:'home',x:23, y:30.4,foot:[21,26,5,4],door:[23,31.4]},
@@ -274,7 +275,8 @@ function gateSprite(col,open){const [c,g]=cv(40,44);const {rect}=kit(g);
   rect(2,2,36,6,'#3A2418');rect(3,3,34,4,col);c.hi=0;return c}
 V.TB=BUILD;
 /* 별빛 마스터의 마을 안내 (처음 한 번, [나]에서 다시 보기) */
-V.tourLines=[['board','여기는 등불 게시판이야. 오늘 할 공부가 적혀 있어. 공부를 체크할 때마다 마을 등불이 하나씩 켜진단다.'],
+V.tourLines=[['board','여기는 햇살 임무 게시판이야. 오늘 할 공부와 달빛도서관 임무가 적혀 있어. 공부를 체크할 때마다 마을 등불이 하나씩 켜진단다.'],
+ ['news','기사단 소식판이야. 새 업데이트·공지·이벤트, 반 친구가 찾은 히든 알 소식이 여기 붙어. 빨간 숫자가 보이면 새 소식!'],
  ['adv','등불 꼬불길이야. 궁극기 게이지가 모이면 숲으로 나가서 그늘 군단을 물리치고 이야기 조각을 찾아와.'],
  ['raid','망루 성문! 매달 마지막 토요일 밤엔 반 친구들이 다 같이 모여 큰 보스와 싸워.'],
  ['boss','기사단 훈련장에선 주간 보스·월간 보스와 겨뤄. 내 기록이 반 랭킹에 올라가.'],
@@ -355,7 +357,7 @@ function sprC(k){const key='spr_'+k;if(CHAR[key])return CHAR[key];return CHAR[ke
 
 /* ---------- 마을 화면 ---------- */
 let RUN=null;
-V.renderTown=function(){const a=A(),S=a.S,v=V.st(),t=a.TODAY(),c=V.todo();if(c.on&&!(v.seen[t]&&v.seen[t].c)){v.seen[t]=Object.assign(v.seen[t]||{},{c:1})}
+V.renderTown=function(){if(V.loadNews)V.loadNews();const a=A(),S=a.S,v=V.st(),t=a.TODAY(),c=V.todo();if(c.on&&!(v.seen[t]&&v.seen[t].c)){v.seen[t]=Object.assign(v.seen[t]||{},{c:1})}
   const ms=a.monthScoreRaw(),nx=c.next;
   a.scr.innerHTML=`<div class="vtown"><div class="vhud"><div class="vnm">${E(S.char.name)}<small>햇살 마을 · ${Number(t.slice(5,7))}월 ${ms}점</small></div>
     <div class="vres"><span title="궁극기 게이지">⚡${S.gauge||0}%</span><span>🍪 ${typeof a.cookies==='function'?a.cookies():''}</span></div></div>
@@ -374,6 +376,7 @@ V.renderTown=function(){const a=A(),S=a.S,v=V.st(),t=a.TODAY(),c=V.todo();if(c.o
 function stepBuilding(k){return {check:'board',emo:'board',pet:'pet',post:'post',adv:'adv'}[k]||'board'}
 function enter(k){const a=A();const map={adv:'adv',raid:'raid',boss:'boss',pet:'pet',home:'me',rank:'rank'};V.lastAt=k;V.snd('confirm');
   if(k==='board'){const c=V.todo();if(c.on&&c.next&&(c.next.k==='check'||c.next.k==='emo')){c.next.go();a.render();window.scrollTo&&window.scrollTo(0,0);return}return V.board()}
+  if(k==='news'&&V.news){V.news();return}
   if(k==='home'&&V.home){V.home();return}
   if(V.BLD){if(k==='boss'&&V.arena)return V.arena();if(k==='raid'&&V.castle)return V.castle();if(k==='post'&&V.post2)return V.post2();
     if(k==='wgate'||k==='mgate'){const G_=V.gates()[k[0]];if(!G_.open){a.toast('🔒 '+(k==='wgate'?'주간':'월간')+' 보스 문은 '+G_.txt);return}a.UI.tab='boss';a.UI.bv='solo';a.render();return}}
@@ -381,6 +384,12 @@ function enter(k){const a=A();const map={adv:'adv',raid:'raid',boss:'boss',pet:'
   if(k==='moon'){location.href='library/?from=village&v='+encodeURIComponent(window.RR_VERSION||'');return}
   a.UI.tab=map[k];a.render();window.scrollTo&&window.scrollTo(0,0)}
 V.go=function(k){enter(k)};
+/* 기사단 소식판 그림: 햇살 임무 게시판 그림을 남색 지붕 + 금빛 깃발로 (내 캐릭터 색과 상관없이 늘 같은 색) */
+function newsSpr(im){if(!im)return null;const [c,g]=cv(im.width,im.height);g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const [h,s,l]=hsl(a[i],a[i+1],a[i+2]);if(s<.22||(h>15&&h<60))continue;const [r,gg,b]=rgb(225,Math.min(.7,s),Math.max(.18,l*.85));a[i]=r;a[i+1]=gg;a[i+2]=b}
+  g.putImageData(d,0,0);const k=c.width/(WI(im)||c.width),fx=Math.round(c.width*.5),fy=0;g.fillStyle='#5B3A1E';g.fillRect(fx,fy,Math.max(1,Math.round(k)),Math.round(9*k));
+  g.fillStyle='#F2C14E';g.fillRect(fx+Math.max(1,Math.round(k)),fy,Math.round(7*k),Math.round(5*k));g.fillStyle='#E2453C';g.fillRect(fx+Math.round(3*k),fy+Math.round(k),Math.round(2*k),Math.round(2*k));
+  c.ww=im.ww;c.wh=im.wh;c.hi=im.hi;return c}
 let goTo=()=>{};
 
 /* 꾸벅 나무: 잿빛 보랏빛으로 잠든 나무 그림 */
@@ -391,7 +400,7 @@ function shadeView(sh){if(!sh)return {eff:0,light:0,stage:0,n:0};const st=sh.sta
 function sleepSet(eff){const out=new Set();if(!eff||!PROPS)return out;const tr=PROPS.filter(p=>p.tree);
   if(eff===1)tr.filter(p=>p.d===0).sort((p,q)=>p.cr-q.cr).slice(0,2).forEach(p=>out.add(p));else{const lim=eff===2?0:eff===3?1:3;tr.forEach(p=>{if(p.d<=lim)out.add(p)})}return out}
 V.shadeView=shadeView;
-function ensure(S){if(!SHEET||SHEET.roof!==S.char.color||SHEET.gv!==GV){SHEET=GV?gptSheet(S.char.color):buildSheet(S.char.color);if(PX&&GV){const sv=SHEET;SHEET=pxSheet(sv)}if(V.BLD&&V.gates){const G_=V.gates();SHEET.gateW=gateSprite('#8B5CF6',G_.w.open);SHEET.gateM=gateSprite('#E2453C',G_.m.open)}SHEET.roof=S.char.color;SHEET.gv=GV;GROUND=null}
+function ensure(S){if(!SHEET||SHEET.roof!==S.char.color||SHEET.gv!==GV){SHEET=GV?gptSheet(S.char.color):buildSheet(S.char.color);if(PX&&GV){const sv=SHEET;SHEET=pxSheet(sv)}SHEET.news=newsSpr(SHEET.board);if(V.BLD&&V.gates){const G_=V.gates();SHEET.gateW=gateSprite('#8B5CF6',G_.w.open);SHEET.gateM=gateSprite('#E2453C',G_.m.open)}SHEET.roof=S.char.color;SHEET.gv=GV;GROUND=null}
   if(!GROUND){GROUND=PX&&GV?pxGround():GV?gptGround():buildGround();buildWorld()}}
 function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
   ensure(S)

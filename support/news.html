@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-0950">
-<script src="../game-data.js?v=2026.12.14-0950"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-0955">
+<script src="../game-data.js?v=2026.12.14-0955"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-14',title:'📜 기사단 소식판이 생겼어요 · 🪧 햇살 임무 게시판 (✨ 새 기능)',
+  body:'<p>햇살 마을 가운데 광장 게시판이 <b>🪧 햇살 임무 게시판</b>으로 이름이 바뀌었어요. 오늘 할 공부와 <b>🌙 달빛도서관 임무</b> 진행(예: 2/3)이 한눈에 보여요. 도서관 배움터에서 단원 도장을 받으면 임무가 자동으로 완료돼요.</p><p>광장 오른쪽에는 남색 지붕의 <b>📜 기사단 소식판</b>이 새로 섰어요. 새 업데이트·공지·이벤트, 반 친구가 찾은 히든 알 소식, 달빛도서관 가기가 여기 모여요. 새 글이 있으면 빨간 숫자가 떠요!</p>'},
  {type:'notice',date:'2026-12-14',title:'🌙 도서관 퀘스트 단원은 도서관이 정해요',
   body:'<p>[오늘]의 <b>오늘의 도서관 퀘스트</b>에서 수학·국어·영어·EBS 단원을 고르던 칸이 없어졌어요. 이제 도서관이 내 진도를 보고 <b>아직 도장을 안 받은 단원</b>부터 퀘스트로 정해 줘요. 그 배움터에서 단원 도장을 받으면 자동으로 완료! 랭킹 점수는 그대로예요.</p>'},
  {type:'notice',date:'2026-12-13',title:'🐾 펫 2.0 · 📚 숲속 책알 (✨ 새 기능)',
@@ -204,6 +206,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.14-0950"></script>
+<script src="site.js?v=2026.12.14-0955"></script>
 </body>
 </html>

@@ -15,17 +15,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.14-0950"></script>
-<script src="game-data.js?v=2026.12.14-0950"></script>
-<script src="sound.js?v=2026.12.14-0950"></script>
-<script src="raid-engine.js?v=2026.12.14-0950"></script>
-<script src="raid.js?v=2026.12.14-0950"></script>
-<script src="village.js?v=2026.12.14-0950"></script>
-<script src="village-roles.js?v=2026.12.14-0950"></script>
-<script src="village-town.js?v=2026.12.14-0950"></script>
-<script src="village-field.js?v=2026.12.14-0950"></script>
+<script src="config.js?v=2026.12.14-0955"></script>
+<script src="game-data.js?v=2026.12.14-0955"></script>
+<script src="sound.js?v=2026.12.14-0955"></script>
+<script src="raid-engine.js?v=2026.12.14-0955"></script>
+<script src="raid.js?v=2026.12.14-0955"></script>
+<script src="village.js?v=2026.12.14-0955"></script>
+<script src="village-roles.js?v=2026.12.14-0955"></script>
+<script src="village-town.js?v=2026.12.14-0955"></script>
+<script src="village-field.js?v=2026.12.14-0955"></script>
 <script>
-window.RR_VERSION='2026.12.14-0950';
+window.RR_VERSION='2026.12.14-0955';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -1012,7 +1012,7 @@ const scr=$('#screen'),nav=$('#nav'),phone=$('#phone');
 /* 월말 보스 레이드 화면(raid.js)이 앱 상태를 쓰는 다리 */
 window.SKAPP={rerender:()=>render(),petKey:()=>{if(!P2())return '';const P=partner();return P?P.id:''},get S(){return S},get UID(){return UID},get MODE_DB(){return MODE_DB},api:(...x)=>api(...x),toast:t=>toast(t),save:()=>save(),computeDaily:st=>computeDaily(st),syncBgm:()=>syncBgm(),phone};
 /* 햇살 마을(village.js)에 앱 상태·함수를 넘겨 줘요 */
-if(SK.VIL&&SK.VIL.bind)SK.VIL.bind({get S(){return S},get UI(){return UI},get READONLY(){return READONLY},get UID(){return UID},render:()=>render(),save:()=>save(),TODAY:()=>TODAY(),hasStudy:L=>hasStudy(L),mlUnread:()=>mlUnread(),mlOpen:a=>mlOpen(a),mlAll:()=>mlAll(),partner:()=>partner(),mySum:()=>v1Sum(),P2:()=>P2(),p2Of:e=>p2Of(e),petName:e=>petName(e),eggs:()=>eggList().filter(e=>e.stage>=1),setPartner:id=>{S.partner=id;save()},monthScoreRaw:()=>monthScoreRaw(),hydrate:r=>hydrate(r),toast:t=>toast(t),V1:()=>V1(),roster:()=>roster(),cookies:()=>petCookies(),api:(x,d,o)=>api(x,d,o),online:()=>MODE_DB&&!!API,shade:()=>shadeInfo(),scr,phone});
+if(SK.VIL&&SK.VIL.bind)SK.VIL.bind({get S(){return S},get UI(){return UI},get READONLY(){return READONLY},get UID(){return UID},render:()=>render(),save:()=>save(),TODAY:()=>TODAY(),hasStudy:L=>hasStudy(L),mlUnread:()=>mlUnread(),mlOpen:a=>mlOpen(a),mlAll:()=>mlAll(),partner:()=>partner(),mySum:()=>v1Sum(),P2:()=>P2(),p2Of:e=>p2Of(e),petName:e=>petName(e),eggs:()=>eggList().filter(e=>e.stage>=1),setPartner:id=>{S.partner=id;save()},monthScoreRaw:()=>monthScoreRaw(),hydrate:r=>hydrate(r),toast:t=>toast(t),V1:()=>V1(),roster:()=>roster(),cookies:()=>petCookies(),newsHTML:()=>V1()?newsHTML():'',libCardHTML:()=>libCardHTML(),api:(x,d,o)=>api(x,d,o),online:()=>MODE_DB&&!!API,shade:()=>shadeInfo(),scr,phone});
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;phone.appendChild(el);setTimeout(()=>el.remove(),2400)}
 function subjDot(s){return s?`var(--${s})`:'var(--gold)'}
 const ICONS={
@@ -1472,8 +1472,9 @@ function renderToday(){
     <div class="bubble">${ended&&!SK.closed()?'"마음 체크까지 끝! 오늘 공부 체크는 마감됐어. 푹 쉬고 내일 또 만나!"':closed?'"밤 12시가 지나서 오늘 체크는 끝났어. 빠뜨린 게 있으면 내일 선생님께 말해 줘!"':`"${done}개 했어! ${esc(SUBJ[bossS].boss)} 체력 ${left}% 남았어"`}</div>`;
   let emoH='';  if(S.emo&&!(S.emo[k]&&!S.emo[k].demo))emoH=`<button class="card evcard" id="emoNudge" type="button" style="background:linear-gradient(180deg,#FFE3EC,#fff)"><div class="row" style="gap:10px"><span style="font-size:30px">🎁</span><div style="flex:1"><b>${SK.seoulHour()>=SK.EMO_BOX.nudgeHour?'공부 다 했으면 오늘 마무리하자!':'오늘 마무리 상자가 기다려!'}</b><div class="tiny">마음 체크 톡톡 고르면 🎁 ⚡+${SK.EMO_BOX.gauge}% · 🍪+${SK.EMO_BOX.cookie} · 🥚+${SK.EMO_EGG||1}</div><div class="tiny">이번 주 ${emoWeekN()}/${SK.EMO_BOX.week}번 → 주간 선물 🥚+${SK.EMO_BOX.weekEgg}</div></div><span class="pill">마무리하기</span></div></button>`;
   if(emoH&&SK.seoulHour()>=SK.EMO_BOX.nudgeHour&&hasStudy(L)){h+=emoH.replace('id="emoNudge"','id="emoNudge" data-top="1"');emoH=' '}
-  h+=mlEnvHTML()+mqCardHTML()+(V1()?newsHTML():'');
-  if(V1())h+=libTodayHTML()+libCardHTML()+libPlanHTML();
+  const VTOWN=!!(SK.VIL&&SK.VIL.on());/* 햇살 마을: 오늘 소식·달빛도서관 가기는 📜 기사단 소식판으로 옮겼어요 */
+  h+=mlEnvHTML()+mqCardHTML()+(V1()&&!VTOWN?newsHTML():'');
+  if(V1())h+=libTodayHTML()+(VTOWN?'':libCardHTML())+libPlanHTML();
   if(V1()){h+=(emoH.trim()?emoH:emoH?'':`<button class="card evcard" id="emoNudge" type="button" style="padding:10px 14px"><div class="row between"><b class="small">💗 오늘 마음 체크 완료!</b><span class="tiny muted">다시 하기 ›</span></div></button>`)+petTopHTML()}
   if(WIN&&k>=WIN.nov+'-26'&&k<=WIN.hidTo){const nl=SUBJ_KEYS.filter(x=>!bossLeft(x,WIN.nov)).length,WH=winterHid(),RI=raidInst(RAIDS.find(r=>r.id==='winter'));
     h+=`<button class="card evcard" id="evc" type="button"><div class="row between"><b>❄ 겨울 이벤트</b><span class="tiny">크리스마스까지</span></div>
@@ -2118,7 +2119,7 @@ function libPlanSync(){try{if(!UID||READONLY)return;if(S.libPick)delete S.libPic
   if(!acts.length)['m','e','k','b','w'].forEach(sb=>acts.push({s:sb,done:0}));localStorage.setItem('lib3d-skq-plan:'+UID,JSON.stringify({day:k,acts,pick:{}}))}catch(e){}}
 function libPlanHTML(){libPlanSync();const L=S.libSrv||{},on=L.day===TODAY()&&+L.qn>0;
   return `<div class="card" style="border:1px solid #c9cdf5"><div class="row between"><b class="small">🌙 오늘의 도서관 퀘스트</b>${on?`<span class="pill">${+L.qd||0}/${L.qn} 완료</span>`:''}</div>
-   ${on&&Array.isArray(L.ql)?L.ql.map(x=>`<p class="small" style="margin:4px 0">${x.done?'✅':'🌙'} ${esc(x.t)}</p>`).join(''):`<p class="tiny muted" style="margin:4px 0">오늘 공부 계획이 도서관에서 퀘스트로 떠요. 아래 '달빛도서관 가기'로 들어가 보세요.</p>`}
+   ${on&&Array.isArray(L.ql)?L.ql.map(x=>`<p class="small" style="margin:4px 0">${x.done?'✅':'🌙'} ${esc(x.t)}</p>`).join(''):`<p class="tiny muted" style="margin:4px 0">오늘 공부 계획이 도서관에서 퀘스트로 떠요. ${SK.VIL&&SK.VIL.on()?'햇살 마을 🌙 달빛도서관 건물로':"아래 '달빛도서관 가기'로"} 들어가 보세요.</p>`}
    <p class="tiny muted" style="margin:6px 0 0">📚 배울 단원은 고르지 않아도 돼요. 도서관이 내 진도(도장 아직인 단원)를 보고 정해 주고, 그 배움터에서 단원 도장을 받으면 자동으로 완료돼요.</p>
    <p class="tiny muted" style="margin:6px 0 0">도서관 퀘스트를 끝내면 ⚡ 궁극기 게이지 +10% (하루 3번), 단원 도장은 +5% (하루 2번), 25분 완주는 +20% (하루 4번). 랭킹 점수는 지금처럼 직접 체크한 것만 쳐요.</p></div>`}
 function libCardHTML(){const L=S.libSrv||{},fl=L.fl!=null?L.fl:null;
