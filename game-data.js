@@ -541,7 +541,7 @@ try{const c=JSON.parse(localStorage.getItem('sk-cfg')||'null');if(c)SK.applyCfg(
  * 속성 6개: 불→숲→땅→번개→물→불 (이기면 공격 ×up, 지면 ×down), 별은 보통.
  * 능력치 4개 힘(s)·체력(h)·민첩(a)·지능(i) = 타고난 값(강점 8·보통 5·약점 3) + 단계 보너스 + 레벨업 ⭐ 별 포인트 + 훈련(3번마다 +1).
  * 단계: 부화·2·3·전설(지금 그대로) + 5 각성(공부한 날 basic 20/rare 25 + Lv10) + 6 신화(40/50 + Lv20). 펫 Lv 끝 50.
- * 꼬마 기사 훈련장 대결: HP 50+체력×1.5 · 한 번 공격 (10+힘×0.3)×0.5~1.5 · 피하기 민첩×1.5%(≤40) · 필살 2배 지능×2.5%(≤60) · 20번 주고받으면 남은 HP 비율 */
+ * 펫 배틀 경기장 대결: HP 50+체력×1.5 · 한 번 공격 (10+힘×0.3)×0.5~1.5 · 피하기 민첩×1.5%(≤40) · 필살 2배 지능×2.5%(≤60) · 20번 주고받으면 남은 HP 비율 */
 SK.P2={open:'2099-01-01',
   types:{fire:{n:'불',ic:'🔥',c:'#EF4444',beat:'leaf'},leaf:{n:'숲',ic:'🌿',c:'#22C55E',beat:'earth'},earth:{n:'땅',ic:'🪨',c:'#A16207',beat:'bolt'},bolt:{n:'번개',ic:'⚡',c:'#EAB308',beat:'water'},water:{n:'물',ic:'💧',c:'#3B82F6',beat:'fire'},star:{n:'별',ic:'✨',c:'#8B5CF6',beat:''}},
   statN:{s:'힘',h:'체력',a:'민첩',i:'지능'},statIc:{s:'💪',h:'❤️',a:'💨',i:'🧠'},
@@ -620,10 +620,12 @@ SK.PS=(function(){const P=SK.P2;
       hp[op]=Math.max(0,hp[op]-dm);log.push({who:me,dm,cr,rel:r,hp:hp.slice()});if(hp[op]<=0)break}
     const win=hp[1]<=0?0:hp[0]<=0?1:(hp[0]/H[0]>=hp[1]/H[1]?0:1);return {win,log,H,first}}
   return {key,baseStats,kind,extStage,stName,stats,power,rel,fight}})();
-/* GPT 펫 그림 (img/pets-gpt/<키>.png, 6칸: 알·부화·2·전설·각성·신화) — st 0=알 */
+/* GPT 펫 그림 (img/pets-gpt/<키>.png, 6칸: 알·부화·2·전설·각성·신화) — st 0=알
+ * 12/14 사용자 요청: 기존 픽셀 펫과 맞추려고 GPT 그림을 32px 픽셀(10색·검은 테두리)로 바꾼 img/pets-px 를 써요. SK.PET_PX=0 이면 예전 GPT 그림 */
+SK.PET_PX=1;
 SK.PET_ART={fire:1,volcano:1,leaf:1,acorn:1,sea:1,drop:1,rock:1,sand:1,cloud:1,zap:1,star:1,comet:1,moon:1,bolt:1,gem:1,gold:1,dew:1,pearl:1,crystal:1,ember:1,rainbow:1,bw:1,bm:1,df:1,sp:1};
 SK.petImg=function(id,st,px,base,cls){if(id==='book'){id='bw';st=0}if(!SK.PET_ART[id])return '';const c=[0,1,2,3,3,4,5][Math.max(0,Math.min(6,st|0))];px=px||64;
-  return `<span class="gpet ${cls||''}" style="display:inline-block;width:${px}px;height:${px}px;background:url(${base||''}img/pets-gpt/${id}.png) no-repeat;background-size:${px*6}px ${px}px;background-position:-${c*px}px 0;image-rendering:auto"></span>`};
+  return `<span class="gpet ${cls||''}" style="display:inline-block;width:${px}px;height:${px}px;background:url(${base||''}img/${SK.PET_PX?'pets-px':'pets-gpt'}/${id}.png) no-repeat;background-size:${px*6}px ${px}px;background-position:-${c*px}px 0;image-rendering:${SK.PET_PX?'pixelated':'auto'}"></span>`};
 /* ===== 숲속 책알 (달빛 숲속 도서관 → 스터디아 키즈, 기획서 2026-12-13) =====
  * 도서관 열람실 25분 완주 한 주 10번마다 조각 1개(하루 4번까지), 반 주간 완주 1~3등 조각 +1, 한 주 최대 2개, 조각 3개 = 책알 1개.
  * 책알은 [가방]으로 와서 품으면 레어 알처럼 자라고(4·6·8·10일), 부화하는 순간 서버가 아직 없는 책 펫 중에서 확률대로 뽑아요.
@@ -647,5 +649,5 @@ Object.assign(SK.SPR,{
   pet_sp:{pal:{g:'#5FBF7A',l:'#9BE07A',b:'#8A5A2B',d:'#5C3A1E',k:'#2B1D16'},rows:["..l.gg.l....","..gglggg....","...gggg.....","..bbbbbb....","..bkbbkb....","..bbbbbb.b..","b.bddddbbb..","bbbbbbbb....","...bb.bb....","..dd..dd...."]}
 });
 Object.assign(SK.DEX,{b8:{t:'알 박사',ic:'🎓',piece:1},b12:{t:'알 대장',ic:'👑',piece:1},h8:{t:'히든 알 전설',ic:'💎'},bk:{t:'숲속 책의 친구',ic:'📚'},my:{t:'신화의 사육사',ic:'🌟'}});
-/* 꼬마 기사 훈련장 연출: 속성마다 외치는 스킬 이름 [보통 공격 2개, 필살기 1개] */
+/* 펫 배틀 경기장 연출: 속성마다 외치는 스킬 이름 [보통 공격 2개, 필살기 1개] */
 SK.P2.skills={fire:['불꽃 펀치','화염 꼬리','메테오 불꽃'],leaf:['나뭇잎 회오리','덩굴 채찍','숲의 분노'],earth:['바위 굴리기','모래 폭풍','대지 흔들기'],bolt:['번개 꼬리','전기 박치기','천둥 번쩍'],water:['물대포','거품 방울','대해일'],star:['별빛 반짝','달빛 화살','유성 낙하']};

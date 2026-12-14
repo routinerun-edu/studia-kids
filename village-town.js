@@ -257,15 +257,15 @@ const BUILD=[
  {k:'adv', n:'모험 길',    spr:'adv', x:6,  y:9,   foot:[0,0,0,0],door:[6,9.6]},
  {k:'raid',n:'레이드 성문',spr:'raid',x:15, y:9,   foot:[11,4,8,5],door:[15,10.4]},
  {k:'moon',n:'달빛도서관',    spr:'moon',x:25, y:6,   foot:[23,1,5,5],door:[25,7.2]},
- {k:'boss',n:'꼬마 기사 훈련장',spr:'boss',x:6,  y:20.4,foot:[3,16,7,4],door:[6,21.4]},
+ {k:'boss',n:'펫 배틀 경기장',spr:'boss',x:6,  y:20.4,foot:[3,16,7,4],door:[6,21.4]},
  {k:'board',n:'햇살 임무 게시판',spr:'board',x:15,y:15.4,foot:[13,13,4,2],door:[15,16.6]},
  {k:'news',n:'기사단 소식판',spr:'news',x:21.5,y:14.4,foot:[20,12,3,2],door:[21.5,15.4]},
  {k:'pet', n:'펫 둥지',    spr:'pet', x:24, y:20.4,foot:[22,16,5,4],door:[24.5,21.4]},
  {k:'post',n:'우체국',     spr:'post',x:7,  y:30.4,foot:[5,26,5,4],door:[7,31.4]},
  {k:'home',n:'내 집',      spr:'home',x:23, y:30.4,foot:[21,26,5,4],door:[23,31.4]},
  {k:'rank',n:'달리기 광장',spr:'rank',x:15, y:38.2,foot:[13,36,4,2],door:[15,35.2]}];
-/* 건물 역할 시안(?bld=1): 투기장 → 꼬마 기사 훈련장, 레이드 성문 → 망루 성, 주간·월간 보스 문 */
-if(V.BLD){BUILD.find(b=>b.k==='boss').n='꼬마 기사 훈련장';BUILD.find(b=>b.k==='raid').n='망루 성';BUILD.find(b=>b.k==='post').n='깃털 우체국';
+/* 건물 역할 시안(?bld=1): 투기장 → 펫 배틀 경기장, 레이드 성문 → 망루 성, 주간·월간 보스 문 */
+if(V.BLD){BUILD.find(b=>b.k==='boss').n='펫 배틀 경기장';BUILD.find(b=>b.k==='raid').n='망루 성';BUILD.find(b=>b.k==='post').n='깃털 우체국';
   BUILD.push({k:'wgate',n:'주간 보스 문',spr:'gateW',x:12.6,y:30.6,foot:[11,29,3,2],door:[12.6,31.4]},{k:'mgate',n:'월간 보스 문',spr:'gateM',x:18.4,y:30.6,foot:[17,29,3,2],door:[18.4,31.4]})}
 function gateSprite(col,open){const [c,g]=cv(40,44);const {rect}=kit(g);
   rect(4,6,32,38,'#3A2418');rect(6,8,28,36,'#9A92A8');for(let y=10;y<44;y+=6)for(let x=(y/6)%2?7:10;x<33;x+=8){rect(x,y,6,1,'#7E7690')}

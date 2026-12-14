@@ -15,18 +15,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.14-1123"></script>
-<script src="game-data.js?v=2026.12.14-1123"></script>
-<script src="sound.js?v=2026.12.14-1123"></script>
-<script src="raid-engine.js?v=2026.12.14-1123"></script>
-<script src="raid.js?v=2026.12.14-1123"></script>
-<script src="village.js?v=2026.12.14-1123"></script>
-<script src="village-roles.js?v=2026.12.14-1123"></script>
-<script src="village-town.js?v=2026.12.14-1123"></script>
-<script src="village-field.js?v=2026.12.14-1123"></script>
-<script src="race-live.js?v=2026.12.14-1123"></script>
+<script src="config.js?v=2026.12.14-1136"></script>
+<script src="game-data.js?v=2026.12.14-1136"></script>
+<script src="sound.js?v=2026.12.14-1136"></script>
+<script src="raid-engine.js?v=2026.12.14-1136"></script>
+<script src="raid.js?v=2026.12.14-1136"></script>
+<script src="village.js?v=2026.12.14-1136"></script>
+<script src="village-roles.js?v=2026.12.14-1136"></script>
+<script src="village-town.js?v=2026.12.14-1136"></script>
+<script src="village-field.js?v=2026.12.14-1136"></script>
+<script src="race-live.js?v=2026.12.14-1136"></script>
 <script>
-window.RR_VERSION='2026.12.14-1123';
+window.RR_VERSION='2026.12.14-1136';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -111,7 +111,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;RR_REPOR
 .pbig.sad{filter:saturate(.5);animation:none;transform:translateY(6px)}.pbig.zz{animation:none;filter:brightness(.8)}
 .pbig.eat{animation:peat .5s ease-in-out 2}.pbig.love{animation:plove .6s ease-in-out 2}.pbig.ex{animation:pex .35s ease-in-out 4}
 @keyframes peat{50%{transform:scale(1.15,.9)}}@keyframes plove{50%{transform:translateY(-14px) rotate(-6deg)}}@keyframes pex{50%{transform:translateX(16px)}}
-.pbub{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fff;color:#2B1D16;border:2px solid #2B1D16;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700;max-width:86%;text-align:center}
+.pbub{position:absolute;z-index:3;top:10px;left:50%;transform:translateX(-50%);background:#fff;color:#2B1D16;border:2px solid #2B1D16;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700;max-width:86%;text-align:center}
 .pstats{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;font-size:12px;margin-top:8px}.pstats .pbar{height:10px;margin:0}
 .pbar.full i{background:#F28C38}.pbar.mood i{background:#EE7FAE}.pbar.pow i{background:#5B8DEF}.pbar.grow i{background:#F6C453}.pbar.lv i{background:#7FC8A9}
 .pbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.pbtns .btn{padding:8px 4px;font-size:15px;display:flex;flex-direction:column;align-items:center}.pbtns small{font-size:11px;opacity:.85}
@@ -1420,7 +1420,7 @@ function petSay(c){if(c.sleep)return '쿨쿨… 내일 또 같이 공부하자�
 function petRoomHTML(){const c=petCare();if(!c.P)return `<div class="card petroom"><h3>🏠 내 펫 방</h3><p class="small">알이 부화하면 여기서 펫을 돌볼 수 있어요. 공부한 날 ${eggStages((incubating()||{}).id||'fire')[0]}일이면 부화!</p>${petPreviewHTML(incubating())}</div>`;
   const C=SK.PET,P=c.P,T=eggStages(P.id),nx=T.find(t=>P.xp<t),bar=(v,cl)=>`<div class="bar pbar ${cl}"><i style="width:${Math.round(v)}%"></i></div>`;
   return `<div class="card petroom ${c.sleep?'night':''}"><div class="row between"><h3>🏠 ${esc(petName(P))} <span class="tiny">Lv.${c.lv}${P2()?' / '+petLvMax():''}</span></h3><span class="pill">🍪 ${c.cookies}</span></div>
-   <div class="proom"><div class="pbub">${esc(petSay(c))}</div><div class="pbig ${c.sad?'sad':''} ${c.sleep?'zz':''}" id="pbig">${P.stage>=3&&!(P2()&&SK.PET_ART[P.id])?'<span class="pcrown" data-spr="crown" data-sc="4"></span>':''}${P2()&&SK.PET_ART[P.id]?SK.petImg(P.id,p2Of(P).es,P.stage>=4?150:P.stage>=2?130:110,'','pgpt'):`<span data-spr="pet_${P.id}" data-sc="${P.stage>=4?7:P.stage>=2?6:5}"></span>`}<b class="pemo" title="${c.emo.t}">${c.emo.e}</b></div></div>
+   <div class="proom"><div class="pbub">${esc(petSay(c))}</div><div class="pbig ${c.sad?'sad':''} ${c.sleep?'zz':''}" id="pbig">${P.stage>=3&&!(P2()&&SK.PET_ART[P.id])?'<span class="pcrown" data-spr="crown" data-sc="4"></span>':''}${P2()&&SK.PET_ART[P.id]?SK.petImg(P.id,p2Of(P).es,SK.PET_PX?102:P.stage>=4?150:P.stage>=2?130:110,'','pgpt'):`<span data-spr="pet_${P.id}" data-sc="${P.stage>=4?7:P.stage>=2?6:5}"></span>`}<b class="pemo" title="${c.emo.t}">${c.emo.e}</b></div></div>
    <p class="tiny" style="margin:2px 0 0;text-align:center">${c.sleep?'':'펫을 톡 눌러서 쓰다듬어 줘요 · '}지금 기분: <b>${c.emo.e} ${c.emo.t}</b></p>
    <div class="pstats"><span>🍖 배부름</span>${bar(c.p.full,'full')}<span>💖 기분 ${c.emo.e}</span>${bar(c.p.mood,'mood')}<span>💪 힘 ${c.powLv}단계</span>${bar((c.p.pow%C.powStep)/C.powStep*100,'pow')}<span>⭐ 성장 ${P2()?p2Of(P).es+'/6':P.stage+'/'+T.length}</span>${bar(nx?(P.xp-(T[T.indexOf(nx)-1]||0))/(nx-(T[T.indexOf(nx)-1]||0))*100:100,'grow')}<span>🎀 친밀도</span>${bar(c.lvIn/C.lvXp*100,'lv')}</div>
    <div class="pbtns"><button data-pc="feed" class="btn ${c.sleep||c.cookies<C.feed.cost?'poff':''}">🍖 먹이<small>🍪${C.feed.cost}</small></button><button data-pc="pat" class="btn ${c.sleep||c.p.day.pat>=C.pat.n?'poff':''}">🤗 교감<small>${C.pat.n-c.p.day.pat}/${C.pat.n}</small></button>${P2()?'':`<button data-pc="ex" class="btn ${c.sleep||c.p.day.ex>=C.ex.n||c.cookies<C.ex.cost?'poff':''}">🏃 운동<small>🍪${C.ex.cost} · ${C.ex.n-c.p.day.ex}/${C.ex.n}</small></button>`}</div>${P2()?p2CardHTML(P,c):''}
