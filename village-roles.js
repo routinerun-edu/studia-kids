@@ -57,7 +57,7 @@ function arena2(){const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.d
    ${me?`<div class="vame">${art(me,60)}<span class="vanm"><b>${E(eggName(me))}</b><small>${TY(me.id)} Lv${me.lv} · ⚔️ 전투력 ${me.pw}${me.sad?' · 😢 시무룩(능력치 -20%)':''}</small><small>💪${me.o.s} ❤️${me.o.h} 💨${me.o.a} 🧠${me.o.i}</small></span></div>`:'<p class="small muted">파트너 펫이 있어야 나갈 수 있어요. 펫 둥지에서 알을 키워 봐요!</p>'}
    ${rec.length?`<h4 style="margin:10px 0 4px">⭐ 추천 상대 (전투력이 비슷해요)</h4><div class="varl2">${rec.map(row).join('')}</div>`:''}
    <h4 style="margin:10px 0 4px">${rec.length?'다른 친구':'누구랑 겨룰까?'}</h4><div class="varl2">${rest.map(row).join('')||(L.length?'':'<p class="small muted">아직 펫을 키운 친구가 없어요.</p>')}</div>
-   <h4 style="margin:12px 0 4px">🏅 이번 주 순위</h4><div class="vaboard">${wb.map((x,i)=>`<div class="${x.me?'me':''}"><span>${['🥇','🥈','🥉','4','5'][i]} ${E(x.n)}</span><b>${x.wp}점</b></div>`).join('')}<p class="tiny muted">월요일마다 새로 시작 · 1등 칭호 [이번 주 꼬마 기사 왕] + 🍪 ${C.weekTop[0]}, 2·3등 🍪 ${C.weekTop[1]}</p></div>
+   <h4 style="margin:12px 0 4px">🏅 이번 주 순위</h4><div class="vaboard">${wb.map((x,i)=>`<div class="${x.me?'me':''}"><span>${['🥇','🥈','🥉','4','5'][i]} ${E(x.n)}</span><b>${x.wp}점</b></div>`).join('')}<p class="tiny muted">월요일마다 새로 시작 · 1등 칭호 [이번 주 펫 배틀 왕] + 🍪 ${C.weekTop[0]}, 2·3등 🍪 ${C.weekTop[1]}</p></div>
    <details class="varule"><summary>대결은 이렇게 정해져요</summary><p class="tiny">민첩이 높은 펫이 먼저 공격해요. HP = 50 + 체력×1.5 · 한 번 공격 = 10 + 힘×0.3 (운 0.5~1.5배) · 피하기 = 민첩×1.5% · 필살기(2배) = 지능×2.5%. 상성: 🔥불 → 🌿숲 → 🪨땅 → ⚡번개 → 💧물 → 🔥불 (이기면 ×${SK.P2.up}, 지면 ×${SK.P2.down}), ✨별은 보통. 20번 주고받아도 안 끝나면 남은 HP 비율이 높은 쪽이 이겨요.</p></details></div>`;
   a.phone.appendChild(sh);a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();
   sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!me){a.toast('파트너 펫이 필요해요');return}if(left<=0&&!V.DEMO){a.toast('오늘 훈련은 끝! 내일 또 와요');return}sh.remove();fight2(me,L[+b.dataset.i])})}
@@ -110,21 +110,23 @@ V.castle=function(){const a=A(),t=a.TODAY();let nx='';try{const R=window.MR&&MR.
   sh.innerHTML=`<div class="in"><div class="vcbg"><b>🏰 망루 성</b><button class="chip" id="x">나가기</button></div>
    <p class="small"><b>꾸준 기사단의 본부</b>예요. 이따 대왕의 그늘 군단이 몰려오면, 망루의 큰 종이 울리고 반 친구 모두가 성벽에 모여요.</p>
    <div class="vcbox"><div>⚔️ <b>월말 레이드</b> · 매달 마지막 토요일 밤 (1월부터 9시 30분)</div><div>🔔 다음 종: <b>${E(nx||'곧 알려 줄게요')}</b></div><div>🛡️ 반 친구 모두 함께 · 내가 이번 달 공부한 만큼 공격력</div></div>
+   ${(()=>{const ev=typeof a.castleEvHTML==='function'?a.castleEvHTML():'';return ev?`<h4 style="margin:8px 0 4px">🎉 성에서 열린 이벤트</h4>${ev}`:''})()}
    <p class="tiny muted">레이드 날이 아니면 성 안에서 지난 레이드 기록과 우리 반 기사단 명예의 전당(레이드 MVP)을 볼 수 있어요.</p>
    <button class="btn" id="go">🏰 레이드 화면 보기</button></div>`;
-  a.phone.appendChild(sh);sh.querySelector('#x').onclick=()=>sh.remove();sh.querySelector('#go').onclick=()=>{sh.remove();a.UI.tab='raid';a.render()}};
+  a.phone.appendChild(sh);if(a.hydrate)a.hydrate(sh);if(a.evBind)a.evBind(sh);sh.querySelector('#x').onclick=()=>sh.remove();sh.querySelector('#go').onclick=()=>{sh.remove();a.UI.tab='raid';a.render()}};
 /* ---------- 📮 깃털 우체국 ---------- */
 /* 서버(k28) kidNotes로 받은 쪽지를 불러오고, kidNote로 보내요. 서버가 아직 옛 버전이면 받은 쪽지 없음 + 보내기 안내만 */
 V.post2=function(tab){const a=A(),S=a.S,t=a.TODAY();tab=tab||'in';const L=rivals();
   let srv=null,busy=false;const on=!!(a.api&&a.online&&a.online());
   const local=()=>(S.notes&&S.notes.out||[]).filter(x=>x.d===t).length;
+  const PT=typeof a.partyHTML==='function'&&a.partyHTML()?()=>a.partyHTML():null;/* 와글와글 왕국 파티 친구 (12/14 [나]에서 옮김) */
   const sh=document.createElement('div');sh.className='sheet vpost';let pick=null,msg=null,stk=0;
   const inbox=()=>srv&&srv.list?srv.list:(V.DEMO?[{f:'하늘이',m:NOTES[0],s:'⭐'},{f:'콩이',m:NOTES[3],s:'🔥'}]:[]);
   const leftN=()=>srv&&srv.left!=null?srv.left:Math.max(0,3-local());
   const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',weekday:'short'})};
   const draw=()=>{const IN=inbox();sh.innerHTML=`<div class="in"><div class="row between"><h2>📮 깃털 우체국</h2><button class="chip" id="x">나가기</button></div>
-   <div class="vhtabs">${[['in','📬 받은 편지'+(IN.length?' '+IN.length:'')],['out','✉️ 쪽지 보내기']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>
-   ${tab==='in'?`<button class="vpl master" id="ml">📜 <b>별빛 마스터의 편지</b><small>${a.mlAll&&a.mlAll().length?a.mlAll().length+'통':'아직 없어요'}</small></button>
+   <div class="vhtabs">${[['in','📬 받은 편지'+(IN.length?' '+IN.length:'')],['out','✉️ 쪽지 보내기']].concat(PT?[['party','👫 파티 친구']]:[]).map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>
+   ${tab==='party'?PT()+'<p class="tiny muted">와글와글 왕국은 파티 친구를 한 명 고를 수 있어요. 다시 누르면 풀려요.</p>':tab==='in'?`<button class="vpl master" id="ml">📜 <b>별빛 마스터의 편지</b><small>${a.mlAll&&a.mlAll().length?a.mlAll().length+'통':'아직 없어요'}</small></button>
      ${on&&!srv?'<p class="small muted">🕊️ 깃털 쪽지를 가져오는 중…</p>':''}
      ${IN.map(x=>`<div class="vpl"><span class="stk">${E(x.s)}</span><b>${E(x.f)}</b><span>${E(x.m)}</span>${x.at?`<small>${when(x.at)}</small>`:''}</div>`).join('')||(on&&!srv?'':'<p class="small muted">친구 쪽지가 오면 여기 보여요. (최근 2주)</p>')}`
    :`<p class="small">친구를 고르고, 응원 문장과 스티커를 골라 보내요. 하루 3통 · 정해진 문장만 보낼 수 있어요(선생님도 볼 수 있어요).</p>
@@ -134,6 +136,7 @@ V.post2=function(tab){const a=A(),S=a.S,t=a.TODAY();tab=tab||'in';const L=rivals
      <button class="btn" id="send" ${pick==null||msg==null||busy?'disabled':''}>${busy?'날아가는 중…':`🕊️ 깃털 쪽지 보내기 (오늘 남은 ${leftN()}통)`}</button>`}</div>`;
     a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();
     sh.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
+    sh.querySelectorAll('[data-party]').forEach(b=>b.onclick=()=>{a.setParty(b.dataset.party);draw()});
     const ml=sh.querySelector('#ml');if(ml)ml.onclick=()=>{if(a.mlAll().length){sh.remove();a.mlOpen(true)}else a.toast('아직 마스터 편지가 없어요')};
     sh.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{pick=+b.dataset.f;draw()});sh.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{msg=+b.dataset.m;draw()});sh.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{stk=+b.dataset.s;draw()});
     const sd=sh.querySelector('#send');if(sd)sd.onclick=async()=>{if(leftN()<=0){a.toast('오늘 쪽지는 3통까지예요. 내일 또 보내요!');return}const f=L[pick];

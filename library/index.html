@@ -227,7 +227,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.14-1001"></script>
+<script src="../config.js?v=2026.12.14-1136"></script>
 <script>/* 도서관 오류 기록 (서버 k23 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
    기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
 window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
@@ -253,15 +253,15 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.14-1001';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-1136';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.14-1001"></script>
-<script src="world/w4-terrain.js?v=2026.12.14-1001"></script>
-<script src="world/w4-build.js?v=2026.12.14-1001"></script>
-<script src="world/w4-assets.js?v=2026.12.14-1001"></script>
-<script src="world/w4-stickers.js?v=2026.12.14-1001"></script>
+<script src="world/w4-palette.js?v=2026.12.14-1136"></script>
+<script src="world/w4-terrain.js?v=2026.12.14-1136"></script>
+<script src="world/w4-build.js?v=2026.12.14-1136"></script>
+<script src="world/w4-assets.js?v=2026.12.14-1136"></script>
+<script src="world/w4-stickers.js?v=2026.12.14-1136"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -3555,7 +3555,7 @@ function drawIntro(){ IPV.build(); IPV.start(); const L=me.userData.look, col='#
   $('#inKind').innerHTML=KINDS.map(([k,t])=>`<button type="button" class="opt" data-kind="${k}" aria-pressed="${L.kind===k}">${t}</button>`).join('');
   $('#inAcc').innerHTML=accList().map(([k,t])=>`<button type="button" class="opt" data-acc="${k}" aria-pressed="${L.acc===k}">${t}</button>`).join(''); }
 /* ===== 스터디아 연계 (연결 1·3): 오늘 공부 계획 → 🌙 스터디아 퀘스트 =====
-   스터디아 [오늘]의 공부(수학·영어·국어·EBS·숙제·책)와 학생이 고른 '큰 묶음'을 도서관 장소로 바꿔 하루 1~3개 퀘스트를 만들어요.
+   스터디아 [오늘]의 공부(수학·영어·국어·EBS·숙제·책)를 도서관 장소로 바꾸고, 배울 단원은 도서관 진도(도장 아직인 단원)로 정해 하루 1~3개 퀘스트를 만들어요.
    완료: 그 장소(고른 묶음)에서 단원 도장을 받거나, 열람실은 25분 완주. 보상: 경험치 +15 · 🌱 씨앗 +1 · 스터디아 궁극기 게이지(서버가 하루 3번까지).
    단원 도장은 스터디아 궁극기 게이지도 조금(하루 2번까지). 스터디아 계정이 없으면(혼자 모드 · 무료 체험) 안내만 보여요.
    계획은 같은 기기의 스터디아가 남긴 lib3d-skq-plan:<아이디> 또는 서버 libLoad의 plan에서 받아요. 기록: lib3d-skq */
@@ -3563,13 +3563,20 @@ var SKQ=null;
 const SKQ_DEMO=!LINK&&!!window.SKQ_DEMO;   /* 시안 전용: 가짜 계획으로 미리 보기 */
 const SKQP={m:['obs','🔭 별셈 천문대','수학'],e:['en','🔤 영어 스터디룸','영어'],k:['jip','📜 집현전 말글방','국어'],b:['sci','🧪 과학실험실','과학'],w:['room','📚 열람실','숙제'],r:['room','📚 열람실','책 읽기']};
 const SKQ_SQ=3, SKQ_US=2;   /* 스터디아로 넘어가는 하루 상한: 퀘스트 완료 3번(+10%씩), 단원 도장 2번(+5%씩) */
-SKQ={st:(()=>{ let s; try{ s=JSON.parse(localStorage.getItem('lib3d-skq')||'{}'); }catch(e){ s={}; } return Object.assign({d:'',list:[],done:{}},s); })()};
+SKQ={st:(()=>{ let s; try{ s=JSON.parse(localStorage.getItem('lib3d-skq')||'{}'); }catch(e){ s={}; } return Object.assign({d:'',list:[],done:{},auto:{}},s); })()};
 function skqSave(){ try{ localStorage.setItem('lib3d-skq',JSON.stringify(SKQ.st)); }catch(e){} }
-function skqRoll(){ const S=SKQ.st; if(S.d!==today()){ S.d=today(); S.list=[]; S.done={}; skqSave(); } }
+function skqRoll(){ const S=SKQ.st; if(!S.auto) S.auto={}; if(S.d!==today()){ S.d=today(); S.list=[]; S.done={}; S.auto={}; skqSave(); } }
+/* 단원은 학생이 고르지 않아요: 도서관 진도를 보고 '도장 아직'인 첫 단원 → 다 받았으면 도장이 가장 오래된 단원. 하루 동안은 같은 단원으로 고정 */
+function skqAuto(h){ const S=SKQ.st, U=LF.units[h]; if(!U||!U.list.length) return null; if(!S.auto) S.auto={};
+  let k=S.auto[h], u=k&&U.list.find(x=>x.k===k); if(u) return u;
+  const stp=x=>LF.st.stamp[h+':'+x.k]||'';
+  u=U.list.find(x=>!stp(x))||U.list.slice().sort((a,b)=>stp(a)<stp(b)?-1:stp(a)>stp(b)?1:0)[0];
+  S.auto[h]=u.k; skqSave(); return u; }
 function skqBuild(P){ const out=[], seen={}, pick=P.pick||{};
   const add=s=>{ const M=SKQP[s]; if(!M) return; const h=M[0]; if(seen[h]) return; seen[h]=1;
-    const U=LF.units[h], u=pick[s]&&U?U.list.find(x=>x.k===pick[s]):null;
-    out.push({id:h+(u?':'+u.k:''),h,u:u?u.k:'',t:h==='room'?`📚 열람실에서 ${M[2]} 25분 집중하기`:`${M[1]}에서 ${u?u.t:M[2]} 배우기`}); };
+    const U=LF.units[h]; let u=pick[s]&&U?U.list.find(x=>x.k===pick[s]):null, auto=0;
+    if(!u&&h!=='room'){ u=skqAuto(h); auto=u?1:0; }
+    out.push({id:h+(u?':'+u.k:''),h,u:u?u.k:'',auto,t:h==='room'?`📚 열람실에서 ${M[2]} 25분 집중하기`:`${M[1]}에서 ${u?u.t:M[2]} 배우기`}); };
   Object.keys(pick).forEach(add);                                    /* 1) 학생이 고른 묶음 */
   (P.acts||[]).filter(a=>!a.done).forEach(a=>add(a.s));             /* 2) 아직 체크 안 한 공부 */
   (P.acts||[]).forEach(a=>add(a.s));                                 /* 3) 나머지 */
@@ -3592,14 +3599,14 @@ function skqGo(id){ const q=SKQ.st.list.find(x=>x.id===id); if(!q) return; $('#i
   if(st.place===q.h) open(); else { goPlace(q.h); setTimeout(open,800); } }
 function skqClick(e){ const b=e.target.closest('[data-skq]'); if(b) skqGo(b.dataset.skq); }
 function skqHit(h,uk){ if(!skqOn()) return; skqRoll(); const S=SKQ.st;
-  S.list.forEach(q=>{ if(S.done[q.id]||q.h!==h||(q.u&&q.u!==uk)) return; S.done[q.id]=1; skqSave(); skqReward(q); }); qDraw(); }
+  S.list.forEach(q=>{ if(S.done[q.id]||q.h!==h||(q.u&&!q.auto&&q.u!==uk)) return;   /* 도서관이 정한 단원(auto)은 그 배움터 어느 단원 도장이든 완료 */ S.done[q.id]=1; skqSave(); skqReward(q); }); qDraw(); }
 function skqReward(q){ setTimeout(()=>flash(`🌙 스터디아 퀘스트 완료! ${q.t}`+(LINK?(lbLate()?' · 밤 11시가 지나 게이지는 내일부터':' · 궁극기 게이지 +10%'):'')),3800);
   xpAdd('sq:'+q.id,15); if(typeof gdSeed==='function') gdSeed(1,'스터디아 퀘스트');
   if(LINK&&!lbLate()){ const d=today(); LB.sq=LB.sq||{}; if((+LB.sq[d]||0)<SKQ_SQ){ LB.sq[d]=(+LB.sq[d]||0)+1; saveSA(); } } }
 function skqStamp(h,uk){ skqHit(h,uk); if(!LINK||lbLate()) return; const d=today(); LB.us=LB.us||{}; if((+LB.us[d]||0)<SKQ_US){ LB.us[d]=(+LB.us[d]||0)+1; saveSA(); } }
 function skqFocus(){ skqHit('room',''); }
 skqRoll(); skqLocal();
-if(SKQ_DEMO) skqSet({day:today(),acts:[{s:'m',done:0},{s:'k',done:0},{s:'w',done:0}],pick:{m:'fr',k:'spell'}});
+if(SKQ_DEMO) skqSet({day:today(),acts:[{s:'m',done:0},{s:'k',done:0},{s:'w',done:0}],pick:{}});
 qDraw();
 $('#inName').value=saved.name||(LINK?(SK_AUTH.name||''):''); $('#inCode').value=saved.code||''; if(LINK){ $('#inCode').value='STUDIA'; $('#inCode').closest('label').style.display='none'; } drawIntro(); lbPull();
 $('#intro').addEventListener('click',e=>{ const b=e.target.closest('[data-col],[data-acc],[data-kind]'); if(!b) return; if(b.dataset.col) me.userData.m.color.set(b.dataset.col); if(b.dataset.kind){ me.userData.look.kind=b.dataset.kind; restyle(me); } if(b.dataset.acc){ me.userData.look.acc=b.dataset.acc; restyle(me); } drawIntro(); SFX.pop(); });

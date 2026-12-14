@@ -1,6 +1,7 @@
 /* ===== 햇살 마을 (1월 대규모 업데이트 시범판, 2026-12-13) =====
  * 첫 화면을 '내 왕국 마을' 픽셀 지도로 바꿔요. 건물 = 기능, 아래 탭은 마을 · 모험 · 나 3개.
- *  - 광장 게시판(가운데): 오늘 할 일. 처음 며칠·쉬다 온 학생은 [다음 ▶] 한 버튼 코스(B식)
+ *  - 햇살 임무 게시판(가운데): 오늘 할 일·달빛도서관 임무. 처음 며칠·쉬다 온 학생은 [다음 ▶] 한 버튼 코스(B식)
+ *  - 📜 기사단 소식판(광장 오른쪽): 새 업데이트·공지(support/news.html NEWS), 오늘 소식(히든 알), 달빛도서관 가기
  *  - 모험 길(왼쪽 위): 세로 꼬불길(C식). 궁극기 게이지 30%로 3칸 → 상자·몬스터·아이템·이야기
  *  - 건물: 레이드 성문 · 달빛 문(도서관) · 투기장(보스전) · 펫 둥지 · 우체국(편지) · 내 집(나) · 달리기 광장(랭킹)
  * 공개: test 계정은 바로, 나머지는 SK.VIL.open 날짜부터. 주소 뒤 ?village=1 로도 볼 수 있어요.
@@ -39,7 +40,7 @@ V.story=[
   '숲 끝 나무가 모두 깨어났어요. 보리가 말했어요. "숲으로 들어가려면 가시덩굴 수호자를 만나야 해. 다음 달, 숲의 문 앞에서 보자." (2장 끝)']}
 ];
 /* 이야기 속 건물 이름 (화면 이름은 그대로, 들어가기 버튼에 작은 글씨로) */
-V.storyName={board:'등불 게시판',adv:'등불 꼬불길',raid:'망루 성문',boss:'기사단 훈련장',pet:'습관 알 둥지',post:'깃털 우체국',home:'등불지기의 집',rank:'새벽 달리기 광장'};
+V.storyName={board:'햇살 임무 게시판',news:'기사단 소식판',adv:'등불 꼬불길',raid:'망루 성문',boss:'기사단 훈련장',pet:'습관 알 둥지',post:'깃털 우체국',home:'등불지기의 집',rank:'새벽 달리기 광장'};
 /* 그늘 번짐 · 오늘의 빛: 별빛 마스터 한마디 */
 V.shadeTalk={stage:['','어라, 숲 끝 나무가 하품을 하네.','그늘이 조금 들어왔어. 등불 하나면 깨울 수 있단다.','{pet}이(가) 네 빛을 기다리고 있어.','언제 와도 괜찮아. 문은 늘 열려 있어.'],
   light:['','좋아, 한 번 더 켜면 숲 끝까지 깨어날 거야.','숲이 다 깨어났어!','오늘 {name}이(가) 마을을 지켰어.'],back:'돌아온 게 제일 용감한 거야.',rest:'지금은 포근이 지키는 쉼 시간이야. 푹 자렴.'};
@@ -74,7 +75,8 @@ const MW=192,MH=272;/* (옛 지도 크기, css에만 씀) 새 마을은 village-
 
 /* ---------- 건물 알림 ---------- */
 function badge(k){try{const t=A.TODAY(),L=A.S.logs[t];
-  if(k==='board'){const c=course(),n=c.steps.filter(x=>!x.ok).length;return n?String(n):'✓'}
+  if(k==='board'){const c=course(),n=c.steps.filter(x=>!x.ok&&x.k!=='lib').length;return n?String(n):'✓'}
+  if(k==='news'){const n=newsUnseen().length;return n?String(n):''}
   if(k==='post'){const n=typeof A.mlUnread==='function'?A.mlUnread().length:0;return n?String(n):''}
   if(k==='adv'){const a=adv(),d=dayLog(t);return (A.S.gauge||0)>=V.trip.cost&&d.tr<V.trip.day?'⚡':''}
   if(k==='boss'){return A.hasStudy(L)?'':'!'}
@@ -91,22 +93,56 @@ function course(){const t=A.TODAY(),L=A.S.logs[t],v=st();
   const steps=[
    {k:'check',ic:'📋',n:'공부 체크하기',sub:'오늘 한 공부를 톡톡 체크해요',ok:A.hasStudy(L),go:()=>{A.UI.tab='today'}},
    {k:'pet',ic:'🐾',n:chName()+'에게 인사하기',sub:'펫 둥지에 들러요',ok:!!v.pet[t],go:()=>{A.UI.tab='pet'}}];
+  {const q=libQuest();steps.splice(1,0,{k:'lib',ic:'🌙',n:'달빛도서관 임무'+(q.on?' '+q.qd+'/'+q.qn:''),sub:q.on?(q.done?'오늘 도서관 임무 끝!':'도서관 배움터에서 단원 도장을 받으면 자동으로 완료돼요'):'달빛도서관에 들어가면 오늘 공부가 임무로 떠요 (더 하고 싶을 때)',ok:q.done,skip:!q.done,go:goLib})}
   if(unread)steps.push({k:'post',ic:'📮',n:'편지 읽기',sub:'우체국에 편지 '+unread+'통',ok:false,go:()=>{A.mlOpen(true)}});
   steps.push({k:'adv',ic:'🗺️',n:'모험 길 한 번 가기',sub:(A.S.gauge||0)>=V.trip.cost?'궁극기 ⚡'+V.trip.cost+'%로 3칸':'궁극기 게이지가 '+V.trip.cost+'% 모이면 열려요',ok:d.tr>0,skip:(A.S.gauge||0)<V.trip.cost&&!d.tr,go:()=>{A.UI.tab='adv'}});
   steps.push({k:'emo',ic:'🎁',n:'마음 체크로 마무리',sub:'마무리 상자 ⚡+'+((SK.EMO_BOX||{}).gauge||10)+'%',ok:emoOK,go:()=>{A.UI.tab='emo'}});
   const why=days.length<V.course.newDays?'new':'back';
   return {on,why,away,steps,next:steps.find(x=>!x.ok&&!x.skip)}}
 V.todo=course;
+/* 🌙 달빛도서관 임무: 도서관이 오늘 공부 계획으로 만든 퀘스트(서버 libSrv.ql). 랭킹 점수와는 상관없어요 */
+function libQuest(){const L=A.S.libSrv||{},on=L.day===A.TODAY()&&+L.qn>0,qn=+L.qn||0,qd=Math.min(qn,+L.qd||0);return {on,qn,qd,done:on&&qd>=qn,ql:on&&Array.isArray(L.ql)?L.ql:[]}}
+function goLib(){location.href='library/?from=village&v='+encodeURIComponent(window.RR_VERSION||'')}
+V.libQuest=libQuest;
 
 /* ---------- 마을 화면은 village-town.js (아카데미아식 걷는 마을) ---------- */
 function boardSheet(){const c=course(),sh=document.createElement('div');sh.className='sheet';
-  sh.innerHTML=`<div class="in" role="dialog" aria-label="광장 게시판"><div class="row between"><h2>🪧 광장 게시판</h2><button class="chip" id="x">닫기</button></div>
+  const q=libQuest();
+  sh.innerHTML=`<div class="in" role="dialog" aria-label="햇살 임무 게시판"><div class="row between"><h2>🪧 햇살 임무 게시판</h2><button class="chip" id="x">닫기</button></div>
+   <p class="tiny muted" style="margin:0 0 6px">꾸준 기사단의 오늘 임무예요. 새 소식은 옆 📜 기사단 소식판에 있어요.</p>
    <button class="btn" id="vcheck">📋 오늘의 퀘스트 (공부 체크) 열기</button>
    <div class="vsteps">${c.steps.map((s,i)=>`<button class="vstep${s.ok?' ok':''}" type="button" data-i="${i}"><span class="ic">${s.ok?'✅':s.ic}</span><span><b>${E(s.n)}</b><small>${E(s.sub)}</small></span></button>`).join('')}</div>
-   <p class="tiny muted">공부 체크·점수·랭킹 규칙은 그대로예요. 모험 길 보상(🍪·🥚·장비)은 랭킹 점수에 안 들어가요.</p></div>`;
+   ${q.on?`<div class="vlibq"><b>🌙 달빛도서관 임무 ${q.qd}/${q.qn}</b>${q.ql.map(x=>`<span>${x.done?'✅':'🌙'} ${E(x.t)}</span>`).join('')}</div>`:''}
+   <p class="tiny muted">공부 체크·점수·랭킹 규칙은 그대로예요. 달빛도서관 임무와 모험 길 보상(🍪·🥚·장비)은 랭킹 점수에 안 들어가요.</p></div>`;
   A.phone.appendChild(sh);sh.querySelector('#x').onclick=()=>sh.remove();sh.onclick=e=>{if(e.target===sh)sh.remove()};
   sh.querySelector('#vcheck').onclick=()=>{sh.remove();A.UI.tab='today';A.render()};
   sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const s=c.steps[+b.dataset.i];sh.remove();s.go();if(s.k!=='post')A.render()})}
+/* ---------- 📜 기사단 소식판: 새 업데이트·공지(지원센터 공지 게시판과 같은 글) + 오늘 소식 + 달빛도서관 ---------- */
+let NEWS=null,NEWS_ING=0;
+function loadNews(){if(NEWS||NEWS_ING)return;NEWS_ING=1;
+  fetch('support/news.html?v='+encodeURIComponent(window.RR_VERSION||'')).then(r=>r.text()).then(t=>{const m=t.match(/var NEWS=(\[[\s\S]*?\n\]);/);NEWS=m?Function('return '+m[1])():[]}).catch(()=>{NEWS_ING=0})}
+V.loadNews=loadNews;
+function newsKey(n){return (n.date||n.start||'')+'|'+n.title}
+function newsList(){if(!NEWS)return [];const t=A.TODAY();return NEWS.filter(n=>(n.date||n.start||'')<=t).slice().sort((a,b)=>(b.date||b.start||'')<(a.date||a.start||'')?-1:1)}
+function newsUnseen(){const seen=st().news||[],from=SK.addDays?SK.addDays(A.TODAY(),-14):'';return newsList().filter(n=>(n.date||n.start||'')>=from&&!seen.includes(newsKey(n)))}
+function newsSheet(){loadNews();const t=A.TODAY(),un=new Set(newsUnseen().map(newsKey)),L=newsList();
+  const ev=L.filter(n=>n.type==='event'&&n.start<=t&&t<=n.end),rest=L.filter(n=>!ev.includes(n)).slice(0,6);
+  const item=(n,open)=>`<details class="vnws"${open?' open':''}><summary>${un.has(newsKey(n))?'<i class="vnew">NEW</i>':''}<span class="d">${(n.date||n.start||'').slice(5).replace('-','/')}</span><b>${n.title}</b>${n.type==='event'?`<small>${n.start.slice(5).replace('-','/')}~${n.end.slice(5).replace('-','/')}</small>`:''}</summary><div class="vnb">${n.body||''}</div></details>`;
+  const sh=document.createElement('div');sh.className='sheet vnews';
+  sh.innerHTML=`<div class="in" role="dialog" aria-label="기사단 소식판"><div class="row between"><h2>📜 기사단 소식판</h2><button class="chip" id="x">닫기</button></div>
+   <p class="tiny muted" style="margin:0 0 6px">꾸준 기사단이 햇살 마을에 붙여 둔 소식이에요. 오늘 할 공부는 🪧 햇살 임무 게시판에 있어요.</p>
+   ${!NEWS?'<p class="small muted">소식을 불러오는 중…</p>':''}
+   ${ev.length?`<h4 class="vnh">🎉 진행 중 이벤트</h4>${ev.map(n=>item(n,true)).join('')}`:''}
+   ${rest.length?`<h4 class="vnh">📢 새 업데이트 · 공지</h4>${rest.map((n,i)=>item(n,i===0||un.has(newsKey(n)))).join('')}`:''}
+   <a class="chip" href="support/news.html" target="_blank" rel="noopener" style="display:inline-block;margin:4px 0 8px;text-decoration:none">지난 소식 모두 보기 ›</a>
+   ${(()=>{const L=typeof A.evNotice==='function'?A.evNotice():[];return L.length?`<button type="button" class="vevn" id="vevn">${L.map(x=>`<span>${E(x)}</span>`).join('')}<b>🏰 망루 성에서 참여해요 ›</b></button>`:''})()}
+   ${typeof A.newsHTML==='function'?A.newsHTML():''}
+   ${typeof A.libCardHTML==='function'?A.libCardHTML():''}</div>`;
+  A.phone.appendChild(sh);A.hydrate(sh);sh.querySelector('#x').onclick=()=>{snd('click');sh.remove()};sh.onclick=e=>{if(e.target===sh)sh.remove()};
+  {const vb=sh.querySelector('#vevn');if(vb)vb.onclick=()=>{snd('click');sh.remove();V.go('raid')}}
+  if(NEWS){const v=st();v.news=Array.from(new Set((v.news||[]).concat(L.slice(0,20).map(newsKey)))).slice(-40);A.save()}
+  else{const w=setInterval(()=>{if(NEWS||!NEWS_ING){clearInterval(w);if(NEWS&&sh.isConnected){sh.remove();newsSheet()}}},300)}}
+V.news=()=>newsSheet();
 /* ---------- 처음 들어올 때: 이야기 그림책 4쪽 → 별빛 마스터 마을 안내 ---------- */
 V.introPages=[
  {art:'ov0',t:'첫 등불 시대',x:'아주 먼 옛날, 스터디아 왕국이 생기기도 전이었어요. 마을마다 등불이 반짝였고, 꾸준 기사단이 그 빛을 지켰어요.'},
@@ -126,35 +162,34 @@ function introModal(ms,then){let i=0;const m=document.createElement('div');m.cla
   A.phone.appendChild(m);draw()}
 V.intro=(ms,then)=>introModal(ms,then);
 /* ---------- 🏠 내 집 안: 랭킹·내 정보·펫 바꾸기·장비 강화 (아카데미아식) ---------- */
-function homeSheet(tab){const a=adv(),P=A.partner&&A.partner(),eggs=(A.eggs?A.eggs():[]);tab=tab||'eq';
+function homeSheet(tab){const a=adv(),P=A.partner&&A.partner();tab=['eq','bag','shelf'].includes(tab)?tab:'eq';
   const pow=1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0),crit=15+2*(a.eq.c||0);
   const sh=document.createElement('div');sh.className='sheet vhome';
   const eqHTML=['w','s','c'].map(k=>{const lv=a.eq[k]||0,mx=lv>=V.eqMax,cost=V.upCost(lv),ok=!mx&&a.pcs>=cost;
     const tier=lv>=10?3:lv>=7?2:lv>=4?1:0,row={w:0,s:1,c:2}[k];
     return `<div class="vheq"><span class="gic${lv?'':' none'}" style="background-position:-${tier*48}px -${row*48}px"></span><span class="tx"><b>${V.eq[k].n} · ${V.gname(lv)}</b><small>${k==='c'?'공격력 +1 · 크리 확률 +2%':'공격력 +1'} (Lv마다)</small><i class="bar"><i style="width:${lv/V.eqMax*100}%"></i></i></span>
      <button type="button" class="vhup${ok?'':' off'}" data-up="${k}">${mx?'최고!':`강화<br><small>🧩 ${cost}</small>`}</button></div>`}).join('');
-  const petHTML=eggs.length?`<div class="vhpets">${eggs.map(e=>`<button type="button" class="vhpet${P&&P.id===e.id?' on':''}" data-pet="${e.id}"><span data-spr="pet_${e.id}" data-sc="4"></span><b>${E(A.petName(e))}</b><small>${P&&P.id===e.id?'함께하는 중':'데려가기'}</small></button>`).join('')}</div>`:'<p class="small muted">아직 부화한 펫이 없어요. 펫 둥지에서 알을 키워 봐요!</p>';
   sh.innerHTML=`<div class="in"><div class="vhroom">
      <span class="vhme">${SK.heroTag(A.S.char,4)}</span>${P?`<span class="vhpetme" data-spr="pet_${P.id}" data-sc="3"></span>`:''}
      <button class="chip vhx" id="x" type="button">나가기 🚪</button><b class="vhtitle">🏠 ${E(A.S.char.name)}의 집</b></div>
    <div class="vhstat"><span>💪 공격력 <b>${pow}</b></span><span>✨ 크리 <b>${crit}%</b></span><span>🧩 조각 <b>${a.pcs}</b></span></div>
-   <div class="vhtabs">${[['eq','🎒 장비 강화'],['pet','🐾 펫'],['me','🏆 랭킹·내 정보']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>
+   <div class="vhtabs">${[['eq','🎒 장비'],['bag','🧰 보관함'],['shelf','🏆 진열장']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>
    <div class="vhbody">${tab==='eq'?`${eqHTML}<p class="tiny muted">🧩 장비 조각은 모험 들판에서 모아요 (몬스터 🧩2 · 반짝이 · 상자). 장비가 세지면 몬스터를 더 빨리 물리쳐요. 랭킹 점수와는 상관없어요.</p>`
-     :tab==='pet'?`${petHTML}<p class="tiny muted">데려간 펫은 마을과 모험 들판에서 나를 따라다니고, 공부 체크 때 같이 공격해요.</p>`
-     :`<div class="vhgo"><button type="button" class="btn" data-go="rank">🏆 반 랭킹 보기</button><button type="button" class="btn ghost" data-go="me">👤 내 정보·기록</button><button type="button" class="btn ghost" data-go="pet">🥚 펫 둥지 (알·먹이)</button></div><p class="small">이번 달 점수 <b>${A.monthScoreRaw()}점</b></p>`}</div></div>`;
+     :tab==='bag'?`${typeof A.itemsHTML==='function'?A.itemsHTML():''}<p class="tiny muted">모아 둔 아이템은 월말 레이드 때 꺼내 써요.</p>`
+     :`${typeof A.titleShelfHTML==='function'?A.titleShelfHTML():''}`}
+     <div class="vhgo"><button type="button" class="btn ghost" data-vgo="pet">🐾 펫 바꾸기·알은 펫 둥지 ›</button><button type="button" class="btn ghost" data-vgo="rank">🏃 랭킹은 달리기 광장 ›</button></div>}</div></div>`;
   A.phone.appendChild(sh);A.hydrate(sh);
   const re=t=>{sh.remove();homeSheet(t)};
   sh.querySelector('#x').onclick=()=>{snd('click');sh.remove()};
   sh.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{snd('click');re(b.dataset.tab)});
   sh.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up,lv=a.eq[k]||0;if(lv>=V.eqMax)return;const cost=V.upCost(lv);if(a.pcs<cost){snd('warn');A.toast(`🧩 장비 조각이 ${cost-a.pcs}개 더 필요해요`);return}
     a.pcs-=cost;a.eq[k]=lv+1;A.save();snd('magic');const row=b.closest('.vheq');row.classList.add('flash');setTimeout(()=>{re('eq');A.toast(`🎉 ${V.eq[k].ic} ${V.eq[k].n} ${V.gname(lv+1)}!`)},450)});
-  sh.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{if(A.setPartner)A.setPartner(b.dataset.pet);snd('confirm');re('pet')});
-  sh.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sh.remove();A.UI.tab=b.dataset.go;A.render()})}
+  sh.querySelectorAll('[data-vgo]').forEach(b=>b.onclick=()=>{snd('click');sh.remove();V.go(b.dataset.vgo)})}
 V.home=t=>homeSheet(t);
 function helloModal(ms){const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" style="max-width:360px;text-align:center"><div data-spr="master" data-sc="4"></div><h3>햇살 마을에 온 걸 환영해!</h3>
    <p class="small">${E(SK.MASTER.name)}: "${E(A.S.char.name)}, 이번 달에 모은 <b>${ms}점</b>은 그대로 가지고 왔단다. 이제 마을의 건물을 눌러서 움직여 보렴."</p>
-   <ul class="small" style="text-align:left;padding-left:18px;margin:6px 0"><li>🪧 가운데 <b>광장 게시판</b>에 오늘 할 일이 있어요</li><li>🗺️ 왼쪽 위 <b>모험 길</b>: 궁극기 게이지로 상자·몬스터·이야기</li><li>아래 탭은 <b>마을 · 모험 · 나</b> 3개뿐!</li></ul>
+   <ul class="small" style="text-align:left;padding-left:18px;margin:6px 0"><li>🪧 가운데 <b>햇살 임무 게시판</b>에 오늘 할 일이 있어요</li><li>📜 옆 <b>기사단 소식판</b>에 새 소식·공지가 붙어요</li><li>🗺️ 왼쪽 위 <b>모험 길</b>: 궁극기 게이지로 상자·몬스터·이야기</li><li>아래 탭은 <b>마을 · 모험 · 나</b> 3개뿐!</li></ul>
    <button class="btn" type="button">마을 둘러보기</button></div>`;A.phone.appendChild(m);A.hydrate(m);m.querySelector('button').onclick=()=>{m.remove();A.save()}}
 
 /* ---------- 모험 길 (C식 세로 꼬불길) ---------- */
@@ -186,19 +221,23 @@ function roadMap(cur,n){const P=roadPts(),L=[0];for(let i=1;i<P.length;i++)L.pus
    ${spr('adv',RW/2+118*Math.sin(-0.3)+2,RH-14,74)}${spr('moon',RW/2+118*Math.sin(Math.PI*4.6-0.3),96,78)}
    ${deco.map(([k,x,y])=>spr(k,x,y,W[k])).join('')}${nodes}</svg>`;
   return {pts,svg}}
-V.renderAdv=function(){const a=adv(),t=A.TODAY(),d=dayLog(t),ch=chapter(),n=V.chLen,lap=Math.floor(a.pos/n),cur=a.pos%n;
+/* 모험 탭 위 [🗺 왕국 지도 | 🛤 모험 길] (왕국 지도는 12/14 [나]에서 옮겨 왔어요) */
+function advSeg(v){return `<div class="vseg" role="tablist">${[['map','🗺 왕국 지도'],['road','🛤 모험 길']].map(([k,n])=>`<button type="button" role="tab" data-advv="${k}" aria-selected="${v===k}" class="${v===k?'on':''}">${n}</button>`).join('')}</div>`}
+function advSegBind(){A.scr.querySelectorAll('[data-advv]').forEach(b=>b.onclick=()=>{snd('click');A.UI.advV=b.dataset.advv;A.render();window.scrollTo&&window.scrollTo(0,0)})}
+V.renderAdv=function(){if(A.UI.advV==='map'&&typeof A.zoneMapHTML==='function'){A.scr.innerHTML=`<div class="vadv">${advSeg('map')}${A.zoneMapHTML()}<p class="tiny muted" style="margin:0 4px">별이나 구역을 누르면 해금 기준과 보상을 볼 수 있어요.</p></div>`;A.hydrate(A.scr);advSegBind();return}
+  const a=adv(),t=A.TODAY(),d=dayLog(t),ch=chapter(),n=V.chLen,lap=Math.floor(a.pos/n),cur=a.pos%n;
   const pg=a.pg[ch.ch]||[],can=(A.S.gauge||0)>=V.trip.cost&&d.tr<V.trip.day;
   const lv=1+Math.floor(a.pos/5),eqp=1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0);
   const RM=roadMap(cur,n);
   const[hx,hy]=RM.pts[cur];
-  let h=`<div class="vadv"><div class="vhud"><div class="vnm">🗺️ 모험 길 Lv.${lv}<small>${E(ch.t)} · ${cur}/${n}칸${lap?` · ${lap+1}바퀴`:''}</small></div><div class="vres"><span>⚡${A.S.gauge||0}%</span></div></div>
+  let h=`<div class="vadv">${typeof A.zoneMapHTML==='function'?advSeg('road'):''}<div class="vhud"><div class="vnm">🗺️ 모험 길 Lv.${lv}<small>${E(ch.t)} · ${cur}/${n}칸${lap?` · ${lap+1}바퀴`:''}</small></div><div class="vres"><span>⚡${A.S.gauge||0}%</span></div></div>
    <div class="vgear">${['w','s','c'].map(k=>`<span>${V.eq[k].ic} ${V.gname(a.eq[k]||0)}</span>`).join('')}<span>🧩 ${a.pcs}</span><span>💪 ${eqp}</span></div>
    <div class="vroad" id="vroad">${RM.svg}
     <div class="vhero adv" id="ahero" style="left:${hx/RW*100}%;top:${hy/RH*100}%">${SK.heroTag(A.S.char,2)}</div></div>
    <button class="vnext${can?'':' off'}" type="button" id="vgo"><b>⚔️ 모험 떠나기 · ⚡${V.trip.cost}% → ${V.trip.steps}칸</b><small>${can?`오늘 ${d.tr}/${V.trip.day}번 · 게이지가 100%면 보스전 MEGA ×3에 아껴 둘 수도 있어요`:d.tr>=V.trip.day?'오늘 모험은 끝! 내일 또 가요':`궁극기 게이지 ${V.trip.cost}%가 필요해요 (출석 상자·마음 체크·집중 타이머·달빛 도서관)`}</small></button>
    <div class="row" style="gap:6px;margin-top:6px"><button class="btn ghost" type="button" id="vstory" style="flex:1">📖 이야기 ${pg.length}/${ch.pages.length}</button><button class="btn ghost" type="button" id="vtown" style="flex:1">🏘️ 마을로</button></div>
    <p class="tiny muted" style="margin-top:6px">✨ 아이템 · 👾 몬스터(톡톡 눌러 물리치기) · 🎁 상자 · 📜 이야기 돌. 받은 🍪는 펫, 🥚는 알 부화, 🧩는 🏠 내 집에서 장비 강화. 랭킹 점수엔 안 들어가요.</p></div>`;
-  A.scr.innerHTML=h;A.hydrate(A.scr);
+  A.scr.innerHTML=h;A.hydrate(A.scr);advSegBind();
   A.scr.querySelector('#vgo').onclick=()=>{if(!can){snd('warn');A.toast(d.tr>=V.trip.day?'오늘 모험은 3번까지예요':'궁극기 게이지 '+V.trip.cost+'%가 필요해요');return}trip()};
   A.scr.querySelector('#vstory').onclick=()=>storySheet(ch);
   A.scr.querySelector('#vtown').onclick=()=>{A.UI.tab='town';A.render()};
@@ -260,6 +299,8 @@ V.bindMe=function(root){const rp=root.querySelector('#vreplay');if(rp)rp.onclick
 
 /* ---------- 모양 ---------- */
 const css=`.vtown,.vadv{display:flex;flex-direction:column;gap:8px}
+.vevn{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:2px solid #22183A;border-radius:12px;background:#2B2147;color:#F6E3B4;padding:9px 12px;margin:4px 0 8px;font:inherit;font-size:13px;cursor:pointer}.vevn b{color:#FFC64A;font-size:13px}
+.vseg{display:flex;gap:4px;background:#3A2418;border-radius:14px;padding:4px}.vseg button{flex:1;border:0;border-radius:10px;padding:9px 4px;font:inherit;font-weight:800;font-size:15px;background:none;color:#E9D3B0;cursor:pointer}.vseg button.on{background:#FFC64A;color:#3A2418}
 .vhome .in{padding-top:0}.vhroom{position:relative;height:auto;aspect-ratio:4/3;flex:none;min-height:200px;margin:0 -14px 10px;border-bottom:4px solid #3A2418;overflow:hidden}
 .vhroom{background:#F6E3C4 url(img/village/room.jpg) center bottom/cover no-repeat;image-rendering:pixelated}.vhme{position:absolute;left:50%;bottom:10px;transform:translateX(-50%)}.vhpetme{position:absolute;left:33%;bottom:8px}
 .gic{width:48px;height:48px;flex:none;background:url(img/village/gear.png) 0 0/192px 144px no-repeat}.gic.none{opacity:.35;filter:grayscale(1)}
@@ -297,6 +338,10 @@ const css=`.vtown,.vadv{display:flex;flex-direction:column;gap:8px}
 .vnext{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:16px;padding:12px;background:linear-gradient(180deg,#FFD84A,#F7A531);color:#2B1D16;box-shadow:0 4px 0 #B0741A;font-family:inherit;cursor:pointer}
 .vnext b{font-size:17px}.vnext small{font-size:11px;opacity:.85}.vnext.lite{background:#FFF7E0;box-shadow:0 3px 0 #E0C98A}.vnext.done{background:#DFF5D8;box-shadow:0 3px 0 #9CCB8E}
 .vnext.off{filter:grayscale(.7);opacity:.75}
+.vlibq{margin:8px 0 2px;padding:8px 10px;border-radius:12px;background:linear-gradient(135deg,#eef0ff,#fff);border:1.5px solid #c9cdf5;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.vnews .in{max-height:86vh;overflow:auto}.vnh{margin:10px 0 4px;font-size:14px}.vnws{border:2px solid #E8DCC8;background:#fff;border-radius:12px;padding:6px 10px;margin:0 0 6px}.vnws summary{list-style:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;cursor:pointer}.vnws summary::-webkit-details-marker{display:none}
+.vnws .d{font-size:11px;color:#8A7A66;font-weight:700}.vnws summary b{flex:1;min-width:60%;font-size:13.5px}.vnws summary small{font-size:11px;color:#B0412E}.vnws .vnb{font-size:13px;line-height:1.55;margin-top:4px}.vnws .vnb ul{padding-left:18px;margin:4px 0}.vnws .vnb p{margin:4px 0}
+.vnew{font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#E2453C;border-radius:6px;padding:1px 5px}
 .vsteps{display:flex;flex-direction:column;gap:6px}.vstep{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid #E8DCC8;background:#fff;border-radius:12px;padding:8px 10px;font-family:inherit;cursor:pointer}
 .vstep .ic{font-size:22px}.vstep small{display:block;color:#7A6A5A;font-size:11px}.vstep.ok{opacity:.6}
 .vgear{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:700}.vgear span{background:#FFF7E0;border-radius:10px;padding:3px 8px}
