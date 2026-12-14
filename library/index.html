@@ -1710,22 +1710,23 @@ function petFrame(dt,T){ if(!pet||st.place!=='yard') return; const sy=Math.sin(v
   const dx=tx-pet.position.x, dz=tz-pet.position.z, d=Math.hypot(dx,dz); if(d>.15){ const sp=Math.min(d,(d>4?6:3.2)*dt); pet.position.x+=dx/d*sp; pet.position.z+=dz/d*sp; pet.rotation.y=Math.atan2(dx,dz); pet.position.y=HYP(pet.position.x,pet.position.z)+Math.abs(Math.sin(T*14))*.1; } else { pet.position.y=HYP(pet.position.x,pet.position.z); pet.lookAt(me.position.x,0,me.position.z); } }
 petSync(); drawFlowers();
 $('#flChip').onclick=()=>openShop();
-// 열람실 앞 '별빛 마스터' 자리 (선생님)
 let MASTER=null;
-{ const g=new THREE.Group(); g.position.set(0,0,-4.9); room.add(g); add(B(2.2,.8,.9),M('#5B3A24'),g,0,.4,0); add(B(2.4,.08,1.05),M('#7A4E30'),g,0,.84,0);
-  add(new THREE.CylinderGeometry(.07,.07,.4,6),M('#C9A45C'),g,.8,1.08,0); add(new THREE.OctahedronGeometry(.16),M('#F2E06B',{emissive:'#F2C14E',emissiveIntensity:.8}),g,.8,1.4,0);
-  const l=label('⭐ 별빛 마스터 책상',{bg:'#2C3140',fg:'#F7E7B4',size:30}); l.position.set(0,1.75,.2); g.add(l); }
-/* 별빛 마스터(선생님)는 열람실 왼쪽 앞 단상 위에서 웃으며 맞아 줘요 (사용자 요청: 책상 뒤 말고 왼쪽) */
+/* 별빛 마스터(선생님)는 열람실 왼쪽 앞, 자기 책상에 앉아 웃으며 맞아 줘요
+   (12-14 사용자: 따로 있던 책상·무대 단상 없애고 마스터 바로 앞에 책상) */
 const MPOD={x:-9.4,z:4.6,rot:Math.PI*.3};
 { const g=new THREE.Group(); g.position.set(MPOD.x,0,MPOD.z); g.rotation.y=MPOD.rot; room.add(g);
-  add(new THREE.CylinderGeometry(1.05,1.15,.7,8),M('#7A4E30'),g,0,.35,0); add(new THREE.CylinderGeometry(1.12,1.12,.07,8),M('#C9A45C'),g,0,.735,0); add(new THREE.CylinderGeometry(.8,.8,.03,8),M('#B23A48'),g,0,.785,0);
-  add(B(1,.32,.3),M('#7A4E30'),g,0,.16,1.2); add(B(1.05,.04,.34),M('#C9A45C'),g,0,.34,1.2);
-  for(let k=0;k<8;k++){ const a=k/8*Math.PI*2; add(new THREE.SphereGeometry(.05,8,6),M('#F2C14E',{emissive:'#F2C14E',emissiveIntensity:.6}),g,Math.sin(a)*1.08,.74,Math.cos(a)*1.08); }
-  const t=critter('#C9B8E8',{face:'smile',acc:'none'}); t.scale.setScalar(1.3); t.position.set(0,.79,0); g.add(t);
+  /* 의자(등받이 높은 선생님 의자) */
+  add(B(1.1,.1,1),M('#6B4128'),g,0,.5,-.1); add(B(1.1,1.15,.12),M('#6B4128'),g,0,1.05,-.62); add(B(.9,.08,.14),M('#C9A45C'),g,0,1.62,-.62);
+  for(const a of[-.46,.46]) for(const b of[-.5,.3]) add(B(.09,.5,.09),woodM,g,a,.25,b);
+  /* 마스터 책상 (앞쪽) + 별 등불 */
+  { const dz=.95; add(B(2.2,.95,.8),M('#5B3A24'),g,0,.475,dz+.05); add(B(2.4,.08,1.05),M('#7A4E30'),g,0,.99,dz); add(B(2.25,.05,.05),M('#C9A45C'),g,0,.95,dz+.53);
+    add(new THREE.CylinderGeometry(.07,.07,.4,6),M('#C9A45C'),g,.85,1.23,dz); add(new THREE.OctahedronGeometry(.16),M('#F2E06B',{emissive:'#F2C14E',emissiveIntensity:.8}),g,.85,1.55,dz);
+    add(B(.5,.06,.36),M('#E8D9B0'),g,-.45,1.06,dz+.05); add(B(.06,.02,.3),M('#5B3A24'),g,-.12,1.1,dz+.05); }
+  const t=critter('#C9B8E8',{face:'smile',acc:'none'}); t.scale.setScalar(1.3); t.position.set(0,.55,-.1); g.add(t);
   { const f=t.userData.face, mm=new THREE.Mesh(new THREE.CircleGeometry(.1,18,Math.PI,Math.PI),M('#8A2E3B',{side:THREE.DoubleSide})); mm.position.set(0,.45,.445); f.add(mm);
     const tg=new THREE.Mesh(new THREE.CircleGeometry(.05,14,Math.PI,Math.PI),M('#F27A8A',{side:THREE.DoubleSide})); tg.position.set(0,.385,.447); f.add(tg);
     for(const s of[-1,1]) add(new THREE.SphereGeometry(.075,10,8),M('#F59AAE',{flatShading:false}),f,s*.27,.47,.37).scale.z=.4; }
-  const l=label('⭐ 별빛 마스터 · 선생님',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,2.75,0); g.add(l); MASTER=t; }
+  const l=label('⭐ 별빛 마스터 · 선생님',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,2.75,-.1); g.add(l); MASTER=t; }
 /* ---------- 💌 마스터에게 한마디 · 📒 열람실 방명록 (서버 k25: libNotes·libNote·libNoteDel) ----------
    마스터(선생님)에게: 스티커+한마디 → 선생님 화면에서 읽고 답장 → 여기 '💌 답장'으로 보여요.
    방명록: "나 왔다감ㅋㅋ" 같은 한 줄 + 스티커, 날짜·시간은 서버가 찍어요. 혼자 모드는 이 기기에만 남아요. */
@@ -1764,7 +1765,7 @@ function ntBoard(){ const g=gbC.getContext('2d'); g.fillStyle='#C89B6A'; g.fillR
     g.fillStyle='#8A7766'; g.font='18px "Gowun Dodum",sans-serif'; g.fillText(ntWhen(n.at),16,188); g.restore(); });
   gbT.needsUpdate=true; }
 ntBoard(); ntMark();
-function ntGo(k){ if(k==='master') walkTo(route(MPOD.x+1.9,MPOD.z-.3),()=>{ me.lookAt(MPOD.x,me.position.y,MPOD.z); ntOpen('master'); }); else walkTo(route(GB.x-1.6,GB.z+.2),()=>ntOpen('guest')); }
+function ntGo(k){ if(k==='master') walkTo(route(MPOD.x+Math.sin(MPOD.rot)*2.4,MPOD.z+Math.cos(MPOD.rot)*2.4),()=>{ me.lookAt(MPOD.x,me.position.y,MPOD.z); ntOpen('master'); }); else walkTo(route(GB.x-1.6,GB.z+.2),()=>ntOpen('guest')); }
 /* 창 */
 { const css=document.createElement('style'); css.textContent=`#mnote .card{width:min(600px,100%);gap:12px}
 #mnote .nbub{display:flex;gap:12px;align-items:flex-start;background:#2C3140;color:#F6EFE0;border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.55}
@@ -3972,7 +3973,7 @@ function nearAct(){ if(intro.on||!document.body.classList.contains('in')) return
     cand(SHOPSPOT[0],SHOPSPOT[1],2.8,'🌸 꽃집 들어가기',()=>shopHit.userData.go());
     for(const n of NPCS) if(n.lines) cand(n.g.position.x,n.g.position.z,2.2,`💬 ${n.name}에게 말 걸기${n===giftWho()&&GIFT.d!==today()?' 🎁':''}`,()=>npcTalk(n));
   }
-  else if(st.place==='room'){ if(!st.sitting) for(const se of seats){ if(se.who) continue; cand(se.x,se.z+se.side*1,1.8,'🪑 앉아서 공부 시작하기',()=>{ walkTo(route(se.x,se.z+se.side*1),()=>sit(se)); }); } if(!st.sitting){ cand(MPOD.x+1.9,MPOD.z-.3,2.2,'💌 마스터에게 한마디',()=>ntGo('master')); cand(GB.x-1.6,GB.z+.2,2.2,'📒 방명록 쓰기',()=>ntGo('guest')); } }
+  else if(st.place==='room'){ if(!st.sitting) for(const se of seats){ if(se.who) continue; cand(se.x,se.z+se.side*1,1.8,'🪑 앉아서 공부 시작하기',()=>{ walkTo(route(se.x,se.z+se.side*1),()=>sit(se)); }); } if(!st.sitting){ cand(MPOD.x+Math.sin(MPOD.rot)*2.4,MPOD.z+Math.cos(MPOD.rot)*2.4,2.2,'💌 마스터에게 한마디',()=>ntGo('master')); cand(GB.x-1.6,GB.z+.2,2.2,'📒 방명록 쓰기',()=>ntGo('guest')); } }
   else if(!st.seat2&&!(fs.mode&&fs.mode!=='idle')){ const P=PL[st.place]; for(const h of P.picks){ if(!h.userData.act||!h.geometry||!h.geometry.parameters||h.geometry.parameters.height<.7) continue;
       if(!h.userData.bb) h.userData.bb=new THREE.Box3().setFromObject(h); const bb=h.userData.bb;
       const dx=Math.max(bb.min.x-p.x,0,p.x-bb.max.x), dz=Math.max(bb.min.z-p.z,0,p.z-bb.max.z), d=Math.hypot(dx,dz)+.001; if(d>1.4||d>=bd) continue;
