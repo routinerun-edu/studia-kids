@@ -537,12 +537,12 @@ SK.applyCfg=function(c,noStore){if(!c||typeof c!=='object')return;SK.CFG=c;
   if(typeof MR!=='undefined'&&MR.C){const m=c.mr||{};MR.C.move=Object.assign({},m.move||{});MR.C.skip=Object.assign({},m.skip||{})}
   if(!noStore)try{localStorage.setItem('sk-cfg',JSON.stringify(c))}catch(e){}};
 try{const c=JSON.parse(localStorage.getItem('sk-cfg')||'null');if(c)SK.applyCfg(c,1)}catch(e){}
-/* ===== 펫 2.0 (2026-12-13 기획, test 계정 먼저 · ?pet2=1) =====
+/* ===== 펫 2.0 (2026-12-13 기획, 12/14 모두 열림 · ?pet2=0 끄기) =====
  * 속성 6개: 불→숲→땅→번개→물→불 (이기면 공격 ×up, 지면 ×down), 별은 보통.
  * 능력치 4개 힘(s)·체력(h)·민첩(a)·지능(i) = 타고난 값(강점 8·보통 5·약점 3) + 단계 보너스 + 레벨업 ⭐ 별 포인트 + 훈련(3번마다 +1).
  * 단계: 부화·2·3·전설(지금 그대로) + 5 각성(공부한 날 basic 20/rare 25 + Lv10) + 6 신화(40/50 + Lv20). 펫 Lv 끝 50.
  * 펫 배틀 경기장 대결: HP 50+체력×1.5 · 한 번 공격 (10+힘×0.3)×0.5~1.5 · 피하기 민첩×1.5%(≤40) · 필살 2배 지능×2.5%(≤60) · 20번 주고받으면 남은 HP 비율 */
-SK.P2={open:'2099-01-01',
+SK.P2={open:'2026-12-14',/* 12/14 모두 열림 (그 전엔 test 계정만) */
   types:{fire:{n:'불',ic:'🔥',c:'#EF4444',beat:'leaf'},leaf:{n:'숲',ic:'🌿',c:'#22C55E',beat:'earth'},earth:{n:'땅',ic:'🪨',c:'#A16207',beat:'bolt'},bolt:{n:'번개',ic:'⚡',c:'#EAB308',beat:'water'},water:{n:'물',ic:'💧',c:'#3B82F6',beat:'fire'},star:{n:'별',ic:'✨',c:'#8B5CF6',beat:''}},
   statN:{s:'힘',h:'체력',a:'민첩',i:'지능'},statIc:{s:'💪',h:'❤️',a:'💨',i:'🧠'},
   base:{str:8,mid:5,weak:3,flat:6},stageBonus:[0,1,2,3,4,7,12],statMax:60,
