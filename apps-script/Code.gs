@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.14-k35';  // k35: 도서관 무료 체험 아이디(계정 '체험' 칸 Y) — 랭킹(스터디아 roster·열람실 집중·오목 빨리 이기기)에 안 올라가고, 도서관 기록(꽃·성장)은 서버에 남기지 않아요(나가면 처음으로). '도서관 무료 체험' 신청서로 발급하면 자동 Y, 선생님 화면 학생 계정에서 켜고 끄기(adminSetTrial). login·load에 trial · k34: 신청서 → 아이디·비번 발급 ('신청' 탭, applySubmit: 로그인 없이 보호자가 신청서 보냄 — 보호자 동의 체크 필수, 같은 연락처 하루 1번·전체 1시간 30건까지 / adminApplies·adminApplyIssue·adminApplySet: 선생님 화면 '📝 신청자' 탭에서 보고 버튼 하나로 계정 발급, 보호자 동의일 = 신청한 날, 메모에 '신청#번호') · k33: 숲속 책알 키즈 쪽(새 함수만: bookEggTake — 도서관이 만든 책알을 받아 '도서관' 탭 bk.sent +1, '책알' 탭에 번호 기록 / bookEggHatch — 부화할 때 서버가 펫을 뽑아 '책알' 탭에 적음(반딧불 사슴·나무 정령 = 힐 펫) / adminBookEggs — 선생님 화면 학생별 조각·책알·펫). lib 함수는 그대로 · k32: 숲속 책알 조각(libBook_: '도서관' 탭 기록 bk — 한 주 25분 완주 10번마다 조각 1, 지난주 집중 순위 1~3등 +1, 한 주 최대 2, 조각 3 = 책알; libLoad·libSave가 계산, load의 lib 요약에 bkPc·bkReady. 부화·펫은 키즈) · k31: 오목 정자 — 오늘의 '빨리 이기기' 랭킹(libOmRec·libOmRank, 초보·중수·고수·친구 대국, 날마다 새로, 학생마다 가장 빠른 기록 하나, 스크립트 속성 'omr:날짜'), 친구 대국은 서버가 첫 수부터 이긴 수까지 시간을 재서 기록, 연습 친구와 두는 판도 다른 친구에게 '대국 중'으로 보이게(libOmJoin bot), 오늘 1등 표시(친구 보기 look.o는 서버가 1등 명단으로 확인) · k29: 열람실 이번 주 집중 랭킹(libRoomRank: '도서관' 탭 25분 완주 g를 월~일로 더해요, 하루 4번까지, 연습 친구 1명 가운데쯤, 1~3등과 내 앞뒤 한 명만, 반 함께 목표 학생 수×5, 60초 캐시) · k28: 햇살 마을 깃털 우체국 친구 쪽지('쪽지' 탭, kidNotes·kidNote: 정해진 응원 문장 8개·스티커 6개만, 하루 3통, 캐릭터 이름만 / adminKidNotes·adminKidNoteHide: 선생님 화면 '🕊️ 친구 쪽지') · k27: 도서관 친구 서로 보기(libPres, 같은 장소 친구 위치·모습·스티커, 서버 전체 동시 15명) · 오목 정자 사람끼리 대전(libOmList·libOmJoin·libOmGet·libOmMove·libOmLeave, 4판) · 꽃집 '내 꾸미기'·'집 가구'(LIB.item, own) — 모두 캐시만 쓰고 시트·설정은 안 읽어요(토큰은 10분 캐시) · k26: 선생님이 도서관 한마디·방명록에 하트 같은 스티커 반응(adminNoteReact, '도서관한마디' 탭 '반응'·'반응시각' 칸) → 학생 '내가 남긴 한마디'·방명록에 보여요 · k25: 도서관 '마스터에게 한마디'(학생 → 선생님, 스티커+글, 선생님 답장)·열람실 방명록(날짜·시간 자동, 같이 보는 게시판) — '도서관한마디' 탭, libNotes·libNote·libNoteDel, adminNotes·adminNoteReply·adminNoteHide, 고운 말 거르기(서버·화면 둘 다), 하루 한마디 5번·방명록 5번 · k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.14-k36';  // k36: 학생 전용 도서관 링크 (계정 19번째 칸 '도서관링크' 열쇠 — libLinkLogin: 링크만 누르면 그 학생으로 들어가요, 비밀번호는 링크에 안 들어가요 / adminLibLinks: 선생님 화면 '🔗 전용 링크' 탭, 없는 학생은 열쇠를 새로 만들어요 / adminLibLinkReset: 링크 바꾸기 — 옛 링크는 바로 막히고, 그 학생이 들어와 있던 기기도 모두 로그아웃) · k35: 도서관 무료 체험 아이디(계정 '체험' 칸 Y) — 랭킹(스터디아 roster·열람실 집중·오목 빨리 이기기)에 안 올라가고, 도서관 기록(꽃·성장)은 서버에 남기지 않아요(나가면 처음으로). '도서관 무료 체험' 신청서로 발급하면 자동 Y, 선생님 화면 학생 계정에서 켜고 끄기(adminSetTrial). login·load에 trial · k34: 신청서 → 아이디·비번 발급 ('신청' 탭, applySubmit: 로그인 없이 보호자가 신청서 보냄 — 보호자 동의 체크 필수, 같은 연락처 하루 1번·전체 1시간 30건까지 / adminApplies·adminApplyIssue·adminApplySet: 선생님 화면 '📝 신청자' 탭에서 보고 버튼 하나로 계정 발급, 보호자 동의일 = 신청한 날, 메모에 '신청#번호') · k33: 숲속 책알 키즈 쪽(새 함수만: bookEggTake — 도서관이 만든 책알을 받아 '도서관' 탭 bk.sent +1, '책알' 탭에 번호 기록 / bookEggHatch — 부화할 때 서버가 펫을 뽑아 '책알' 탭에 적음(반딧불 사슴·나무 정령 = 힐 펫) / adminBookEggs — 선생님 화면 학생별 조각·책알·펫). lib 함수는 그대로 · k32: 숲속 책알 조각(libBook_: '도서관' 탭 기록 bk — 한 주 25분 완주 10번마다 조각 1, 지난주 집중 순위 1~3등 +1, 한 주 최대 2, 조각 3 = 책알; libLoad·libSave가 계산, load의 lib 요약에 bkPc·bkReady. 부화·펫은 키즈) · k31: 오목 정자 — 오늘의 '빨리 이기기' 랭킹(libOmRec·libOmRank, 초보·중수·고수·친구 대국, 날마다 새로, 학생마다 가장 빠른 기록 하나, 스크립트 속성 'omr:날짜'), 친구 대국은 서버가 첫 수부터 이긴 수까지 시간을 재서 기록, 연습 친구와 두는 판도 다른 친구에게 '대국 중'으로 보이게(libOmJoin bot), 오늘 1등 표시(친구 보기 look.o는 서버가 1등 명단으로 확인) · k29: 열람실 이번 주 집중 랭킹(libRoomRank: '도서관' 탭 25분 완주 g를 월~일로 더해요, 하루 4번까지, 연습 친구 1명 가운데쯤, 1~3등과 내 앞뒤 한 명만, 반 함께 목표 학생 수×5, 60초 캐시) · k28: 햇살 마을 깃털 우체국 친구 쪽지('쪽지' 탭, kidNotes·kidNote: 정해진 응원 문장 8개·스티커 6개만, 하루 3통, 캐릭터 이름만 / adminKidNotes·adminKidNoteHide: 선생님 화면 '🕊️ 친구 쪽지') · k27: 도서관 친구 서로 보기(libPres, 같은 장소 친구 위치·모습·스티커, 서버 전체 동시 15명) · 오목 정자 사람끼리 대전(libOmList·libOmJoin·libOmGet·libOmMove·libOmLeave, 4판) · 꽃집 '내 꾸미기'·'집 가구'(LIB.item, own) — 모두 캐시만 쓰고 시트·설정은 안 읽어요(토큰은 10분 캐시) · k26: 선생님이 도서관 한마디·방명록에 하트 같은 스티커 반응(adminNoteReact, '도서관한마디' 탭 '반응'·'반응시각' 칸) → 학생 '내가 남긴 한마디'·방명록에 보여요 · k25: 도서관 '마스터에게 한마디'(학생 → 선생님, 스티커+글, 선생님 답장)·열람실 방명록(날짜·시간 자동, 같이 보는 게시판) — '도서관한마디' 탭, libNotes·libNote·libNoteDel, adminNotes·adminNoteReply·adminNoteHide, 고운 말 거르기(서버·화면 둘 다), 하루 한마디 5번·방명록 5번 · k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -25,7 +25,7 @@ var TOKEN_DAYS = 60;
 var ERROR_ROWS_MAX = 5000;
 
 var SHEETS = {
-  acc:  { name: '계정', head: ['아이디', '이름', '역할', 'salt', 'hash', '보호자코드', '사용', '만든날', '마지막접속', '토큰버전', '메모', '보호자동의일', 'EBS', 'M1', '구역', '코칭', '캐릭터명', '체험'] },
+  acc:  { name: '계정', head: ['아이디', '이름', '역할', 'salt', 'hash', '보호자코드', '사용', '만든날', '마지막접속', '토큰버전', '메모', '보호자동의일', 'EBS', 'M1', '구역', '코칭', '캐릭터명', '체험', '도서관링크'] },
   st:   { name: '기록', head: ['아이디', 'rev', '저장시각', '요약', '비공개', '상태1'] },
   ap:   { name: '승인', head: ['아이디', '날짜', '승인시각', '승인자'] },
   adj:  { name: '조정', head: ['아이디', '날짜', '종류', '체크', '과목', '점수', '사유', '시각', '선생님', '번호'] },
@@ -41,7 +41,7 @@ var SHEETS = {
   apl:  { name: '신청', head: ['시각', '번호', '종류', '아이이름', '학년', '보호자이름', '연락처', '하고싶은말', '보호자동의', '상태', '아이디', '발급시각', '선생님', '메모'] },
   boss: { name: '보스기록', head: ['시각', '아이디', '이름', '종류', '기간', '날짜', '점수', '데미지', '슬라임', '회피', '하트', '남은초', '처치', '에너지', '추가'] }
 };
-var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13, zone: 14, coach: 15, cname: 16, trial: 17 };  // cname: 선생님이 바꿔 준 캐릭터 이름 (빈칸 = 아이가 만든 이름 그대로)
+var A = { id: 0, name: 1, role: 2, salt: 3, hash: 4, code: 5, active: 6, created: 7, last: 8, tv: 9, memo: 10, consent: 11, ebs: 12, m1: 13, zone: 14, coach: 15, cname: 16, trial: 17, lk: 18 };  // lk(k36): 학생 전용 도서관 링크 열쇠  // cname: 선생님이 바꿔 준 캐릭터 이름 (빈칸 = 아이가 만든 이름 그대로)
   // coach: 코칭 요일 숫자 (0=일 1=월 … 6=토, 예: '14' = 월·목)  // zone: 왕국 구역 1~4 (빈칸 = 1구역, 선생님이 [해금]으로 올림)
   // m1: 히든미션(미션1) '주 횟수x점수' 예: 2x3, 1x6 (빈칸 = 2x3, 예전 숫자 5·10 = 주 2회)  // ebs: on 매일 / wd 평일만 / off 안 보임 / 빈칸 = 앱 기본값
 /* 초등판 점수표 (game-data.js 와 같게 유지) */
@@ -122,6 +122,9 @@ function doPost(e) {
 var ROUTES = {
   ping: function () { return { version: SERVER_VERSION }; },
   login: login_,
+  libLinkLogin: libLinkLogin_,
+  adminLibLinks: adminLibLinks_,
+  adminLibLinkReset: adminLibLinkReset_,
   libLoad: libLoad_,
   libRoomRank: libRoomRank_,
   libPres: libPres_,
@@ -1138,6 +1141,51 @@ function findAccount_(id) {
   var rs = rows_('acc');
   for (var i = 0; i < rs.length; i++) if (String(rs[i][A.id]) === id) return { row: rs[i], rowNo: i + 2 };
   return null;
+}
+
+/* ===================== k36: 학생 전용 도서관 링크 =====================
+ * 주소: library/?k=열쇠 (열쇠 = 영문 소문자·숫자 20자, 아무렇게나 만든 값 — 아이디·비밀번호와 상관없어요)
+ * 링크를 누르면 서버가 열쇠로 학생을 찾아 로그인과 똑같은 통행증(토큰)을 줘요. 비밀번호는 링크·화면 어디에도 안 들어가요.
+ * 링크가 새어 나가면 선생님 화면에서 [링크 바꾸기] → 옛 링크는 바로 막히고, 그 학생이 들어와 있던 기기도 모두 로그아웃(tv +1).
+ * 멈춘 계정·관리자 계정은 링크로 못 들어가요. 틀린 열쇠가 10분에 30번 넘게 오면 잠깐 막아요(아무 열쇠나 넣어 보기 방지). */
+function lkCol_() { var sh = sheet_('acc'), n = A.lk + 1; if (sh.getMaxColumns() < n) sh.insertColumnsAfter(sh.getMaxColumns(), n - sh.getMaxColumns()); if (!sh.getRange(1, n).getValue()) sh.getRange(1, n).setValue('도서관링크').setFontWeight('bold'); return sh; }
+function newLinkKey_() {
+  var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = '', u = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  for (var i = 0; i < 20; i++) s += a.charAt((parseInt(u.substr(i * 2, 2), 16) + Math.floor(Math.random() * 256)) % a.length);
+  return s;
+}
+function libLinkLogin_(b) {
+  var k = String(b.k || '').toLowerCase(), cache = CacheService.getScriptCache(), bad = Number(cache.get('lkfail') || 0);
+  if (bad >= 30) fail_('잠깐 뒤에 다시 눌러 주세요', 'locked');
+  var rs = rows_('acc'), f = null;
+  if (/^[a-z0-9]{20}$/.test(k)) for (var i = 0; i < rs.length; i++) if (String(rs[i][A.lk] || '') === k) { f = { row: rs[i], rowNo: i + 2 }; break; }
+  if (!f || f.row[A.role] !== 'student') { cache.put('lkfail', String(bad + 1), 600); fail_('이 링크는 이제 쓸 수 없어요. 선생님께 새 링크를 받아 주세요', 'bad_link'); }
+  if (!isActive_(f.row)) fail_('사용이 멈춘 계정이에요. 선생님께 물어봐 주세요', 'inactive');
+  sheet_('acc').getRange(f.rowNo, A.last + 1).setValue(new Date());
+  return { token: makeToken_(f.row), id: String(f.row[A.id]), name: f.row[A.name], role: 'student', trial: isTrial_(f.row) ? 1 : 0 };
+}
+function adminLibLinks_(b) {
+  auth_(b, 'admin');
+  var sh = lkCol_(), rs = rows_('acc'), out = [], used = {};
+  rs.forEach(function (r) { if (r[A.lk]) used[String(r[A.lk])] = 1; });
+  rs.forEach(function (r, i) {
+    if (!r[A.id] || r[A.role] !== 'student') return;
+    var k = String(r[A.lk] || '');
+    if (!k && b.make) { do { k = newLinkKey_(); } while (used[k]); used[k] = 1; sh.getRange(i + 2, A.lk + 1).setValue(k); }
+    out.push({ id: String(r[A.id]), name: r[A.name], cname: cnameOf_(r), k: k, on: isActive_(r) ? 1 : 0, trial: isTrial_(r) ? 1 : 0 });
+  });
+  return { list: out };
+}
+function adminLibLinkReset_(b) {
+  auth_(b, 'admin');
+  var f = findAccount_(normId_(b.id));
+  if (!f || f.row[A.role] !== 'student') fail_('학생 계정을 찾지 못했어요', 'no_account');
+  var sh = lkCol_(), used = {}, k;
+  rows_('acc').forEach(function (r) { if (r[A.lk]) used[String(r[A.lk])] = 1; });
+  do { k = newLinkKey_(); } while (used[k]);
+  sh.getRange(f.rowNo, A.lk + 1).setValue(k);
+  sh.getRange(f.rowNo, A.tv + 1).setValue(Number(f.row[A.tv] || 0) + 1);  // 그 학생이 들어와 있던 기기 모두 로그아웃
+  return { id: String(f.row[A.id]), k: k };
 }
 
 function isActive_(row) { return String(row[A.active]) !== 'N'; }

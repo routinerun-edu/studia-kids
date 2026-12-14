@@ -7,12 +7,12 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.14-1707';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-1855';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.14-1707"></script>
-<script src="game-data.js?v=2026.12.14-1707"></script>
-<script src="raid-engine.js?v=2026.12.14-1707"></script>
-<script src="library/world/w4-stickers.js?v=2026.12.14-1707"></script>
+<script src="config.js?v=2026.12.14-1855"></script>
+<script src="game-data.js?v=2026.12.14-1855"></script>
+<script src="raid-engine.js?v=2026.12.14-1855"></script>
+<script src="library/world/w4-stickers.js?v=2026.12.14-1855"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -135,7 +135,7 @@ function studentLinkText(s,pw){return `[스터디아 왕국] 입장 안내\n\n�
 /* 왕국 4구역 (공개 범위 따라): 기준을 넘은 아이는 '해금 대기' → 골라서 열어 줘요. 기준을 못 넘어도 열 수 있어요 */
 function petCell(s){const P=s.v1&&s.v1.pet,E=P&&SK.EGGS[P.id];if(!E)return '<span class="muted">-</span>';const st=Math.max(1,Math.min(4,+P.st||1));return `${esc(st>=4?'전설의 '+E.n[2]:E.n[Math.min(3,st)-1])} <span class="muted">${st}단계${P.lv?' · Lv.'+P.lv:''}${s.v1.full?' · 다 자란 펫 '+s.v1.full:''}</span>`}
 function zoneCell(s){if(!SK.v1For(s.id)&&!(s.zone>1))return '<span class="tiny muted">곧</span>';const z=s.zone||1;return `${s.zr?'<span class="pill bad">해금 대기</span> ':''}<select data-zone="${esc(s.id)}" aria-label="${esc(s.name)} 구역" style="min-width:120px">${SK.AREAS.map(Z=>`<option value="${Z.z}" ${Z.z===z?'selected':''}>${Z.z}구역 ${esc(Z.n)}</option>`).join('')}</select>`}
-const SERVER_NEED='2026.12.14-k35',CFG_NEED='2026.11.30-k14';let ADJ_NEW=null;/* 방금 넣은 조정 줄 (내역에서 반짝) */
+const SERVER_NEED='2026.12.14-k36',CFG_NEED='2026.11.30-k14';let ADJ_NEW=null;/* 방금 넣은 조정 줄 (내역에서 반짝) */
 /* 오늘의 순찰: 학생마다 공부한 날·편지·연락 필요를 보고 우선순위로 정렬 */
 const SUBJN={m:'수학',e:'영어',k:'국어',b:'EBS',r:'독서',w:'숙제'};
 function studied(e){return !!e&&((e.raw||e.r||0)>0)}
@@ -264,7 +264,7 @@ function render(){
   const newErr=D.errors.filter(e=>new Date(e.time).getTime()>LAST_ERR_SEEN).length;
   let h=`<div class="top"><h1>스터디아 선생님</h1><span class="pill">${fmt(today)}</span><span class="sp"></span>
     <span class="tiny muted" id="upd">방금 새로 고침</span><a class="btn ghost sm" href="support/" target="_blank" rel="noopener" style="text-decoration:none">지원센터</a><a class="btn ghost sm" href="rank.html" target="_blank" rel="noopener" style="text-decoration:none">랭킹 사이트</a><button class="btn ghost sm" id="rf">새로 고침</button><button class="btn ghost sm" id="lo">로그아웃</button></div>
-  <div class="tabs">${[['home','현황'],['wrank','🏆 주간 랭킹'],['sites','사이트·새 기능'],['msg','📋 안내 문구'],['adjust','점수 조정'],['patrol','🔦 오늘의 순찰'],...(SK.MQ&&SK.MQ.off?[]:[['master','🧙 마스터 의뢰']]),['lib','🌙 도서관'],['kidnote','🕊️ 친구 쪽지'],['bke','📚 숲속 책알'],['libnote','💌 도서관 한마디'+(NTA&&NTA.open?' ('+NTA.open+')':'')],['liberr','🛠️ 도서관 오류'+(LE&&LE.newN?' ('+LE.newN+')':'')],['apl','📝 신청자'+(D&&D.aplN?' ('+D.aplN+')':'')],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
+  <div class="tabs">${[['home','현황'],['wrank','🏆 주간 랭킹'],['sites','사이트·새 기능'],['msg','📋 안내 문구'],['adjust','점수 조정'],['patrol','🔦 오늘의 순찰'],...(SK.MQ&&SK.MQ.off?[]:[['master','🧙 마스터 의뢰']]),['lib','🌙 도서관'],['kidnote','🕊️ 친구 쪽지'],['bke','📚 숲속 책알'],['libnote','💌 도서관 한마디'+(NTA&&NTA.open?' ('+NTA.open+')':'')],['liberr','🛠️ 도서관 오류'+(LE&&LE.newN?' ('+LE.newN+')':'')],['apl','📝 신청자'+(D&&D.aplN?' ('+D.aplN+')':'')],['lk','🔗 전용 링크'],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
   if(TAB==='home'){
     const PR=perRange(today);const act=stu.filter(s=>s.active);
     const cells={};stu.forEach(s=>PR.days.forEach(k=>{const e=dayOf(s,k);if(e&&e.cell)cells[e.cell]=(cells[e.cell]||0)+1}));
@@ -456,6 +456,7 @@ function render(){
   if(TAB==='kidnote') h+=knaTab();
   if(TAB==='bke') h+=bkeTab();
   if(TAB==='apl') h+=aplTab();
+  if(TAB==='lk') h+=lkTab();
   if(TAB==='msg') h+=msgTab();
   if(TAB==='liberr') h+=leTab(stu);
   if(TAB==='students'){
@@ -486,7 +487,7 @@ function render(){
     LAST_ERR_SEEN=Date.now();localStorage.setItem(KEY+':errseen',LAST_ERR_SEEN);
   }
   {const need=SERVER_NEED,sv=D.serverVersion||'';h+=`<p class="tiny muted" style="text-align:center;margin-top:8px">서버(Code.gs) 버전 ${esc(sv||'알 수 없음')} ${sv>=need?'✓ 최신':`<span class="pill bad">새 Code.gs 배포 필요 (${need})</span>`}</p>`}
-  app.innerHTML=h;if(SK.hydrate)SK.hydrate(app);bind();if(TAB==='liberr')leBind();if(TAB==='libnote')ntaBind();if(TAB==='kidnote')knaBind();if(TAB==='apl')aplBind();if(TAB==='msg')msgBind();if(TAB==='bke'&&document.getElementById('bkeRe'))document.getElementById('bkeRe').onclick=()=>bkeLoad();if(NTA===null&&AUTH)ntaLoad();if(document.getElementById('mrbox'))mrAdmin();
+  app.innerHTML=h;if(SK.hydrate)SK.hydrate(app);bind();if(TAB==='liberr')leBind();if(TAB==='libnote')ntaBind();if(TAB==='kidnote')knaBind();if(TAB==='apl')aplBind();if(TAB==='lk')lkBind();if(TAB==='msg')msgBind();if(TAB==='bke'&&document.getElementById('bkeRe'))document.getElementById('bkeRe').onclick=()=>bkeLoad();if(NTA===null&&AUTH)ntaLoad();if(document.getElementById('mrbox'))mrAdmin();
 }
 /* ---------- 🕊️ 친구 쪽지 (서버 k28: adminKidNotes·adminKidNoteHide) ----------
    햇살 마을 '깃털 우체국'에서 학생끼리 보낸 쪽지. 정해진 응원 문장·스티커만 보낼 수 있어요(하루 3통). 이상하면 숨기기. */
@@ -512,6 +513,34 @@ function knaBind(){const g=id=>document.getElementById(id);
    도서관 25분 완주 10번마다 조각 1개(지난주 집중 1~3등 +1, 한 주 최대 2개), 조각 3개 = 책알. 키즈 앱 알 고르기에서 받아 품고, 부화할 때 서버가 펫을 뽑아요. */
 /* ---------- 📝 신청자 (서버 k34: adminApplies·adminApplyIssue·adminApplySet) ----------
  * 보호자가 support/apply.html 신청서를 보내면 여기 쌓여요. [발급]을 누르면 학생 계정이 만들어지고(보호자 동의일 = 신청한 날) 카톡 안내문이 나와요. */
+/* ---------- 🔗 학생 전용 도서관 링크 (서버 k36: adminLibLinks·adminLibLinkReset) ----------
+   학생마다 누르면 그 학생으로 바로 들어가는 도서관 주소(library/?k=열쇠). 비밀번호는 안 들어가요. 링크 = 열쇠라서 그 가족에게만 보내요. */
+let LK=null,LKQ='';
+const lkUrl=k=>BASE+'library/?k='+k;
+const lkNm=s=>s.cname?`${s.name} (${s.cname})`:s.name;
+function lkMsg(s){return `[달빛 숲속 도서관] ${s.name} 전용 링크 🌙\n\n${lkUrl(s.k)}\n\n누르면 아이디·비밀번호 없이 ${s.name}(으)로 바로 들어가요. 처음 한 번 누른 기기는 다음부터 그냥 열려요.\n이 링크는 ${s.name} 전용 열쇠라서 다른 사람에게 보내지 말아 주세요.`}
+async function lkLoad(){LK={loading:true};render();try{const j=await api('adminLibLinks',{make:true});LK={list:j.list}}catch(e){LK={list:[],err:e.code==='bad_action'?'need':e.message}}render()}
+function lkTab(){const H=`<div class="card"><div class="row"><h2 style="flex:1">🔗 학생 전용 도서관 링크</h2><button class="btn ghost sm" id="lkRe">새로 고침</button></div>
+  <p class="small muted">학생마다 하나씩 있는 도서관 주소예요. 누르면 아이디·비밀번호 없이 그 학생으로 바로 들어가요. <b>[카톡 문구]</b>를 눌러 그 학생(보호자) 카톡방에 붙여 넣어 보내 주세요. 링크에 비밀번호는 없고, 아이디와 상관없는 아무렇게나 만든 열쇠만 들어 있어요.</p>
+  <div class="note small" style="margin:6px 0">⚠️ 링크를 가진 사람은 누구나 그 학생으로 들어갈 수 있어요(도서관·스터디아 둘 다). 단체방·공개 게시판에는 올리지 말고, 그 가족에게만 보내 주세요. 링크가 다른 사람에게 갔다면 <b>[링크 바꾸기]</b>: 옛 링크는 바로 못 쓰고, 그 학생이 들어와 있던 기기도 모두 로그아웃돼요(새 링크로 다시 들어가면 돼요). 멈춘 계정은 링크로도 못 들어가요.</div>`;
+  if(!LK){setTimeout(lkLoad,0);return H+'<p class="small muted">불러오는 중...</p></div>'}
+  if(LK.loading)return H+'<p class="small muted">링크를 만들고 불러오는 중... (처음엔 몇 초 걸려요)</p></div>';
+  if(LK.err==='need')return H+'<p class="small"><span class="pill bad">서버 업데이트 필요</span> 이 칸은 서버 k36부터 써요. 앱스크립트에 새 Code.gs를 붙여 넣고 재배포해 주세요.</p></div>';
+  if(LK.err)return H+`<p class="small" style="color:var(--bad)">${esc(LK.err)}</p></div>`;
+  const q=LKQ.trim(),L=LK.list.filter(s=>!q||(s.name+' '+(s.cname||'')+' '+s.id).includes(q)),on=LK.list.filter(s=>s.on&&s.k);
+  const all=on.map(s=>`${lkNm(s)}: ${lkUrl(s.k)}`).join('\n');
+  return H+`<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0"><input id="lkQ" placeholder="이름·아이디 찾기" value="${esc(LKQ)}" style="width:180px;margin:0"><button class="btn sm" data-copy="${encodeURIComponent(all)}">📋 전체 목록 복사 (${on.length}명)</button><span class="tiny muted">전체 목록은 선생님 보관용이에요. 학생에게는 한 명씩 보내 주세요.</span></div>
+  <div class="tscroll"><table><thead><tr><th>학생</th><th>아이디</th><th>전용 링크</th><th></th></tr></thead><tbody>
+  ${L.map(s=>`<tr><td>${esc(s.name)}${s.cname?` <span class="tiny muted">${esc(s.cname)}</span>`:''}${s.on?'':' <span class="pill off">멈춤</span>'}${s.trial?' <span class="pill bad">🎟️ 체험</span>':''}</td><td class="tiny">${esc(s.id)}</td>
+    <td class="tiny" style="word-break:break-all">${s.k?esc(lkUrl(s.k)):'-'}</td>
+    <td><div class="row" style="gap:4px;flex-wrap:nowrap">${s.k?`<button class="btn sm" data-copy="${encodeURIComponent(lkMsg(s))}">💬 카톡 문구</button><button class="btn ghost sm" data-copy="${encodeURIComponent(lkUrl(s.k))}">🔗 링크만</button><a class="btn ghost sm" href="${esc(lkUrl(s.k))}" target="_blank" rel="noopener" style="text-decoration:none" title="이 기기가 이 학생으로 로그인돼요">열어 보기</a>`:''}<button class="btn ghost sm" data-lkr="${esc(s.id)}">링크 바꾸기</button></div></td></tr>`).join('')||'<tr><td colspan="4" class="small muted">학생이 없어요</td></tr>'}
+  </tbody></table></div><p class="tiny muted">[열어 보기]를 누르면 이 컴퓨터가 그 학생으로 로그인돼요(선생님 화면은 그대로). 새 학생 계정을 만들면 이 탭을 열 때 링크가 자동으로 생겨요.</p></div>`}
+function lkBind(){const re=document.getElementById('lkRe');if(re)re.onclick=()=>lkLoad();
+  const qi=document.getElementById('lkQ');if(qi)qi.oninput=()=>{LKQ=qi.value;const p=qi.selectionStart;render();const n=document.getElementById('lkQ');if(n){n.focus();n.setSelectionRange(p,p)}};
+  app.querySelectorAll('[data-lkr]').forEach(b=>b.onclick=async()=>{const s=LK.list.find(x=>x.id===b.dataset.lkr);
+    if(!confirm(`${lkNm(s)}의 링크를 바꿀까요?\n옛 링크는 바로 못 쓰게 되고, ${s.name}이(가) 들어와 있던 기기도 모두 로그아웃돼요.\n바꾼 뒤 새 링크를 다시 보내 주세요.`))return;b.disabled=true;
+    try{const j=await api('adminLibLinkReset',{id:s.id});s.k=j.k;toast('새 링크를 만들었어요. [카톡 문구]로 다시 보내 주세요');render()}catch(x){toast(x.message);b.disabled=false}});
+}
 let APL=null,APLF='wait';const APLST={wait:'대기',done:'발급',hold:'보류',cancel:'취소'};
 async function aplLoad(){APL={loading:true};render();try{const j=await api('adminApplies');APL={list:j.list}}catch(e){APL={list:[],err:e.code==='bad_action'?'need':e.message}}render()}
 function aplSuggest(a){const ids=new Set((D&&D.students||[]).map(x=>x.id));const b='sk'+String(a.no).padStart(3,'0');if(!ids.has(b))return b;for(const c of 'abcdefghjk')if(!ids.has(b+c))return b+c;return b+'x'}
