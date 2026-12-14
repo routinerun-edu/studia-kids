@@ -227,7 +227,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.14-1940"></script>
+<script src="../config.js?v=2026.12.14-1957"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -294,16 +294,16 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.14-1940';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-1957';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.14-1940"></script>
-<script src="world/w4-terrain.js?v=2026.12.14-1940"></script>
-<script src="world/w4-build.js?v=2026.12.14-1940"></script>
-<script src="world/w4-assets.js?v=2026.12.14-1940"></script>
-<script src="world/w4-stickers.js?v=2026.12.14-1940"></script>
-<script src="world/w4-scilab.js?v=2026.12.14-1940"></script>
+<script src="world/w4-palette.js?v=2026.12.14-1957"></script>
+<script src="world/w4-terrain.js?v=2026.12.14-1957"></script>
+<script src="world/w4-build.js?v=2026.12.14-1957"></script>
+<script src="world/w4-assets.js?v=2026.12.14-1957"></script>
+<script src="world/w4-stickers.js?v=2026.12.14-1957"></script>
+<script src="world/w4-scilab.js?v=2026.12.14-1957"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
