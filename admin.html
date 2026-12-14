@@ -7,12 +7,12 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.14-0646';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-0655';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.14-0646"></script>
-<script src="game-data.js?v=2026.12.14-0646"></script>
-<script src="raid-engine.js?v=2026.12.14-0646"></script>
-<script src="library/world/w4-stickers.js?v=2026.12.14-0646"></script>
+<script src="config.js?v=2026.12.14-0655"></script>
+<script src="game-data.js?v=2026.12.14-0655"></script>
+<script src="raid-engine.js?v=2026.12.14-0655"></script>
+<script src="library/world/w4-stickers.js?v=2026.12.14-0655"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -263,7 +263,7 @@ function render(){
   const newErr=D.errors.filter(e=>new Date(e.time).getTime()>LAST_ERR_SEEN).length;
   let h=`<div class="top"><h1>스터디아 선생님</h1><span class="pill">${fmt(today)}</span><span class="sp"></span>
     <span class="tiny muted" id="upd">방금 새로 고침</span><a class="btn ghost sm" href="support/" target="_blank" rel="noopener" style="text-decoration:none">지원센터</a><a class="btn ghost sm" href="rank.html" target="_blank" rel="noopener" style="text-decoration:none">랭킹 사이트</a><button class="btn ghost sm" id="rf">새로 고침</button><button class="btn ghost sm" id="lo">로그아웃</button></div>
-  <div class="tabs">${[['home','현황'],['wrank','🏆 주간 랭킹'],['sites','사이트·새 기능'],['adjust','점수 조정'],['patrol','🔦 오늘의 순찰'],...(SK.MQ&&SK.MQ.off?[]:[['master','🧙 마스터 의뢰']]),['lib','🌙 도서관'],['kidnote','🕊️ 친구 쪽지'],['bke','📚 숲속 책알'],['libnote','💌 도서관 한마디'+(NTA&&NTA.open?' ('+NTA.open+')':'')],['liberr','🛠️ 도서관 오류'+(LE&&LE.newN?' ('+LE.newN+')':'')],['apl','📝 신청자'+(D&&D.aplN?' ('+D.aplN+')':'')],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
+  <div class="tabs">${[['home','현황'],['wrank','🏆 주간 랭킹'],['sites','사이트·새 기능'],['msg','📋 안내 문구'],['adjust','점수 조정'],['patrol','🔦 오늘의 순찰'],...(SK.MQ&&SK.MQ.off?[]:[['master','🧙 마스터 의뢰']]),['lib','🌙 도서관'],['kidnote','🕊️ 친구 쪽지'],['bke','📚 숲속 책알'],['libnote','💌 도서관 한마디'+(NTA&&NTA.open?' ('+NTA.open+')':'')],['liberr','🛠️ 도서관 오류'+(LE&&LE.newN?' ('+LE.newN+')':'')],['apl','📝 신청자'+(D&&D.aplN?' ('+D.aplN+')':'')],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
   if(TAB==='home'){
     const PR=perRange(today);const act=stu.filter(s=>s.active);
     const cells={};stu.forEach(s=>PR.days.forEach(k=>{const e=dayOf(s,k);if(e&&e.cell)cells[e.cell]=(cells[e.cell]||0)+1}));
@@ -357,6 +357,8 @@ function render(){
       ${L('support/student.html','📘 학생 가이드','아이들 눈높이 사용법')}
       ${L('support/rules.html','📏 규칙 도감','숫자·확률·체력·날짜 전부')}
       ${L('support/parent.html','👨‍👩‍👧 보호자 안내','동의서·리포트 읽는 법')}
+      ${L('support/library-guide.html','🌙 달빛도서관 이용 안내','도서관만 쓰는 학생·보호자용 3분 안내')}
+      ${L('support/kids-library-guide.html','🏰 키즈+도서관 함께 쓰기','두 곳을 같이 쓰는 학생·보호자용 안내')}
       ${L('support/admin.html','🧑‍🏫 선생님 가이드','운영·이벤트·계정 흐름')}
       ${L('support/faq.html','❓ 자주 묻는 질문','헷갈릴 만한 것 Q&A')}
       ${L('support/news.html','📢 공지·이벤트','새 소식 게시판')}
@@ -453,6 +455,7 @@ function render(){
   if(TAB==='kidnote') h+=knaTab();
   if(TAB==='bke') h+=bkeTab();
   if(TAB==='apl') h+=aplTab();
+  if(TAB==='msg') h+=msgTab();
   if(TAB==='liberr') h+=leTab(stu);
   if(TAB==='students'){
     h+=`<div class="card"><h2>학생 계정</h2><p class="small muted"><b>EBS</b> 칸: 닫힘(앱에 EBS가 안 보여요) · 평일만(토·일은 체크 못 해요) · 매일. EBS는 주 4번까지예요. 비밀번호는 시트에 암호화돼 저장되어 선생님도 원래 비밀번호를 볼 수 없어요. 잊었다면 [새 비밀번호]로 다시 발급하세요. [삭제]는 계정과 기록을 모두 지우고 되돌릴 수 없어요. 잠깐 쉬게 하려면 [멈추기]를 쓰세요.</p>
@@ -482,7 +485,7 @@ function render(){
     LAST_ERR_SEEN=Date.now();localStorage.setItem(KEY+':errseen',LAST_ERR_SEEN);
   }
   {const need=SERVER_NEED,sv=D.serverVersion||'';h+=`<p class="tiny muted" style="text-align:center;margin-top:8px">서버(Code.gs) 버전 ${esc(sv||'알 수 없음')} ${sv>=need?'✓ 최신':`<span class="pill bad">새 Code.gs 배포 필요 (${need})</span>`}</p>`}
-  app.innerHTML=h;if(SK.hydrate)SK.hydrate(app);bind();if(TAB==='liberr')leBind();if(TAB==='libnote')ntaBind();if(TAB==='kidnote')knaBind();if(TAB==='apl')aplBind();if(TAB==='bke'&&document.getElementById('bkeRe'))document.getElementById('bkeRe').onclick=()=>bkeLoad();if(NTA===null&&AUTH)ntaLoad();if(document.getElementById('mrbox'))mrAdmin();
+  app.innerHTML=h;if(SK.hydrate)SK.hydrate(app);bind();if(TAB==='liberr')leBind();if(TAB==='libnote')ntaBind();if(TAB==='kidnote')knaBind();if(TAB==='apl')aplBind();if(TAB==='msg')msgBind();if(TAB==='bke'&&document.getElementById('bkeRe'))document.getElementById('bkeRe').onclick=()=>bkeLoad();if(NTA===null&&AUTH)ntaLoad();if(document.getElementById('mrbox'))mrAdmin();
 }
 /* ---------- 🕊️ 친구 쪽지 (서버 k28: adminKidNotes·adminKidNoteHide) ----------
    햇살 마을 '깃털 우체국'에서 학생끼리 보낸 쪽지. 정해진 응원 문장·스티커만 보낼 수 있어요(하루 3통). 이상하면 숨기기. */
@@ -512,6 +515,66 @@ let APL=null,APLF='wait';const APLST={wait:'대기',done:'발급',hold:'보류',
 async function aplLoad(){APL={loading:true};render();try{const j=await api('adminApplies');APL={list:j.list}}catch(e){APL={list:[],err:e.code==='bad_action'?'need':e.message}}render()}
 function aplSuggest(a){const ids=new Set((D&&D.students||[]).map(x=>x.id));const b='sk'+String(a.no).padStart(3,'0');if(!ids.has(b))return b;for(const c of 'abcdefghjk')if(!ids.has(b+c))return b+c;return b+'x'}
 function aplText(j,a){const trial=a&&a.kind==='도서관 무료 체험';let t=studentLinkText(j,j.pw);if(trial)t=t.replace('[스터디아 왕국] 입장 안내','[스터디아 왕국] 달빛 숲속 도서관 체험 안내').replace('접속 주소: '+BASE,'접속 주소: '+BASE+'library/\n스터디아 키즈: '+BASE);return (a&&a.parent?a.parent+'님, 안녕하세요. 신청해 주셔서 고마워요.\n\n':'')+t}
+/* ===== 📋 안내 문구: 보호자·학생에게 보낼 문구를 PC에서 고쳐서 [복사] → 카톡 PC·문자·밴드에 붙여 넣기. 고친 글은 이 컴퓨터(localStorage)에 남아요 ===== */
+function msgList(){const S=BASE+'support/';return [
+ ['lib','🌙 달빛도서관만 쓰시는 분께 (첫 안내)',`안녕하세요! 🌙 달빛 숲속 도서관을 소개해 드려요.
+
+친구들과 한 공간에서 조용히 공부하는 3D 공부 도서관이에요. 25분 집중 타이머, 과목별 배움터(한글·수학·과학 실험·한국사·영어·한자), 단원 퀴즈가 있어요. 대화창이 없고 스티커로만 응원해서 안심하고 쓸 수 있어요.
+
+📚 도서관 바로 가기
+${BASE}library/
+
+📘 이용 안내 (3분이면 읽어요)
+${S}library-guide.html
+
+🎫 계정 신청 (보호자 작성, "도서관 무료 체험"을 골라 주세요)
+${S}apply.html
+
+계정이 없어도 바로 써 볼 수 있어요. 다만 그때는 기록이 그 기기에만 저장돼요. 신청해 주시면 아이디를 보내 드리고, 그다음부터는 어느 기기에서든 기록이 이어져요. 궁금한 점은 언제든 말씀해 주세요 😊`],
+ ['kids','🏰 스터디아 키즈 + 달빛도서관 함께 쓰시는 분께 (첫 안내)',`안녕하세요! 🏰 스터디아 왕국 키즈와 🌙 달빛 숲속 도서관을 함께 쓰는 방법을 알려 드려요.
+
+스터디아 키즈는 집에서 한 공부를 체크하면 내 캐릭터가 괴물을 물리치고 펫이 자라는 공부 습관 앱이에요. 달빛 도서관은 친구들과 같이 공부하는 3D 도서관이에요. 아이디 하나로 두 곳을 다 쓰고, 도서관에서 한 공부(25분 집중·단원 도장·정답률)는 보호자 리포트에서 보실 수 있어요.
+
+🏰 스터디아 키즈 입장 (햇살 마을 🌙 도서관 건물로 도서관에도 바로 가요)
+${BASE}
+
+📘 함께 쓰기 안내 (하루 흐름·보상·보호자 리포트)
+${S}kids-library-guide.html
+
+🎫 아직 아이디가 없으면 계정 신청 (보호자 작성, "스터디아 회원"을 골라 주세요)
+${S}apply.html
+
+📲 홈 화면 아이콘 만들기
+${S}home-icon.html
+
+아이디·비밀번호와 보호자 리포트 링크는 따로 보내 드릴게요. 하루 한 번, 저녁에 앱을 열어 공부 체크만 해 주시면 돼요 😊`],
+ ['id','🔑 아이디 발급 안내 (신청하신 분께, [ ] 칸을 채워서)',`안녕하세요, 스터디아 왕국 마스터입니다. 신청해 주셔서 고마워요!
+
+👤 아이디: [아이디]
+🔒 비밀번호: [비밀번호]
+👉 입장하기 ${BASE}
+
+처음 들어가면 캐릭터를 만들어요. 캐릭터 이름엔 진짜 이름을 쓰지 않게 도와주세요. 비밀번호를 8번 틀리면 10분 동안 잠겨요.
+📲 홈 화면 아이콘 만들기 ${BASE}support/home-icon.html`],
+ ['apply','🎫 신청서 링크만 보내기',`안녕하세요, 스터디아 왕국 마스터입니다. 아래 신청서를 보호자께서 써 주시면 확인하고 아이디·비밀번호를 보내 드릴게요.
+🎫 ${BASE}support/apply.html
+(스터디아 회원 / 도서관 무료 체험 중 하나를 골라 주세요)`],
+ ['icon','📲 홈 화면 아이콘 만들기',`폰·태블릿 바탕화면에 앱처럼 아이콘을 만들어 두면 다음부터 아이콘만 누르면 돼요. 아이폰·갤럭시 따라 하기 영상이 있어요.
+📲 ${BASE}support/home-icon.html`],
+ ['weekly','🏆 주간 랭킹 영상',`이번 주도 모험가들이 열심히 달렸어요! 지난주 TOP 3와 특별상을 40초 영상으로 모았어요. 이름은 캐릭터 이름만 나와요.
+🏆 ${BASE}support/weekly.html`],
+ ['help','📘 지원센터 (가이드·자주 묻는 질문)',`스터디아 왕국 키즈 지원센터예요. 학생·보호자 가이드, 규칙, 자주 묻는 질문이 모여 있어요.
+📘 ${BASE}support/`]
+]}
+const MSGK=KEY+':msg:';
+function msgGet(id,def){try{return localStorage.getItem(MSGK+id)??def}catch(e){return def}}
+function msgTab(){return `<div class="card"><h2>📋 안내 문구</h2><p class="small">보호자·학생에게 보낼 문구예요. 글을 고친 뒤 <b>[복사]</b>를 누르고 <b>카카오톡 PC·문자·밴드</b> 대화창에 <b>Ctrl+V</b>로 붙여 넣으면 돼요. 고친 글은 이 컴퓨터에 저장돼서 다음에도 그대로 나와요. <b>[처음대로]</b>를 누르면 원래 문구로 돌아가요.</p><p class="tiny muted">학생마다 보호자 리포트 링크가 든 카톡은 [학생 계정]·[🔦 오늘의 순찰]의 💬 보호자 카톡 버튼에 있어요.</p></div>`+
+ msgList().map(([id,t,def])=>{const v=msgGet(id,def);return `<div class="card" style="gap:8px"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">${esc(t)}</h3>${v!==def?'<span class="pill">고침</span>':''}<button class="btn sm" type="button" data-mcp="${id}">복사</button><button class="btn ghost sm" type="button" data-mrs="${id}">처음대로</button></div><textarea data-mta="${id}" rows="${Math.min(20,v.split('\n').length+4)}" style="width:100%;font-size:15px;line-height:1.55;font-family:inherit;padding:10px;border:1px solid var(--line,#ccc);border-radius:8px;resize:vertical">${esc(v)}</textarea></div>`}).join('')}
+function msgCopy(ta){const t=ta.value;const fb=()=>{ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}toast(ok?'복사했어요':'글이 선택됐어요. Ctrl+C로 복사해 주세요')};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>toast('복사했어요 · 카톡 창에 Ctrl+V')).catch(fb);else fb()}
+function msgBind(){const L=msgList(),def=id=>(L.find(x=>x[0]===id)||[])[2]||'';
+ app.querySelectorAll('[data-mta]').forEach(ta=>ta.oninput=()=>{try{const id=ta.dataset.mta;if(ta.value===def(id))localStorage.removeItem(MSGK+id);else localStorage.setItem(MSGK+id,ta.value)}catch(e){}});
+ app.querySelectorAll('[data-mcp]').forEach(b=>b.onclick=()=>msgCopy(app.querySelector(`[data-mta="${b.dataset.mcp}"]`)));
+ app.querySelectorAll('[data-mrs]').forEach(b=>b.onclick=()=>{try{localStorage.removeItem(MSGK+b.dataset.mrs)}catch(e){}render();toast('처음 문구로 돌렸어요')})}
 function aplTab(){const H=`<div class="card"><div class="row"><h2 style="flex:1">📝 신청자</h2><button class="btn ghost sm" id="aplRe">새로 고침</button></div>
   <p class="small muted">보호자가 신청서를 보내면 여기 쌓여요. 아이디를 확인하고 <b>[발급]</b>을 누르면 학생 계정이 바로 만들어지고, 보호자에게 보낼 카톡 안내문이 나와요. 보호자 동의일은 신청서에서 동의한 날로 들어가요. 비밀번호는 발급한 그 화면에서만 보이니 꼭 복사해 두세요.</p>
   <div class="row small" style="gap:6px;flex-wrap:wrap"><span>신청서 주소:</span><a href="${esc(BASE+'support/apply.html')}" target="_blank" rel="noopener">${esc(BASE+'support/apply.html')}</a><button class="btn ghost sm" data-copy="${encodeURIComponent('[스터디아 왕국] 입장 신청서\n'+BASE+'support/apply.html\n\n보호자가 작성해 주세요. 확인 후 아이디·비밀번호를 보내 드려요.')}">신청서 링크 복사</button></div>`;
