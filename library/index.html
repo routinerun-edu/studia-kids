@@ -1657,14 +1657,14 @@ if(LINK){ const b=document.createElement('a'); b.className='chip'; b.href='../';
 const SD_KEY=LINK?'lib3d-sk:'+SK_AUTH.id:'lib3d-solo';
 /* 무료 체험 안내 (혼자 모드·체험 아이디): 나가면 처음으로, 랭킹에는 안 올라가요 */
 if(window.LIB_TRIAL) setTimeout(()=>flash('🎟️ 무료 체험 중이에요. 나가면 기록이 처음으로 돌아가고, 랭킹에는 올라가지 않아요'),2500);
-const RULE={start:3,earnDay:8,gDay:4,ck:3,egg:10,acc:{none:0,flower:5,ribbon:5,crown:8}};
+const RULE={start:3,earnDay:8,bm:5,gDay:4,ck:3,egg:10,acc:{none:0,flower:5,ribbon:5,crown:8}};
 /* 꽃집에서 꽃으로 사는 것 (12-13 사용자: 처음엔 기본 꾸미기, 공부해서 모은 꽃으로 아이템). 값은 서버 Code.gs LIB.item과 같아야 해요 */
 const ITEMS={headphone:['acc','🎧 헤드폰',6],moonband:['acc','🌙 달 머리띠',6],strawhat:['acc','👒 밀짚모자',8],leaf:['acc','🍃 나뭇잎 모자',4],starpin:['acc','⭐ 별 핀',5],scarf:['acc','🧣 목도리',7],
  bed:['home','🛏️ 포근 침대',8],shelf:['home','📚 책장',6],plant:['home','🪴 화분',3],rug:['home','🧶 동그란 러그',4],lamp:['home','🌙 달 스탠드',5],sofa:['home','🛋️ 소파',8],desk:['home','✏️ 공부 책상',6],scope:['home','🔭 망원경',10],bowl:['home','🐟 어항',7],piano:['home','🎹 피아노',12]};
 const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-let LB={earn:{},ck:0,egg:[],acc:'none',accOwn:{},own:{},g:{},given:0}, LBdirty=false, LBcls=0;
+let LB={earn:{},bm:{},ck:0,egg:[],acc:'none',accOwn:{},own:{},g:{},given:0}, LBdirty=false, LBcls=0;
 try{ const c=JSON.parse(localStorage.getItem(SD_KEY)||'null'); if(c&&c.lib){ Object.assign(LB,c.lib); LBdirty=!!c.dirty; LBcls=+c.cls||0; } }catch(e){}
-function lbSum(){ let e=RULE.start; Object.values(LB.earn).forEach(v=>e+=+v||0); let sp=LB.ck*RULE.ck+LB.egg.length*RULE.egg+LB.given; Object.keys(LB.accOwn).forEach(k=>sp+=RULE.acc[k]||0); Object.keys(LB.own||{}).forEach(k=>sp+=ITEMS[k]?ITEMS[k][2]:0); let g=0; Object.values(LB.g).forEach(v=>g+=+v||0); return {fl:e-sp,g}; }
+function lbSum(){ let e=RULE.start; Object.values(LB.earn).forEach(v=>e+=+v||0); Object.values(LB.bm||{}).forEach(v=>e+=Math.min(RULE.bm,+v||0)); let sp=LB.ck*RULE.ck+LB.egg.length*RULE.egg+LB.given; Object.keys(LB.accOwn).forEach(k=>sp+=RULE.acc[k]||0); Object.keys(LB.own||{}).forEach(k=>sp+=ITEMS[k]?ITEMS[k][2]:0); let g=0; Object.values(LB.g).forEach(v=>g+=+v||0); return {fl:e-sp,g}; }
 let SA={};
 function lbView(){ const S=lbSum(); SA={fl:S.fl,ck:LB.ck,eggDay:LB.egg.length,petAcc:LB.acc,gaugeN:S.g,classFl:LINK?Math.max(0,LBcls-LB.given):0,given:LB.given}; st.flowers=S.fl; }
 lbView();
@@ -1711,12 +1711,12 @@ function shopDraw(){ const f=st.flowers, stg=eggStage(), cls=SA.classFl+SA.given
     ${cls>=CLASS_GOAL?'<div class="exp">🌙 달빛 응원 준비 완료! 레이드 날 자동으로 켜져요.</div>':''}<div class="row"><button class="go" data-sx="give" ${f<1||cls>=CLASS_GOAL?'disabled':''}>🌸 1송이 보태기</button><button class="ghost" data-sx="give5" ${f<5||cls>=CLASS_GOAL?'disabled':''}>🌸 5송이 보태기</button></div>`;
   if(shopTab==='link') body=LINK?`<div class="lesson" style="text-align:left">✅ <b>스터디아 왕국 키즈</b>와 연결됐어요 (${esc(st.name||'나')}).<br>이 도서관은 <b>2구역 '속삭이는 숲'</b>의 <b>달빛도서관</b>이에요. ⭐ 열람실 앞자리는 <b>별빛 마스터</b>(선생님) 자리예요.</div>
     <div style="font-size:14px;line-height:1.8"><b>스터디아로 가는 것</b><br>🍪 쿠키 ${SA.ck}개 → 펫 쿠키에 더해져요<br>🥚 달빛알 ${SA.eggDay}일 → 스터디아 알도 그만큼 더 자라요<br>⚡ 25분 집중 완주 ${SA.gaugeN}번 → 한 번에 궁극기 게이지 +20%<br>🌙 반 꽃 목표 ${cls>=CLASS_GOAL?'달성!':'모으는 중'}</div>
-    <div style="font-size:13px;color:var(--muted);margin-top:6px">꽃은 하루 ${RULE.earnDay}송이, 게이지는 하루 ${RULE.gDay}번까지 모여요. 꽃과 아이템은 게임 안에서만 쓰이고, 랭킹 점수와 보호자 리포트는 실제 공부 체크로만 정해져요.</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:6px">꽃은 열람실 25분으로 하루 ${RULE.earnDay}송이 + 오늘의 건물 미션 ${RULE.bm}송이, 게이지는 하루 ${RULE.gDay}번까지 모여요. 꽃과 아이템은 게임 안에서만 쓰이고, 랭킹 점수와 보호자 리포트는 실제 공부 체크로만 정해져요.</div>
     <div class="row"><a class="go" href="../" style="text-decoration:none;display:flex;align-items:center;justify-content:center">← 스터디아로 돌아가기</a></div>`
     :`<div class="lesson" style="text-align:left">지금은 <b>이 기기에만</b> 저장돼요. 도서관은 혼자서도 마음껏 쓸 수 있어요.<br><br>🏰 <b>스터디아 왕국 키즈</b>를 쓰는 친구는 스터디아에 로그인한 뒤 <b>🌙 달빛도서관 가기</b>로 들어오면, 쿠키·알·궁극기 게이지가 스터디아와 이어져요.</div>
     <div style="font-size:14px">⏱️ 25분 집중 완주 <b>${SA.gaugeN}</b>번</div>`;
   $('#infoT').textContent='🌸 달빛 꽃집';
-  $('#infoB').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span>내 꽃 주머니 🌸 <b>${f}</b>송이</span><span style="font-size:12px;color:var(--muted)">${LINK?'☁️ 스터디아에 저장':'📱 이 기기에 저장'}</span></div>
+  $('#infoB').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span>내 꽃 주머니 🌸 <b>${f}</b>송이</span><span style="font-size:12px;color:var(--muted)">${LINK?'☁️ 스터디아에 저장':'📱 이 기기에 저장'}</span></div>${typeof bmHTML==='function'?bmHTML():''}
     <div class="cats" style="margin:8px 0">${T.map(([k,t])=>`<button class="opt" data-shop="${k}" aria-pressed="${shopTab===k}">${t}</button>`).join('')}</div>${body}`; }
 function openShop(t){ if(t) shopTab=t; shopDraw(); $('#info').classList.add('on'); SFX.pop(); }
 $('#infoB').addEventListener('click',e=>{ const t=e.target;
@@ -1937,7 +1937,7 @@ function loveAdd(nm,at){ if(!nm) return; const t=today(), now=Date.now(), L=LOVE
   else flash(`${nm} 호감도 ${L.p}${nx?` · ${nx}이 되면 응원 한마디!`:''}`); }
 function npcTalk(n){ n.g.lookAt(me.position.x,n.g.position.y,me.position.z); n.last=clock.elapsedTime; botSay(n); setTimeout(()=>loveAdd(n.name,n.g.position.clone().setY(n.g.position.y+2.2)),1200);
   if(n===giftWho()&&GIFT.d!==today()){ try{ localStorage.setItem('lib3d-npcgift',today()); }catch(e){} giftDraw();
-    setTimeout(()=>{ n.lines0=n.lines; n.lines=['오늘의 선물은 바로 너한테! 🎁 내일은 다른 친구가 줄 거야']; botSay(n); n.lines=n.lines0; SFX.stamp&&SFX.stamp(); pop(me.position.clone().setY(me.position.y+2.6),'🎁',yard);
+    setTimeout(()=>{ n.lines0=n.lines; n.lines=['오늘의 선물은 바로 너한테! 🎁 내일은 다른 친구가 줄 거야']; botSay(n,1); n.lines=n.lines0; SFX.stamp&&SFX.stamp(); pop(me.position.clone().setY(me.position.y+2.6),'🎁',yard);
       xpAdd('npcgift:'+today(),20); if(typeof gdSeed==='function') gdSeed(1,n.name+'의 선물'); flash(`🎁 ${n.name}에게 오늘의 선물을 받았어요! 경험치 +20 · 🌱 씨앗 +1`); },1600); } }
 function npcEmo(n){ if(n.lines){ npcTalk(n); return; } pop(n.g.position.clone().setY(n.g.position.y+2.4),st.emo,yard); n.last=clock.elapsedTime;
   setTimeout(()=>{ if(st.place==='yard') pop(n.g.position.clone().setY(n.g.position.y+2.4),EMOS[Math.floor(Math.random()*EMOS.length)],yard,true); },900);
@@ -1975,7 +1975,15 @@ function botModel(body,ant){ const g=new THREE.Group();
   add(new THREE.CylinderGeometry(.02,.02,.25,6),M('#9aa'),g,0,1.55,0); add(new THREE.SphereGeometry(.08,10,8),M(ant,{emissive:ant,emissiveIntensity:.8}),g,0,1.7,0);
   for(const x of[-.52,.52]) add(new THREE.SphereGeometry(.12,10,8),M('#EEF1F6'),g,x,.6,0);
   g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); return g; }
-function botSay(n){ const line=n.lines[Math.floor(Math.random()*n.lines.length)].replace('{이름}',st.name||'친구');
+/* 12-14 사용자: 아이들이 지나가다 친구 말풍선으로 도서관 쓰는 법을 익히게 → 말풍선 두 번에 한 번은 💡 도서관 팁 */
+const NPC_TIPS=[()=>`오늘의 건물 미션은 ${bmName(bmToday())}! 꽃 ${RULE.bm}송이`,'열람실에서 25분 완주하면 꽃을 받아 🌸','오늘의 건물 미션은 📜 퀘스트 창에 있어',
+ '꽃은 달빛 꽃집에서 쿠키·가구로 바꿔!','오늘의 배움 4문제 맞히면 단원 도장 🎖️','틀린 문제는 📕 오답 노트에서 다시 풀어','연못 낚시에서 지식 유리병이 나와 🫙',
+ '오늘의 퀘스트 3개 다 하면 씨앗 3개 🌱','씨앗은 나의 집 옆 텃밭에 심어 봐','레벨이 오르면 별빛 보석 💎을 받아','위쪽 LV를 누르면 나의 성장 창이 열려',
+ '과학실 장영실 공방에서 실험해 봐 🔬','지식의 조각 8개를 모으면 💎 3개!','🎁 오늘의 선물 친구에게 말 걸어 봐','친구에게 말 걸면 호감도가 올라가 💗',
+ 'PC에서는 E 키로 가까운 걸 눌러','오목은 하루 30분까지 둘 수 있어','이상하면 🛠️ 오류 신고를 눌러 줘'];
+let tipI=Math.floor(Math.random()*NPC_TIPS.length);
+function npcTip(){ const t=NPC_TIPS[tipI++%NPC_TIPS.length]; return '💡 '+(typeof t==='function'?t():t); }
+function botSay(n,own){ n.say=(n.say||0)+1; const line=!own&&n.say%2===0?npcTip():n.lines[Math.floor(Math.random()*n.lines.length)].replace('{이름}',st.name||'친구');
   if(n.bub){ yard.remove(n.bub); n.bub.material.map.dispose(); }
   n.bub=label(line,{bg:'#FFFBF2',fg:'#2B2A33',size:34,k:.0048}); n.bubT=4; yard.add(n.bub); n.bub.position.set(n.g.position.x,n.g.position.y+2.2,n.g.position.z); SFX.pop(); }
 const YBOTS=[
@@ -2559,7 +2567,7 @@ function lfWrong(h){ return LF.st.wr[h]||(LF.st.wr[h]=[]); }
 function lfOpen(h){ const U=LF.units[h]; if(!U) return; jgShow(U.title); $('#jgS').textContent='배움'; JG.stop=()=>{ $('#jgB').onclick=null; }; lfMenu(h); }
 function lfMenu(h){ const U=LF.units[h], b=LF.st.band, wr=lfWrong(h), today=new Date().toISOString().slice(0,10);
   const n=U.list.filter(u=>LF.st.stamp[h+':'+u.k]).length;
-  $('#jgB').innerHTML=`<div style="font-size:14px;color:var(--muted);margin-bottom:6px">① 오늘의 배움 카드 4장 → ② 5문제 퀴즈 → ③ 틀린 문제는 오답 노트에 → 4문제 이상 맞히면 🎖️ 단원 도장</div>
+  $('#jgB').innerHTML=`${typeof bmHTML==='function'&&h===bmToday()?bmHTML():''}<div style="font-size:14px;color:var(--muted);margin-bottom:6px">① 오늘의 배움 카드 4장 → ② 5문제 퀴즈 → ③ 틀린 문제는 오답 노트에 → 4문제 이상 맞히면 🎖️ 단원 도장</div>
    <div class="cats"${U.noBand?' style="display:none"':''}>${LFBANDS.map(([k,t])=>`<button class="opt" data-lfb="${k}" aria-pressed="${k===b}">${t}</button>`).join('')}</div>
    <div class="grid2" style="margin-top:8px">${U.list.map(u=>{ const st=LF.st.stamp[h+':'+u.k], bs=LF.st.best[h+':'+u.k]; return `<button class="ch" data-lfu="${u.k}" style="text-align:left;line-height:1.5">${u.ic} <b>${u.t}</b><br><small style="color:var(--muted)">${st?'🎖️ 도장 받음'+(st===today?' (오늘)':''):'도장 아직'}${bs!=null?` · 최고 ${bs}/5`:''}</small></button>`; }).join('')}
    <button class="ch" data-lfw="1" style="text-align:left;line-height:1.5">📕 <b>오답 노트</b><br><small style="color:var(--muted)">${wr.length?`다시 볼 문제 ${wr.length}개`:'아직 비어 있어요'}</small></button></div>
@@ -2578,6 +2586,7 @@ function lfQuiz(h,u,cards,all){ const U=LF.units[h], extra=shuf(all.filter(x=>!c
     end:(sc,ok)=>{ const key=h+':'+u.k, first=!LF.st.stamp[key]; LF.st.best[key]=Math.max(LF.st.best[key]||0,ok); if(typeof jnQuiz==='function') jnQuiz(key,ok,Math.min(5,bank.length)); let msg=''; if(ok) xpAdd('quiz:'+key,Math.min(20,ok*4));
       if(ok>=4){ LF.st.stamp[key]=new Date().toISOString().slice(0,10); msg=first?`<div class="exp">🎖️ <b>${u.t}</b> 단원 도장을 받았어요!</div>`:'<div class="exp">🎖️ 오늘도 도장을 찍었어요!</div>'; SFX.stamp&&SFX.stamp(); if(U.onStamp) U.onStamp(u,ok); if(typeof g4Stamp==='function') g4Stamp(h); if(typeof skqStamp==='function') skqStamp(h,u.k); }
       else msg='<div class="exp">4문제 이상 맞히면 단원 도장을 받아요. 오답 노트로 복습하고 다시 도전해 봐요!</div>';
+      if(typeof bmCheck==='function') msg+=bmCheck(h,ok);
       lfSave(); setTimeout(()=>{ const a=$('#qzAgain'); if(a){ a.textContent='📕 오답 노트 보기'; a.onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); lfNote(h); }; a.insertAdjacentHTML('afterend','<button class="opt" id="lfBack">← 단원 목록</button>'); $('#lfBack').onclick=()=>{ $('#qz').classList.remove('on'); lfOpen(h); }; } },0);
       return msg; }}); }
 function lfNote(h){ const U=LF.units[h], w=lfWrong(h); $('#jgS').textContent='오답 노트';
@@ -2725,11 +2734,20 @@ function questEv(key,n){ qRoll(); const S=Q.st, T=qToday(), dset=(id,v)=>qBump(T
 function qDraw(){ qRoll(); const T=qToday(), n=T.filter(q=>Q.st.dd[q[0]]).length; $('#qChip').innerHTML=`📜 퀘스트 <b>${n}/3</b>${typeof skqChip==='function'?skqChip():''} · 💎 <b>${Q.st.gem}</b>`; }
 function qOpen(){ qRoll(); const S=Q.st, row=(q,P,D,rw)=>`<div class="exp" style="display:flex;align-items:center;gap:8px;font-size:15px;margin:4px 0;${D[q[0]]?'opacity:.65':''}"><span style="flex:1">${D[q[0]]?'✅':'⬜'} ${q[1]}</span><b style="font-size:13px">${Math.min(q[2],P[q[0]]||0)}/${q[2]}</b><span style="font-size:12px;color:var(--muted);width:58px;text-align:right">${rw}</span></div>`;
   $('#infoT').textContent='📜 퀘스트'; $('#infoB').onclick=typeof skqClick==='function'?skqClick:null;
-  $('#infoB').innerHTML=`${typeof skqHTML==='function'?skqHTML():''}<div style="font-weight:700">오늘의 퀘스트 <span style="font-size:13px;color:var(--muted);font-weight:400">· 날마다 바뀌어요</span></div>${qToday().map(q=>row(q,S.dp,S.dd,'경험치 +10')).join('')}
+  $('#infoB').innerHTML=`${typeof skqHTML==='function'?skqHTML():''}${bmHTML()}<div style="font-weight:700">오늘의 퀘스트 <span style="font-size:13px;color:var(--muted);font-weight:400">· 날마다 바뀌어요</span></div>${qToday().map(q=>row(q,S.dp,S.dd,'경험치 +10')).join('')}
    <div style="font-weight:700;margin-top:10px">이번 주 퀘스트 <span style="font-size:13px;color:var(--muted);font-weight:400">· 월요일마다 새로</span></div>${QW.map(q=>row(q,S.wp,S.wd,'💎 +1')).join('')}
    <div class="lesson" style="text-align:left;font-size:14px;margin-top:10px">💎 별빛 보석 <b>${S.gem}</b>개 · 주간 퀘스트와 레벨 업으로만 모여요. '나의 텃밭'과 특별 꾸미기(망토·별빛 장식)에 쓸 거예요.<br><span style="color:var(--muted)">퀘스트·보석은 도서관 안에서만 쓰고 랭킹·보호자 리포트에는 들어가지 않아요.</span></div>`;
   $('#info').classList.add('on'); }
 qDraw();
+/* ===== 12-14 오늘의 건물 미션 (사용자: 건물마다 다 주면 열람실 공부 시간을 뺏으니 하루 하나만) =====
+   날마다 배움터 한 곳(8곳이 돌아가며)을 정해, 그곳 '📖 오늘의 배움' 퀴즈에서 4문제 이상 맞히면 🌸 꽃 +5(열람실 하루 8송이보다 적게, 사용자 결정), 하루 한 번.
+   열람실 25분 꽃(하루 8)과 따로 세요(LB.bm). 서버 Code.gs LIB.bmDay와 같아야 해요. 꽃은 랭킹·보호자 리포트에 안 들어가요 */
+const BM_B=['jip','seodang','museum','en','sci','obs','ai','omok'];
+function bmToday(){ return BM_B[(lfDaySeed()*5+2)%BM_B.length]; }
+function bmName(h){ return ({jip:'🏯 집현전',seodang:'漢 서당',museum:'🏛️ 박물관',en:'🔤 영어방',sci:'🔬 과학실',obs:'🔭 천문대',ai:'🤖 AI방',omok:'⚫ 오목 정자'})[h]||h; }
+function bmDone(){ return (+((LB.bm||{})[today()])||0)>0; }
+function bmCheck(h,ok){ if(h!==bmToday()||ok<4||bmDone()) return ''; LB.bm=LB.bm||{}; LB.bm[today()]=RULE.bm; saveSA(); setTimeout(()=>flash(`🌸 오늘의 건물 미션 완료! 꽃 +${RULE.bm}송이`),1200); return `<div class="exp">🌸 <b>오늘의 건물 미션 완료!</b> 꽃 주머니에 ${RULE.bm}송이가 들어갔어요</div>`; }
+function bmHTML(){ const h=bmToday(), d=bmDone(); return `<div class="exp" style="display:flex;align-items:center;gap:8px;font-size:15px;margin:4px 0 8px;${d?'opacity:.7':'background:#FFF1D6;border:1.5px solid #F2B544'}"><span style="flex:1">${d?'✅':'🌸'} <b>오늘의 건물 미션</b> · ${bmName(h)}에서 📖 오늘의 배움 퀴즈 4문제 이상 맞히기</span><b style="font-size:13px;white-space:nowrap">${d?'완료':'꽃 +'+RULE.bm}</b></div>`; }
 /* ===== 4단계: 나의 텃밭 (🌱 씨앗·💎 별빛 보석으로 심기) + 별빛 망토 =====
    12-13 사용자: 정원 9칸이 '구려서' → 나의 집 옆(동쪽) 낮은 울타리 텃밭으로. 흙 두둑 3줄 × 3칸 = 9칸, 채소를 심어요.
    씨앗은 오늘의 퀘스트를 끝낼 때마다 1개(3개 다 하면 +2). 꽃 주머니(스터디아와 이어진 꽃)는 쓰지 않아요. 기록: lib3d-garden (예전 정원 키는 채소로 바꿔 읽어요) */
@@ -3134,6 +3152,7 @@ function goPlace(p,instant){ if(p==='en') loadEnPack();
     $('#emo').classList.add('on'); $('#hint').classList.add('up');
     $('#toYard').setAttribute('aria-pressed',p==='yard'); $('#toRoom').setAttribute('aria-pressed',p==='room');
     exitTip(p);
+    if(typeof bmToday==='function'&&p===bmToday()&&!bmDone()) setTimeout(()=>flash(`🌸 오늘의 건물 미션 장소예요! 📖 오늘의 배움 퀴즈에서 4문제 이상 맞히면 꽃 +${RULE.bm}송이`),1500);
   };
   if(instant) return doIt();
   SFX.door();
@@ -3496,7 +3515,7 @@ function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.
 async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
   try{ omPvpShow(await lbCall('libOmMove',{t:OMP2.t,i})); }catch(e){ $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; if(j) setTimeout(()=>omPvpShow(j),1200); } }
 function omPvpLeave(){ if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={wgOpen:()=>wgOpen(),WG,wingCheck:q=>wingCheck(q),hmBuild:()=>hmBuild(),mw:t=>makeWings(t),R:()=>R,cam:()=>cam,PL:()=>PL,kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,yc:yardCollide,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,view,jf:(dt,T)=>joyFrame(dt,T)};
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={say:(n,o)=>botSay(n,o),mePos:()=>me.position,tips:()=>NPC_TIPS.map((t,i)=>npcTip()),npcs:()=>NPCS,bm:{today:()=>bmToday(),name:h=>bmName(h),check:(h,o)=>bmCheck(h,o),done:()=>bmDone(),q:()=>qOpen(),lf:h=>lfOpen(h),go:(p,i)=>goPlace(p,i),shop:()=>{ shopTab='ck'; shopDraw(); $('#info').classList.add('on'); },fl:()=>st.flowers},wgOpen:()=>wgOpen(),WG,wingCheck:q=>wingCheck(q),hmBuild:()=>hmBuild(),mw:t=>makeWings(t),R:()=>R,cam:()=>cam,PL:()=>PL,kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,yc:yardCollide,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,view,jf:(dt,T)=>joyFrame(dt,T)};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
