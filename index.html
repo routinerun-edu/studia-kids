@@ -15,18 +15,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.14-1409"></script>
-<script src="game-data.js?v=2026.12.14-1409"></script>
-<script src="sound.js?v=2026.12.14-1409"></script>
-<script src="raid-engine.js?v=2026.12.14-1409"></script>
-<script src="raid.js?v=2026.12.14-1409"></script>
-<script src="village.js?v=2026.12.14-1409"></script>
-<script src="village-roles.js?v=2026.12.14-1409"></script>
-<script src="village-town.js?v=2026.12.14-1409"></script>
-<script src="village-field.js?v=2026.12.14-1409"></script>
-<script src="race-live.js?v=2026.12.14-1409"></script>
+<script src="config.js?v=2026.12.14-1421"></script>
+<script src="game-data.js?v=2026.12.14-1421"></script>
+<script src="sound.js?v=2026.12.14-1421"></script>
+<script src="raid-engine.js?v=2026.12.14-1421"></script>
+<script src="raid.js?v=2026.12.14-1421"></script>
+<script src="village.js?v=2026.12.14-1421"></script>
+<script src="village-roles.js?v=2026.12.14-1421"></script>
+<script src="village-town.js?v=2026.12.14-1421"></script>
+<script src="village-field.js?v=2026.12.14-1421"></script>
+<script src="race-live.js?v=2026.12.14-1421"></script>
 <script>
-window.RR_VERSION='2026.12.14-1409';
+window.RR_VERSION='2026.12.14-1421';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -742,7 +742,7 @@ function hidLeft(){const got=new Set(S.hidGot||[]);return HK().filter(id=>!got.h
 function hidPieces(){return S.eggPiece||0}
 function partner(st){st=st||S;const L=eggList(st).filter(e=>e.stage>=1);return L.find(e=>e.id===st.partner)||null}
 function petName(e){const N=SK.EGGS[e.id].n;if(e.stage>=4&&e.start&&P2()){const es=(((S.pet||{}).es)||{})[e.id+'@'+e.start]||4;if(es>=5)return SK.PS.stName(e.id,es)}return e.stage>=4?(N[3]||'전설의 '+N[2]):N[Math.max(0,Math.min(3,e.stage)-1)]}
-/* 펫 2.0 (test 계정 먼저, SK.P2on): 알 21종 · 능력치 · 각성/신화 · Lv50 · 훈련 4종 */
+/* 펫 2.0 (12/14 모두, SK.P2on): 알 25종 · 능력치 · 각성/신화 · Lv50 · 훈련 4종 */
 function P2(){return !!(SK.P2&&SK.PS&&V1()&&SK.P2on(UID))}
 function EK(){return P2()?SK.EGG_KEYS2:SK.EGG_KEYS0}
 function HK(){return P2()?SK.HID_KEYS2:SK.HID_KEYS0}
@@ -1052,7 +1052,7 @@ function render(){setTimeout(syncBgm,0);setTimeout(enhanceScroll,30);
   if(!S.char){nav.hidden=true;renderOnboarding();hydrate(scr);return}
   if(UI.tab==='emo'){nav.hidden=true;return renderEmotion()}
   if(!V1()&&UI.tab==='pet')UI.tab='me';
-  /* 햇살 마을(1월 업데이트 시범): 첫 화면 = 마을 지도, 아래 탭 = 마을·모험·나 (village.js) */
+  /* 햇살 마을(12/14 모두): 첫 화면 = 마을 지도, 아래 탭 = 마을·모험·나 (village.js) */
   const VON=!!(SK.VIL&&SK.VIL.on());
   if(VON){if(!UI.vilInit){UI.vilInit=1;if(UI.tab==='today')UI.tab='town'}
     if(UI.tab==='pet'){const v=S.vil=S.vil||{};v.pet=v.pet||{};if(!v.pet[TODAY()]){v.pet[TODAY()]=1;save()}}

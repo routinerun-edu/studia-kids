@@ -71,7 +71,7 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
   /* 만날 것들: 길 위 1/5 ~ 4/5 사이에 고르게 */
   const n=evs.length,ents=evs.map((e,k)=>{const f=e.ty==='door'?.93:.2+.6*(n>1?k/(n-1):.5),[x,y]=roadAt(f);const o={ty:e.ty,i:e.i,x,y,k,st:'wait',t:0,fl:0,kb:0};
     if(e.ty==='mob'){const M=e.mob;o.spr=M.k;o.name=M.n;o.hp=o.hp0=M.hp;o.pow=e.pow||1;o.crit=e.crit||.15}return o});
-  /* 펫 2.0: 하트 5개 · 몬스터 반격 30% · 힐 펫 (test 계정부터) */
+  /* 펫 2.0: 하트 5개 · 몬스터 반격 30% · 힐 펫 (12/14 모두) */
   const HF=(a.P2&&a.P2()&&SK.P2)?SK.P2:null,HL=HF?SK.P2.healField:{},pk=(Pt&&Pt.id)||'',hrt={on:!!HF&&!opt.noHearts,h:HF?HF.field.hearts:5,mx:HF?HF.field.hearts:5,used:0,em:0};
   const hrtEl=box.querySelector('#vfhrt');function hpaint(){if(!hrt.on)return;hrtEl.hidden=false;hrtEl.textContent='❤️'.repeat(Math.max(0,hrt.h))+'🤍'.repeat(Math.max(0,hrt.mx-hrt.h))}hpaint();
   const pnm=()=>{const E_=SK.EGGS[pk];return E_&&E_.n?E_.n[0]:'파트너'};
