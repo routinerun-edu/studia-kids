@@ -87,9 +87,9 @@
     const item=(x,z)=>{ const g=new THREE.Group(); g.position.set(x,0,z); yard.add(g); return g; };
     let n=0; const P=(k)=>{ for(let t=0;t<40;t++){ const a=hash(n*3.1+k)*6.283, r=8+hash(n*7.7+k)*43; n++; const x=Math.cos(a)*r, z=Math.sin(a)*r; if(ok(x,z)&&!o.COLL.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+1.2)&&Math.abs(z-RIVZ(x))>3.2&&!(w4Level(x,z)===1&&Math.abs(z-RIVZ(x))<3.6)) return [x,z]; } return null; };
     // 바위 무리
-    for(let i=0;i<26;i++){ const p=P(1); if(!p) continue; const g=item(...p); const k=1+Math.floor(hash(i)*3); for(let j=0;j<k;j++){ const s=.35+hash(i*5+j)*.55; const m=mesh(dod,rockM[(i+j)%3],g,(hash(i+j*9)-.5)*1.2,s*.35,(hash(i*2+j)-.5)*1.2); m.scale.set(s*1.25,s*.75,s); m.rotation.y=hash(i*3+j)*6; } }
+    for(let i=0;i<14;i++){ const p=P(1); /* 12-14 사용자: 돌 줄이기 26→14 */ if(!p) continue; const g=item(...p); const k=1+Math.floor(hash(i)*3); for(let j=0;j<k;j++){ const s=.35+hash(i*5+j)*.55; const m=mesh(dod,rockM[(i+j)%3],g,(hash(i+j*9)-.5)*1.2,s*.35,(hash(i*2+j)-.5)*1.2); m.scale.set(s*1.25,s*.75,s); m.rotation.y=hash(i*3+j)*6; } }
     // 덤불
-    for(let i=0;i<40;i++){ const p=P(2); if(!p) continue; const g=item(...p); for(let j=0;j<3;j++){ const s=.38+hash(i*3+j)*.3; const m=mesh(ico,bushM[(i+j)%3],g,(j-1)*.45,s*.6,(hash(i+j)-.5)*.4); m.scale.setScalar(s); m.rotation.set(j,i,0); } if(i%3===0) for(let j=0;j<3;j++) mesh(new THREE.IcosahedronGeometry(.07,0),L(['#F59AC4','#FFFFFF','#F2C14E'][j]),g,(j-1)*.45,.62+hash(j+i)*.2,.25); }
+    for(let i=0;i<22;i++){ const p=P(2); /* 덤불 40→22 */ if(!p) continue; const g=item(...p); for(let j=0;j<3;j++){ const s=.38+hash(i*3+j)*.3; const m=mesh(ico,bushM[(i+j)%3],g,(j-1)*.45,s*.6,(hash(i+j)-.5)*.4); m.scale.setScalar(s); m.rotation.set(j,i,0); } if(i%3===0) for(let j=0;j<3;j++) mesh(new THREE.IcosahedronGeometry(.07,0),L(['#F59AC4','#FFFFFF','#F2C14E'][j]),g,(j-1)*.45,.62+hash(j+i)*.2,.25); }
     // 그루터기 · 통나무
     for(let i=0;i<8;i++){ const p=P(3); if(!p) continue; const g=item(...p); if(i%2){ mesh(new THREE.CylinderGeometry(.32,.38,.4,7),wood,g,0,.2,0); mesh(new THREE.CylinderGeometry(.3,.3,.02,7),L('#C9A27A'),g,0,.41,0); } else { const lg=mesh(new THREE.CylinderGeometry(.24,.26,1.8,7),wood,g,0,.24,0); lg.rotation.z=Math.PI/2; lg.rotation.y=hash(i)*3; } }
     // 풀포기 (작은 세모 풀, 한 번에 그리기)

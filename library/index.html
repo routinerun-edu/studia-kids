@@ -437,9 +437,9 @@ const treeOK=(x,z)=>!TREE_NO.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)&&!(Math.abs(
 function pine(x,z,s=1){ if(!treeOK(x,z)) return; W4.pine(yard,x,z,s); return; add(new THREE.CylinderGeometry(.15*s,.22*s,1*s,10),M('#6B4128'),yard,x,.5*s,z); for(let i=0;i<3;i++) add(new THREE.ConeGeometry((1.3-i*.3)*s,1.5*s,16),M(['#2F6B50','#3A7A5A','#4A8A66'][i]),yard,x,(1.3+i*.75)*s,z); }
 const TREEC=['#4F9A5E','#5FA86B','#6BB477','#F29BB4'];
 function round(x,z,s=1){ if(!treeOK(x,z)) return; const c=TREEC[Math.abs(Math.round(x*3+z*7))%TREEC.length]; W4.tree(yard,x,z,s,0,c==='#F29BB4'); return; add(new THREE.CylinderGeometry(.14*s,.24*s,1.3*s,10),M('#7A5134'),yard,x,.65*s,z); add(new THREE.SphereGeometry(1*s,20,14),M(c),yard,x,1.95*s,z); add(new THREE.SphereGeometry(.7*s,16,12),M(c),yard,x+.55*s,1.75*s,z+.3*s); add(new THREE.SphereGeometry(.65*s,16,12),M(c),yard,x-.5*s,1.8*s,z-.25*s); }
-[[-3,-28,1.1],[6,-25,1.2],[-22,-14,1.1],[-5,-23,1],[26,1,1.1],[-30,-9,1],[-10,22,1],[13,23,1.1],[27,-15,1],[-28,-17,1.1],[24,19,1],[-25,18,1.2]].forEach(([x,z,k])=>pine(x*1.3,z*1.3,k));
+[[-3,-28,1.1],[6,-25,1.2],[-22,-14,1.1],[-30,-9,1],[27,-15,1],[-28,-17,1.1],[24,19,1],[-25,18,1.2]].forEach(([x,z,k])=>pine(x*1.3,z*1.3,k));
 [[-7,-6,.9],[7.5,-6,1],[-13,17,1],[4,18,1],[-4,11,.9],[26,-12,1]].forEach(([x,z,k])=>round(x*1.3,z*1.3,k));
-[[-14,-6,1],[13,1.5,.9],[-10,14,1.1],[8,16,1],[30,4,1.1],[-36,9,1],[34,-20,1],[-6,25,1.1],[14,26,1],[-24,22,1.2],[0,-26,1.2],[24,-14,.9],[-20,-22,1]].forEach(a=>round(...a));
+[[-14,-6,1],[30,4,1.1],[-36,9,1],[34,-20,1],[-24,22,1.2],[24,-14,.9],[-20,-22,1]] /* 12-14 사용자: 중간 숲 줄이기 */.forEach(a=>round(...a));
 [[-40,-4,1.2],[39,6,1.1],[24,-33,1.2],[-30,-31,1.1],[-40,18,1],[40,-10,1.1]].forEach(a=>pine(...a));
 const bm=M('#9A6A44'), BENCH=[];
 function makeBench(x,z,ry){ const b=new THREE.Group(); b.position.set(x,0,z); b.rotation.y=ry; yard.add(b);
@@ -3349,7 +3349,7 @@ function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.
 async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
   try{ omPvpShow(await lbCall('libOmMove',{t:OMP2.t,i})); }catch(e){ $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; if(j) setTimeout(()=>omPvpShow(j),1200); } }
 function omPvpLeave(){ if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,view};
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,yc:yardCollide,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,view};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
@@ -3767,7 +3767,40 @@ function click(e){
 }
 function route(x,z){ const p=me.position; if(Math.sign(z)!==Math.sign(p.z)&&Math.abs(p.x)<6.6){ const ex=(x+p.x)/2<0?-7:7; return [[ex,p.z],[ex,z],[x,z]]; } return [[x,z]]; }
 function BY(){ return st.place==='omok'?.4:st.place==='yard'?HYP(me.position.x,me.position.z):0; }
-function walkTo(path,arrive){ if(st.bench){ st.bench=false; me.position.y=BY(); } if(st.place==='yard') path=hillRoute(riverRoute(path.map(([x,z])=>freeSpot(x,z)))).map(([x,z])=>freeSpot(x,z)); st.path=path.slice(); st.arrive=arrive||null; const [x,z]=path[path.length-1]; marker.position.set(x,.06+(st.place==='yard'?HYP(x,z):BY()),z); marker.visible=true; }
+/* ---------- 🧭 마당 길찾기 (12-14 사용자 '끼임 없게'): 0.5m 격자 A* ----------
+   예전엔 목적지까지 곧장 걷다가 건물·분수대에 막혀 1.6초 뒤 멈췄어요(모의 실험 160번 중 74번 막힘).
+   이제 건물·분수대·꽃집·정원·폭포·왕국 문(COLL)과 강, 절벽(층이 바뀌는 곳은 다리·돌계단·경사로만)을 피해서 길을 찾아요. */
+const NAV={g:null,n:0,S:.5,R:50};
+function navBuild(){ const S=NAV.S, R=NAV.R, W=Math.round(R*2/S)+1, blk=new Uint8Array(W*W), lv=new Uint8Array(W*W), ps=new Uint8Array(W*W);
+  for(let j=0;j<W;j++) for(let i=0;i<W;i++){ const x=-R+i*S, z=-R+j*S, k=j*W+i;
+    if(Math.hypot(x,z)>R-.6||(HY(x,z)<-.3&&!onBridge(x,z))){ blk[k]=1; continue; }
+    let b=0; for(const c of COLL){ const dx=x-c.x, dz=z-c.z, d=Math.hypot(dx,dz);
+      if(c.box){ if(d>=c.r+.5) continue; const [hw,hd,ro]=c.box, cs=Math.cos(ro), sn=Math.sin(ro), lx=dx*cs-dz*sn, lz=dx*sn+dz*cs; if(Math.abs(lx)<hw+.3&&Math.abs(lz)<hd+.3){ b=1; break; } }
+      else if(d<c.r+.3){ b=1; break; } }
+    blk[k]=b; lv[k]=w4Level(x,z); ps[k]=w4Passage(x,z)?1:0; }
+  NAV.g={W,blk,lv,ps}; NAV.n=COLL.length; }
+function navCell(x,z){ const {W}=NAV.g; return [Math.max(0,Math.min(W-1,Math.round((x+NAV.R)/NAV.S))),Math.max(0,Math.min(W-1,Math.round((z+NAV.R)/NAV.S)))]; }
+function navStep(a,b){ const g=NAV.g; return !g.blk[b]&&(g.lv[a]===g.lv[b]||g.ps[a]||g.ps[b]); }
+function navNear(i,j){ const {W,blk}=NAV.g; if(!blk[j*W+i]) return j*W+i; for(let r=1;r<12;r++) for(let dj=-r;dj<=r;dj++) for(let di=-r;di<=r;di++){ if(Math.max(Math.abs(di),Math.abs(dj))!==r) continue; const a=i+di, b=j+dj; if(a<0||b<0||a>=W||b>=W) continue; if(!blk[b*W+a]) return b*W+a; } return -1; }
+function navLOS(a,b){ const {W}=NAV.g, ax=a%W, az=(a/W)|0, bx=b%W, bz=(b/W)|0, n=Math.ceil(Math.hypot(bx-ax,bz-az)*2); let prev=a;
+  for(let t=1;t<=n;t++){ const i=Math.round(ax+(bx-ax)*t/n), j=Math.round(az+(bz-az)*t/n), k=j*W+i; if(k!==prev){ if(!navStep(prev,k)) return false; prev=k; } } return true; }
+function navPath(x0,z0,x1,z1){ if(!NAV.g||NAV.n!==COLL.length) navBuild(); const g=NAV.g, W=g.W;
+  const s=navNear(...navCell(x0,z0)), e=navNear(...navCell(x1,z1)); if(s<0||e<0) return null; if(s===e) return [[x1,z1]];
+  const G=new Float32Array(W*W).fill(1e9), from=new Int32Array(W*W).fill(-1), done=new Uint8Array(W*W), H=[]; const ex=e%W, ez=(e/W)|0;
+  const h=k=>Math.hypot(k%W-ex,((k/W)|0)-ez);
+  const push=(k,f)=>{ H.push([f,k]); let i=H.length-1; while(i){ const p=(i-1)>>1; if(H[p][0]<=H[i][0]) break; [H[p],H[i]]=[H[i],H[p]]; i=p; } };
+  const pop=()=>{ const top=H[0], last=H.pop(); if(H.length){ H[0]=last; let i=0; for(;;){ const l=i*2+1, r=l+1; let m=i; if(l<H.length&&H[l][0]<H[m][0]) m=l; if(r<H.length&&H[r][0]<H[m][0]) m=r; if(m===i) break; [H[m],H[i]]=[H[i],H[m]]; i=m; } } return top; };
+  G[s]=0; push(s,h(s)); let found=false, it=0;
+  while(H.length&&it++<120000){ const [,k]=pop(); if(done[k]) continue; done[k]=1; if(k===e){ found=true; break; } const i=k%W, j=(k/W)|0;
+    for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ if(!di&&!dj) continue; const a=i+di, b=j+dj; if(a<0||b<0||a>=W||b>=W) continue; const n=b*W+a; if(done[n]||!navStep(k,n)) continue;
+      if(di&&dj&&(!navStep(k,j*W+a)||!navStep(k,b*W+i))) continue; const c=G[k]+(di&&dj?1.414:1); if(c<G[n]){ G[n]=c; from[n]=k; push(n,c+h(n)); } } }
+  if(!found) return null;
+  const cells=[]; for(let k=e;k!==-1;k=from[k]) cells.push(k); cells.reverse();
+  const out=[]; let cur=0; while(cur<cells.length-1){ let nx=cur+1; for(let t=cells.length-1;t>cur+1;t--) if(navLOS(cells[cur],cells[t])){ nx=t; break; } out.push(cells[nx]); cur=nx; }
+  const pts=out.map(k=>[-NAV.R+(k%W)*NAV.S,-NAV.R+((k/W)|0)*NAV.S]); pts[pts.length-1]=g.blk[navCell(x1,z1)[1]*W+navCell(x1,z1)[0]]?pts[pts.length-1]:[x1,z1]; return pts; }
+function navRoute(path){ const out=[]; let cx=me.position.x, cz=me.position.z;
+  for(const [x,z] of path){ const p=navPath(cx,cz,x,z); if(!p) return null; out.push(...p); cx=x; cz=z; } return out; }
+function walkTo(path,arrive){ if(st.bench){ st.bench=false; me.position.y=BY(); } if(st.place==='yard'){ const fp=path.map(([x,z])=>freeSpot(x,z)); path=navRoute(fp)||hillRoute(riverRoute(fp)).map(([x,z])=>freeSpot(x,z)); } st.path=path.slice(); st.arrive=arrive||null; const [x,z]=path[path.length-1]; marker.position.set(x,.06+(st.place==='yard'?HYP(x,z):BY()),z); marker.visible=true; }
 function pop(pos,emo,sc,quiet){ if(!quiet) SFX.pop(); const t=W4STK.by[emo]?W4STK.sprite(emo):label(emo,{bg:'rgba(0,0,0,0)',fg:'#000',size:64,k:.008}); t.position.copy(pos); (sc||PL[st.place].sc).add(t); thumbs.push({t,life:1.2,sc:t.parent,base:t.scale.x}); }
 function cheer(seat){ pop(new THREE.Vector3(seat.x+(Math.random()-.5)*.4,3.2,seat.z),st.emo,room); if(seat.who&&seat.who.name&&typeof loveAdd==='function') loveAdd(seat.who.name,new THREE.Vector3(seat.x,2.6,seat.z)); }
 
