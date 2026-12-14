@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>입장 신청 · 스터디아 왕국 키즈</title>
+<meta name="description" content="스터디아 왕국 키즈·달빛 숲속 도서관 입장 신청서. 보호자가 작성해 주세요.">
+<meta name="theme-color" content="#BFE6FF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2026.12.14-1407">
+<script src="../game-data.js?v=2026.12.14-1407"></script>
+<script src="../config.js?v=2026.12.14-1407"></script>
+<style>
+.apf{display:grid;gap:14px}
+.apf label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.apf input,.apf select,.apf textarea{font:16px var(--f-body);padding:10px 12px;border:2px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.apf textarea{min-height:84px;resize:vertical}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kinds label{display:flex;gap:10px;align-items:flex-start;border:3px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;font-weight:400}
+.kinds label:has(input:checked){border-color:var(--purple);background:var(--purple-soft)}
+.kinds input{width:auto;margin-top:5px}
+.kinds b{display:block;font-family:var(--f-title);font-weight:400;font-size:19px}
+.agree{background:var(--gold-soft);border:2px dashed var(--edge);border-radius:10px;padding:12px 14px;font-size:14.5px}
+.agree ul{margin:.3em 0 .6em;padding-left:1.2em}
+.agree label{display:flex;gap:8px;align-items:center;font-size:16px}
+.agree input{width:22px;height:22px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#msgBox{display:none}
+.done{text-align:center}
+.done .big{font-family:var(--f-title);font-size:28px}
+@media (max-width:560px){.kinds{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-page="apply">
+
+<div class="page-hero"><div class="wrap"><div class="txt">
+  <div class="crumb"><a href="index.html">지원센터</a> › 입장 신청</div>
+  <h1>왕국 통행증 신청</h1>
+  <p>보호자가 써 주세요. 선생님이 확인하고 아이디·비밀번호를 연락처로 보내 드려요.</p>
+</div></div></div>
+
+<main class="wrap" style="max-width:720px;padding-top:24px">
+  <div class="card" id="formCard">
+    <form class="apf" id="apf" novalidate>
+      <div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:6px">무엇을 신청하나요?</div>
+        <div class="kinds">
+          <label><input type="radio" name="kind" value="member" checked><span><b>스터디아 회원</b><span class="small muted">공부 체크·보호자 리포트·도서관 퀘스트까지 모두 쓰는 계정</span></span></label>
+          <label><input type="radio" name="kind" value="trial"><span><b>도서관 무료 체험</b><span class="small muted">달빛 숲속 도서관을 계정으로 써 보고 싶을 때</span></span></label>
+        </div>
+      </div>
+      <label>아이 이름<input id="child" maxlength="20" autocomplete="off" placeholder="예: 김가나" required></label>
+      <label>학년<select id="grade"><option value="">고르기</option><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년</option><option>6학년</option><option>기타</option></select></label>
+      <label>보호자 이름<input id="parent" maxlength="20" autocomplete="name" placeholder="예: 김보호" required></label>
+      <label>보호자 휴대폰 번호<input id="phone" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="010-1234-5678" required></label>
+      <label>하고 싶은 말 <span class="tiny muted">(선택)</span><textarea id="msg" maxlength="300" placeholder="예: 수학을 좋아해요. 평일 저녁에 연락 주세요."></textarea></label>
+      <div class="hp" aria-hidden="true"><label>비워 두세요<input id="hp" tabindex="-1" autocomplete="off"></label></div>
+      <div class="agree">
+        <b>개인정보 수집·이용 동의 (보호자)</b>
+        <ul>
+          <li>모으는 것: 아이 이름·학년, 보호자 이름·휴대폰 번호, 남긴 말</li>
+          <li>쓰는 곳: 아이디·비밀번호 발급과 안내 연락에만 써요</li>
+          <li>보관: 이용을 마치거나 지워 달라고 하시면 바로 지워요</li>
+          <li>만 14세 미만 아이의 계정이라 보호자(법정대리인) 동의가 꼭 필요해요. 동의하지 않으면 계정을 만들 수 없어요.</li>
+        </ul>
+        <label><input type="checkbox" id="agree"> 보호자로서 위 내용에 동의해요</label>
+      </div>
+      <p id="err" class="small" style="color:var(--red);margin:0;min-height:1.2em" role="alert"></p>
+      <button class="btn primary" id="go" type="submit" style="justify-self:start">신청서 보내기</button>
+    </form>
+  </div>
+  <div class="card done" id="msgBox" role="status">
+    <div class="big">🎫 신청이 들어왔어요!</div>
+    <p>신청 번호 <b id="no"></b>번. 선생님이 확인하고 아이디·비밀번호를 적어 주신 번호로 보내 드려요.</p>
+    <p class="small muted">달빛 숲속 도서관은 통행증 없이도 지금 바로 혼자 둘러볼 수 있어요.</p>
+    <p class="btns" style="justify-content:center"><a class="btn light" href="../library/">달빛 숲속 도서관 둘러보기</a></p>
+  </div>
+</main>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s), API=(window.RR_CONFIG||{}).API_URL||'';
+  $('#phone').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)});
+  $('#apf').addEventListener('submit',async e=>{
+    e.preventDefault();const err=$('#err');err.textContent='';
+    const body={action:'applySubmit',kind:(document.querySelector('[name=kind]:checked')||{}).value||'member',child:$('#child').value.trim(),grade:$('#grade').value,parent:$('#parent').value.trim(),phone:$('#phone').value,msg:$('#msg').value.trim(),agree:$('#agree').checked,hp:$('#hp').value};
+    if(!body.child)return err.textContent='아이 이름을 적어 주세요';
+    if(!body.parent)return err.textContent='보호자 이름을 적어 주세요';
+    if(!/^01[016789]\d{7,8}$/.test(body.phone.replace(/\D/g,'')))return err.textContent='휴대폰 번호를 확인해 주세요';
+    if(!body.agree)return err.textContent='보호자 동의에 체크해 주세요';
+    if(!API)return err.textContent='지금은 신청을 받을 수 없어요. 선생님께 직접 연락해 주세요';
+    const b=$('#go');b.disabled=true;b.textContent='보내는 중…';
+    try{
+      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+      const j=await r.json();
+      if(!j.ok)throw new Error(j.code==='bad_action'?'신청 받기가 아직 준비 중이에요. 선생님께 직접 연락해 주세요':j.error);
+      $('#no').textContent=j.no;$('#formCard').style.display='none';$('#msgBox').style.display='block';scrollTo(0,0);
+    }catch(x){err.textContent=x.message&&x.message!=='Failed to fetch'?x.message:'인터넷 연결을 확인해 주세요';b.disabled=false;b.textContent='신청서 보내기'}
+  });
+})();
+</script>
+<script src="site.js?v=2026.12.14-1407"></script>
+</body>
+</html>
