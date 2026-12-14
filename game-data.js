@@ -529,7 +529,7 @@ SK.mlKakao=function(kind,n,v){const L=(SK.ML.kakao[kind]||[]).filter(x=>n>=x[0])
  * coop: 깜짝 협동 이벤트 {day, from(시), lobby(분), off}  · mr: 월말 레이드 {move:{'YYYY-MM':'YYYY-MM-DD'}, skip:{'YYYY-MM':1}} */
 SK.CFG={};
 SK.COOP_DEF=SK.COOP.events.map(e=>Object.assign({},e));
-SK.v1For=function(id){id=String(id||'');if(!id)return false;if(id==='kidstest'||/^test/.test(id))return true;const v=(SK.CFG&&SK.CFG.v1)||{};return v.mode==='all'||(v.mode==='pick'&&(v.ids||[]).indexOf(id)>=0)};
+SK.v1For=function(id){id=String(id||'');if(!id)return false;return true;/* 12/14부터 모든 학생 = 새 화면(햇살 마을). 아래 공개 범위 설정은 더 안 써요 */if(id==='kidstest'||/^test/.test(id))return true;const v=(SK.CFG&&SK.CFG.v1)||{};return v.mode==='all'||(v.mode==='pick'&&(v.ids||[]).indexOf(id)>=0)};
 SK.applyCfg=function(c,noStore){if(!c||typeof c!=='object')return;SK.CFG=c;
   const E=SK.COOP.events[0],D=SK.COOP_DEF[0];if(E&&D){Object.assign(E,D);const o=c.coop;
     if(o&&o.off)E.day=E.since=E.showUntil='2000-01-01';

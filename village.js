@@ -4,7 +4,7 @@
  *  - 📜 기사단 소식판(광장 오른쪽): 새 업데이트·공지(support/news.html NEWS), 오늘 소식(히든 알), 달빛도서관 가기
  *  - 모험 길(왼쪽 위): 세로 꼬불길(C식). 궁극기 게이지 30%로 3칸 → 상자·몬스터·아이템·이야기
  *  - 건물: 레이드 성문 · 달빛 문(도서관) · 투기장(보스전) · 펫 둥지 · 우체국(편지) · 내 집(나) · 달리기 광장(랭킹)
- * 공개: 12/14부터 새 기능 공개 범위 안 모든 학생(SK.VIL.open). [나]에서 옛 화면으로 돌릴 수 있어요. ?village=0 끄기.
+ * 공개: 12/14부터 모든 학생 첫 화면 = 햇살 마을 (옛 화면 고르기 없앰).
  * 모험 보상(🍪·🥚·장비)은 펫·알·모험에만 쓰여요. 랭킹 점수에는 안 들어가요.
  * index.html 의 전역(S, UI, render, save, TODAY …)을 그때그때 불러 써요. */
 (function(){
@@ -558,9 +558,8 @@ Object.assign(SK.SPR,{
 function testId(id){id=String(id||'');return id==='kidstest'||/^test/.test(id)}
 V.bind=function(a){A=a};
 V.can=function(){try{if(!A||A.UI.mode!=='student'||!A.S||!A.S.char||A.READONLY)return false;if(!A.V1())return false;
-  if(/[?&]village=0/.test(location.search))return false;
-  return /[?&]village=1/.test(location.search)||testId(A.UID)||A.TODAY()>=V.open}catch(e){return false}};
-V.on=function(){return V.can()&&!(A.S.vil&&A.S.vil.off)};
+  return true}catch(e){return false}};
+V.on=function(){return V.can()};/* 12/14부터 옛 화면 고르기 없음: 모두 햇살 마을 (예전에 끈 학생 S.vil.off도 무시) */
 function st(){const v=A.S.vil=A.S.vil||{};v.pet=v.pet||{};v.seen=v.seen||{};return v}
 function adv(){const a=A.S.adv=A.S.adv||{};a.pos=a.pos||0;a.pcs=a.pcs||0;a.eq=a.eq||{w:0,s:0,c:0};a.log=a.log||{};a.pg=a.pg||{};return a}
 function dayLog(d){const a=adv();return a.log[d]=a.log[d]||{ck:0,egg:0,tr:0}}
@@ -845,8 +844,8 @@ function storySheet(ch,toPeek){const a=adv(),pg=pagesOf(ch),sh=document.createEl
 V.fill=fill;V.badge=badge;V.board=()=>boardSheet();V.hello=ms=>helloModal(ms);V.st=st;V.env=()=>A;V.snd=snd;V.esc=E;V.chName=chName;
 
 /* ---------- 나 화면: 옛 화면 / 마을 바꾸기 ---------- */
-V.meCard=function(){if(!V.can())return '';const off=!!(A.S.vil&&A.S.vil.off);
-  return `<div class="card"><h3>🏘️ 햇살 마을 ${testId(A.UID)&&A.TODAY()<V.open?'<span class="pill">시범</span>':''}</h3><p class="small muted">${off?'지금은 옛 화면이에요.':'첫 화면이 햇살 마을 지도예요.'} 언제든 바꿀 수 있어요.</p><button class="btn ghost" type="button" id="vtoggle">${off?'🏘️ 햇살 마을로 보기':'📋 옛 화면으로 보기'}</button>${off?'':'<button class="btn ghost" type="button" id="vreplay" style="margin-top:6px">📖 처음 이야기·마을 안내 다시 보기</button>'}</div>`};
+V.meCard=function(){if(!V.can())return '';
+  return `<div class="card"><h3>🏘️ 햇살 마을</h3><p class="small muted">첫 화면이 햇살 마을 지도예요.</p><button class="btn ghost" type="button" id="vreplay">📖 처음 이야기·마을 안내 다시 보기</button></div>`};
 V.bindMe=function(root){const rp=root.querySelector('#vreplay');if(rp)rp.onclick=()=>{st().hello=0;A.UI.tab='town';A.render()};const b=root.querySelector('#vtoggle');if(b)b.onclick=()=>{const v=st();v.off=!v.off;A.save();A.UI.tab=v.off?'today':'town';A.render()}};
 
 /* ---------- 모양 ---------- */
