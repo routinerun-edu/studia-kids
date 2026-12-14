@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-1253">
-<script src="../game-data.js?v=2026.12.14-1253"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-1359">
+<script src="../game-data.js?v=2026.12.14-1359"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-14',title:'🎫 입장 신청서가 생겼어요',
+  body:'보호자는 지원센터 [입장 신청]에서 아이 이름·학년·연락처를 적어 보내면 돼요. 선생님이 확인하고 아이디·비밀번호를 보내 드려요. 달빛 숲속 도서관은 신청 없이도 혼자 둘러볼 수 있어요.'},
  {type:'notice',date:'2026-12-14',title:'🌙 달빛도서관이 더 넓고 편해졌어요',
   body:'<ul><li>🧭 마당에서 땅을 눌러 걸으면 건물·분수대·강을 알아서 돌아가요. 더 이상 중간에 막혀 멈추지 않아요. 걷는 동안 화면도 가는 쪽을 따라 돌아요.</li><li>📜 집현전·🔤 영어방·📚 열람실이 넓어졌어요. 세종대왕은 오른쪽으로 옮겨 훈민정음 병풍이 잘 보이고, 국어 개념 카드는 병풍 왼쪽, 국어 문제집 퀴즈는 오늘의 배움 책상 앞에 있어요.</li><li>🔤 한글 블록 조립에서 만들 낱말과 지금 만들 글자가 보여요.</li><li>🎣 낚싯대를 든 채 걸으면 낚싯대를 넣고 걸어가요.</li><li>🌳 마당의 돌·덤불·나무를 조금 줄이고, 문 앞을 가리던 가운데 기둥을 뺐어요.</li></ul>'},
  {type:'notice',date:'2026-12-14',title:'🏟 달리기 광장이 추월 레이스가 됐어요 (✨ 새 기능)',
@@ -212,6 +214,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.14-1253"></script>
+<script src="site.js?v=2026.12.14-1359"></script>
 </body>
 </html>
