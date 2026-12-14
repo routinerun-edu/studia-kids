@@ -16,7 +16,7 @@
  *   편지  : 마스터가 [오늘의 순찰]에서 찍어 준 도장·한마디 (학생·날짜마다 한 줄)
  */
 
-var SERVER_VERSION = '2026.12.14-k36';  // k36: 학생 전용 도서관 링크 (계정 19번째 칸 '도서관링크' 열쇠 — libLinkLogin: 링크만 누르면 그 학생으로 들어가요, 비밀번호는 링크에 안 들어가요 / adminLibLinks: 선생님 화면 '🔗 전용 링크' 탭, 없는 학생은 열쇠를 새로 만들어요 / adminLibLinkReset: 링크 바꾸기 — 옛 링크는 바로 막히고, 그 학생이 들어와 있던 기기도 모두 로그아웃) · k35: 도서관 무료 체험 아이디(계정 '체험' 칸 Y) — 랭킹(스터디아 roster·열람실 집중·오목 빨리 이기기)에 안 올라가고, 도서관 기록(꽃·성장)은 서버에 남기지 않아요(나가면 처음으로). '도서관 무료 체험' 신청서로 발급하면 자동 Y, 선생님 화면 학생 계정에서 켜고 끄기(adminSetTrial). login·load에 trial · k34: 신청서 → 아이디·비번 발급 ('신청' 탭, applySubmit: 로그인 없이 보호자가 신청서 보냄 — 보호자 동의 체크 필수, 같은 연락처 하루 1번·전체 1시간 30건까지 / adminApplies·adminApplyIssue·adminApplySet: 선생님 화면 '📝 신청자' 탭에서 보고 버튼 하나로 계정 발급, 보호자 동의일 = 신청한 날, 메모에 '신청#번호') · k33: 숲속 책알 키즈 쪽(새 함수만: bookEggTake — 도서관이 만든 책알을 받아 '도서관' 탭 bk.sent +1, '책알' 탭에 번호 기록 / bookEggHatch — 부화할 때 서버가 펫을 뽑아 '책알' 탭에 적음(반딧불 사슴·나무 정령 = 힐 펫) / adminBookEggs — 선생님 화면 학생별 조각·책알·펫). lib 함수는 그대로 · k32: 숲속 책알 조각(libBook_: '도서관' 탭 기록 bk — 한 주 25분 완주 10번마다 조각 1, 지난주 집중 순위 1~3등 +1, 한 주 최대 2, 조각 3 = 책알; libLoad·libSave가 계산, load의 lib 요약에 bkPc·bkReady. 부화·펫은 키즈) · k31: 오목 정자 — 오늘의 '빨리 이기기' 랭킹(libOmRec·libOmRank, 초보·중수·고수·친구 대국, 날마다 새로, 학생마다 가장 빠른 기록 하나, 스크립트 속성 'omr:날짜'), 친구 대국은 서버가 첫 수부터 이긴 수까지 시간을 재서 기록, 연습 친구와 두는 판도 다른 친구에게 '대국 중'으로 보이게(libOmJoin bot), 오늘 1등 표시(친구 보기 look.o는 서버가 1등 명단으로 확인) · k29: 열람실 이번 주 집중 랭킹(libRoomRank: '도서관' 탭 25분 완주 g를 월~일로 더해요, 하루 4번까지, 연습 친구 1명 가운데쯤, 1~3등과 내 앞뒤 한 명만, 반 함께 목표 학생 수×5, 60초 캐시) · k28: 햇살 마을 깃털 우체국 친구 쪽지('쪽지' 탭, kidNotes·kidNote: 정해진 응원 문장 8개·스티커 6개만, 하루 3통, 캐릭터 이름만 / adminKidNotes·adminKidNoteHide: 선생님 화면 '🕊️ 친구 쪽지') · k27: 도서관 친구 서로 보기(libPres, 같은 장소 친구 위치·모습·스티커, 서버 전체 동시 15명) · 오목 정자 사람끼리 대전(libOmList·libOmJoin·libOmGet·libOmMove·libOmLeave, 4판) · 꽃집 '내 꾸미기'·'집 가구'(LIB.item, own) — 모두 캐시만 쓰고 시트·설정은 안 읽어요(토큰은 10분 캐시) · k26: 선생님이 도서관 한마디·방명록에 하트 같은 스티커 반응(adminNoteReact, '도서관한마디' 탭 '반응'·'반응시각' 칸) → 학생 '내가 남긴 한마디'·방명록에 보여요 · k25: 도서관 '마스터에게 한마디'(학생 → 선생님, 스티커+글, 선생님 답장)·열람실 방명록(날짜·시간 자동, 같이 보는 게시판) — '도서관한마디' 탭, libNotes·libNote·libNoteDel, adminNotes·adminNoteReply·adminNoteHide, 고운 말 거르기(서버·화면 둘 다), 하루 한마디 5번·방명록 5번 · k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
+var SERVER_VERSION = '2026.12.14-k37';  // k37: 선생님 화면에 아이들 도서관 이름(adminOverview students[].lib.nm — 도서관 성장 기록 _nm, 도서관을 한 번 열면 채워져요) + 도서관에서 진짜 이름이 안 보이게(libPubName_: 친구 보기·오목·열람실 랭킹·방명록·libLoad 이름 = 캐릭터 이름 → 도서관에 적은 이름 → '친구', 예전 기록도 아이디로 바꿔 보여요) · k36: 학생 전용 도서관 링크 (계정 19번째 칸 '도서관링크' 열쇠 — libLinkLogin: 링크만 누르면 그 학생으로 들어가요, 비밀번호는 링크에 안 들어가요 / adminLibLinks: 선생님 화면 '🔗 전용 링크' 탭, 없는 학생은 열쇠를 새로 만들어요 / adminLibLinkReset: 링크 바꾸기 — 옛 링크는 바로 막히고, 그 학생이 들어와 있던 기기도 모두 로그아웃) · k35: 도서관 무료 체험 아이디(계정 '체험' 칸 Y) — 랭킹(스터디아 roster·열람실 집중·오목 빨리 이기기)에 안 올라가고, 도서관 기록(꽃·성장)은 서버에 남기지 않아요(나가면 처음으로). '도서관 무료 체험' 신청서로 발급하면 자동 Y, 선생님 화면 학생 계정에서 켜고 끄기(adminSetTrial). login·load에 trial · k34: 신청서 → 아이디·비번 발급 ('신청' 탭, applySubmit: 로그인 없이 보호자가 신청서 보냄 — 보호자 동의 체크 필수, 같은 연락처 하루 1번·전체 1시간 30건까지 / adminApplies·adminApplyIssue·adminApplySet: 선생님 화면 '📝 신청자' 탭에서 보고 버튼 하나로 계정 발급, 보호자 동의일 = 신청한 날, 메모에 '신청#번호') · k33: 숲속 책알 키즈 쪽(새 함수만: bookEggTake — 도서관이 만든 책알을 받아 '도서관' 탭 bk.sent +1, '책알' 탭에 번호 기록 / bookEggHatch — 부화할 때 서버가 펫을 뽑아 '책알' 탭에 적음(반딧불 사슴·나무 정령 = 힐 펫) / adminBookEggs — 선생님 화면 학생별 조각·책알·펫). lib 함수는 그대로 · k32: 숲속 책알 조각(libBook_: '도서관' 탭 기록 bk — 한 주 25분 완주 10번마다 조각 1, 지난주 집중 순위 1~3등 +1, 한 주 최대 2, 조각 3 = 책알; libLoad·libSave가 계산, load의 lib 요약에 bkPc·bkReady. 부화·펫은 키즈) · k31: 오목 정자 — 오늘의 '빨리 이기기' 랭킹(libOmRec·libOmRank, 초보·중수·고수·친구 대국, 날마다 새로, 학생마다 가장 빠른 기록 하나, 스크립트 속성 'omr:날짜'), 친구 대국은 서버가 첫 수부터 이긴 수까지 시간을 재서 기록, 연습 친구와 두는 판도 다른 친구에게 '대국 중'으로 보이게(libOmJoin bot), 오늘 1등 표시(친구 보기 look.o는 서버가 1등 명단으로 확인) · k29: 열람실 이번 주 집중 랭킹(libRoomRank: '도서관' 탭 25분 완주 g를 월~일로 더해요, 하루 4번까지, 연습 친구 1명 가운데쯤, 1~3등과 내 앞뒤 한 명만, 반 함께 목표 학생 수×5, 60초 캐시) · k28: 햇살 마을 깃털 우체국 친구 쪽지('쪽지' 탭, kidNotes·kidNote: 정해진 응원 문장 8개·스티커 6개만, 하루 3통, 캐릭터 이름만 / adminKidNotes·adminKidNoteHide: 선생님 화면 '🕊️ 친구 쪽지') · k27: 도서관 친구 서로 보기(libPres, 같은 장소 친구 위치·모습·스티커, 서버 전체 동시 15명) · 오목 정자 사람끼리 대전(libOmList·libOmJoin·libOmGet·libOmMove·libOmLeave, 4판) · 꽃집 '내 꾸미기'·'집 가구'(LIB.item, own) — 모두 캐시만 쓰고 시트·설정은 안 읽어요(토큰은 10분 캐시) · k26: 선생님이 도서관 한마디·방명록에 하트 같은 스티커 반응(adminNoteReact, '도서관한마디' 탭 '반응'·'반응시각' 칸) → 학생 '내가 남긴 한마디'·방명록에 보여요 · k25: 도서관 '마스터에게 한마디'(학생 → 선생님, 스티커+글, 선생님 답장)·열람실 방명록(날짜·시간 자동, 같이 보는 게시판) — '도서관한마디' 탭, libNotes·libNote·libNoteDel, adminNotes·adminNoteReply·adminNoteHide, 고운 말 거르기(서버·화면 둘 다), 하루 한마디 5번·방명록 5번 · k24: 주간·월간 보스 다시 도전 기회 — 정식 도전을 다 쓰고도 못 잡은 아이는 그 기간(raid-engine C.solo.again.pids) 정식 1번 더 ('보스기록' 탭 '추가' 칸 B), 시간 멈추기 설정(C.solo.frz, 앱에서만) · k23: 도서관 오류 기록 — '도서관오류' 탭, libErr(로그인 없이도 받음: 자동 기록·학생 신고), adminLibErr·adminLibErrDone(선생님 화면 '🛠️ 도서관 오류' 탭, 확인 표시), 보호자 링크(parent)에 그 아이 기록(libErr, 최근 30일) · k22: 월말 보스 레이드 2027년 1월부터 밤 9시 30분(raid-engine C.hourFrom, 분 단위 지원, 12/26은 밤 10시) · k21: 스터디아 ↔ 도서관 연계 — libLoad에 오늘 공부 계획(plan: 과목·체크 여부·학생이 고른 큰 묶음) → 도서관 '🌙 스터디아 퀘스트', 도서관 기록에 퀘스트 완료(sq, 하루 3번)·단원 도장(us, 하루 2번) → 궁극기 게이지, 보호자 링크(parent)에 도서관 공부 기록(lib: 25분 집중·단원 도장·과목별 정답률·다시 볼 문제·스터디아 퀘스트, 게임 기록은 빼요) · k20: 선생님 화면 '🌙 도서관' 칸용 요약(adminOverview students[].lib: 레벨·이번 주 공부 시간·오늘의 배움·완료 단원·첫 시도 정답률·오답 복습) · k19: 도서관 성장 기록 저장('도서관' 탭 '성장' 칸, libGrLoad·libGrSave: 경험치·퀘스트·별빛 보석·정원·도장·지식의 조각, 게임 안에서만 씀) · k18: 도서관 요약에 오늘 25분 완주 수(day·td) 추가 (안내만, 자동 체크 없음) · k17: 밤의 공부 마을(3D 도서관) 연결 — '도서관' 탭, libLoad·libSave, load에 lib 요약(쿠키·알 부화 점수·게이지 충전 횟수) · k16: 선생님이 캐릭터 이름 바꾸기(계정 '캐릭터명' 칸, adminSetName, 저장할 때마다 그 이름으로 맞춤, load·roster에 cname) · k15: 시트가 날짜 칸을 날짜로 바꿔 둔 줄도 읽게 고침(가호 승인·조정·보스 기록), 학생이 그날 아직 안 열었어도 가호가 들어감, 선생님 화면 조정 내역에 가호 포함·최신순(ts) · k14: 선생님 설정 CFG(새 기능 공개 범위·깜짝 협동 이벤트 날짜·월말 레이드 날짜 옮기기/쉬기, adminCfg), 조정 종류 🥚 알 부화(egg)·🍪 쿠키(cookie), 선생님 화면에 펫·던전·주간/월간 보스 기록 · k13: 마스터의 편지('편지' 탭, adminStamp·adminStampDelete, load·roster에 ml) · k12: 마스터의 의뢰서('의뢰' 탭, 계정 '코칭' 요일 칸, adminQuest·adminSetCoach, 착용 장식 wear) · k11: 왕국 4구역 해금(계정 '구역' 칸, adminSetZone)·과목별/펫 랭킹 데이터(roster sp·v1)·보호자 링크 id·던전 요약 · k10: 주간·월간 보스 공부 달성률 공격력·하루 정식 2번 · k9: 혼자 하는 주간·월간 보스 반 랭킹 (bossSubmit, roster.sb) · k8: 월말 보스 레이드
 var TZ = 'Asia/Seoul';
 var CHUNK = 45000;            // 시트 한 칸 최대 50,000자라 45,000자씩 나눠 저장
 var MAX_CHUNKS = 40;          // 학생 한 명 최대 약 1.8MB
@@ -1270,7 +1270,7 @@ function libPlan_(id) {
 }
 function libLoad_(b) {
   var u = auth_(b, 'student');
-  if (isTrial_(u.row)) { var L0 = libClean_({}); return { bkEv: [], bkRule: LIB_BK, lib: L0, sum: libSum_(L0), cls: libClass_(), rule: LIB, name: cnameOf_(u.row) || String(u.row[A.name] || u.id), plan: libPlan_(u.id), trial: 1 }; }  // k35: 체험은 늘 처음부터
+  if (isTrial_(u.row)) { var L0 = libClean_({}); return { bkEv: [], bkRule: LIB_BK, lib: L0, sum: libSum_(L0), cls: libClass_(), rule: LIB, name: libPubName_(u.id), plan: libPlan_(u.id), trial: 1 }; }  // k35: 체험은 늘 처음부터
   var R0 = libRead_(u.id), L = libClean_(R0.lib), ev = [];
   if (R0.rowNo) {
     var before = JSON.stringify(L.bk); ev = libBook_(L, u.id);
@@ -1279,7 +1279,7 @@ function libLoad_(b) {
       try { var R1 = libRead_(u.id); L = libClean_(R1.lib); ev = libBook_(L, u.id); sheet_('lib').getRange(R1.rowNo, 2, 1, 2).setValues([[new Date(), JSON.stringify(L)]]); } finally { lock.releaseLock(); }
     }
   }
-  return { bkEv: ev, bkRule: LIB_BK, lib: L, sum: libSum_(L), cls: libClass_(), rule: LIB, name: cnameOf_(u.row) || String(u.row[A.name] || u.id), plan: libPlan_(u.id) };
+  return { bkEv: ev, bkRule: LIB_BK, lib: L, sum: libSum_(L), cls: libClass_(), rule: LIB, name: libPubName_(u.id), plan: libPlan_(u.id) };
 }
 function libSave_(b) {
   var u = auth_(b, 'student');
@@ -1340,7 +1340,11 @@ function libGrSave_(b) {
   lock.waitLock(20000);
   try {
     var prev = libGrRead_(u.id);
-    if (prev.gr && libGrXp_(G) < libGrXp_(prev.gr)) return { gr: prev.gr, kept: 1 };
+    if (prev.gr && libGrXp_(G) < libGrXp_(prev.gr)) {
+      var nm0 = libNm_(G);  // k37: 기록은 서버 것을 두더라도 도서관 이름은 새 이름으로
+      if (nm0 && nm0 !== libNm_(prev.gr)) { prev.gr._nm = nm0; var raw0 = JSON.stringify(prev.gr); if (raw0.length <= LIBGR_MAX) sheet_('lib').getRange(prev.rowNo, 4).setValue(raw0); }
+      return { gr: prev.gr, kept: 1 };
+    }
     var sh = sheet_('lib');
     if (!sh.getRange(1, 4).getValue()) sh.getRange(1, 4).setValue('성장').setFontWeight('bold');
     if (prev.rowNo) { sh.getRange(prev.rowNo, 2).setValue(new Date()); sh.getRange(prev.rowNo, 4).setValue(raw); }
@@ -1350,6 +1354,22 @@ function libGrSave_(b) {
 }
 
 /* 선생님 화면용 도서관 요약 (성장 칸에서 계산): 레벨 경험치, 최근 7일 공부 시간·오늘의 배움·퀴즈·오답 복습, 완료 단원, 첫 시도 정답률, 학자 도장·조각 */
+/* k37: 도서관 첫 화면에 적은 이름(스터디아 학생은 캐릭터 이름) — 성장 기록의 _nm */
+function libNm_(G) { return String((G && G._nm) || '').replace(/[<>]/g, '').trim().slice(0, 10); }
+/* k37: 도서관에서 다른 친구에게 보이는 이름 — 진짜 이름(계정 관리용)은 절대 안 써요.
+ * 선생님이 바꿔 준 캐릭터 이름 → 스터디아 캐릭터 이름 → 도서관 첫 화면에 적은 이름(성장 기록 _nm) → '친구' */
+function libPubNames_() {
+  var c = CacheService.getScriptCache(), hit = c.get('libPN');
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  var nm = {}, ch = {}, ln = {}, real = {};
+  try { eachState_(function (id, sum) { if (sum && sum.char && sum.char.name) ch[String(id)] = String(sum.char.name).trim().slice(0, 8); }); } catch (e) {}
+  try { rows_('lib').forEach(function (r) { if (!r[0] || !r[3]) return; try { var n = libNm_(JSON.parse(r[3])); if (n) ln[String(r[0])] = n; } catch (e) {} }); } catch (e) {}
+  rows_('acc').forEach(function (r) { var id = String(r[A.id] || ''); if (!id) return; nm[id] = cnameOf_(r) || ch[id] || ln[id] || '친구'; real[id] = String(r[A.name] || '').trim(); });
+  var out = { n: nm, r: real };
+  try { c.put('libPN', JSON.stringify(out), 300); } catch (e) {}
+  return out;
+}
+function libPubName_(id) { var m = libPubNames_().n; return m[String(id)] || '친구'; }
 function libGrBriefAll_() {
   var out = {}, d7 = dayKey_(-6);
   rows_('lib').forEach(function (r) {
@@ -1360,7 +1380,7 @@ function libGrBriefAll_() {
       var fa = 0, fb = 0; Object.keys(lg.first || {}).forEach(function (k) { var x = lg.first[k] || []; fa += Number(x[0]) || 0; fb += Number(x[1]) || 0; });
       var g4 = G['lib3d-g4'] || {}, lf = G['lib3d-lf'] || {};
       out[String(r[0])] = { xp: Math.max(0, Number((G['lib3d-xp'] || {}).xp) || 0), w: w, rvAll: rvAll, units: Object.keys(lf.stamp || {}).length, tot: Number(lg.tot) || 0,
-        first: fb ? Math.round(fa / fb * 100) : null, sc: Object.keys(g4.sc || {}).length, fr: Object.keys(g4.fr || {}).length, last: last };
+        nm: libNm_(G), first: fb ? Math.round(fa / fb * 100) : null, sc: Object.keys(g4.sc || {}).length, fr: Object.keys(g4.fr || {}).length, last: last };
     } catch (e) {}
   });
   return out;
@@ -1496,12 +1516,17 @@ function noteVals_(maxRows) {
   return { sh: sh, from: from, vals: sh.getRange(from, 1, last - from + 1, SHEETS.note.head.length).getValues() };
 }
 /** 학생: 방명록(최근 30개, 숨김 빼고) + 내 한마디(최근 20개, 답장 포함) */
+function libNickSafe_(g) {  // k37: 방명록 이름이 그 아이의 진짜 이름이면 도서관 이름으로 바꿔 보여요
+  var P = libPubNames_(), real = P.r[g.id] || '', nk = String(g.nick || '').trim();
+  if (!nk || (real && (nk === real || (real.length >= 2 && nk.indexOf(real) >= 0) || (real.length >= 3 && nk === real.slice(1))))) return (P.n[g.id] || '친구').slice(0, 10);
+  return nk;
+}
 function libNotes_(b) {
   var u = auth_(b, 'student');
   var V = noteVals_(3000), guest = [], mine = [];
   for (var i = V.vals.length - 1; i >= 0; i--) {
     var r = V.vals[i], k = String(r[1]);
-    if (k === 'guest' && !r[9] && guest.length < 30) { var g = noteRow_(r, V.from + i); guest.push({ row: g.row, at: g.at, nick: g.nick, s: g.s, t: g.t, me: g.id === u.id ? 1 : 0, rx: g.rx }); }
+    if (k === 'guest' && !r[9] && guest.length < 30) { var g = noteRow_(r, V.from + i); guest.push({ row: g.row, at: g.at, nick: libNickSafe_(g), s: g.s, t: g.t, me: g.id === u.id ? 1 : 0, rx: g.rx }); }
     else if (k === 'master' && String(r[2]) === u.id && mine.length < 20) { var m = noteRow_(r, V.from + i); mine.push({ row: m.row, at: m.at, s: m.s, t: m.t, re: m.hide ? '' : m.re, reAt: m.hide ? '' : m.reAt, hide: m.hide, rx: m.rx, rxAt: m.rxAt }); }
     if (guest.length >= 30 && mine.length >= 20) break;
   }
@@ -1519,14 +1544,14 @@ function libNote_(b) {
   if (noteBad_(t)) fail_('고운 말로 다시 써 볼까요? 🌱', 'bad_word');
   var nick = String(b.nick || '').replace(/[<>]/g, '').trim().slice(0, 10);
   if (noteBad_(nick)) nick = '';
-  var name = cnameOf_(u.row) || String(u.row[A.name] || u.id);
+  var name = cnameOf_(u.row) || String(u.row[A.name] || u.id), pub = libPubName_(u.id);  // name: 시트(선생님용), pub: 친구에게 보이는 이름
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var V = noteVals_(1500), today = dayKey_(0), n = 0;
     V.vals.forEach(function (r) { if (String(r[2]) === u.id && String(r[1]) === k && Utilities.formatDate(r[0] instanceof Date ? r[0] : new Date(r[0]), TZ, 'yyyy-MM-dd') === today) n++; });
     if (n >= NOTE.day[k]) fail_(k === 'guest' ? '방명록은 하루에 ' + NOTE.day.guest + '번까지 남길 수 있어요. 내일 또 와 주세요!' : '마스터에게는 하루에 ' + NOTE.day.master + '번까지 남길 수 있어요. 내일 또 들려 주세요!', 'limit');
     var now = new Date(), sh = V.sh, last = sh.getLastRow();
-    sh.getRange(last + 1, 1, 1, SHEETS.note.head.length).setValues([[now, k, u.id, cut_(name, 20), nick || name.slice(0, 10), s, t, '', '', '', '', '']]);
+    sh.getRange(last + 1, 1, 1, SHEETS.note.head.length).setValues([[now, k, u.id, cut_(name, 20), nick || pub.slice(0, 10), s, t, '', '', '', '', '']]);
     if (last + 1 > NOTE.keep + 1) sh.deleteRows(2, 500);
   } finally { lock.releaseLock(); }
   return { at: now.toISOString(), left: NOTE.day[k] - n - 1 };
@@ -2126,9 +2151,9 @@ if (typeof window !== 'undefined') window.MR = MR;
 var LIBMP_LIGHT = { libPres: 1, libOmList: 1, libOmGet: 1, libOmMove: 1, libOmJoin: 1, libOmLeave: 1, libOmRec: 1, libOmRank: 1 };
 var LIBMP = { max: 15, ttl: 14, tables: 4, seatTtl: 40 };
 function libMpAuth_(b) {
-  var tok = String(b.token || ''), key = 'tk:' + tok.slice(-40), c = CacheService.getScriptCache(), hit = c.get(key);
+  var tok = String(b.token || ''), key = 'tk2:' + tok.slice(-40), c = CacheService.getScriptCache(), hit = c.get(key);
   if (hit) { var h = JSON.parse(hit); return h; }
-  var u = auth_(b, 'student'), me = { id: u.id, n: cnameOf_(u.row) || String(u.row[A.name] || u.id).slice(0, 8) };
+  var u = auth_(b, 'student'), me = { id: u.id, n: libPubName_(u.id).slice(0, 8) };
   if (isTrial_(u.row)) me.tr = 1;  // k35: 체험 아이디는 오목 랭킹에 안 올라가요
   c.put(key, JSON.stringify(me), 600); return me;
 }
@@ -2235,8 +2260,8 @@ function libWeek_(off) {
 function libRankAll_() {
   var c = CacheService.getScriptCache(), hit = c.get('libRank');
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
-  var W = libWeek_(0), P = libWeek_(-1), nm = {};
-  rows_('acc').forEach(function (r) { var id = String(r[A.id]); if (r[A.role] === 'student' && isActive_(r) && !isTrial_(r) && !/^test/i.test(id) && id !== 'kidstest') nm[id] = cnameOf_(r) || String(r[A.name] || id).slice(0, 8); });
+  var W = libWeek_(0), P = libWeek_(-1), nm = {}, PN = libPubNames_().n;
+  rows_('acc').forEach(function (r) { var id = String(r[A.id]); if (r[A.role] === 'student' && isActive_(r) && !isTrial_(r) && !/^test/i.test(id) && id !== 'kidstest') nm[id] = String(PN[id] || '친구').slice(0, 8); });
   var L = [];
   rows_('lib').forEach(function (r) {
     var id = String(r[0]); if (!nm[id]) return; var g = {}; try { g = libClean_(JSON.parse(r[2] || '{}')).g; } catch (e) {}
@@ -2291,7 +2316,8 @@ function libOmRecord_(tab, me, sec, mv, locked) {  // locked: 부르는 쪽(libO
   } finally { if (held) lock.releaseLock(); }
 }
 function libOmRankView_(R, myId) {
-  var out = {}, mine = {}; OMR_TABS.forEach(function (k) { out[k] = R[k].map(function (f, i) { if (f.id === myId) mine[k] = i + 1; return { n: f.n, s: f.s, m: f.m, me: f.id === myId ? 1 : 0 }; }); });
+  var out = {}, mine = {}, PN = {}; try { PN = libPubNames_().n; } catch (e) {}  // k37: 예전에 진짜 이름으로 적힌 기록도 도서관 이름으로
+  OMR_TABS.forEach(function (k) { out[k] = R[k].map(function (f, i) { if (f.id === myId) mine[k] = i + 1; return { n: PN[f.id] || f.n, s: f.s, m: f.m, me: f.id === myId ? 1 : 0 }; }); });
   return { day: libOmDay_(), tabs: out, mine: mine };
 }
 /** 연습 친구(초보·중수·고수)를 이긴 기록 — 화면에서 둔 판이라 시간·수를 받아서 조금 확인해요 */
@@ -2480,6 +2506,6 @@ function adminSetTrial_(b) {
   if (f.row[A.role] !== 'student') fail_('학생 계정만 바꿀 수 있어요', 'not_student');
   var sh = trialCol_();
   sh.getRange(f.rowNo, A.trial + 1).setValue(b.on ? 'Y' : '');
-  var c = CacheService.getScriptCache(); c.remove('roster'); c.remove('libRank');
+  var c = CacheService.getScriptCache(); c.remove('roster'); c.remove('libRank'); c.remove('libPN');
   return { trial: b.on ? 1 : 0 };
 }

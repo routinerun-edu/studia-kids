@@ -227,7 +227,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.14-1918"></script>
+<script src="../config.js?v=2026.12.14-1936"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -294,16 +294,16 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.14-1918';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-1936';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.14-1918"></script>
-<script src="world/w4-terrain.js?v=2026.12.14-1918"></script>
-<script src="world/w4-build.js?v=2026.12.14-1918"></script>
-<script src="world/w4-assets.js?v=2026.12.14-1918"></script>
-<script src="world/w4-stickers.js?v=2026.12.14-1918"></script>
-<script src="world/w4-scilab.js?v=2026.12.14-1918"></script>
+<script src="world/w4-palette.js?v=2026.12.14-1936"></script>
+<script src="world/w4-terrain.js?v=2026.12.14-1936"></script>
+<script src="world/w4-build.js?v=2026.12.14-1936"></script>
+<script src="world/w4-assets.js?v=2026.12.14-1936"></script>
+<script src="world/w4-stickers.js?v=2026.12.14-1936"></script>
+<script src="world/w4-scilab.js?v=2026.12.14-1936"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1654,7 +1654,7 @@ function shopDraw(){ const f=st.flowers, stg=eggStage(), cls=SA.classFl+SA.given
   if(shopTab==='class') body=`<div class="lesson">반 친구들 꽃을 모아 목표 ${CLASS_GOAL}송이를 채우면, 월말 레이드 날 <b>🌙 달빛 응원</b>으로 반 전체 공격 +5%가 돼요. (게임 안 데미지에만 적용)</div>
     <div style="font-size:16px">우리 반 꽃 <b>${Math.min(cls,CLASS_GOAL)}</b> / ${CLASS_GOAL}</div>${bar(cls,CLASS_GOAL,'#F2B544')}
     ${cls>=CLASS_GOAL?'<div class="exp">🌙 달빛 응원 준비 완료! 레이드 날 자동으로 켜져요.</div>':''}<div class="row"><button class="go" data-sx="give" ${f<1||cls>=CLASS_GOAL?'disabled':''}>🌸 1송이 보태기</button><button class="ghost" data-sx="give5" ${f<5||cls>=CLASS_GOAL?'disabled':''}>🌸 5송이 보태기</button></div>`;
-  if(shopTab==='link') body=LINK?`<div class="lesson" style="text-align:left">✅ <b>스터디아 왕국 키즈</b>와 연결됐어요 (${esc(SK_AUTH.name||SK_AUTH.id)}).<br>이 도서관은 <b>2구역 '속삭이는 숲'</b>의 <b>달빛도서관</b>이에요. ⭐ 열람실 앞자리는 <b>별빛 마스터</b>(선생님) 자리예요.</div>
+  if(shopTab==='link') body=LINK?`<div class="lesson" style="text-align:left">✅ <b>스터디아 왕국 키즈</b>와 연결됐어요 (${esc(st.name||'나')}).<br>이 도서관은 <b>2구역 '속삭이는 숲'</b>의 <b>달빛도서관</b>이에요. ⭐ 열람실 앞자리는 <b>별빛 마스터</b>(선생님) 자리예요.</div>
     <div style="font-size:14px;line-height:1.8"><b>스터디아로 가는 것</b><br>🍪 쿠키 ${SA.ck}개 → 펫 쿠키에 더해져요<br>🥚 달빛알 ${SA.eggDay}일 → 스터디아 알도 그만큼 더 자라요<br>⚡ 25분 집중 완주 ${SA.gaugeN}번 → 한 번에 궁극기 게이지 +20%<br>🌙 반 꽃 목표 ${cls>=CLASS_GOAL?'달성!':'모으는 중'}</div>
     <div style="font-size:13px;color:var(--muted);margin-top:6px">꽃은 하루 ${RULE.earnDay}송이, 게이지는 하루 ${RULE.gDay}번까지 모여요. 꽃과 아이템은 게임 안에서만 쓰이고, 랭킹 점수와 보호자 리포트는 실제 공부 체크로만 정해져요.</div>
     <div class="row"><a class="go" href="../" style="text-decoration:none;display:flex;align-items:center;justify-content:center">← 스터디아로 돌아가기</a></div>`
@@ -2883,7 +2883,7 @@ g4Check(true);
    경험치·퀘스트·별빛 보석·정원·단원 도장·학자 도장·조각·물고기 도감·지식 주머니를 '도서관' 탭 '성장' 칸에 저장해요.
    다른 기기에서 들어와도 이어서 해요. 오답 노트는 기기에만 남아요. 서버: libGrLoad·libGrSave (k19) */
 const GRK=['lib3d-xp','lib3d-quest','lib3d-garden','lib3d-lf','lib3d-jip','lib3d-obs','lib3d-dex','lib3d-g4','lib3d-log','lib3d-skq','lib3d-home','lib3d-lab'];
-function grPack(){ const o={}; for(const k of GRK){ try{ const v=localStorage.getItem(k); if(!v) continue; let j=JSON.parse(v); if(k==='lib3d-lf'&&j){ j=Object.assign({},j); const wn={}; for(const h in (j.wr||{})) for(const w of j.wr[h]||[]){ const uk=h+':'+(w.u||''); wn[uk]=(wn[uk]||0)+1; } delete j.wr; j._wrN=wn; } o[k]=j; }catch(e){} } return o; }
+function grPack(){ const o={}; for(const k of GRK){ try{ const v=localStorage.getItem(k); if(!v) continue; let j=JSON.parse(v); if(k==='lib3d-lf'&&j){ j=Object.assign({},j); const wn={}; for(const h in (j.wr||{})) for(const w of j.wr[h]||[]){ const uk=h+':'+(w.u||''); wn[uk]=(wn[uk]||0)+1; } delete j.wr; j._wrN=wn; } o[k]=j; }catch(e){} } if(st.name) o._nm=String(st.name).trim().slice(0,10); /* 12-14: 도서관 이름 → 선생님 화면 */ return o; }
 function grApply(o,fresh){ o=o||{}; if(fresh) LF.st.wr={};
   for(const k of GRK){ try{ let v=o[k]; if(k==='lib3d-lf'){ v=Object.assign({stamp:{},best:{},band:'34'},v||{},{wr:LF.st.wr||{}}); } if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   const put=(obj,v,def)=>{ for(const k of Object.keys(obj)) delete obj[k]; Object.assign(obj,def,v||{}); };
