@@ -620,10 +620,12 @@ SK.PS=(function(){const P=SK.P2;
       hp[op]=Math.max(0,hp[op]-dm);log.push({who:me,dm,cr,rel:r,hp:hp.slice()});if(hp[op]<=0)break}
     const win=hp[1]<=0?0:hp[0]<=0?1:(hp[0]/H[0]>=hp[1]/H[1]?0:1);return {win,log,H,first}}
   return {key,baseStats,kind,extStage,stName,stats,power,rel,fight}})();
-/* GPT 펫 그림 (img/pets-gpt/<키>.png, 6칸: 알·부화·2·전설·각성·신화) — st 0=알 */
+/* GPT 펫 그림 (img/pets-gpt/<키>.png, 6칸: 알·부화·2·전설·각성·신화) — st 0=알
+ * 12/14 사용자 요청: 기존 픽셀 펫과 맞추려고 GPT 그림을 32px 픽셀(10색·검은 테두리)로 바꾼 img/pets-px 를 써요. SK.PET_PX=0 이면 예전 GPT 그림 */
+SK.PET_PX=1;
 SK.PET_ART={fire:1,volcano:1,leaf:1,acorn:1,sea:1,drop:1,rock:1,sand:1,cloud:1,zap:1,star:1,comet:1,moon:1,bolt:1,gem:1,gold:1,dew:1,pearl:1,crystal:1,ember:1,rainbow:1,bw:1,bm:1,df:1,sp:1};
 SK.petImg=function(id,st,px,base,cls){if(id==='book'){id='bw';st=0}if(!SK.PET_ART[id])return '';const c=[0,1,2,3,3,4,5][Math.max(0,Math.min(6,st|0))];px=px||64;
-  return `<span class="gpet ${cls||''}" style="display:inline-block;width:${px}px;height:${px}px;background:url(${base||''}img/pets-gpt/${id}.png) no-repeat;background-size:${px*6}px ${px}px;background-position:-${c*px}px 0;image-rendering:auto"></span>`};
+  return `<span class="gpet ${cls||''}" style="display:inline-block;width:${px}px;height:${px}px;background:url(${base||''}img/${SK.PET_PX?'pets-px':'pets-gpt'}/${id}.png) no-repeat;background-size:${px*6}px ${px}px;background-position:-${c*px}px 0;image-rendering:${SK.PET_PX?'pixelated':'auto'}"></span>`};
 /* ===== 숲속 책알 (달빛 숲속 도서관 → 스터디아 키즈, 기획서 2026-12-13) =====
  * 도서관 열람실 25분 완주 한 주 10번마다 조각 1개(하루 4번까지), 반 주간 완주 1~3등 조각 +1, 한 주 최대 2개, 조각 3개 = 책알 1개.
  * 책알은 [가방]으로 와서 품으면 레어 알처럼 자라고(4·6·8·10일), 부화하는 순간 서버가 아직 없는 책 펫 중에서 확률대로 뽑아요.
