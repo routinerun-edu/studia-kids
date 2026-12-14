@@ -474,7 +474,7 @@ const KG={open:false,glow:null,swirl:null,lock:null,fl:[]};
   const lin=add(B(3,.5,.8),stM,kg,0,2.17,.1); lin.rotation.z=.03;
   add(new THREE.ConeGeometry(.3,.55,4),dkM,kg,0,2.7,.1).rotation.y=Math.PI/4;
   /* 윗돌 현판: 왕국 문 */
-  { const pq=cplane(1.9,.42,512,112,.35); pq.g.fillStyle='#3B2F5C'; pq.g.fillRect(0,0,512,112); pq.g.strokeStyle='#C9A45C'; pq.g.lineWidth=8; pq.g.strokeRect(4,4,504,104); pq.g.fillStyle='#F3E9FF'; pq.g.font='700 62px "Gowun Batang", serif'; pq.g.textAlign='center'; pq.g.textBaseline='middle'; pq.g.fillText('王 國 門',256,60); pq.t.needsUpdate=true; pq.m.position.set(0,2.17,.52); kg.add(pq.m); }
+  { const pq=cplane(1.9,.42,512,112,.35); pq.g.fillStyle='#3B2F5C'; pq.g.fillRect(0,0,512,112); pq.g.strokeStyle='#C9A45C'; pq.g.lineWidth=8; pq.g.strokeRect(4,4,504,104); pq.g.fillStyle='#F3E9FF'; pq.g.font='700 56px "Gowun Batang", serif'; pq.g.textAlign='center'; pq.g.textBaseline='middle'; pq.g.fillText('스터디아 왕국',256,60); pq.t.needsUpdate=true; pq.m.position.set(0,2.17,.52); kg.add(pq.m); }
   /* 문 안쪽: 어두운 입구 + 보랏빛 소용돌이(열린 문) */
   const hole=add(B(1.4,1.75,.3),M('#1A1626'),kg,0,.88,-.05); hole.castShadow=false;
   const sw=new THREE.Mesh(new THREE.CircleGeometry(.62,28),new THREE.MeshBasicMaterial({color:'#B5A5D9',transparent:true,opacity:.0,depthWrite:false})); sw.position.set(0,.95,.12); kg.add(sw); KG.swirl=sw;
