@@ -70,7 +70,7 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
   const me={x:RP[4][0],y:RP[4][1]+18,dir:3,f:0,ft:0,route:null,lunge:0,trail:[]};
   /* 만날 것들: 길 위 1/5 ~ 4/5 사이에 고르게 */
   const n=evs.length,ents=evs.map((e,k)=>{const f=e.ty==='door'?.93:.2+.6*(n>1?k/(n-1):.5),[x,y]=roadAt(f);const o={ty:e.ty,i:e.i,x,y,k,st:'wait',t:0,fl:0,kb:0};
-    if(e.ty==='mob'){const M=e.mob;o.spr=M.k;o.name=M.n;o.hp=o.hp0=M.hp;o.pow=e.pow||1;o.crit=e.crit||.15}return o});
+    if(e.ty==='mob'){const M=e.mob;o.spr=M.k;o.name=M.n;o.hp=o.hp0=M.hp;o.pow=e.pow||1;o.crit=e.crit||.15;o.el=!!e.el;o.cnt=e.counter||0}return o});
   /* 펫 2.0: 하트 5개 · 몬스터 반격 30% · 힐 펫 (12/14 모두) */
   const HF=(a.P2&&a.P2()&&SK.P2)?SK.P2:null,HL=HF?SK.P2.healField:{},pk=(Pt&&Pt.id)||'',hrt={on:!!HF&&!opt.noHearts,h:HF?HF.field.hearts:5,mx:HF?HF.field.hearts:5,used:0,em:0};
   const hrtEl=box.querySelector('#vfhrt');function hpaint(){if(!hrt.on)return;hrtEl.hidden=false;hrtEl.textContent='❤️'.repeat(Math.max(0,hrt.h))+'🤍'.repeat(Math.max(0,hrt.mx-hrt.h))}hpaint();
@@ -101,13 +101,13 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
     joy.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;jv=null;knob.style.transform=''};joy.addEventListener('pointerup',up);joy.addEventListener('pointercancel',up)}
   const keys={};const kd=e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){keys[e.key]=1;e.preventDefault()}if((e.key===' '||e.key==='Enter')&&mode==='fight')hit()},ku=e=>{delete keys[e.key]};addEventListener('keydown',kd);addEventListener('keyup',ku);
   const dot=k=>box.querySelectorAll('#vfdots i')[k];
-  async function reward(en){const r=await onNode(en.ty,en.i,{field:1,name:en.name});if(r){(r.fl||[]).forEach((t,j)=>setTimeout(()=>pop(me.x,me.y-34-j*2,t,'#FFE27A'),j*280))}
+  async function reward(en){const r=await onNode(en.ty,en.i,{field:1,name:en.name,el:en.el});if(r){(r.fl||[]).forEach((t,j)=>setTimeout(()=>pop(me.x,me.y-34-j*2,t,'#FFE27A'),j*280))}
     en.st='done';dot(en.k).classList.add('ok');cur++;mode='walk';
     if(cur>=ents.length){finished=true;setTimeout(()=>{say('그늘 군단이 물러갔어! 이제 마을로 돌아가자.',6000);act.textContent='🏘️ 마을로 돌아가기';act.hidden=false;act.onclick=()=>end()},700)}
     else say(['좋아! 다음 길로 가 보자.','잘했어! 노란 화살표를 따라가렴.','멋져! 조금만 더 가면 돼.'][cur%3],2500)}
   /* 만나기 */
   async function meet(en){mode='busy';me.route=null;V.snd('click');
-    if(en.ty==='mob'){mode='fight';me.dir=en.x<me.x-4?1:en.x>me.x+4?2:3;say(`${en.name}이(가) 길을 막았어! ⚔️ 공격을 톡톡!`,3000);
+    if(en.ty==='mob'){mode='fight';me.dir=en.x<me.x-4?1:en.x>me.x+4?2:3;say(en.el?`${en.name}이(가) 나타났어! 더 단단하고 반격도 세. 조심해!`:`${en.name}이(가) 길을 막았어! ⚔️ 공격을 톡톡!`,3000);
       bat.hidden=false;box.querySelector('#vfname').textContent='👾 '+en.name;upd(en);return}
     if(en.ty==='item'){V.snd('item');burst(en.x,en.y-6,'#FFE27A',14);en.st='gone';await reward(en);return}
     if(en.ty==='chest'){act.textContent='🎁 상자 열기';act.hidden=false;act.onclick=async()=>{act.hidden=true;en.st='open';en.t=0;V.snd('magic');burst(en.x,en.y-10,'#FFD84A',18);await new Promise(r=>setTimeout(r,500));await reward(en)};return}
@@ -117,7 +117,7 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
   function hit(){const en=ents[cur];if(mode!=='fight'||!en||en.hp<=0)return;const cr=Math.random()<(en.crit||.15),dm=en.pow*(cr?2:1);en.hp=Math.max(0,en.hp-dm);
     me.lunge=1;en.fl=.14;en.kb=1;shake=cr?.25:.1;V.snd('attack');pop(en.x+(Math.random()*10-5),en.y-30,cr?`크리! -${dm}`:`-${dm}`,cr?'#FFD84A':'#fff',cr);burst(en.x,en.y-12,cr?'#FFD84A':'#fff',cr?12:6);upd(en);
     if(navigator.vibrate)try{navigator.vibrate(cr?30:12)}catch(e){}
-    if(hrt.on&&en.hp>0&&Math.random()*100<HF.field.counter){setTimeout(()=>{if(mode==='fight')hurt(en)},180)}
+    if(hrt.on&&en.hp>0&&Math.random()*100<(en.cnt||HF.field.counter)){setTimeout(()=>{if(mode==='fight')hurt(en)},180)}
     if(en.hp<=0&&hrt.on&&HL[pk]&&HL[pk].kill)setTimeout(()=>heal(HL[pk].kill,''),500);
     if(en.hp<=0){mode='busy';bat.hidden=true;setTimeout(()=>{en.st='poof';en.t=0;V.snd('magic');burst(en.x,en.y-10,'#9B7FD4',26);
       free.push({x:en.x,y:en.y,t:0,dir:en.x<FW/2?-1:1});say(`그늘이 풀렸어! 잠들어 있던 숲 친구가 깨어났어.`,2600);setTimeout(()=>reward(en),700)},350)}}
