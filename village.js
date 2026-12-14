@@ -505,6 +505,39 @@ Object.assign(V.vn,{
 });
 V.storyMore.forEach(c=>{c.pages=V.vn[c.ch].map(p=>(p.find(l=>l[0]==='n')||p[0])[1]);V.story.push(c)});
 
+/* 구역(마을)을 넘어갈 때 이야기 장면: 관문 수호자를 깨우고(지는 일 없는 연출), 별빛 마스터가 달라지는 점을 알려 줘요 */
+V.vnZone={
+ 2:{t:'🌲 속삭이는 숲으로',L:[
+  ['n','햇살 마을 북쪽 끝, 가시덩굴로 막힌 숲 입구에 금빛 문양이 떠올랐어요.'],
+  ['m','{name}! 드디어 왔구나. 네가 모은 등불이 숲의 문을 두드리고 있어.'],
+  ['guard','누구냐… 숲은 닫혔다… 하루 반짝하고 사라지는 빛은 들어올 수 없다…'],
+  ['me','저는 매일 왔어요. 하루 반짝이 아니에요!'],
+  ['n','{name}이(가) 그동안 켠 등불이 한꺼번에 반짝이자, 가시덩굴이 스르르 꽃으로 피어났어요.'],
+  ['guard','…따뜻하구나. 매일 오는 빛이었어. 지나가거라, 등불지기야.'],
+  ['m','잘 들으렴. 숲의 그늘 군단은 햇살 마을보다 훨씬 세단다. 몬스터 체력이 1.6배야.'],
+  ['m','대신 보물도 더 많아. 쿠키와 장비 조각을 모을 때마다 하나씩 더 받을 수 있지.'],
+  ['pet','세진 만큼 보상도 많다! 🏠 내 집에서 장비를 강화하고 가자!'],
+  ['m','그리고 [오늘]에 숲의 새 공부 퀘스트가 생겼단다. 속삭이는 숲, 함께 가 보자꾸나.']]},
+ 3:{t:'⛰ 천둥 봉우리로',L:[
+  ['n','숲을 지나 산 아래에 서자, 하늘에서 우르릉 천둥이 울렸어요.'],
+  ['giant','그만… 돌아가라… 이 산은 끝이 없다…'],
+  ['me','거인님, 혼자 말고 같이 올라가요! 저 이만큼 왔어요.'],
+  ['n','{name}의 등불이 거인의 어깨에 얹힌 잿빛 구름을 하나씩 걷어 냈어요.'],
+  ['giant','…어깨가 가볍다. 같이 오르니 산이 짧구나. 길을 열어 주마.'],
+  ['m','천둥 봉우리 몬스터는 숲보다 더 세단다. 햇살 마을의 2.6배 체력이야.'],
+  ['m','그 대신 쿠키와 장비 조각을 받을 때마다 두 개씩 더 받아.'],
+  ['miru','힘들면 쉬었다 가도 돼. 다시 오기만 하면! 나도 같이 갈게.'],
+  ['m','[오늘]에 봉우리의 새 공부 퀘스트가 더해졌단다. 한 칸씩, 함께 오르자.']]},
+ 4:{t:'🏰 별빛 성채로',L:[
+  ['n','봉우리 너머, 그늘에 잠긴 별빛 성채의 문 앞에 섰어요.'],
+  ['keeper','멈춰라. 아홉 왕국의 빛이 모여야 이 문이 열린다.'],
+  ['me','저 혼자가 아니에요. 반 친구들도 매일 등불을 켜 왔어요!'],
+  ['n','{name}의 등불 곁으로 친구들의 빛이 하나둘 모여, 성채 문의 별 무늬가 차례로 빛났어요.'],
+  ['keeper','오오… 꾸준 기사단이 돌아왔다. 들어가라, 기사여.'],
+  ['m','여기는 이따 대왕이 잠든 곳이란다. 몬스터 체력이 햇살 마을의 4배야.'],
+  ['m','대신 쿠키와 장비 조각을 받을 때마다 세 개씩 더! 장비를 꼭 강화해 두렴.'],
+  ['pet','여기까지 온 우리라면 할 수 있어!'],
+  ['m','[오늘]에 성채의 새 공부 퀘스트가 생겼단다. 마지막 여행이야, {name}.']]}};
 /* 이야기 속 건물 이름 (화면 이름은 그대로, 들어가기 버튼에 작은 글씨로) */
 V.storyName={board:'햇살 임무 게시판',news:'기사단 소식판',adv:'등불 꼬불길',raid:'망루 성문',boss:'기사단 훈련장',pet:'습관 알 둥지',post:'깃털 우체국',home:'등불지기의 집',rank:'새벽 달리기 광장'};
 /* 그늘 번짐 · 오늘의 빛: 별빛 마스터 한마디 */
@@ -699,6 +732,7 @@ V.renderAdv=function(){if(A.UI.advV==='map'&&typeof A.zoneMapHTML==='function'){
   const RM=roadMap(cur,n);
   const[hx,hy]=RM.pts[cur];
   let h=`<div class="vadv">${typeof A.zoneMapHTML==='function'?advSeg('road'):''}<div class="vhud"><div class="vnm">🗺️ 모험 길 Lv.${lv}<small>${E(ch.t)} · ${cur}/${n}칸${lap?` · ${lap+1}바퀴`:''}</small></div><div class="vres"><span>⚡${A.S.gauge||0}%</span></div></div>
+   <div class="vzone">${(()=>{const z=zoneNow(),Z=SK.AREAS[z-1],M=V.zoneMod[z];return `${Z.ic} ${E(Z.n)}${z>1?` · 몬스터 체력 ×${M.hp} · 🍪🧩 보상 +${M.b}`:' · 다음 마을로 가면 몬스터가 세지고 보상이 늘어요'}`})()}</div>
    <div class="vgear">${['w','s','c'].map(k=>`<span>${V.eq[k].ic} ${V.gname(a.eq[k]||0)}</span>`).join('')}<span>🧩 ${a.pcs}</span><span>💪 ${eqp}</span></div>
    <div class="vroad" id="vroad">${RM.svg}
     <div class="vhero adv" id="ahero" style="left:${hx/RW*100}%;top:${hy/RH*100}%">${SK.heroTag(A.S.char,2)}</div>
@@ -713,6 +747,9 @@ V.renderAdv=function(){if(A.UI.advV==='map'&&typeof A.zoneMapHTML==='function'){
   A.scr.querySelector('#vtown').onclick=()=>{A.UI.tab='town';A.render()};
   const r=document.getElementById('ahero');if(r&&r.scrollIntoView)setTimeout(()=>r.scrollIntoView({block:'center',behavior:'smooth'}),80);
   if(!A.READONLY&&(a.pg[ch.ch]||[]).indexOf(0)<0)setTimeout(()=>openingPage(ch),350)};
+/* 장 무대 마을에 아직 못 갔으면 앞 2쪽(문 앞 장면)까지만. 마을에 들어가면 밀린 쪽이 한꺼번에 열려요 */
+function staged(ch,k){return k>=2&&(ch.zone||1)>zoneNow()}
+function openStaged(z){const a=adv(),t=A.TODAY();V.story.forEach(c=>{if((c.zone||1)<=z&&c.from<=t){const pg=a.pg[c.ch]=a.pg[c.ch]||[];const lim=c===chapter()?Math.min(c.pages.length,1+Math.floor((a.pos%V.chLen)/6)):c.pages.length;for(let i=0;i<lim;i++)if(pg.indexOf(i)<0)pg.push(i)}});A.save()}
 function nextCh(ch){return V.story.find(x=>x.ch===ch.ch+1)||null}
 function cleared(ch){const a=adv();return !!(a.clr&&a.clr[ch.ch])}
 /* 새 장의 1쪽(여는 이야기)은 모험 길에 처음 들어오면 바로 보여 줘요. 처음 읽을 때 🥚 +5 */
@@ -737,28 +774,33 @@ async function trip(){const a=adv(),t=A.TODAY(),d=dayLog(t);if(V.busy)return;V.b
   V.busy=0;A.save();
   const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card" style="max-width:340px;text-align:center"><h3>🏘️ 마을로 돌아왔어요!</h3><p class="small">${got.length?got.map(E).join('<br>'):'다음엔 더 멀리 가 보자!'}</p><button class="btn" type="button">좋아요</button></div>`;
   A.phone.appendChild(m);m.querySelector('button').onclick=()=>{m.remove();A.render()}}
+/* 구역(마을)이 바뀌면 몬스터가 세지고 보상이 늘어요: 체력 ×hp, 🍪·🧩 보상마다 +b */
+V.zoneMod={1:{hp:1,b:0},2:{hp:1.6,b:1},3:{hp:2.6,b:2},4:{hp:4,b:3}};
+function zoneNow(){try{return typeof A.zone==='function'?Math.max(1,Math.min(4,A.zone()||1)):1}catch(e){return 1}}
+function R(n){return n+V.zoneMod[zoneNow()].b}
 function give(kind,n){const d=dayLog(A.TODAY()),a=adv();if(kind==='ck')d.ck+=n;else if(kind==='egg')d.egg+=n;else if(kind==='pc')a.pcs+=n}
 function modal(html){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card vev" style="max-width:340px;text-align:center">${html}</div>`;A.phone.appendChild(m);A.hydrate(m);
   const done=v=>{m.remove();res(v)};m._done=done;const ok=m.querySelector('[data-ok]');if(ok)ok.onclick=()=>done(ok.dataset.ok||true);m._res=res;setTimeout(()=>m.dispatchEvent(new Event('ready')),0);V._m=m})}
-function mobOf(i,pos){const a=adv(),lap=Math.floor(pos/V.chLen),M=V.mobs[(Math.floor(i/6)+lap)%V.mobs.length];return {M:Object.assign({},M,{hp:M.hp+lap*3}),pow:1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0)}}
+function mobOf(i,pos){const a=adv(),lap=Math.floor(pos/V.chLen),M=V.mobs[(Math.floor(i/6)+lap)%V.mobs.length];return {M:Object.assign({},M,{hp:Math.round(M.hp*V.zoneMod[zoneNow()].hp)+lap*3}),pow:1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0)}}
 async function nodeEvent(ty,i,o){const a=adv();
   if(o&&o.field&&ty!=='story'){/* 들판: 창 없이 머리 위로 보상이 떠올라요 */
-    if(ty==='item'){if(Math.random()<.5){give('ck',1);return {txt:'🍪 쿠키 +1',fl:['🍪 +1']}}give('pc',1);return {txt:'🧩 장비 조각 +1',fl:['🧩 +1']}}
-    if(ty==='chest'){const egg=Math.random()<.5;give('ck',3);if(egg)give('egg',3);else give('pc',1);return {txt:`🎁 상자: 🍪+3 · ${egg?'🥚+3':'🧩+1'}`,fl:['🍪 +3',egg?'🥚 +3':'🧩 +1']}}
-    if(ty==='mob'){const nm=o.name||mobOf(i,a.pos).M.n;give('pc',2);give('ck',1);return {txt:`👾 ${nm} 처치: 🧩+2 · 🍪+1`,fl:['🧩 +2','🍪 +1']}}}
-  if(ty==='item'){const r=Math.random();if(r<.5){give('ck',1);snd('item');await modal(`<div style="font-size:44px">🍪</div><h3>길에서 쿠키를 주웠어요</h3><p class="small">🍪 +1 (펫 먹이)</p><button class="btn" data-ok="1">계속 가기</button>`);return '🍪 쿠키 +1'}
-    give('pc',1);snd('item');await modal(`<div data-spr="v_gem" data-sc="6"></div><h3>장비 조각 발견!</h3><p class="small">🧩 +1 (🏠 내 집에서 장비 강화)</p><button class="btn" data-ok="1">계속 가기</button>`);return '🧩 장비 조각 +1'}
+    if(ty==='item'){if(Math.random()<.5){give('ck',R(1));return {txt:`🍪 쿠키 +${R(1)}`,fl:[`🍪 +${R(1)}`]}}give('pc',R(1));return {txt:`🧩 장비 조각 +${R(1)}`,fl:[`🧩 +${R(1)}`]}}
+    if(ty==='chest'){const egg=Math.random()<.5;give('ck',R(3));if(egg)give('egg',3);else give('pc',R(1));return {txt:`🎁 상자: 🍪+${R(3)} · ${egg?'🥚+3':`🧩+${R(1)}`}`,fl:[`🍪 +${R(3)}`,egg?'🥚 +3':`🧩 +${R(1)}`]}}
+    if(ty==='mob'){const nm=o.name||mobOf(i,a.pos).M.n;give('pc',R(2));give('ck',R(1));return {txt:`👾 ${nm} 처치: 🧩+${R(2)} · 🍪+${R(1)}`,fl:[`🧩 +${R(2)}`,`🍪 +${R(1)}`]}}}
+  if(ty==='item'){const r=Math.random();if(r<.5){give('ck',R(1));snd('item');await modal(`<div style="font-size:44px">🍪</div><h3>길에서 쿠키를 주웠어요</h3><p class="small">🍪 +${R(1)} (펫 먹이)</p><button class="btn" data-ok="1">계속 가기</button>`);return `🍪 쿠키 +${R(1)}`}
+    give('pc',R(1));snd('item');await modal(`<div data-spr="v_gem" data-sc="6"></div><h3>장비 조각 발견!</h3><p class="small">🧩 +${R(1)} (🏠 내 집에서 장비 강화)</p><button class="btn" data-ok="1">계속 가기</button>`);return `🧩 장비 조각 +${R(1)}`}
   if(ty==='chest'){await modal(`<div data-spr="chest" data-sc="6" id="vchest" style="cursor:pointer"></div><h3>보물 상자!</h3><p class="small">상자를 눌러서 열어요</p><button class="btn" data-ok="1">열기</button>`);
-    snd('magic');const egg=Math.random()<.5;give('ck',3);if(egg)give('egg',3);else give('pc',1);
-    await modal(`<div style="font-size:44px">✨🎁✨</div><h3>상자 속에서…</h3><p class="small">🍪 +3 · ${egg?'🥚 알 부화 +3':'🧩 장비 조각 +1'}</p><button class="btn" data-ok="1">챙기기</button>`);return `🎁 상자: 🍪+3 · ${egg?'🥚+3':'🧩+1'}`}
-  if(ty==='mob'){const lap=Math.floor(a.pos/V.chLen),M=V.mobs[(Math.floor(i/6)+lap)%V.mobs.length],hp0=M.hp+lap*3,pow=1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0);
+    snd('magic');const egg=Math.random()<.5;give('ck',R(3));if(egg)give('egg',3);else give('pc',R(1));
+    await modal(`<div style="font-size:44px">✨🎁✨</div><h3>상자 속에서…</h3><p class="small">🍪 +${R(3)} · ${egg?'🥚 알 부화 +3':`🧩 장비 조각 +${R(1)}`}</p><button class="btn" data-ok="1">챙기기</button>`);return `🎁 상자: 🍪+${R(3)} · ${egg?'🥚+3':`🧩+${R(1)}`}`}
+  if(ty==='mob'){const lap=Math.floor(a.pos/V.chLen),M=V.mobs[(Math.floor(i/6)+lap)%V.mobs.length],hp0=Math.round(M.hp*V.zoneMod[zoneNow()].hp)+lap*3,pow=1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0);
     const win=await new Promise(res=>{const m=document.createElement('div');m.className='modal';let hp=hp0;
       m.innerHTML=`<div class="card vev" style="max-width:340px;text-align:center"><h3>👾 ${E(M.n)}이(가) 나타났다!</h3><div class="vmob" id="vmob"><span data-spr="${M.k}" data-sc="6"></span></div><div class="bar" style="height:12px;margin:6px 0"><i id="vhp" style="width:100%;background:#E2453C"></i></div><p class="small" id="vmt">톡톡 눌러서 물리쳐요! (한 번에 💪${pow})</p><button class="btn gold" type="button" id="vhit">⚔️ 공격!</button></div>`;
       A.phone.appendChild(m);A.hydrate(m);const hit=()=>{hp=Math.max(0,hp-pow);snd('attack');const mb=m.querySelector('#vmob');mb.classList.remove('hurt');void mb.offsetWidth;mb.classList.add('hurt');m.querySelector('#vhp').style.width=(hp/hp0*100)+'%';
         if(hp<=0){m.querySelector('#vhit').disabled=true;m.querySelector('#vmt').textContent='물리쳤다!';setTimeout(()=>{m.remove();res(true)},500)}};
       m.querySelector('#vhit').onclick=hit;m.querySelector('#vmob').onclick=hit});
-    give('pc',1);give('ck',1);snd('magic');await modal(`<div style="font-size:40px">🏆</div><h3>${E(M.n)}을(를) 물리쳤어요!</h3><p class="small">🧩 장비 조각 +1 · 🍪 +1</p><button class="btn" data-ok="1">계속 가기</button>`);return `👾 ${M.n} 처치: 🧩+1 · 🍪+1`}
-  if(ty==='story'){const ch=chapter(),k=pageOf(i),pg=a.pg[ch.ch]=a.pg[ch.ch]||[];const fresh=pg.indexOf(k)<0&&k<ch.pages.length;
+    give('pc',R(1));give('ck',R(1));snd('magic');await modal(`<div style="font-size:40px">🏆</div><h3>${E(M.n)}을(를) 물리쳤어요!</h3><p class="small">🧩 장비 조각 +${R(1)} · 🍪 +${R(1)}</p><button class="btn" data-ok="1">계속 가기</button>`);return `👾 ${M.n} 처치: 🧩+${R(1)} · 🍪+${R(1)}`}
+  if(ty==='story'){const ch=chapter(),k=pageOf(i),pg=a.pg[ch.ch]=a.pg[ch.ch]||[];
+    if(staged(ch,k)&&pg.indexOf(k)<0){const Z=SK.AREAS[(ch.zone||1)-1];give('ck',2);await modal(`<div style="font-size:40px">🔒📜</div><h3>${E(ch.t)} · ${k+1}쪽</h3><p class="small">이 이야기는 <b>${E(Z.ic+' '+Z.n)}</b>에 들어가면 이어져요. 들어가는 날 지나온 쪽이 한꺼번에 열려요!</p><p class="tiny muted">🍪 +2</p><button class="btn" data-ok="1">계속 가기</button>`);return `📜 ${Z.n}에서 이어지는 이야기 · 🍪+2`}const fresh=pg.indexOf(k)<0&&k<ch.pages.length;
     if(fresh){pg.push(k);give('egg',5)}else give('ck',2);
     let peek=0;if(k===ch.pages.length-1&&nextCh(ch)){a.clr=a.clr||{};if(!a.clr[ch.ch]){a.clr[ch.ch]=A.TODAY();peek=1}}
     await vnScene(ch,Math.min(k,ch.pages.length-1),{rew:fresh?'새 이야기! 🥚 +5':'다시 읽은 이야기 · 🍪 +2',btn:'계속 가기 ▶'});
@@ -775,7 +817,7 @@ let VNBG={};
 function vnScene(ch,k,opt){opt=opt||{};return new Promise(res=>{const L=(V.vn[ch.ch]&&V.vn[ch.ch][k])||[['n',ch.pages[k]||'']];
   const z=ch.zone||1,eff=z===2?2:z===4?3:(ch.ch>=2&&k<2?2:0);if(!(eff in VNBG)&&V._overview)try{VNBG[eff]=V._overview(eff)}catch(e){VNBG[eff]=''}
   const m=document.createElement('div');m.className='modal vnv';let i=0,typing=null,full='',ready=0;
-  m.innerHTML=`<div class="vnst z${z}"${VNBG[eff]?` style="background-image:url(${VNBG[eff]})"`:''}><b class="vnpg">${E(ch.t)} · ${k+1}쪽</b><div class="vnart"></div></div>
+  m.innerHTML=`<div class="vnst z${z}"${VNBG[eff]?` style="background-image:url(${VNBG[eff]})"`:''}><b class="vnpg">${E(ch.t)}${opt.noPg?'':` · ${k+1}쪽`}</b><div class="vnart"></div></div>
    <div class="vnbox"><b class="vnnm"></b><p class="vntx"></p><div class="vnfoot"><span class="vnrew"></span><i class="vnarr">▼</i></div></div>`;
   A.phone.appendChild(m);const art=m.querySelector('.vnart'),nm=m.querySelector('.vnnm'),tx=m.querySelector('.vntx'),arr=m.querySelector('.vnarr');
   const end=()=>{clearInterval(typing);m.remove();res()};
@@ -787,12 +829,13 @@ function vnScene(ch,k,opt){opt=opt||{};return new Promise(res=>{const L=(V.vn[ch
   const next=()=>{if(typing||Date.now()<ready)return;snd('click');if(i<L.length-1){i++;show()}else end()};
   m.addEventListener('click',()=>next());show()})}
 V.vnScene=vnScene;
+V.zoneScene=function(z){const Z=V.vnZone[z];if(!Z)return Promise.resolve();openStaged(z);const fake={ch:'z'+z,t:Z.t,zone:z,pages:['']};V.vn[fake.ch]=[Z.L];return vnScene(fake,0,{btn:'들어가기! ▶',noPg:1})};
 function lamps(){const L=A.S.logs||{};let n=0;Object.keys(L).forEach(k=>{const x=L[k];if(x&&x.q)n+=x.q.filter(q=>q.done).length});return n}
 function fill(s){return String(s).replace(/\{lamps\}/g,()=>lamps()).replace(/\{name\}/g,(A.S.char&&A.S.char.name)||'용사').replace(/\{pet\}/g,chName())}
 function storySheet(ch,toPeek){const a=adv(),pg=pagesOf(ch),sh=document.createElement('div');sh.className='sheet';
   sh.innerHTML=`<div class="in"><div class="row between"><h2>📖 ${E(ch.t)}</h2><button class="chip" id="x">닫기</button></div>
    <div class="card" style="background:#FFF6D8"><b>🗺️ 모험 길을 돌면 내가 강해져요</b><p class="small" style="margin:4px 0 0">공부 체크 → ⚡ 궁극기 게이지 → 모험 길! 몬스터·상자에서 모은 🧩 장비 조각으로 🏠 내 집에서 ${V.eq.w.ic} 검(무기) · ${V.eq.s.ic} 방패(갑옷) · ${V.eq.c.ic} 부적(아이템)을 강화할 수 있어요. 길을 갈수록 이야기도 한 쪽씩 열려요.</p></div>
-   ${ch.pages.map((p,i)=>pg.indexOf(i)>=0?`<button type="button" class="card vnpick" data-vn="${i}"><b>${i+1}쪽 <span>▶ 보기</span></b><p class="small vtale">${E(fill(((V.vn[ch.ch]||[])[i]||[['n',p]])[0][1]))}</p></button>`:`<div class="card" style="opacity:.55"><b>${i+1}쪽</b><p class="small">🔒 공부 체크로 ⚡ 궁극기 게이지를 모아 모험 길 ${i*6}번째 칸 📜에 가면 열려요</p></div>`).join('')}
+   ${ch.pages.map((p,i)=>pg.indexOf(i)>=0?`<button type="button" class="card vnpick" data-vn="${i}"><b>${i+1}쪽 <span>▶ 보기</span></b><p class="small vtale">${E(fill(((V.vn[ch.ch]||[])[i]||[['n',p]])[0][1]))}</p></button>`:`<div class="card" style="opacity:.55"><b>${i+1}쪽</b><p class="small">${staged(ch,i)?`🔒 ${E(SK.AREAS[(ch.zone||1)-1].ic+' '+SK.AREAS[(ch.zone||1)-1].n)}에 들어가면 이어져요 (공부 점수가 모이면 선생님이 열어 줘요)`:`🔒 공부 체크로 ⚡ 궁극기 게이지를 모아 모험 길 ${i*6}번째 칸 📜에 가면 열려요`}</p></div>`).join('')}
    ${(()=>{const nx=nextCh(ch);if(!nx)return '';if(!cleared(ch))return `<div class="card" style="opacity:.7"><b>🔮 ${E(nx.t)} 미리 보기</b><p class="small">🔒 이번 장 30칸을 끝까지 가면 다음 장 1~2쪽을 먼저 볼 수 있어요 + 🏇 먼저 간 기사 칭호</p></div>`;
      return `<h3 style="margin:12px 2px 6px">🔮 먼저 보는 ${E(nx.t)} <span class="pill">🏇 먼저 간 기사</span></h3>`+[0,1].map(i=>`<button type="button" class="card vnpick" data-vnx="${i}"><b>${i+1}쪽 <span>▶ 보기</span></b><p class="small vtale">${E(fill(nx.pages[i]))}</p></button>`).join('')+`<p class="tiny muted">3~6쪽은 ${Number(nx.from.slice(5,7))}월에 반 친구들과 함께 열려요.</p>`})()}
    <p class="tiny muted">1쪽은 장이 열리자마자 읽을 수 있고, 나머지는 모험 길을 6칸 갈 때마다 한 쪽씩 열려요. 이야기는 한 달에 한 장씩 새로 열려요.</p></div>`;
@@ -861,6 +904,7 @@ const css=`.vtown,.vadv{display:flex;flex-direction:column;gap:8px}
 .vmob{display:inline-block;cursor:pointer;margin:6px auto}.vmob.hurt{animation:vhurt .25s}
 @keyframes vhurt{30%{transform:translateX(-6px);filter:brightness(2)}60%{transform:translateX(6px)}}
 .vtale{line-height:1.6;text-align:left}
+.vzone{font-size:12px;font-weight:700;color:#3A2418;background:#FFF3D0;border:2px solid #E2C68A;border-radius:10px;padding:4px 10px;margin:4px 0}
 .vdoor{position:absolute;transform:translate(-50%,-50%);z-index:4;border:3px solid #3A2418;border-radius:12px;background:#FFF3D0;color:#3A2418;font:inherit;font-size:12px;font-weight:800;padding:6px 10px;box-shadow:0 3px 0 #3A2418;white-space:nowrap;cursor:pointer;opacity:.92}.vdoor.on{background:#FFC64A;animation:vdg 1.4s infinite}@keyframes vdg{50%{transform:translate(-50%,-50%) scale(1.07)}}
 .modal.vnv{padding:0;flex-direction:column;align-items:stretch;justify-content:flex-end;background:rgba(10,8,20,.55);cursor:pointer;user-select:none}
 .vnst{position:relative;flex:1 1 auto;min-height:0;background:#9BD27A center 45%/170% auto no-repeat;image-rendering:pixelated;border-bottom:4px solid #22183A;overflow:hidden}
