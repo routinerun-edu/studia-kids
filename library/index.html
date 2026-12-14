@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>달빛도서관 · 스터디아 왕국 키즈</title>
+<!-- 🏠 홈 화면 아이콘(12-14 사용자): 아이폰 '공유 → 홈 화면에 추가'하면 이 도서관만 '달빛도서관' 아이콘으로 -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="theme-color" content="#18283F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="달빛도서관">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="claude:search" content="달빛 아래 한옥풍 온라인 도서관을 3D로 둘러보는 시안입니다. 앞마당 산책로에서 바닥을 눌러 캐릭터를 걷게 하고, 문을 누르면 열람실로 들어가 빈자리에 앉아 공부 미션을 고를 수 있습니다. 친구에게 응원 스티커를 보내고, 리본·왕관·표정으로 캐릭터를 꾸미고, 마당에서 낚시를 하고, 서당에서 친구들과 한자 겨루기, 오목 정자에서 AI 오목, 역사박물관에서 한국사 퀴즈와 명예의 전당, AI 리터러시 방에서 퀴즈를 하고, 잔잔한 집중 음악과 문 여는 소리 같은 효과음을 들을 수 있으며, 미션을 끝내면 마당에 꽃이 핍니다. 귀여운 동물 캐릭터가 있는 공부 게임 공간 시안입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -254,6 +264,31 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
     location.replace(clean);
   }).catch(function(){ fail('인터넷 연결을 확인하고 링크를 다시 눌러 주세요'); });
 })();
+</script>
+<script>/* 🏠 홈 화면 앱으로 처음 열 때(12-14 사용자): 아이폰은 홈 화면 앱이 사파리와 저장 공간을 따로 써서 처음엔 로그인이 없어요.
+   그래서 통행증이 없으면 '내 링크 붙여 넣기 / 아이디로 들어가기 / 혼자 둘러보기'를 한 번 물어봐요. 붙여 넣은 링크의 열쇠(k)로 위 전용 링크 로그인이 그대로 돌아요. */
+(function(){ try{
+  var sa=(window.navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  if(!sa||window.LIB_LINK_BUSY) return;
+  if(/[?&](k|login)=/.test(location.search)) return;
+  var a=null; try{ a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null'); }catch(e){}
+  if(a&&a.token) return;
+  if(sessionStorage.getItem('lib3d-pwa-solo')) return;
+  var css='#paBox{position:fixed;inset:0;word-break:keep-all;z-index:2147483000;background:#18283F;color:#F6EFE0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font:17px/1.6 system-ui,sans-serif}#paBox .c{max-width:360px;width:100%;display:grid;gap:12px}#paBox img{width:96px;height:96px;border-radius:22px;margin:0 auto;box-shadow:0 6px 20px #0008}#paBox b{font-size:22px}#paBox textarea{font:16px system-ui;padding:12px;border-radius:12px;border:2px solid #B5A5D9;background:#F6EFE0;color:#2B2A33;resize:none;height:70px}#paBox button{font:700 16px system-ui;padding:12px;border-radius:12px;border:0;cursor:pointer;min-height:48px}#paBox .go{background:#FFD28A;color:#2B2A33}#paBox .no{background:#2E3B5C;color:#F6EFE0}#paBox small{opacity:.8}#paBox .err{color:#FFB4A8;min-height:1.2em}';
+  function show(){ var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+    var b=document.createElement('div'); b.id='paBox';
+    b.innerHTML='<div class="c"><img src="icons/icon-192.png" alt=""><b>🌙 달빛도서관에 어서 와요</b><div>홈 화면에서 처음 열었어요.<br>선생님이 보내 준 <b style="font-size:17px">내 도서관 링크</b>를 한 번만 붙여 넣어 주세요.</div>'+
+      '<textarea id="paIn" placeholder="여기를 꾹 눌러 붙여넣기"></textarea><div class="err" id="paErr"></div>'+
+      '<button class="go" id="paGo">🔗 내 링크로 들어가기</button><button class="no" id="paId">🔑 아이디로 들어가기</button><button class="no" id="paSolo">혼자 둘러보기</button><small>한 번 들어가면 다음부터는 바로 열려요.</small></div>';
+    document.body.appendChild(b);
+    b.querySelector('#paGo').onclick=function(){ var m=(b.querySelector('#paIn').value||'').match(/[?&]k=([a-z0-9]{20})/i)||(b.querySelector('#paIn').value||'').trim().match(/^([a-z0-9]{20})$/i);
+      if(!m){ b.querySelector('#paErr').textContent='링크가 맞지 않아요. 카톡에서 링크를 꾹 눌러 복사해 주세요'; return; }
+      location.replace(location.pathname+'?k='+m[1].toLowerCase()); };
+    b.querySelector('#paId').onclick=function(){ location.replace(location.pathname+'?login=1'); };
+    b.querySelector('#paSolo').onclick=function(){ try{ sessionStorage.setItem('lib3d-pwa-solo','1'); }catch(e){} b.remove(); };
+  }
+  if(document.body) show(); else document.addEventListener('DOMContentLoaded',show);
+}catch(e){} })();
 </script>
 <script>/* 도서관 무료 체험(12-14 사용자): 혼자 모드(왕국 통행증 없이)와 '체험' 아이디는 나가면 처음으로 돌아가요.
    새 탭·새로 열 때(이 탭에서 처음 열 때) 이 기기의 도서관 기록(lib3d-*)을 지우고 시작해요. 같은 탭 안 새로 고침은 그대로.
