@@ -275,16 +275,19 @@ function gateSprite(col,open){const [c,g]=cv(40,44);const {rect}=kit(g);
   rect(2,2,36,6,'#3A2418');rect(3,3,34,4,col);c.hi=0;return c}
 V.TB=BUILD;
 /* 별빛 마스터의 마을 안내 (처음 한 번, [나]에서 다시 보기) */
-V.tourLines=[['board','여기는 햇살 임무 게시판이야. 오늘 할 공부와 달빛도서관 임무가 적혀 있어. 공부를 체크할 때마다 마을 등불이 하나씩 켜진단다.'],
- ['news','기사단 소식판이야. 새 업데이트·공지·이벤트, 반 친구가 찾은 히든 알 소식이 여기 붙어. 빨간 숫자가 보이면 새 소식!'],
- ['adv','등불 꼬불길이야. 궁극기 게이지가 모이면 숲으로 나가서 그늘 군단을 물리치고 이야기 조각을 찾아와.'],
- ['raid','망루 성문! 매달 마지막 토요일 밤엔 반 친구들이 다 같이 모여 큰 보스와 싸워.'],
- ['boss','기사단 훈련장에선 주간 보스·월간 보스와 겨뤄. 내 기록이 반 랭킹에 올라가.'],
- ['moon','달빛도서관이야. 친구들과 조용히 공부하고 책을 읽으면 빛이 모인단다.'],
- ['pet','습관 알 둥지야. 공부하면 알이 부화하고, 모은 쿠키로 펫을 키워.'],
- ['post','깃털 우체국엔 내가 보내는 편지가 도착해. 빨간 숫자가 보이면 들러 줘.'],
- ['home','여기가 너의 집, 등불지기의 집! 오늘 공부를 다 하면 여기서 금빛 수호의 빛이 퍼져 나가.'],
- ['rank','새벽 달리기 광장에선 반 친구들과 점수 달리기를 해. 친구들도 마을을 돌아다니고 있지?']];
+/* 첫 시작 마을 안내(튜토리얼): 건물마다 "무엇을 하는 곳인지 · 무엇을 얻는지" (지도에 있는 건물만 차례로) */
+V.tourLines=[['board','🪧 햇살 임무 게시판이야. 오늘 할 공부와 달빛도서관 임무가 여기 있어. 공부를 체크하면 점수가 오르고 ⚡궁극기 게이지가 차고, 마을 등불이 하나씩 켜진단다.'],
+ ['news','📜 기사단 소식판이야. 새 업데이트·공지·이벤트, 반 친구가 찾은 히든 알 소식이 붙어. 빨간 숫자가 보이면 새 소식!'],
+ ['adv','🗺️ 모험 길(등불 꼬불길)이야. ⚡게이지 30%로 3칸씩, 하루 3번 나가서 몬스터·상자를 만나. 🧩 장비 조각을 모으고, 6칸마다 이야기가 한 쪽씩 열려. 1쪽은 처음 들어가면 바로 읽을 수 있어!'],
+ ['home','🏠 너의 집이야. 모험 길에서 모은 🧩로 ⚔️ 검 · 🛡️ 방패 · 📿 부적을 강화하면 몬스터를 더 쉽게 물리쳐. 펫 바꾸기·랭킹·내 정보도 여기서 볼 수 있고, 하루 공부를 다 하면 금빛 수호의 빛이 퍼져.'],
+ ['pet','🥚 펫 둥지야. 공부한 날만큼 알이 부화하고, 모은 🍪 쿠키로 펫에게 먹이를 주며 키워. 다 자란 펫은 파트너로 함께 싸워.'],
+ ['boss','🐾 펫 배틀 경기장이야. 내 파트너 펫이 반 친구 펫과 자동으로 겨뤄. 하루 5판, 이기면 🍪2 · 져도 🍪1!'],
+ ['wgate','🚪 주간 보스 문이야. 금·토·일요일에 열려서 이번 주 보스와 혼자 싸울 수 있어. 잡으면 🏅 뱃지, 기록은 랭킹에 올라가.'],
+ ['mgate','🚪 월간 보스 문이야. 1일부터 월말 레이드 전날까지 열려서 이번 달 보스와 겨뤄. 잡으면 🏆 뱃지!'],
+ ['raid','🏰 망루 성이야. 매달 마지막 토요일 밤엔 반 친구들이 다 같이 모여 큰 보스와 싸우는 레이드가 열려. 이벤트 소식도 여기서 참여해.'],
+ ['moon','🌙 달빛도서관이야. 문제를 풀고 책을 읽으면 빛이 모이고 ⚡게이지도 채울 수 있어.'],
+ ['post','🕊️ 깃털 우체국이야. 별빛 마스터의 편지를 받고, 친구에게 응원 쪽지를 하루 3통 보낼 수 있어.'],
+ ['rank','🏃 달리기 광장에선 반 친구들과 점수 달리기를 해. 이번 주 순위와 지난주 시상대를 볼 수 있어.']];
 let TOUR=null;
 let GROUND=null,BLOCK=null,PROPS=null;
 function onRoad(tx,ty){return ROADS.some(([x,y,w,h])=>tx>=x&&tx<x+w&&ty>=y&&ty<y+h)||(Math.hypot(tx+.5-PLAZA[0],ty+.5-PLAZA[1])<PLAZA[2])||(tx>=5&&tx<7&&ty<10)}
@@ -420,9 +423,9 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
   let SC=1;function size(){const r=wrap.getBoundingClientRect();W=wrap.clientWidth||r.width;H=wrap.clientHeight||r.height;SC=(r.width/W)||1;DPR=Math.min(2,window.devicePixelRatio||1)*Math.max(1,SC);c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.style.width=W+'px';c.style.height=H+'px';Z=Math.max(1.6,Math.min(H/13,W/11)/T)}
   size();const ro=window.ResizeObserver?new ResizeObserver(size):null;if(ro)ro.observe(wrap);
   function say(txt,ms){if(camF)return;talk.innerHTML=`<b>${E(SK.MASTER.name)}</b>${E(txt)}`;talk.hidden=false;talkT=performance.now()+(ms||5000)}
-  TOUR=function(){let i=0;const L=V.tourLines;tourOn=true;me.path=null;joy.style.visibility='hidden';ent.hidden=true;
+  TOUR=function(){let i=0;const L=V.tourLines.filter(([k])=>BUILD.some(x=>x.k===k));tourOn=true;me.path=null;joy.style.visibility='hidden';ent.hidden=true;
     const show=()=>{const [k,txt]=L[i],b=BUILD.find(x=>x.k===k),im=SHEET[b.spr];camF=[b.x*T,b.y*T-HI(im)/2+10];tourK=k;V.snd('click');
-      talk.innerHTML=`<b>${E(SK.MASTER.name)} · ${E((V.storyName&&V.storyName[k])||b.n)} <span style="float:right;color:#A08C7A">${i+1}/${L.length}</span></b>${E(V.fill(txt))}<div class="vtnav"><button type="button" data-x>그만 보기</button><button type="button" data-n>${i===L.length-1?'끝! 🏮':'다음 ▶'}</button></div>`;
+      talk.innerHTML=`<b>${E(SK.MASTER.name)} · ${E(b.n)} <span style="float:right;color:#A08C7A">${i+1}/${L.length}</span></b>${E(V.fill(txt))}<div class="vtnav"><button type="button" data-x>그만 보기</button><button type="button" data-n>${i===L.length-1?'끝! 🏮':'다음 ▶'}</button></div>`;
       talk.hidden=false;talkT=0;talk.querySelector('[data-n]').onclick=()=>{i++;if(i<L.length)show();else fin()};talk.querySelector('[data-x]').onclick=fin};
     const fin=()=>{camF=null;tourK=null;joy.style.visibility='';talk.hidden=true;say(course.next?`자, 이제 노란 화살표를 따라 첫 등불을 켜 보자! 다음은 "${course.next.n}"!`:'오늘도 멋졌어! 마을을 마음껏 둘러보렴.',6000)};show()};
   goTo=function(k,auto){const b=BUILD.find(x=>x.k===k);if(!b)return;const p=path(me.x,me.y,b.door[0]*T,b.door[1]*T+4);if(p){me.path=p;me.goal=k;me.auto=!!auto}else{me.goal=k}};
