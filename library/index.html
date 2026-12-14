@@ -1988,7 +1988,7 @@ hBuild();
    네 가지를 모두 해내면 '집현전 학자 도장'. 점수 합은 명예의 전당 국어 진열장(RK 'ko')으로 들어가요. */
 const jpS=shell('#24170f','#B58A5A','#E9D7B4',24,12), jip=jpS.sc, JPP=[]; /* 12-14 사용자 '방 좁아' → 가로 18→24 */
 const SJX=6.4, SJZ=-3.7; /* 세종대왕 자리: 훈민정음 병풍을 가리지 않게 오른쪽으로 */
-lamp(jip,-9.6,1.6,3.8,'#FFC27A'); lamp(jip,9.6,1.6,3.8,'#FFC27A');
+lamp(jip,-9.6,1.6,3.8,'#FFC27A'); lamp(jip,9.2,6,3.8,'#FFC27A');
 plaque(jip,'集賢殿 · 집현전 말글방',0,4.18,-5.8,4,'#2F5A4E','#FFE7A8'); /* 12-14 사용자: 현판이 단청 띠에 가려 잘림 → 아래로 */
 // 단청 띠 · 붉은 기둥
 for(const [y,c] of [[5.2,'#2F8A7A'],[5.0,'#E8A33A'],[4.85,'#B23A2E']]) add(rbox(23.6,.16,.12,.04),M(c),jip,0,y,-5.75);
@@ -1998,7 +1998,7 @@ for(const x of[-11.3,-3.55,3.55,11.3]) add(new THREE.CylinderGeometry(.22,.26,5.
   g.fillStyle='#2B2A33'; g.font='700 64px "Gowun Batang", serif'; g.textAlign='center'; const L=['ㄱㄴㄷㄹ','ㅁㅂㅅㅇ','ㅈㅊㅋㅌ','ㅍㅎ ㆁㆆ','ㅿ ·ㅡㅣ','ㅗㅏㅜㅓ'];
   L.forEach((t,i)=>{ [...t].forEach((ch,k)=>g.fillText(ch,100+i*200,120+k*100)); }); g.fillStyle='#B23A2E'; g.font='700 30px sans-serif'; g.fillText('훈민정음 28자 (자음 17 · 모음 11)',600,505); p.t.needsUpdate=true; p.m.position.set(0,2.25,-5.7); jip.add(p.m); }
 // 책장 (양쪽 벽)
-{ const sx=1; add(rbox(.6,3.2,4.2,.08),M('#7A5134'),jip,sx*11.6,1.6,-1.5); for(let r=0;r<4;r++) for(let k=0;k<9;k++){ const c=['#B23A2E','#2F5A4E','#E8A33A','#3A5A8C','#F3E6C8'][(r*3+k)%5]; add(B(.35,.55,.36),M(c),jip,sx*11.45,.45+r*.75,-3.3+k*.42); } } /* 오른쪽 벽: 문제집 퀴즈 책장 (왼쪽 책장은 뒷벽 낱말 카드판으로 옮김) */
+{ const sx=1; add(rbox(.6,3.2,4.2,.08),M('#7A5134'),jip,sx*10.4,1.6,1); /* 12-14 사용자: 벽에서 떼기 */ for(let r=0;r<4;r++) for(let k=0;k<9;k++){ const c=['#B23A2E','#2F5A4E','#E8A33A','#3A5A8C','#F3E6C8'][(r*3+k)%5]; add(B(.35,.55,.36),M(c),jip,sx*10.1,.45+r*.75,-.8+k*.42); } } /* 오른쪽 벽: 문제집 퀴즈 책장 (왼쪽 책장은 뒷벽 낱말 카드판으로 옮김) */
 // 🗂️ 국어 개념(낱말) 카드판: 뒷벽 훈민정음 병풍 왼쪽 (12-14 사용자 요청)
 { const p=cplane(4.6,2.6,920,520,.25), g=p.g; g.fillStyle='#6B4128'; g.fillRect(0,0,920,520); g.fillStyle='#2F5A4E'; g.fillRect(14,14,892,492);
   g.fillStyle='#FFE7A8'; g.textAlign='center'; g.font='700 50px "Gowun Batang", serif'; g.fillText('국어 개념 카드',460,84);
@@ -2187,9 +2187,9 @@ qbOn('ko',D=>{ const have=new Set(SPELL.map(s=>s[0])); D.spell.filter(s=>s.game&
   const hp=new Set(PROV.map(p=>p[0]+' '+p[1])); D.prov.forEach(p=>{ const w=p.t.split(' '); if(w.length<4||hp.has(p.t)) return; const c=Math.ceil(w.length/2); PROV.push([w.slice(0,c).join(' '),w.slice(c).join(' '),p.m]); }); });
 // 책장 두 곳: 왼쪽 개념 카드, 오른쪽 문제집 퀴즈
 { const l1=label('🗂️ 국어 개념 카드',{bg:'#2F5A4E',fg:'#FFE7A8',size:32}); /* 판 위에 제목이 있어 따로 이름표는 달지 않아요 */
-  const l2=label('📚 국어 문제집 퀴즈',{bg:'#2F5A4E',fg:'#FFE7A8',size:32}); l2.position.set(11,3.6,-1.5); jip.add(l2);
+  const l2=label('📚 국어 문제집 퀴즈',{bg:'#2F5A4E',fg:'#FFE7A8',size:32}); l2.position.set(10.2,3.6,1); jip.add(l2);
   hitBox(jip,4.6,2.8,.8,-7.4,2.45,-5.4,()=>walkTo([[-7.4,-3.1]],()=>{ me.rotation.y=Math.PI; koCards(); }),JPP).userData.lbl='🗂️ 국어 개념 카드 보기';
-  hitBox(jip,1,3.2,4.2,11.6,1.6,-1.5,()=>walkTo([[10.3,-1.5]],()=>{ me.rotation.y=Math.PI/2; koPick(); }),JPP).userData.lbl='📚 국어 문제집 퀴즈 풀기'; }
+  hitBox(jip,1,3.2,4.2,10.4,1.6,1,()=>walkTo([[9.1,1]],()=>{ me.rotation.y=Math.PI/2; koPick(); }),JPP).userData.lbl='📚 국어 문제집 퀴즈 풀기'; }
 
 /* ===== 과학 (실험실) ===== */
 qbOn('sci',D=>{ D.q.forEach(x=>{ const k=x.ar+x.gr; (SCI[k]=SCI[k]||[]).push({q:x.q,a:x.a,o:x.o,ex:x.ex}); });
