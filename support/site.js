@@ -8,7 +8,7 @@
     ['rules','rules.html','규칙 도감'],
     ['parent','parent.html','보호자 안내'],
     ['kidsguide','kids-guide.html','🏰 키즈 안내'],
-    ['libguide','library-guide.html','🌙 도서관 안내'],
+    ['libguide','https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT','🌙 도서관 안내'],
     ['news','news.html','공지·이벤트'],
     ['weekly','weekly.html','주간 랭킹 영상'],
     ['homeicon','home-icon.html','홈 화면 아이콘'],
@@ -33,7 +33,7 @@
 
   var foot = document.createElement('footer');
   foot.innerHTML = '<div class="wrap"><div><b>스터디아 왕국 키즈 지원센터</b><br>초등 1~6학년 · 공부가 모험이 되는 곳</div>'+
-    '<nav aria-label="바로 가기"><a href="'+APP+'">스터디아 입장</a><a href="'+APP+'rank.html">랭킹</a><a href="student.html">학생 가이드</a><a href="parent.html">보호자 안내</a><a href="kids-guide.html">스터디아 키즈 안내</a><a href="library-guide.html">달빛도서관 안내</a><a href="news.html">공지·이벤트</a><a href="faq.html">자주 묻는 질문</a></nav>'+
+    '<nav aria-label="바로 가기"><a href="'+APP+'">스터디아 입장</a><a href="'+APP+'rank.html">랭킹</a><a href="student.html">학생 가이드</a><a href="parent.html">보호자 안내</a><a href="kids-guide.html">스터디아 키즈 안내</a><a href="https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT" target="_blank" rel="noopener">달빛도서관 안내</a><a href="news.html">공지·이벤트</a><a href="faq.html">자주 묻는 질문</a></nav>'+
     '<div class="tiny" style="flex-basis:100%">아이디·비밀번호·보호자 링크는 이 사이트에 없어요. 선생님께 직접 받아 주세요. 다른 사람에게 보내지 마세요.</div></div>';
   document.body.appendChild(foot);
 
