@@ -38,7 +38,8 @@ function run(){
   document.querySelectorAll('.cat').forEach(c=>{if(c.querySelector('.hic'))return;const k=c.textContent.trim();c.innerHTML='<span class="hic">'+(CAT[k]||'❓')+'</span><span>'+c.innerHTML+'</span>';c.classList.add('icat')});
   const doc=document.querySelector('.doc');if(!doc){if(window.SK&&SK.hydrate)SK.hydrate(document);return}doc.classList.add('rdoc');
   const toc=document.querySelector('.toc');let tocH='<b>목차</b>';
-  doc.querySelectorAll(':scope > section').forEach(sec=>{
+  doc.querySelectorAll(':scope > section, :scope > .part').forEach(sec=>{
+    if(sec.classList.contains('part')){const pb=sec.querySelector('b');if(pb)tocH+='<div class="tpart">'+e(pb.textContent)+'</div>';return}
     const h=sec.querySelector('h2');if(!h)return;
     const em=pullEmoji(h);const sIc=SI[sec.id]||em||'📘';
     let t=h.innerHTML.trim(),tag='';const m=t.match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(m){t=m[1];tag=m[2]}
