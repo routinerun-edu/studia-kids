@@ -244,7 +244,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.14-2054"></script>
+<script src="../config.js?v=2026.12.14-2116"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -345,16 +345,16 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.14-2054';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-2116';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.14-2054"></script>
-<script src="world/w4-terrain.js?v=2026.12.14-2054"></script>
-<script src="world/w4-build.js?v=2026.12.14-2054"></script>
-<script src="world/w4-assets.js?v=2026.12.14-2054"></script>
-<script src="world/w4-stickers.js?v=2026.12.14-2054"></script>
-<script src="world/w4-scilab.js?v=2026.12.14-2054"></script>
+<script src="world/w4-palette.js?v=2026.12.14-2116"></script>
+<script src="world/w4-terrain.js?v=2026.12.14-2116"></script>
+<script src="world/w4-build.js?v=2026.12.14-2116"></script>
+<script src="world/w4-assets.js?v=2026.12.14-2116"></script>
+<script src="world/w4-stickers.js?v=2026.12.14-2116"></script>
+<script src="world/w4-scilab.js?v=2026.12.14-2116"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1676,7 +1676,9 @@ async function lbPush(){ if(!LINK||lbBusy) return; lbBusy=true; const seq=++lbSe
   try{ const j=await lbCall('libSave',{lib:LB}); LBcls=+j.cls||LBcls; if(seq===lbSeq){ LB=j.lib; LBdirty=false; } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbStore(); lbView(); drawFlowers(); petSync(); if($('#info').classList.contains('on')&&$('#infoT').textContent.includes('꽃집')) shopDraw(); }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); else if(e.code==='lib_short'){ LBdirty=false; lbPull(); } }
   finally{ lbBusy=false; if(LBdirty&&seq!==lbSeq) lbPush(); } }
-async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad'); if(j.trial&&!SK_AUTH.trial){ try{ SK_AUTH.trial=1; localStorage.setItem('sk-auth-v1',JSON.stringify(SK_AUTH)); sessionStorage.setItem('lib3d-trial','t:'+SK_AUTH.id); }catch(x){} } LBcls=+j.cls||0; if(j.plan&&typeof skqSet==='function') skqSet(j.plan); if(LBdirty){ lbPush(); } else { LB=j.lib; lbStore(); } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbView(); drawFlowers(); petSync(); /* 12-14: 이름은 스터디아 캐릭터 이름(skNameLock)으로만 — 계정 관리용 이름은 쓰지 않아요 */ }
+async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad'); if(j.trial&&!SK_AUTH.trial){ try{ SK_AUTH.trial=1; localStorage.setItem('sk-auth-v1',JSON.stringify(SK_AUTH)); sessionStorage.setItem('lib3d-trial','t:'+SK_AUTH.id); }catch(x){} } LBcls=+j.cls||0; if(j.plan&&typeof skqSet==='function') skqSet(j.plan); if(LBdirty){ lbPush(); } else { LB=j.lib; lbStore(); } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbView(); drawFlowers(); petSync(); /* 12-14: 이름은 스터디아 캐릭터 이름(skNameLock)으로만 — 계정 관리용 이름은 쓰지 않아요 */
+  /* 12-14: 선생님이 캐릭터 이름을 바꾸면(서버 k37 name = 선생님이 바꾼 이름 → 캐릭터 이름) 스터디아를 안 열어도 도서관 이름이 따라 바뀌어요 */
+  { const n=String(j.name||'').trim().slice(0,8), c=skCharName(); if(c&&n&&n!=='친구'&&n!==c){ try{ localStorage.setItem('lib3d-cn:'+SK_AUTH.id,n); }catch(x){} skNameLock(n); } } }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); } }
 function lbLost(){ flash('스터디아 로그인이 끝났어요. 스터디아에서 다시 로그인하면 꽃이 이어서 저장돼요'); }
 function lbEarn(){ const d=today(), n=+LB.earn[d]||0; if(LINK&&n>=RULE.earnDay){ setTimeout(()=>flash(`오늘 받을 수 있는 꽃 ${RULE.earnDay}송이를 다 모았어요! 내일 또 만나요`),2600); return false; } LB.earn[d]=n+1; return true; }
@@ -3766,7 +3768,7 @@ if(SKQ_DEMO) skqSet({day:today(),acts:[{s:'m',done:0},{s:'k',done:0},{s:'w',done
 qDraw();
 /* 12-14 사용자: 스터디아 키즈 학생은 스터디아에서 정한 캐릭터 이름 그대로 들어오고(닉네임 칸 잠금), 반 코드는 SUN24 */
 const CLASS_CODE='SUN24';
-function skCharName(){ try{ const s=JSON.parse(localStorage.getItem('sk-state-v1:'+SK_AUTH.id)||'null'); return s&&s.char&&s.char.name?String(s.char.name).trim().slice(0,8):''; }catch(e){ return ''; } }
+function skCharName(){ try{ const o=localStorage.getItem('lib3d-cn:'+SK_AUTH.id); if(o) return o.slice(0,8); }catch(e){} try{ const s=JSON.parse(localStorage.getItem('sk-state-v1:'+SK_AUTH.id)||'null'); return s&&s.char&&s.char.name?String(s.char.name).trim().slice(0,8):''; }catch(e){ return ''; } }
 function skNameLock(n){ if(!n) return; const i=$('#inName'); i.value=n; i.readOnly=true; i.title='스터디아 왕국에서 정한 이름이에요'; i.style.background='#EFE7D6';
   const lb=i.closest('label'); if(lb&&lb.firstChild&&lb.firstChild.nodeType===3) lb.firstChild.nodeValue='내 이름 (스터디아 이름)';
   if(!intro.on&&st.name!==n){ st.name=n; setTag(); $('#meChip').textContent=`${st.name} · 스터디아 연결`; try{ const L=JSON.parse(localStorage.getItem('lib3d-look')||'{}'); L.name=n; localStorage.setItem('lib3d-look',JSON.stringify(L)); }catch(e){} } }
