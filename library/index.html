@@ -4001,7 +4001,7 @@ function frame(){
   const dt=Math.min(clock.getDelta(),.05), T=clock.elapsedTime;
   if(st.place==='yard') for(const L of LAMPS){ const f=(.92+Math.sin(T*2.3+L.ph)*.05+Math.sin(T*5.1+L.ph*2)*.03)*TOD.lamp; L.sp.material.opacity=.85*f; L.gd.material.opacity=.5*f; if(L.pl) L.pl.intensity=.9*f; }
   if(st.place==='yard') npcFrame(dt,T);
-  joyFrame(dt,T); yardCollide(); watchFrame(dt); actFrame(dt); petFrame(dt,T); sjFrame(dt,T); csFrame(dt,T); tcFrame(dt,T); wfFrame(dt,T); mapFrame(dt);
+  joyFrame(dt,T); if(st.sitting&&st.place==='room'&&!st.path.length) me.rotation.y=st.sitting.rot; /* 12-14 사용자 사진: 열람실 의자에 앉았는데 몸이 옆·뒤를 봄 → 앉아 있는 동안은 늘 책상 쪽 */ yardCollide(); watchFrame(dt); actFrame(dt); petFrame(dt,T); sjFrame(dt,T); csFrame(dt,T); tcFrame(dt,T); wfFrame(dt,T); mapFrame(dt);
   if(st.path.length){
     const [x,z]=st.path[0], dx=x-me.position.x, dz=z-me.position.z, d=Math.hypot(dx,dz);
     if(d<.08){ st.path.shift(); if(!st.path.length){ marker.visible=false; me.position.y=BY(); const a=st.arrive; st.arrive=null; a&&a(); } }
