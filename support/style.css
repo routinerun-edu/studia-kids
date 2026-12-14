@@ -314,3 +314,30 @@ p.rp{display:block;background:var(--bg);border:2px solid var(--line);border-left
 .doc>.part.p-kids{background:var(--purple-soft)} .doc>.part.p-lib{background:var(--blue-soft)} .doc>.part.p-link{background:var(--green-soft)}
 .toc.itoc .tpart{grid-column:1/-1;font-family:var(--f-title);font-size:15px;margin:8px 2px 0;color:var(--ink)}
 .toc.itoc .tpart:first-of-type{margin-top:0}
+/* 🌙 달빛도서관 밤 색 (library-guide 전체, kids-library-guide의 도서관 보기) */
+body.night{
+  --bg:#0E1830; --surface:#16244A; --ink:#EAF0FF; --muted:#A9B7D9; --line:#2B3E6B; --edge:#060B18;
+  --sky1:#070E26; --sky2:#1B2B5A; --purple-soft:#25305E; --gold-soft:#36301A; --green-soft:#16363A; --blue-soft:#1C3160; --red-soft:#3E2230;
+  --grass:#2F6B5A; --grass-dk:#1F4E44; --dirt:#2A3558; --dirt-dk:#1A2240;
+  --brand:#FFD86B; color-scheme:dark}
+body.night .page-hero{background:radial-gradient(circle at 82% 30%,#FFF3B0 0 26px,rgba(255,226,120,.16) 27px 48px,transparent 47px),linear-gradient(180deg,var(--sky1),var(--sky2) 75%)}
+body.night .page-hero .wrap::before{content:"";position:absolute;inset:-20px -40px 0;pointer-events:none;z-index:-1;opacity:.85;
+  background-image:radial-gradient(2px 2px at 10% 20%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 30% 60%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 52% 18%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 68% 70%,#FFE9A8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 55%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 85%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 20% 90%,#FFE9A8 50%,transparent 51%)}
+body.night .page-hero h1{text-shadow:3px 3px 0 #3B4FA0,0 0 18px rgba(255,216,107,.35)}
+body.night .page-hero .crumb{background:#060B18}
+body.mt,body.mt .page-hero,body.mt .doc section,body.mt .card,body.mt header{transition:background-color .35s,border-color .35s,color .25s}
+/* 키즈 ↔ 도서관 보기 바꾸기 */
+.mswitch{display:inline-flex;gap:6px;padding:6px;margin-top:14px;border:3px solid var(--edge);border-radius:14px;background:var(--surface);box-shadow:var(--px)}
+.mswitch button{font:400 18px var(--f-title);color:var(--ink);background:transparent;border:2px solid transparent;border-radius:10px;padding:8px 16px;cursor:pointer}
+.mswitch button[aria-pressed="true"]{color:#fff;background:var(--purple);border-color:var(--edge);box-shadow:0 3px 0 var(--edge)}
+body.night .mswitch button[aria-pressed="true"]{background:#2C4C9A;color:#FFE9A8}
+.doc [data-mode][hidden]{display:none!important}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
+.cmp .c{border:3px solid var(--edge);border-radius:12px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.cmp .c.k{background:#FFF6D8;color:#3A2C22} .cmp .c.l{background:#16244A;color:#EAF0FF}
+.cmp .c b{display:block;font-family:var(--f-title);font-weight:400;font-size:21px;margin-bottom:4px}
+.cmp .c ul{margin:6px 0 8px;padding-left:1.1em;font-size:15px}
+.cmp .c .go{font-weight:700;font-size:14px}
+.cmp .c.on{outline:4px solid var(--gold);outline-offset:2px}
+@media (max-width:560px){.cmp{grid-template-columns:1fr}.mswitch button{padding:8px 10px;font-size:16px}}
+@media (max-width:560px){body.night .page-hero{background:radial-gradient(circle at 92% 9%,#FFF3B0 0 14px,rgba(255,226,120,.16) 15px 26px,transparent 27px),linear-gradient(180deg,var(--sky1),var(--sky2) 75%)}}

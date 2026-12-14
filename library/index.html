@@ -227,7 +227,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.14-0735"></script>
+<script src="../config.js?v=2026.12.14-0743"></script>
 <script>/* 도서관 무료 체험(12-14 사용자): 혼자 모드(왕국 통행증 없이)와 '체험' 아이디는 나가면 처음으로 돌아가요.
    새 탭·새로 열 때(이 탭에서 처음 열 때) 이 기기의 도서관 기록(lib3d-*)을 지우고 시작해요. 같은 탭 안 새로 고침은 그대로.
    남기는 것: 기기 번호·그래픽·낮밤·영어 목소리·버전 표시·보내지 못한 오류 기록, 다른 회원 아이디 이름이 붙은 기록(lib3d-sk:다른아이디 등). */
@@ -267,16 +267,16 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.14-0735';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-0743';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.14-0735"></script>
-<script src="world/w4-terrain.js?v=2026.12.14-0735"></script>
-<script src="world/w4-build.js?v=2026.12.14-0735"></script>
-<script src="world/w4-assets.js?v=2026.12.14-0735"></script>
-<script src="world/w4-stickers.js?v=2026.12.14-0735"></script>
-<script src="world/w4-scilab.js?v=2026.12.14-0735"></script>
+<script src="world/w4-palette.js?v=2026.12.14-0743"></script>
+<script src="world/w4-terrain.js?v=2026.12.14-0743"></script>
+<script src="world/w4-build.js?v=2026.12.14-0743"></script>
+<script src="world/w4-assets.js?v=2026.12.14-0743"></script>
+<script src="world/w4-stickers.js?v=2026.12.14-0743"></script>
+<script src="world/w4-scilab.js?v=2026.12.14-0743"></script>
 <script>
 {
 const $ = s => document.querySelector(s);

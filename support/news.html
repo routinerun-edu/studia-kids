@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-0735">
-<script src="../game-data.js?v=2026.12.14-0735"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-0743">
+<script src="../game-data.js?v=2026.12.14-0743"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-14',title:'🌙 함께 쓰기 안내에 [🏰 스터디아 키즈 | 🌙 달빛도서관] 버튼이 생겼어요',
+  body:'<p><a href="kids-library-guide.html">스터디아 키즈 + 달빛도서관 안내</a> 맨 위 버튼으로 보고 싶은 쪽만 골라 볼 수 있어요. 🌙 달빛도서관을 누르면 밤하늘 색으로 바뀌어요. 첫 칸에서 두 곳이 어떻게 다른지 먼저 보여 드려요.</p>'},
  {type:'notice',date:'2026-12-14',title:'🎟️ 도서관 무료 체험은 나가면 처음부터',
   body:'통행증 없이 들어온 혼자 모드와 도서관 체험 아이디는 나가면 기록이 처음으로 돌아가고, 랭킹에는 올라가지 않아요. 기록을 이어 가려면 스터디아 회원 아이디로 들어와 주세요.'},
  {type:'notice',date:'2026-12-14',title:'📘 한눈에 보는 이용 안내 두 가지가 생겼어요',
@@ -230,6 +232,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.14-0735"></script>
+<script src="site.js?v=2026.12.14-0743"></script>
 </body>
 </html>
