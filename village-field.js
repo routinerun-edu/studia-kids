@@ -50,7 +50,7 @@ function build(){if(V.PX)return buildPx();const tk=V._tk,[c,g]=tk.cv(FW*K,FH*K);
 
 /* ---------- 들판 화면 ---------- */
 /* 던전 입구: 그늘 동굴 길을 걸어 보스 방 문까지 → 그다음 원래 던전 판(규칙 그대로) */
-V.dgWalk=function(name){if(!V.PX||!V._tk||!V._tk.gv()||!V.can||!V.can())return Promise.resolve();const S=A().S;if(S.vil&&S.vil.off)return Promise.resolve();
+V.dgWalk=function(name){if(!V.PX||!V._tk||!V._tk.gv()||!V.can||!V.can())return Promise.resolve();const S=A().S;
   return V.fieldRun([{ty:'door',i:0}],async()=>null,{theme:'cave',title:'🏰 '+E(name)+' 던전 입구',hello:'그늘 동굴이야. 길 끝 보라빛 문이 보스 방이야! 땅을 톡 누르면 걸어가.'})};
 /* 던전 판 바닥: 픽셀 동굴 타일 */
 V.caveBg=(()=>{let u='';return ()=>{if(u)return u;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?'#4A4560':'#514B69';g.fillRect(x*16,y*16,16,16)}g.fillStyle='#3E3956';[[3,5],[20,9],[9,22],[26,27],[14,13]].forEach(([x,y])=>{g.fillRect(x,y,2,1);g.fillRect(x+1,y-1,1,1)});g.fillStyle='#9FE3FF';g.fillRect(24,4,1,1);g.fillRect(6,27,1,1);return u=c.toDataURL()}})();
