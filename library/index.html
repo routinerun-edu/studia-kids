@@ -140,6 +140,7 @@ body.in .emo.on~#emoBtn{display:flex;align-items:center;justify-content:center;p
 .omSay.pop{animation:omSay .35s ease-out}
 @keyframes omSay{0%{transform:scale(.92);opacity:.3}}
 .otStep{font-size:13px;color:var(--muted)}
+#omok .row>button{white-space:nowrap}#omok .row>#omNew{flex:none;padding:0 14px}
 #omTut.new{background:#E0A13A;color:#2B2A33;border-color:#E0A13A;font-weight:700;animation:omPick 1s ease-in-out infinite}
 @media(max-width:520px){#omok .card,#omTutM .card{padding:16px 14px;gap:10px}#omok h2{font-size:21px}#omLv .opt{padding:0 9px;font-size:14px}#omLvT{font-size:12px}#omok .row{flex-wrap:wrap;gap:8px}#omok .row>button{flex:1 1 calc(50% - 8px)!important;padding:0 8px!important}.omFace{width:42px;height:42px}.omSay{font-size:14px;padding:6px 9px}}
 .han{font:700 min(120px,26vw)/1 "Gowun Batang",serif;text-align:center;color:#2B2A33;background:#FFFBF2;border-radius:18px;padding:12px 0}
@@ -3946,7 +3947,7 @@ document.querySelector('#omTut .omFace').src=omFace('ok');
 function easyMove(){ const b=ob, cs=cands(b); if(!b.some(v=>v)) return Math.floor(N*N/2);
   for(const i of cs) if(wins(b,i,2)) return i;
   if(Math.random()<.45) for(const i of cs) if(wins(b,i,1)) return i; /* 내 다섯 자리를 반쯤만 막아요 */
-  let best=cs[0], bs=-1; for(const i of cs){ const v=score(b,i,2)*.25+score(b,i,1)*.12+Math.random()*700; if(v>bs){ bs=v; best=i; } } return best; }
+  let best=cs[0], bs=-1; for(const i of cs){ const v=Math.min(score(b,i,2),2500)*.25+Math.min(score(b,i,1),2500)*.12+Math.random()*700; /* 4·5 자리 점수는 잘라서, 큰 수를 늘 보지는 못하게 */ if(v>bs){ bs=v; best=i; } } return best; }
 
 /* --- 한 수마다 팁: 이기기 → 막기(4개) → 막기(열린 3개) → 내 4개 → 내 열린 3개 → 가운데 → 붙여 두기 --- */
 const OMT={tip:null,pre:''};
