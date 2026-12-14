@@ -7,12 +7,12 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.14-1855';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-1918';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.14-1855"></script>
-<script src="game-data.js?v=2026.12.14-1855"></script>
-<script src="raid-engine.js?v=2026.12.14-1855"></script>
-<script src="library/world/w4-stickers.js?v=2026.12.14-1855"></script>
+<script src="config.js?v=2026.12.14-1918"></script>
+<script src="game-data.js?v=2026.12.14-1918"></script>
+<script src="raid-engine.js?v=2026.12.14-1918"></script>
+<script src="library/world/w4-stickers.js?v=2026.12.14-1918"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -78,7 +78,7 @@ const KINGDOM={};Object.keys(SK.KINGDOMS).forEach(k=>KINGDOM[k]=[SK.KINGDOMS[k].
 let ADJ={id:'',date:'',t:'check',a:'math',pts:'',s:'',why:''};
 let MQE=null,MLMSG={};/* MLMSG: 순찰 한마디 쓰는 중 (학생 아이디 → 글) *//* 마스터 의뢰서 쓰는 중: {id,uid,from,to,it:[{a,n,t}×3],memo} */
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-let D=null,TAB='home',PER={t:'today'},LAST_ERR_SEEN=+(localStorage.getItem(KEY+':errseen')||0),timer=null,busy=false;
+let D=null,TAB=(location.hash==='#apl'?'apl':'home'),PER={t:'today'},LAST_ERR_SEEN=+(localStorage.getItem(KEY+':errseen')||0),timer=null,busy=false;
 const app=document.getElementById('app');
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function apLabel(p){return p.kind==='mini'?'허가 (출석 인정)':'확인 (히든미션 '+(p.pts||SK.ACT.m1.pt)+'점)'}
@@ -544,7 +544,7 @@ function lkBind(){const re=document.getElementById('lkRe');if(re)re.onclick=()=>
 let APL=null,APLF='wait';const APLST={wait:'대기',done:'발급',hold:'보류',cancel:'취소'};
 async function aplLoad(){APL={loading:true};render();try{const j=await api('adminApplies');APL={list:j.list}}catch(e){APL={list:[],err:e.code==='bad_action'?'need':e.message}}render()}
 function aplSuggest(a){const ids=new Set((D&&D.students||[]).map(x=>x.id));const b='sk'+String(a.no).padStart(3,'0');if(!ids.has(b))return b;for(const c of 'abcdefghjk')if(!ids.has(b+c))return b+c;return b+'x'}
-function aplText(j,a,trial){const t=trial?trialLinkText(j,j.pw):studentLinkText(j,j.pw);return (a&&a.parent?a.parent+'님, 안녕하세요. 신청해 주셔서 고마워요.\n\n':'')+t}
+function aplText(j,a,trial){const t=trial?trialLinkText(j,j.pw):studentLinkText(j,j.pw)+`\n\n🌙 같은 아이디로 달빛 숲속 도서관도 써요 (25분 집중·배움터·단원 퀴즈, 도서관 공부는 보호자 리포트에도 나와요)\n도서관: ${BASE}library/\n🏰 스터디아 키즈 이용 안내: ${BASE}support/kids-guide.html\n🌙 달빛도서관 이용 안내: https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT`;return (a&&a.parent?a.parent+'님, 안녕하세요. 신청해 주셔서 고마워요.\n\n':'')+t}
 /* ===== 📋 안내 문구: 보호자·학생에게 보낼 문구를 PC에서 고쳐서 [복사] → 카톡 PC·문자·밴드에 붙여 넣기. 고친 글은 이 컴퓨터(localStorage)에 남아요 ===== */
 function msgList(){const S=BASE+'support/';return [
  ['lib','🌙 달빛도서관만 쓰시는 분께 (첫 안내)',`안녕하세요! 🌙 달빛 숲속 도서관을 소개해 드려요.
@@ -557,8 +557,8 @@ ${BASE}library/
 📘 이용 안내 (3분이면 읽어요)
 https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT
 
-🎫 체험 아이디 신청 (보호자 작성, "도서관 무료 체험"을 골라 주세요)
-${S}apply.html
+🎫 체험 아이디 신청 (보호자 작성)
+${S}apply.html?k=lib
 
 아이디가 없어도 위 주소로 바로 무료 체험을 할 수 있어요. 무료 체험은 나가면 기록이 처음으로 돌아가요. 기록을 이어 가고 싶으시면 신청서에서 "스터디아 회원"을 골라 주세요. 궁금한 점은 언제든 말씀해 주세요 😊`],
  ['kids','🏰 스터디아 키즈 + 달빛도서관 함께 쓰시는 분께 (첫 안내)',`안녕하세요! 🏰 스터디아 왕국 키즈와 🌙 달빛 숲속 도서관을 함께 쓰는 방법을 알려 드려요.
@@ -574,8 +574,8 @@ ${S}kids-guide.html
 🌙 달빛도서관 안내
 https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT
 
-🎫 아직 아이디가 없으면 계정 신청 (보호자 작성, "스터디아 회원"을 골라 주세요)
-${S}apply.html
+🎫 아직 아이디가 없으면 스터디아 키즈 신청 (보호자 작성)
+${S}apply.html?k=kids
 
 📲 홈 화면 아이콘 만들기
 ${S}home-icon.html
@@ -590,8 +590,8 @@ ${S}home-icon.html
 처음 들어가면 캐릭터를 만들어요. 캐릭터 이름엔 진짜 이름을 쓰지 않게 도와주세요. 비밀번호를 8번 틀리면 10분 동안 잠겨요.
 📲 홈 화면 아이콘 만들기 ${BASE}support/home-icon.html`],
  ['apply','🎫 신청서 링크만 보내기',`안녕하세요, 스터디아 왕국 마스터입니다. 아래 신청서를 보호자께서 써 주시면 확인하고 아이디·비밀번호를 보내 드릴게요.
-🎫 ${BASE}support/apply.html
-(스터디아 회원 / 도서관 무료 체험 중 하나를 골라 주세요)`],
+🏰 스터디아 키즈 (공부 체크 + 달빛도서관 함께): ${BASE}support/apply.html?k=kids
+🌙 달빛도서관 무료 체험만: ${BASE}support/apply.html?k=lib`],
  ['icon','📲 홈 화면 아이콘 만들기',`폰·태블릿 바탕화면에 앱처럼 아이콘을 만들어 두면 다음부터 아이콘만 누르면 돼요. 아이폰·갤럭시 따라 하기 영상이 있어요.
 📲 ${BASE}support/home-icon.html`],
  ['weekly','🏆 주간 랭킹 영상',`이번 주도 모험가들이 열심히 달렸어요! 지난주 TOP 3와 특별상을 40초 영상으로 모았어요. 이름은 캐릭터 이름만 나와요.
@@ -612,7 +612,7 @@ function aplTr(a){const s=(D&&D.students||[]).find(x=>x.id===a.id);return s?!!s.
 function aplOut(j,a,trial,head){const t=aplText(j,a,trial);showOut(`<div class="card" style="border-color:var(--good)"><h3>✅ ${esc(j.name||a.child)} ${head} · 아이디 <b>${esc(j.id)}</b> · 비밀번호 <b>${esc(j.pw)}</b></h3><p class="small muted">${trial?'🎟️ 도서관 무료 체험 아이디예요: 안내문 주소를 열면 도서관에서 바로 로그인 창이 떠요. 랭킹에 안 올라가고, 기록은 나가면 처음으로 돌아가요. ':''}이 창을 닫으면 비밀번호를 다시 볼 수 없어요. 아래 안내문을 복사해서 ${esc(a.parent)}님(${esc(a.phone)})께 카톡·문자로 보내 주세요.</p><div class="note" style="white-space:pre-wrap">${esc(t)}</div><div class="row"><button class="btn sm" data-copy="${encodeURIComponent(t)}">안내문 복사</button></div></div>`)}
 function aplTab(){const H=`<div class="card"><div class="row"><h2 style="flex:1">📝 신청자</h2><button class="btn ghost sm" id="aplRe">새로 고침</button></div>
   <p class="small muted">보호자가 신청서를 보내면 여기 쌓여요. 아이디를 확인하고 <b>[발급]</b>을 누르면 학생 계정이 바로 만들어지고, 보호자에게 보낼 카톡 안내문이 나와요. 보호자 동의일은 신청서에서 동의한 날로 들어가요. 비밀번호는 발급한 그 화면에서만 보이니 꼭 복사해 두세요.</p>
-  <div class="row small" style="gap:6px;flex-wrap:wrap"><span>신청서 주소:</span><a href="${esc(BASE+'support/apply.html')}" target="_blank" rel="noopener">${esc(BASE+'support/apply.html')}</a><button class="btn ghost sm" data-copy="${encodeURIComponent('[스터디아 왕국] 입장 신청서\n'+BASE+'support/apply.html\n\n보호자가 작성해 주세요. 확인 후 아이디·비밀번호를 보내 드려요.')}">신청서 링크 복사</button></div>`;
+  <div class="row small" style="gap:6px;flex-wrap:wrap"><span>신청서 주소:</span><a href="${esc(BASE+'support/apply.html?k=kids')}" target="_blank" rel="noopener">🏰 스터디아 키즈</a><a href="${esc(BASE+'support/apply.html?k=lib')}" target="_blank" rel="noopener">🌙 도서관 체험</a><button class="btn ghost sm" data-copy="${encodeURIComponent('[스터디아 왕국 키즈] 신청서\n'+BASE+'support/apply.html?k=kids\n\n보호자가 작성해 주세요. 확인 후 아이디·비밀번호를 보내 드려요.')}">키즈 신청서 복사</button><button class="btn ghost sm" data-copy="${encodeURIComponent('[달빛 숲속 도서관] 무료 체험 신청서\n'+BASE+'support/apply.html?k=lib\n\n보호자가 작성해 주세요. 확인 후 아이디·비밀번호를 보내 드려요.')}">도서관 신청서 복사</button></div>`;
   if(!APL){setTimeout(aplLoad,0);return H+'<p class="small muted">불러오는 중...</p></div>'}
   if(APL.loading)return H+'<p class="small muted">불러오는 중...</p></div>';
   if(APL.err==='need')return H+'<p class="small"><span class="pill bad">서버 업데이트 필요</span> 이 칸은 서버 k34부터 보여요. 앱스크립트에 새 Code.gs를 붙여 넣고 재배포해 주세요.</p></div>';
