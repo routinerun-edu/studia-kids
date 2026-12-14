@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-2208">
-<script src="../game-data.js?v=2026.12.14-2208"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-1423">
+<script src="../game-data.js?v=2026.12.14-1423"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-14',title:'👾 모험 몬스터가 더 세졌어요',
+  body:'<ul><li>장비를 강화하면 <b>몬스터도 같이 강해져요</b>: 장비 Lv 합계 1마다 몬스터 체력 +4. 이제 한 방에 끝나지 않아요(보통 4~5번).</li><li><b>⭐ 화난 몬스터</b>: 장비 Lv 합계 3 이상이면 가끔 나와요. 체력 1.5배 · 반격 40% · 처치하면 🧩 1개 더!</li><li>하트가 걱정되면 힐 펫(이슬 나비·진주 해마·반딧불 사슴·나무 정령)을 파트너로 데려가요.</li></ul>'},
  {type:'notice',date:'2026-12-14',title:'⚫ 오목 배우기와 왕초보 모드가 생겼어요',
   body:'<p>달빛도서관 오목 정자에서 <b>배우기</b>를 누르면 콩돌 선생이 오목 규칙을 한 단계씩 알려 줘요. 상대 실력에 <b>왕초보</b>가 생겨서, 한 수마다 말풍선으로 "여기를 막아요", "4개를 만들어 봐요" 같은 팁을 받으며 둘 수 있어요. 왕초보는 연습 판이라 랭킹에는 들어가지 않아요.</p>'},
  {type:'notice',date:'2026-12-14',title:'🌸 달빛도서관 오늘의 건물 미션 · 💡 친구 말풍선 팁',
@@ -258,6 +260,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.14-2208"></script>
+<script src="site.js?v=2026.12.14-1423"></script>
 </body>
 </html>

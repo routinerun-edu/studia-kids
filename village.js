@@ -20,6 +20,10 @@ const V=SK.VIL={
   grade:['없음','나무','강철','별빛'],
   gname:lv=>!lv?'없음':(lv>=10?'전설':lv>=7?'별빛':lv>=4?'강철':'나무')+' Lv'+lv,
   upCost:lv=>2+lv,
+  /* 몬스터 세기 (12/14): 체력 = 기본×마을 + 바퀴×3 + 장비 Lv 합계×mobGear → 장비를 올려도 한 방에 안 끝나요(보통 3~5번, 화난 몬스터 5~7번).
+     ⭐ 화난 몬스터: 장비 Lv 합계 at 이상이면 몬스터 p 확률, 체력 ×hp · 반격 counter% · 🧩 +pc 더 */
+  mobGear:4,
+  elite:{at:3,p:.25,hp:1.5,counter:40,pc:1},
   course:{newDays:3,awayDays:3}    /* 공부한 날이 3일 미만이거나, 3일 넘게 쉬다 오면 [다음 ▶] 코스 */
 };
 /* 한 달에 한 장씩 이야기 (월 1장) */
@@ -763,7 +767,7 @@ async function trip(){const a=adv(),t=A.TODAY(),d=dayLog(t);if(V.busy)return;V.b
   const btn=document.getElementById('vgo');if(btn){btn.classList.add('off');btn.querySelector('b').textContent='🚶 모험 중…'}
   const got=[];
   /* 들판 모드: 마을 문 밖으로 나가서 직접 걸어가 물리치고 돌아와요 */
-  if(V.fieldRun&&V._tk&&V._tk.gv()){const evs=[];for(let s=0;s<V.trip.steps;s++){const i=a.pos%V.chLen,ty=nodeType(i);a.pos++;evs.push({ty,i,mob:ty==='mob'?mobOf(i,a.pos-1).M:null,pow:mobOf(i,a.pos-1).pow,crit:.15+.02*(a.eq.c||0)})}A.save();
+  if(V.fieldRun&&V._tk&&V._tk.gv()){const evs=[];for(let s=0;s<V.trip.steps;s++){const i=a.pos%V.chLen,ty=nodeType(i);a.pos++;const mo=mobOf(i,a.pos-1);evs.push({ty,i,mob:ty==='mob'?mo.M:null,pow:mo.pow,el:ty==='mob'&&mo.el,counter:ty==='mob'&&mo.el?V.elite.counter:0,crit:.15+.02*(a.eq.c||0)})}A.save();
     let lost=0;try{await V.fieldRun(evs,async(ty,i,o)=>{const r=await nodeEvent(ty,i,o);A.save();if(r){got.push(r.txt||r);return r}},{onFail:k=>{lost=1;a.pos-=Math.max(0,evs.length-k);A.save()}})}catch(e){console.error(e)}
     V.busy=0;A.save();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card" style="max-width:340px;text-align:center"><h3>🏘️ 마을로 돌아왔어요!</h3><p class="small">${got.length?got.map(E).join('<br>'):'다음엔 더 멀리 가 보자!'}</p>${lost?'<p class="tiny">💔 하트를 다 잃어서 남은 칸은 다음 모험에서 다시 만나요. 힐 펫(이슬 나비·진주 해마)과 함께면 더 쉬워요!</p>':''}<button class="btn" type="button">좋아요</button></div>`;
     A.phone.appendChild(m);m.querySelector('button').onclick=()=>{m.remove();A.render()};return}
@@ -780,18 +784,21 @@ function R(n){return n+V.zoneMod[zoneNow()].b}
 function give(kind,n){const d=dayLog(A.TODAY()),a=adv();if(kind==='ck')d.ck+=n;else if(kind==='egg')d.egg+=n;else if(kind==='pc')a.pcs+=n}
 function modal(html){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card vev" style="max-width:340px;text-align:center">${html}</div>`;A.phone.appendChild(m);A.hydrate(m);
   const done=v=>{m.remove();res(v)};m._done=done;const ok=m.querySelector('[data-ok]');if(ok)ok.onclick=()=>done(ok.dataset.ok||true);m._res=res;setTimeout(()=>m.dispatchEvent(new Event('ready')),0);V._m=m})}
-function mobOf(i,pos){const a=adv(),lap=Math.floor(pos/V.chLen),M=V.mobs[(Math.floor(i/6)+lap)%V.mobs.length];return {M:Object.assign({},M,{hp:Math.round(M.hp*V.zoneMod[zoneNow()].hp)+lap*3}),pow:1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0)}}
+function gearLv(){const a=adv();return (a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0)}
+function mobOf(i,pos,noEl){const lap=Math.floor(pos/V.chLen),M=V.mobs[(Math.floor(i/6)+lap)%V.mobs.length],L=gearLv(),el=!noEl&&L>=V.elite.at&&Math.random()<V.elite.p;
+  let hp=Math.round(M.hp*V.zoneMod[zoneNow()].hp)+lap*3+L*V.mobGear;if(el)hp=Math.round(hp*V.elite.hp);
+  return {M:Object.assign({},M,{hp,n:(el?'⭐ 화난 ':'')+M.n}),pow:1+L,el}}
 async function nodeEvent(ty,i,o){const a=adv();
   if(o&&o.field&&ty!=='story'){/* 들판: 창 없이 머리 위로 보상이 떠올라요 */
     if(ty==='item'){if(Math.random()<.5){give('ck',R(1));return {txt:`🍪 쿠키 +${R(1)}`,fl:[`🍪 +${R(1)}`]}}give('pc',R(1));return {txt:`🧩 장비 조각 +${R(1)}`,fl:[`🧩 +${R(1)}`]}}
     if(ty==='chest'){const egg=Math.random()<.5;give('ck',R(3));if(egg)give('egg',3);else give('pc',R(1));return {txt:`🎁 상자: 🍪+${R(3)} · ${egg?'🥚+3':`🧩+${R(1)}`}`,fl:[`🍪 +${R(3)}`,egg?'🥚 +3':`🧩 +${R(1)}`]}}
-    if(ty==='mob'){const nm=o.name||mobOf(i,a.pos).M.n;give('pc',R(2));give('ck',R(1));return {txt:`👾 ${nm} 처치: 🧩+${R(2)} · 🍪+${R(1)}`,fl:[`🧩 +${R(2)}`,`🍪 +${R(1)}`]}}}
+    if(ty==='mob'){const nm=o.name||mobOf(i,a.pos,1).M.n,pc=R(2)+(o.el?V.elite.pc:0);give('pc',pc);give('ck',R(1));return {txt:`👾 ${nm} 처치: 🧩+${pc} · 🍪+${R(1)}`,fl:[`🧩 +${pc}`,`🍪 +${R(1)}`]}}}
   if(ty==='item'){const r=Math.random();if(r<.5){give('ck',R(1));snd('item');await modal(`<div style="font-size:44px">🍪</div><h3>길에서 쿠키를 주웠어요</h3><p class="small">🍪 +${R(1)} (펫 먹이)</p><button class="btn" data-ok="1">계속 가기</button>`);return `🍪 쿠키 +${R(1)}`}
     give('pc',R(1));snd('item');await modal(`<div data-spr="v_gem" data-sc="6"></div><h3>장비 조각 발견!</h3><p class="small">🧩 +${R(1)} (🏠 내 집에서 장비 강화)</p><button class="btn" data-ok="1">계속 가기</button>`);return `🧩 장비 조각 +${R(1)}`}
   if(ty==='chest'){await modal(`<div data-spr="chest" data-sc="6" id="vchest" style="cursor:pointer"></div><h3>보물 상자!</h3><p class="small">상자를 눌러서 열어요</p><button class="btn" data-ok="1">열기</button>`);
     snd('magic');const egg=Math.random()<.5;give('ck',R(3));if(egg)give('egg',3);else give('pc',R(1));
     await modal(`<div style="font-size:44px">✨🎁✨</div><h3>상자 속에서…</h3><p class="small">🍪 +${R(3)} · ${egg?'🥚 알 부화 +3':`🧩 장비 조각 +${R(1)}`}</p><button class="btn" data-ok="1">챙기기</button>`);return `🎁 상자: 🍪+${R(3)} · ${egg?'🥚+3':`🧩+${R(1)}`}`}
-  if(ty==='mob'){const lap=Math.floor(a.pos/V.chLen),M=V.mobs[(Math.floor(i/6)+lap)%V.mobs.length],hp0=Math.round(M.hp*V.zoneMod[zoneNow()].hp)+lap*3,pow=1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0);
+  if(ty==='mob'){const mo=mobOf(i,a.pos,1),M=mo.M,hp0=M.hp,pow=mo.pow;
     const win=await new Promise(res=>{const m=document.createElement('div');m.className='modal';let hp=hp0;
       m.innerHTML=`<div class="card vev" style="max-width:340px;text-align:center"><h3>👾 ${E(M.n)}이(가) 나타났다!</h3><div class="vmob" id="vmob"><span data-spr="${M.k}" data-sc="6"></span></div><div class="bar" style="height:12px;margin:6px 0"><i id="vhp" style="width:100%;background:#E2453C"></i></div><p class="small" id="vmt">톡톡 눌러서 물리쳐요! (한 번에 💪${pow})</p><button class="btn gold" type="button" id="vhit">⚔️ 공격!</button></div>`;
       A.phone.appendChild(m);A.hydrate(m);const hit=()=>{hp=Math.max(0,hp-pow);snd('attack');const mb=m.querySelector('#vmob');mb.classList.remove('hurt');void mb.offsetWidth;mb.classList.add('hurt');m.querySelector('#vhp').style.width=(hp/hp0*100)+'%';
