@@ -3896,7 +3896,7 @@ function frame(){
   if(st.path.length){
     const [x,z]=st.path[0], dx=x-me.position.x, dz=z-me.position.z, d=Math.hypot(dx,dz);
     if(d<.08){ st.path.shift(); if(!st.path.length){ marker.visible=false; me.position.y=BY(); const a=st.arrive; st.arrive=null; a&&a(); } }
-    else { const s=Math.min(d,3.4*dt); me.position.x+=dx/d*s; me.position.z+=dz/d*s; const want=Math.atan2(dx,dz); let df=want-me.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); me.rotation.y+=df*Math.min(1,dt*16); me.position.y=BY()+Math.abs(Math.sin(T*12))*.12; st.stepT=(st.stepT||0)+dt; if(st.stepT>.3){ st.stepT=0; SFX.step(); } }
+    else { const s=Math.min(d,3.4*dt); me.position.x+=dx/d*s; me.position.z+=dz/d*s; const want=Math.atan2(dx,dz); if(st.place==='yard'&&!down&&d>.6){ let dy=want+Math.PI-view.yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); view.yaw+=dy*Math.min(1,dt*2.2); } /* 12-14 사용자: 눌러서 걸을 때 화면도 가는 쪽을 따라 앞을 봐요 */ let df=want-me.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); me.rotation.y+=df*Math.min(1,dt*16); me.position.y=BY()+Math.abs(Math.sin(T*12))*.12; st.stepT=(st.stepT||0)+dt; if(st.stepT>.3){ st.stepT=0; SFX.step(); } }
   }
   marker.scale.setScalar(1+Math.sin(T*5)*.12); wingFrame(T); mpFrame(dt,T); if(typeof g4Frame==='function') g4Frame(T);
   if(st.place==='yard'&&intro.on){ view.yaw+=dt*.08; }
