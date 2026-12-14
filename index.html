@@ -15,18 +15,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.14-0326"></script>
-<script src="game-data.js?v=2026.12.14-0326"></script>
-<script src="sound.js?v=2026.12.14-0326"></script>
-<script src="raid-engine.js?v=2026.12.14-0326"></script>
-<script src="raid.js?v=2026.12.14-0326"></script>
-<script src="village.js?v=2026.12.14-0326"></script>
-<script src="village-roles.js?v=2026.12.14-0326"></script>
-<script src="village-town.js?v=2026.12.14-0326"></script>
-<script src="village-field.js?v=2026.12.14-0326"></script>
-<script src="race-live.js?v=2026.12.14-0326"></script>
+<script src="config.js?v=2026.12.14-0337"></script>
+<script src="game-data.js?v=2026.12.14-0337"></script>
+<script src="sound.js?v=2026.12.14-0337"></script>
+<script src="raid-engine.js?v=2026.12.14-0337"></script>
+<script src="raid.js?v=2026.12.14-0337"></script>
+<script src="village.js?v=2026.12.14-0337"></script>
+<script src="village-roles.js?v=2026.12.14-0337"></script>
+<script src="village-town.js?v=2026.12.14-0337"></script>
+<script src="village-field.js?v=2026.12.14-0337"></script>
+<script src="race-live.js?v=2026.12.14-0337"></script>
 <script>
-window.RR_VERSION='2026.12.14-0326';
+window.RR_VERSION='2026.12.14-0337';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -1314,6 +1314,7 @@ function titleBook(){const T={};const add=(t,mk,ic)=>{if(!t)return;const x=T[t]=
   Object.keys(S.dgT||{}).forEach(k=>add(S.dgT[k].t,String(S.dgT[k].d).slice(0,7),'🏰'));
   Object.keys(S.dexAt||{}).forEach(k=>{const D=SK.DEX[k];if(D&&D.t)add(D.t,String(S.dexAt[k]).slice(0,7),D.ic)});
   Object.keys(S.zoneU||{}).forEach(z=>{const Z=SK.AREAS[z-1];if(Z&&Z.title)add(Z.title,String(S.zoneU[z]).slice(0,7),'🗺')});
+  {const C=(S.adv&&S.adv.clr)||{};Object.keys(C).forEach(k=>add('먼저 간 기사',String(C[k]).slice(0,7),'🏇'))}/* 모험 길 한 장 30칸 완주 */
   if(SK.MQ){const G=Object.values(S.mqGot||{}).map(x=>String(x.at||'')).sort();SK.MQ.ranks.forEach(([n,t,ic])=>{if(G.length>=n)add(t,G[n-1].slice(0,7),ic)})}
   return Object.values(T).map(x=>({t:x.t,ic:x.ic,n:x.ms.size,last:[...x.ms].sort().pop()})).sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:b.n-a.n)}
 function titleShelfHTML(){const B=titleBook(),cm=monthKeyOf(TODAY());const nNew=B.filter(x=>x.last===cm).length;
