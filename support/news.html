@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-1136">
-<script src="../game-data.js?v=2026.12.14-1136"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-0326">
+<script src="../game-data.js?v=2026.12.14-0326"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-14',title:'📖 이야기가 대화 장면이 됐어요 · 1쪽은 바로! (✨ 새 기능)',
+  body:'<p>모험 길 이야기가 <b>인물이 말하는 장면</b>으로 바뀌었어요. 위에 별빛 마스터·나·펫·보리가 서고, 아래 대화창에 대사가 한 줄씩 나와요. 대사도 훨씬 풍성해졌어요!</p><ul><li>📖 <b>1쪽은 모험 길에 처음 들어가면 바로</b> 읽어요 (🥚 +5)</li><li>📜 2~6쪽은 모험 길 6·12·18·24·30번째 칸에서 열려요 (공부 체크 → ⚡ 게이지 → 모험)</li><li>🏘️ 처음 시작할 때 별빛 마스터가 건물 12곳을 하나씩 소개해요 ([나] → 다시 보기)</li></ul>'},
  {type:'notice',date:'2026-12-14',title:'🏟 달리기 광장이 추월 레이스가 됐어요 (✨ 새 기능)',
   body:'햇살 마을 🏃 달리기 광장에서 랭킹을 열면 친구들과 결승 🏰까지 달려요. 오늘 공부한 만큼 🔥 불꽃 달리기로 앞지르면 "추월!" 그리고 공부 체크로 이번 주 순위가 오르면 ⚡ 체크 대시 장면이 나와요. 점수 계산은 그대로예요.'},
  {type:'notice',date:'2026-12-14',title:'🧭 햇살 마을 건물마다 한 주제로 정리했어요 (✨ 새 기능)',
@@ -210,6 +212,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.14-1136"></script>
+<script src="site.js?v=2026.12.14-0326"></script>
 </body>
 </html>
