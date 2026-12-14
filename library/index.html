@@ -227,7 +227,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.14-0722"></script>
+<script src="../config.js?v=2026.12.14-0734"></script>
 <script>/* 도서관 무료 체험(12-14 사용자): 혼자 모드(왕국 통행증 없이)와 '체험' 아이디는 나가면 처음으로 돌아가요.
    새 탭·새로 열 때(이 탭에서 처음 열 때) 이 기기의 도서관 기록(lib3d-*)을 지우고 시작해요. 같은 탭 안 새로 고침은 그대로.
    남기는 것: 기기 번호·그래픽·낮밤·영어 목소리·버전 표시·보내지 못한 오류 기록, 다른 회원 아이디 이름이 붙은 기록(lib3d-sk:다른아이디 등). */
@@ -267,16 +267,16 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.14-0722';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-0734';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.14-0722"></script>
-<script src="world/w4-terrain.js?v=2026.12.14-0722"></script>
-<script src="world/w4-build.js?v=2026.12.14-0722"></script>
-<script src="world/w4-assets.js?v=2026.12.14-0722"></script>
-<script src="world/w4-stickers.js?v=2026.12.14-0722"></script>
-<script src="world/w4-scilab.js?v=2026.12.14-0722"></script>
+<script src="world/w4-palette.js?v=2026.12.14-0734"></script>
+<script src="world/w4-terrain.js?v=2026.12.14-0734"></script>
+<script src="world/w4-build.js?v=2026.12.14-0734"></script>
+<script src="world/w4-assets.js?v=2026.12.14-0734"></script>
+<script src="world/w4-stickers.js?v=2026.12.14-0734"></script>
+<script src="world/w4-scilab.js?v=2026.12.14-0734"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -3940,6 +3940,37 @@ const ro=new ResizeObserver(()=>{ const w=stage.clientWidth,h=stage.clientHeight
 frame();
 }
 }
+</script>
+<script>/* 🔑 도서관에서 바로 아이디로 들어가기 (12-14 사용자: 도서관 무료 체험 신청자에게 링크+아이디·비번 안내)
+   안내문 주소 library/?login=1 → 이 창이 바로 열려요. 들어가면 스터디아 로그인(sk-auth-v1)과 같은 통행증이 생겨요.
+   체험 아이디로 들어와 있으면 '🚪 체험 나가기'(이 기기에서 로그아웃). */
+(function(){
+  var API=(window.RR_CONFIG||{}).API_URL||'', a=null; try{ a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null'); }catch(e){}
+  var linked=!!(a&&a.token&&a.id&&API), me=document.getElementById('meChip');
+  var css=document.createElement('style'); css.textContent='#lgBox{position:fixed;inset:0;z-index:9999;background:rgba(14,20,36,.6);display:none;align-items:center;justify-content:center;padding:16px}#lgBox.on{display:flex}#lgBox form{background:#FFF8EC;color:#3A2C22;border-radius:18px;padding:22px;width:min(360px,100%);box-shadow:0 10px 40px rgba(0,0,0,.35);display:grid;gap:10px;font:16px/1.5 system-ui,sans-serif}#lgBox h3{margin:0;font-size:21px}#lgBox input{font:16px system-ui;padding:11px 12px;border:2px solid #D8C5A1;border-radius:10px;background:#fff;color:#3A2C22}#lgBox .r{display:flex;gap:8px}#lgBox button{flex:1;font:700 16px system-ui;padding:11px;border-radius:12px;border:0;cursor:pointer}#lgBox .go{background:#7A4FD0;color:#fff}#lgBox .no{background:#EADFCB;color:#3A2C22}#lgErr{color:#C0392B;font-size:14px;min-height:1.2em;margin:0}';
+  document.head.appendChild(css);
+  var box=document.createElement('div'); box.id='lgBox';
+  box.innerHTML='<form autocomplete="on"><h3>🔑 왕국 통행증으로 들어가기</h3><div style="font-size:14px;color:#7A6656">선생님께 받은 아이디와 비밀번호를 넣어 주세요.</div><input id="lgId" autocapitalize="none" autocomplete="username" placeholder="아이디" required><input id="lgPw" type="password" autocomplete="current-password" placeholder="비밀번호" required><p id="lgErr" role="alert"></p><div class="r"><button type="button" class="no" id="lgNo">혼자 둘러보기</button><button class="go" id="lgGo">들어가기</button></div></form>';
+  document.body.appendChild(box);
+  function open(){ box.classList.add('on'); setTimeout(function(){ try{ var l=localStorage.getItem('sk-last-id'); if(l&&!document.getElementById('lgId').value) document.getElementById('lgId').value=l; document.getElementById(document.getElementById('lgId').value?'lgPw':'lgId').focus(); }catch(e){} },50); }
+  window.LIB_LOGIN=open;
+  document.getElementById('lgNo').onclick=function(){ box.classList.remove('on'); };
+  box.querySelector('form').onsubmit=function(e){ e.preventDefault(); var err=document.getElementById('lgErr'), b=document.getElementById('lgGo'); err.textContent='';
+    if(!API){ err.textContent='지금은 들어갈 수 없어요. 선생님께 알려 주세요'; return; }
+    b.disabled=true; b.textContent='확인 중…';
+    fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',id:document.getElementById('lgId').value.trim(),pw:document.getElementById('lgPw').value})}).then(function(r){return r.json()}).then(function(j){
+      if(!j.ok) throw new Error(j.error||'아이디나 비밀번호가 맞지 않아요');
+      if(j.role!=='student') throw new Error('학생 아이디로 들어와 주세요');
+      var A={token:j.token,id:j.id,name:j.name}; if(j.trial) A.trial=1;
+      localStorage.setItem('sk-auth-v1',JSON.stringify(A)); localStorage.setItem('sk-last-id',j.id);
+      location.replace(location.pathname);
+    }).catch(function(x){ err.textContent=x&&x.message&&x.message!=='Failed to fetch'?x.message:'인터넷 연결을 확인해 주세요'; b.disabled=false; b.textContent='들어가기'; });
+  };
+  if(me&&me.parentNode){ var c=document.createElement('button'); c.className='chip'; c.style.cssText='border:0;cursor:pointer;font:inherit';
+    if(!linked){ c.textContent='🔑 아이디로 들어가기'; c.onclick=open; me.parentNode.insertBefore(c,me.nextSibling); }
+    else if(a.trial){ c.textContent='🚪 체험 나가기'; c.onclick=function(){ try{ localStorage.removeItem('sk-auth-v1'); sessionStorage.removeItem('lib3d-trial'); }catch(e){} location.replace(location.pathname+'?login=1'); }; me.parentNode.insertBefore(c,me.nextSibling); } }
+  if(/[?&]login=1/.test(location.search)&&!linked) setTimeout(open,600);
+})();
 </script>
 </body>
 </html>
