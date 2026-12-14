@@ -227,7 +227,21 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.14-0655"></script>
+<script src="../config.js?v=2026.12.14-1559"></script>
+<script>/* 도서관 무료 체험(12-14 사용자): 혼자 모드(왕국 통행증 없이)와 '체험' 아이디는 나가면 처음으로 돌아가요.
+   새 탭·새로 열 때(이 탭에서 처음 열 때) 이 기기의 도서관 기록(lib3d-*)을 지우고 시작해요. 같은 탭 안 새로 고침은 그대로.
+   남기는 것: 기기 번호·그래픽·낮밤·영어 목소리·버전 표시·보내지 못한 오류 기록, 다른 회원 아이디 이름이 붙은 기록(lib3d-sk:다른아이디 등). */
+(function(){try{
+  var a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null'), api=(window.RR_CONFIG||{}).API_URL;
+  var linked=!!(a&&a.token&&a.id&&api), trial=!linked||!!a.trial; window.LIB_TRIAL=trial?(linked?'id':'solo'):'';
+  if(!trial) return; var who=linked?'t:'+a.id:'solo';
+  if(sessionStorage.getItem('lib3d-trial')===who) return;
+  var keep=/^lib3d-(dev|gfx|tod|voice|ver|err-q)$/, ks=[];
+  for(var i=0;i<localStorage.length;i++) ks.push(localStorage.key(i));
+  ks.forEach(function(k){ if(!k||k.indexOf('lib3d')!==0||keep.test(k)) return; var c=k.indexOf(':'); if(c>0&&(!linked||k.slice(c+1)!==a.id)) return; localStorage.removeItem(k); });
+  sessionStorage.setItem('lib3d-trial',who);
+}catch(e){}})();
+</script>
 <script>/* 도서관 오류 기록 (서버 k23 libErr): 자동 기록(멈춤·끼임·입장 실패·화면 오류·느려짐) + 학생 '오류 신고'.
    기기에 lib3d-err-q로 모았다가 서버 '도서관오류' 탭으로 보내요. 혼자 모드도 아이디 없이 기기 번호·닉네임으로 보내요. */
 window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=false, t0=Date.now();
@@ -253,16 +267,16 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.14-0655';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-1559';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.14-0655"></script>
-<script src="world/w4-terrain.js?v=2026.12.14-0655"></script>
-<script src="world/w4-build.js?v=2026.12.14-0655"></script>
-<script src="world/w4-assets.js?v=2026.12.14-0655"></script>
-<script src="world/w4-stickers.js?v=2026.12.14-0655"></script>
-<script src="world/w4-scilab.js?v=2026.12.14-0655"></script>
+<script src="world/w4-palette.js?v=2026.12.14-1559"></script>
+<script src="world/w4-terrain.js?v=2026.12.14-1559"></script>
+<script src="world/w4-build.js?v=2026.12.14-1559"></script>
+<script src="world/w4-assets.js?v=2026.12.14-1559"></script>
+<script src="world/w4-stickers.js?v=2026.12.14-1559"></script>
+<script src="world/w4-scilab.js?v=2026.12.14-1559"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1543,6 +1557,8 @@ const LINK=!!(SK_AUTH&&SK_API);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if(LINK){ const b=document.createElement('a'); b.className='chip'; b.href='../'; b.id='skBack'; b.textContent='🏰 스터디아로'; b.style.cssText='text-decoration:none;color:inherit'; const m=document.getElementById('meChip'); m&&m.parentNode.insertBefore(b,m); }
 const SD_KEY=LINK?'lib3d-sk:'+SK_AUTH.id:'lib3d-solo';
+/* 무료 체험 안내 (혼자 모드·체험 아이디): 나가면 처음으로, 랭킹에는 안 올라가요 */
+if(window.LIB_TRIAL) setTimeout(()=>flash('🎟️ 무료 체험 중이에요. 나가면 기록이 처음으로 돌아가고, 랭킹에는 올라가지 않아요'),2500);
 const RULE={start:3,earnDay:8,gDay:4,ck:3,egg:10,acc:{none:0,flower:5,ribbon:5,crown:8}};
 /* 꽃집에서 꽃으로 사는 것 (12-13 사용자: 처음엔 기본 꾸미기, 공부해서 모은 꽃으로 아이템). 값은 서버 Code.gs LIB.item과 같아야 해요 */
 const ITEMS={headphone:['acc','🎧 헤드폰',6],moonband:['acc','🌙 달 머리띠',6],strawhat:['acc','👒 밀짚모자',8],leaf:['acc','🍃 나뭇잎 모자',4],starpin:['acc','⭐ 별 핀',5],scarf:['acc','🧣 목도리',7],
@@ -1562,7 +1578,7 @@ async function lbPush(){ if(!LINK||lbBusy) return; lbBusy=true; const seq=++lbSe
   try{ const j=await lbCall('libSave',{lib:LB}); LBcls=+j.cls||LBcls; if(seq===lbSeq){ LB=j.lib; LBdirty=false; } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbStore(); lbView(); drawFlowers(); petSync(); if($('#info').classList.contains('on')&&$('#infoT').textContent.includes('꽃집')) shopDraw(); }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); else if(e.code==='lib_short'){ LBdirty=false; lbPull(); } }
   finally{ lbBusy=false; if(LBdirty&&seq!==lbSeq) lbPush(); } }
-async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad'); LBcls=+j.cls||0; if(j.plan&&typeof skqSet==='function') skqSet(j.plan); if(LBdirty){ lbPush(); } else { LB=j.lib; lbStore(); } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbView(); drawFlowers(); petSync(); if(j.name&&!saved.name){ st.name=j.name; const i=$('#inName'); if(i&&!i.value) i.value=j.name; } }
+async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad'); if(j.trial&&!SK_AUTH.trial){ try{ SK_AUTH.trial=1; localStorage.setItem('sk-auth-v1',JSON.stringify(SK_AUTH)); sessionStorage.setItem('lib3d-trial','t:'+SK_AUTH.id); }catch(x){} } LBcls=+j.cls||0; if(j.plan&&typeof skqSet==='function') skqSet(j.plan); if(LBdirty){ lbPush(); } else { LB=j.lib; lbStore(); } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbView(); drawFlowers(); petSync(); if(j.name&&!saved.name){ st.name=j.name; const i=$('#inName'); if(i&&!i.value) i.value=j.name; } }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); } }
 function lbLost(){ flash('스터디아 로그인이 끝났어요. 스터디아에서 다시 로그인하면 꽃이 이어서 저장돼요'); }
 function lbEarn(){ const d=today(), n=+LB.earn[d]||0; if(LINK&&n>=RULE.earnDay){ setTimeout(()=>flash(`오늘 받을 수 있는 꽃 ${RULE.earnDay}송이를 다 모았어요! 내일 또 만나요`),2600); return false; } LB.earn[d]=n+1; return true; }
