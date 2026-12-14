@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>달빛도서관 · 스터디아 왕국 키즈</title>
 <!-- 🏠 홈 화면 아이콘(12-14 사용자): 아이폰 '공유 → 홈 화면에 추가'하면 이 도서관만 '달빛도서관' 아이콘으로 -->
-<link rel="manifest" href="manifest.webmanifest">
+<script>/* 🏠 홈 화면 시작 주소(12-14 사용자 '아이콘으로 열 때마다 링크 붙이라고 해'):
+   아이폰은 매니페스트가 있으면 start_url(./, 열쇠 없음)로 열려서 로그인이 안 이어져요.
+   그래서 아이폰·아이패드에서는 매니페스트를 빼서, '홈 화면에 추가'할 때의 주소(전용 링크 열쇠 ?k= 포함)가 그대로 시작 주소가 되게 해요.
+   안드로이드 등은 매니페스트를 그대로 써요. */
+window.LIB_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+window.LIB_STANDALONE=(navigator.standalone===true)||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+if(!window.LIB_IOS) document.write('<link rel="manifest" href="manifest.webmanifest">');
+</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -246,7 +253,9 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
   var k=m[1].toLowerCase(), api=(window.RR_CONFIG||{}).API_URL||'', a=null, seen=null;
   try{ a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null'); seen=JSON.parse(localStorage.getItem('lib3d-lk')||'null'); }catch(e){}
   var clean=location.pathname+(location.search.replace(/([?&])k=[^&]*&?/i,'$1').replace(/[?&]$/,''))+location.hash;
-  if(seen&&seen.k===k&&a&&a.token&&a.id===seen.id){ try{ history.replaceState(null,'',clean); }catch(e){} return; }
+  /* 아이폰 Safari(홈 화면 앱 아님)에서는 열쇠를 주소에 남겨요 → '홈 화면에 추가'하면 아이콘이 열쇠 주소로 열려서 매번 자동으로 들어가요. */
+  if(window.LIB_IOS&&!window.LIB_STANDALONE) clean=location.pathname+location.search+location.hash;
+  if(seen&&seen.k===k&&a&&a.token&&a.id===seen.id){ try{ if(clean!==location.pathname+location.search+location.hash) history.replaceState(null,'',clean); }catch(e){} return; }
   window.LIB_LINK_BUSY=1;
   var css='#lkBox{position:fixed;inset:0;z-index:2147483000;background:#17213A;color:#F6EFE0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font:17px/1.6 system-ui,sans-serif}#lkBox .c{max-width:340px;display:grid;gap:12px}#lkBox b{font-size:22px}#lkBox button{font:700 16px system-ui;padding:12px;border-radius:12px;border:0;cursor:pointer}#lkBox .go{background:#F2B544;color:#2B2A33}#lkBox .no{background:#2E3B5C;color:#F6EFE0}';
   function show(html){ var b=document.getElementById('lkBox'); if(!b){ var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st); b=document.createElement('div'); b.id='lkBox'; (document.body||document.documentElement).appendChild(b); } b.innerHTML='<div class="c">'+html+'</div>'; return b; }
@@ -264,6 +273,13 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
     location.replace(clean);
   }).catch(function(){ fail('인터넷 연결을 확인하고 링크를 다시 눌러 주세요'); });
 })();
+</script>
+<script>/* 🏠 아이폰 Safari에서 전용 링크로 들어온 적이 있으면 주소에 열쇠를 다시 붙여 둬요(홈 화면에 추가할 때 열쇠 주소가 저장되게). */
+(function(){ try{ if(!window.LIB_IOS||window.LIB_STANDALONE||/[?&]k=/.test(location.search)) return;
+  var a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null'), seen=JSON.parse(localStorage.getItem('lib3d-lk')||'null');
+  if(!(a&&a.token&&seen&&seen.k&&seen.id===a.id&&/^[a-z0-9]{20}$/.test(seen.k))) return;
+  var q=location.search.replace(/^\?/,''); history.replaceState(null,'',location.pathname+'?'+(q?q+'&':'')+'k='+seen.k+location.hash);
+}catch(e){} })();
 </script>
 <script>/* 🏠 홈 화면 앱으로 처음 열 때(12-14 사용자): 아이폰은 홈 화면 앱이 사파리와 저장 공간을 따로 써서 처음엔 로그인이 없어요.
    그래서 통행증이 없으면 '내 링크 붙여 넣기 / 아이디로 들어가기 / 혼자 둘러보기'를 한 번 물어봐요. 붙여 넣은 링크의 열쇠(k)로 위 전용 링크 로그인이 그대로 돌아요. */
