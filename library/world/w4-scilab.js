@@ -1,4 +1,4 @@
-/* ===== ⚙️ 장영실의 실험 공방 (과학실 뒤쪽 왼편 실험 책상) =====
+/* ===== ⚙️ 장영실의 실험 공방 (과학실 장영실 선생님 바로 왼쪽 실험 책상) =====
    실험 한 판: ① 예상하기 → ② 조건 바꾸기 → ③ 결과 보기 → ④ 정리하기 (5분 안쪽).
    보상: 실험 노트 도장(처음 끝낼 때 경험치 15, 다시 하면 5·하루 3번), 도장 8개 = 칭호 '꼬마 장영실' + 💎2.
    특별 실험 '자격루 물시계'는 도장 4개부터. 기록: lib3d-lab {done:{k:날짜}, rd:{d,n}, title}
@@ -25,7 +25,7 @@ const EXP=[
 const NORM=EXP.filter(e=>!e.special);
 
 /* ---------- 3D: 나무 실험 책상 ---------- */
-const DX=-6.2, DZ=-4.4, desk=new THREE.Group(); desk.position.set(DX,0,DZ); lab.add(desk);
+const DX=-3.2, DZ=-3.3, desk=new THREE.Group(); desk.position.set(DX,0,DZ); lab.add(desk);
 const LM=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c,flatShading:true},o));
 add(B(2.9,.86,1.3),LM('#8A5A38'),desk,0,.43,0); add(B(3.05,.1,1.42),LM('#6B4128'),desk,0,.91,0);
 for(const sx of[-1.3,1.3]) add(B(.14,.1,1.3),LM('#5A3620'),desk,sx,.08,0);
@@ -44,7 +44,12 @@ const jars=[[-1.05,.52,.34,.26],[-.6,.36,.26,.22],[-.2,.2,.2,.18]];
 jars.forEach(([x,h,r,y0],i)=>{ add(B(.42,h,.42),LM('#B98A52'),desk,x,.96+h/2,-.25); add(new THREE.CylinderGeometry(r*.55,r*.48,.28,10),LM(i?'#3F7A6A':'#2F5A4E'),desk,x,.96+h+.14,-.25); add(new THREE.CylinderGeometry(r*.5,r*.5,.02,10),LM('#7FC8F0'),desk,x,.96+h+.28,-.25); });
 add(B(.5,.05,.36),LM('#F6EAD0'),desk,-.4,.98,.33); add(new THREE.CylinderGeometry(.06,.06,.02,12),LM('#C0392B'),desk,-.28,1.01,.36); /* 실험 노트 + 도장 */
 const lbl=label('⚙️ 장영실의 실험 공방',{bg:'#2F5A4E',fg:'#FFE7A8',size:36}); lbl.position.set(DX,2.45,DZ+.3); lab.add(lbl);
-const hb=hitBox(lab,3.1,2.2,1.6,DX,1,DZ,()=>walkTo([[-1.6,-2.4],[DX+.6,-2.5]],()=>{ me.rotation.y=Math.PI; labOpen(); }),SCP); hb.userData.lbl='⚙️ 실험 공방 들어가기';
+/* 실험 책상까지 가는 길: 앞쪽 퀴즈 실험대(x 2.9~5.9, z .55~2.05·3.65~5.15)에 걸리지 않게 통로(가운데 x=0, 줄 사이 z=-.4·2.85·6.2)로 돌아가요 */
+const labRoute=()=>{ const p=me.position, T=[DX+.4,DZ+1.6]; if(p.z<-.2) return [T];
+  const ax=Math.abs(p.x); if(ax<2.4) return [[Math.max(-1.2,Math.min(1.2,p.x)),-.4],T];
+  let ln=-.4; if(ax<=6.2) ln=p.z<1.3?-.4:p.z<4.4?2.85:6.2;
+  return ln===-.4?[[p.x,ln],T]:[[p.x,ln],[0,ln],[0,-.4],T]; };
+const hb=hitBox(lab,3.2,2.9,1.7,DX,1.35,DZ,()=>walkTo(labRoute(),()=>{ me.rotation.y=Math.PI; labOpen(); }),SCP); hb.userData.lbl='⚙️ 실험 공방 들어가기';
 (function anim(){ const t=performance.now()/1000; flame.scale.set(1+Math.sin(t*17)*.08,1+Math.sin(t*11)*.18,1+Math.cos(t*13)*.08);
   puffs.forEach((p,i)=>{ const u=(t*.5+i/3)%1; p.position.y=u*.7; p.material.opacity=.45*(1-u); p.scale.setScalar(.6+u); }); bw.position.y=1.69+Math.sin(t*3)*.005; requestAnimationFrame(anim); })();
 
