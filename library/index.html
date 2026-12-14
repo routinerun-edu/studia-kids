@@ -227,7 +227,34 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.14-1831"></script>
+<script src="../config.js?v=2026.12.14-1855"></script>
+<script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
+   주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
+   들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
+   다른 학생 링크를 누르면 그 학생으로 바뀌어요(형제가 한 기기를 같이 쓸 때). */
+(function(){ var m=location.search.match(/[?&]k=([a-z0-9]{20})(?:&|$)/i); if(!m) return;
+  var k=m[1].toLowerCase(), api=(window.RR_CONFIG||{}).API_URL||'', a=null, seen=null;
+  try{ a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null'); seen=JSON.parse(localStorage.getItem('lib3d-lk')||'null'); }catch(e){}
+  var clean=location.pathname+(location.search.replace(/([?&])k=[^&]*&?/i,'$1').replace(/[?&]$/,''))+location.hash;
+  if(seen&&seen.k===k&&a&&a.token&&a.id===seen.id){ try{ history.replaceState(null,'',clean); }catch(e){} return; }
+  window.LIB_LINK_BUSY=1;
+  var css='#lkBox{position:fixed;inset:0;z-index:2147483000;background:#17213A;color:#F6EFE0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font:17px/1.6 system-ui,sans-serif}#lkBox .c{max-width:340px;display:grid;gap:12px}#lkBox b{font-size:22px}#lkBox button{font:700 16px system-ui;padding:12px;border-radius:12px;border:0;cursor:pointer}#lkBox .go{background:#F2B544;color:#2B2A33}#lkBox .no{background:#2E3B5C;color:#F6EFE0}';
+  function show(html){ var b=document.getElementById('lkBox'); if(!b){ var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st); b=document.createElement('div'); b.id='lkBox'; (document.body||document.documentElement).appendChild(b); } b.innerHTML='<div class="c">'+html+'</div>'; return b; }
+  function ready(f){ if(document.body) f(); else document.addEventListener('DOMContentLoaded',f); }
+  ready(function(){ show('<b>🌙 달빛 숲속 도서관</b><div>내 자리로 들어가는 중이에요…</div>'); });
+  function fail(msg){ ready(function(){ var b=show('<b>🔗 링크로 들어가지 못했어요</b><div>'+msg+'</div><button class="go" id="lkLogin">🔑 아이디로 들어가기</button><button class="no" id="lkSolo">혼자 둘러보기</button>');
+    b.querySelector('#lkLogin').onclick=function(){ location.replace(location.pathname+'?login=1'); };
+    b.querySelector('#lkSolo').onclick=function(){ location.replace(location.pathname); }; }); }
+  if(!api){ fail('지금은 들어갈 수 없어요. 선생님께 알려 주세요'); return; }
+  fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'libLinkLogin',k:k})}).then(function(r){ return r.json(); }).then(function(j){
+    if(!j.ok){ fail(j.code==='bad_action'?'서버가 아직 준비 중이에요. 잠시 뒤에 다시 눌러 주세요':(j.error||'링크가 맞지 않아요')); return; }
+    var A={token:j.token,id:j.id,name:j.name}; if(j.trial) A.trial=1;
+    localStorage.setItem('sk-auth-v1',JSON.stringify(A)); localStorage.setItem('sk-last-id',j.id); localStorage.setItem('lib3d-lk',JSON.stringify({k:k,id:j.id}));
+    try{ sessionStorage.removeItem('lib3d-trial'); }catch(e){}
+    location.replace(clean);
+  }).catch(function(){ fail('인터넷 연결을 확인하고 링크를 다시 눌러 주세요'); });
+})();
+</script>
 <script>/* 도서관 무료 체험(12-14 사용자): 혼자 모드(왕국 통행증 없이)와 '체험' 아이디는 나가면 처음으로 돌아가요.
    새 탭·새로 열 때(이 탭에서 처음 열 때) 이 기기의 도서관 기록(lib3d-*)을 지우고 시작해요. 같은 탭 안 새로 고침은 그대로.
    남기는 것: 기기 번호·그래픽·낮밤·영어 목소리·버전 표시·보내지 못한 오류 기록, 다른 회원 아이디 이름이 붙은 기록(lib3d-sk:다른아이디 등). */
@@ -267,16 +294,16 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.14-1831';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-1855';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.14-1831"></script>
-<script src="world/w4-terrain.js?v=2026.12.14-1831"></script>
-<script src="world/w4-build.js?v=2026.12.14-1831"></script>
-<script src="world/w4-assets.js?v=2026.12.14-1831"></script>
-<script src="world/w4-stickers.js?v=2026.12.14-1831"></script>
-<script src="world/w4-scilab.js?v=2026.12.14-1831"></script>
+<script src="world/w4-palette.js?v=2026.12.14-1855"></script>
+<script src="world/w4-terrain.js?v=2026.12.14-1855"></script>
+<script src="world/w4-build.js?v=2026.12.14-1855"></script>
+<script src="world/w4-assets.js?v=2026.12.14-1855"></script>
+<script src="world/w4-stickers.js?v=2026.12.14-1855"></script>
+<script src="world/w4-scilab.js?v=2026.12.14-1855"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
