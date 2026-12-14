@@ -7,12 +7,12 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.14-0735';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-0747';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.14-0735"></script>
-<script src="game-data.js?v=2026.12.14-0735"></script>
-<script src="raid-engine.js?v=2026.12.14-0735"></script>
-<script src="library/world/w4-stickers.js?v=2026.12.14-0735"></script>
+<script src="config.js?v=2026.12.14-0747"></script>
+<script src="game-data.js?v=2026.12.14-0747"></script>
+<script src="raid-engine.js?v=2026.12.14-0747"></script>
+<script src="library/world/w4-stickers.js?v=2026.12.14-0747"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -359,7 +359,7 @@ function render(){
       ${L('support/rules.html','📏 규칙 도감','숫자·확률·체력·날짜 전부')}
       ${L('support/parent.html','👨‍👩‍👧 보호자 안내','동의서·리포트 읽는 법')}
       ${L('support/library-guide.html','🌙 달빛도서관 이용 안내','도서관만 쓰는 학생·보호자용 3분 안내')}
-      ${L('support/kids-library-guide.html','🏰 키즈+도서관 함께 쓰기','두 곳을 같이 쓰는 학생·보호자용 안내')}
+      ${L('support/kids-guide.html','🏰 스터디아 키즈 이용 안내','앱만 다룬 학생·보호자용 안내')}
       ${L('support/admin.html','🧑‍🏫 선생님 가이드','운영·이벤트·계정 흐름')}
       ${L('support/faq.html','❓ 자주 묻는 질문','헷갈릴 만한 것 Q&A')}
       ${L('support/news.html','📢 공지·이벤트','새 소식 게시판')}
@@ -539,8 +539,11 @@ ${S}apply.html
 🏰 스터디아 키즈 입장 (햇살 마을 🌙 도서관 건물로 도서관에도 바로 가요)
 ${BASE}
 
-📘 함께 쓰기 안내 (하루 흐름·보상·보호자 리포트)
-${S}kids-library-guide.html
+📘 스터디아 키즈 안내
+${S}kids-guide.html
+
+🌙 달빛도서관 안내
+${S}library-guide.html
 
 🎫 아직 아이디가 없으면 계정 신청 (보호자 작성, "스터디아 회원"을 골라 주세요)
 ${S}apply.html
