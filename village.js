@@ -13,7 +13,7 @@ let A=null;/* index.html 이 SK.VIL.bind({...})로 S·UI·render… 를 넘겨 �
 const V=SK.VIL={
   open:'2026-12-27',               /* 모두에게 열리는 날 (그 전엔 test 계정만) */
   trip:{cost:30,steps:3,day:3},    /* 모험 1번 = 궁극기 게이지 30% → 3칸, 하루 3번까지 */
-  chLen:30,                        /* 한 장(챕터) = 30칸, 5칸마다 이야기 돌 */
+  chLen:30,                        /* 한 장(챕터) = 30칸. 1쪽은 장이 열리면 바로 읽고, 2~6쪽은 6칸마다 이야기 돌(6·12·18·24·30칸) */
   pcsPer:4,                        /* (옛 규칙) */
   eqMax:10,                        /* 내 집 장비 강화: Lv 0~10, 다음 Lv 비용 🧩 2+Lv */
   eq:{w:{n:'검',ic:'⚔️'},s:{n:'방패',ic:'🛡️'},c:{n:'부적',ic:'📿'}},
@@ -193,7 +193,9 @@ function helloModal(ms){const m=document.createElement('div');m.className='modal
    <button class="btn" type="button">마을 둘러보기</button></div>`;A.phone.appendChild(m);A.hydrate(m);m.querySelector('button').onclick=()=>{m.remove();A.save()}}
 
 /* ---------- 모험 길 (C식 세로 꼬불길) ---------- */
-function nodeType(i){const r=i%5;return r===4?'story':r===1?'mob':r===3?'chest':'item'}
+/* 6칸 반복: ✨ 👾 ✨ 🎁 👾 📜 → 이야기 돌은 6·12·18·24·30번째 칸 (2~6쪽) */
+function nodeType(i){const r=i%6;return r===5?'story':r===1||r===4?'mob':r===3?'chest':'item'}
+function pageOf(i){return Math.floor(i/6)+1}
 function chapter(){const t=A.TODAY();let ch=V.story[0];V.story.forEach(s=>{if(t>=s.from)ch=s});return ch}
 function nodeXY(i){const P=SK.ROAD,n=V.chLen,j=Math.round(2+(i%n)*(P.length-3)/(n-1));return P[Math.min(P.length-1,j)]}
 /* 모험 길 지도: 동화 마을 그림(GPT 타일·소품)으로 그린 세로 꼬불길. 비율 고정(늘어나지 않아요) */
@@ -226,7 +228,7 @@ function advSeg(v){return `<div class="vseg" role="tablist">${[['map','🗺 왕�
 function advSegBind(){A.scr.querySelectorAll('[data-advv]').forEach(b=>b.onclick=()=>{snd('click');A.UI.advV=b.dataset.advv;A.render();window.scrollTo&&window.scrollTo(0,0)})}
 V.renderAdv=function(){if(A.UI.advV==='map'&&typeof A.zoneMapHTML==='function'){A.scr.innerHTML=`<div class="vadv">${advSeg('map')}${A.zoneMapHTML()}<p class="tiny muted" style="margin:0 4px">별이나 구역을 누르면 해금 기준과 보상을 볼 수 있어요.</p></div>`;A.hydrate(A.scr);advSegBind();return}
   const a=adv(),t=A.TODAY(),d=dayLog(t),ch=chapter(),n=V.chLen,lap=Math.floor(a.pos/n),cur=a.pos%n;
-  const pg=a.pg[ch.ch]||[],can=(A.S.gauge||0)>=V.trip.cost&&d.tr<V.trip.day;
+  const pg=pagesOf(ch),can=(A.S.gauge||0)>=V.trip.cost&&d.tr<V.trip.day;
   const lv=1+Math.floor(a.pos/5),eqp=1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0);
   const RM=roadMap(cur,n);
   const[hx,hy]=RM.pts[cur];
@@ -241,7 +243,14 @@ V.renderAdv=function(){if(A.UI.advV==='map'&&typeof A.zoneMapHTML==='function'){
   A.scr.querySelector('#vgo').onclick=()=>{if(!can){snd('warn');A.toast(d.tr>=V.trip.day?'오늘 모험은 3번까지예요':'궁극기 게이지 '+V.trip.cost+'%가 필요해요');return}trip()};
   A.scr.querySelector('#vstory').onclick=()=>storySheet(ch);
   A.scr.querySelector('#vtown').onclick=()=>{A.UI.tab='town';A.render()};
-  const r=document.getElementById('ahero');if(r&&r.scrollIntoView)setTimeout(()=>r.scrollIntoView({block:'center',behavior:'smooth'}),80)};
+  const r=document.getElementById('ahero');if(r&&r.scrollIntoView)setTimeout(()=>r.scrollIntoView({block:'center',behavior:'smooth'}),80);
+  if(!A.READONLY&&(a.pg[ch.ch]||[]).indexOf(0)<0)setTimeout(()=>openingPage(ch),350)};
+/* 새 장의 1쪽(여는 이야기)은 모험 길에 처음 들어오면 바로 보여 줘요. 처음 읽을 때 🥚 +5 */
+function pagesOf(ch){const p=(adv().pg[ch.ch]||[]).slice();if(p.indexOf(0)<0)p.push(0);return p.sort((x,y)=>x-y)}
+function openingPage(ch){const a=adv(),pg=a.pg[ch.ch]=a.pg[ch.ch]||[];if(pg.indexOf(0)>=0||document.querySelector('.modal'))return;pg.push(0);give('egg',5);A.save();snd('magic');
+  const m=document.createElement('div');m.className='modal vopen';
+  m.innerHTML=`<div class="card vev" style="max-width:340px;text-align:center"><div style="font-size:40px">📖</div><h3>${E(ch.t)} · 1쪽</h3><p class="tiny muted" style="margin:0">새 이야기가 시작돼요!</p><p class="small vtale">${E(fill(ch.pages[0]))}</p><p class="tiny muted">🥚 알 부화 +5 · 다음 쪽은 모험 길 6번째 칸 📜 이야기 돌에서 열려요</p><button class="btn" type="button">⚔️ 모험 시작!</button></div>`;
+  A.phone.appendChild(m);m.querySelector('button').onclick=()=>{m.remove();A.render()}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function trip(){const a=adv(),t=A.TODAY(),d=dayLog(t);if(V.busy)return;V.busy=1;
   A.S.gauge=Math.max(0,(A.S.gauge||0)-V.trip.cost);d.tr++;A.save();snd('confirm');
@@ -261,7 +270,7 @@ async function trip(){const a=adv(),t=A.TODAY(),d=dayLog(t);if(V.busy)return;V.b
 function give(kind,n){const d=dayLog(A.TODAY()),a=adv();if(kind==='ck')d.ck+=n;else if(kind==='egg')d.egg+=n;else if(kind==='pc')a.pcs+=n}
 function modal(html){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card vev" style="max-width:340px;text-align:center">${html}</div>`;A.phone.appendChild(m);A.hydrate(m);
   const done=v=>{m.remove();res(v)};m._done=done;const ok=m.querySelector('[data-ok]');if(ok)ok.onclick=()=>done(ok.dataset.ok||true);m._res=res;setTimeout(()=>m.dispatchEvent(new Event('ready')),0);V._m=m})}
-function mobOf(i,pos){const a=adv(),lap=Math.floor(pos/V.chLen),M=V.mobs[(Math.floor(i/5)+lap)%V.mobs.length];return {M:Object.assign({},M,{hp:M.hp+lap*3}),pow:1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0)}}
+function mobOf(i,pos){const a=adv(),lap=Math.floor(pos/V.chLen),M=V.mobs[(Math.floor(i/6)+lap)%V.mobs.length];return {M:Object.assign({},M,{hp:M.hp+lap*3}),pow:1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0)}}
 async function nodeEvent(ty,i,o){const a=adv();
   if(o&&o.field&&ty!=='story'){/* 들판: 창 없이 머리 위로 보상이 떠올라요 */
     if(ty==='item'){if(Math.random()<.5){give('ck',1);return {txt:'🍪 쿠키 +1',fl:['🍪 +1']}}give('pc',1);return {txt:'🧩 장비 조각 +1',fl:['🧩 +1']}}
@@ -272,21 +281,22 @@ async function nodeEvent(ty,i,o){const a=adv();
   if(ty==='chest'){await modal(`<div data-spr="chest" data-sc="6" id="vchest" style="cursor:pointer"></div><h3>보물 상자!</h3><p class="small">상자를 눌러서 열어요</p><button class="btn" data-ok="1">열기</button>`);
     snd('magic');const egg=Math.random()<.5;give('ck',3);if(egg)give('egg',3);else give('pc',1);
     await modal(`<div style="font-size:44px">✨🎁✨</div><h3>상자 속에서…</h3><p class="small">🍪 +3 · ${egg?'🥚 알 부화 +3':'🧩 장비 조각 +1'}</p><button class="btn" data-ok="1">챙기기</button>`);return `🎁 상자: 🍪+3 · ${egg?'🥚+3':'🧩+1'}`}
-  if(ty==='mob'){const lap=Math.floor(a.pos/V.chLen),M=V.mobs[(Math.floor(i/5)+lap)%V.mobs.length],hp0=M.hp+lap*3,pow=1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0);
+  if(ty==='mob'){const lap=Math.floor(a.pos/V.chLen),M=V.mobs[(Math.floor(i/6)+lap)%V.mobs.length],hp0=M.hp+lap*3,pow=1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0);
     const win=await new Promise(res=>{const m=document.createElement('div');m.className='modal';let hp=hp0;
       m.innerHTML=`<div class="card vev" style="max-width:340px;text-align:center"><h3>👾 ${E(M.n)}이(가) 나타났다!</h3><div class="vmob" id="vmob"><span data-spr="${M.k}" data-sc="6"></span></div><div class="bar" style="height:12px;margin:6px 0"><i id="vhp" style="width:100%;background:#E2453C"></i></div><p class="small" id="vmt">톡톡 눌러서 물리쳐요! (한 번에 💪${pow})</p><button class="btn gold" type="button" id="vhit">⚔️ 공격!</button></div>`;
       A.phone.appendChild(m);A.hydrate(m);const hit=()=>{hp=Math.max(0,hp-pow);snd('attack');const mb=m.querySelector('#vmob');mb.classList.remove('hurt');void mb.offsetWidth;mb.classList.add('hurt');m.querySelector('#vhp').style.width=(hp/hp0*100)+'%';
         if(hp<=0){m.querySelector('#vhit').disabled=true;m.querySelector('#vmt').textContent='물리쳤다!';setTimeout(()=>{m.remove();res(true)},500)}};
       m.querySelector('#vhit').onclick=hit;m.querySelector('#vmob').onclick=hit});
     give('pc',1);give('ck',1);snd('magic');await modal(`<div style="font-size:40px">🏆</div><h3>${E(M.n)}을(를) 물리쳤어요!</h3><p class="small">🧩 장비 조각 +1 · 🍪 +1</p><button class="btn" data-ok="1">계속 가기</button>`);return `👾 ${M.n} 처치: 🧩+1 · 🍪+1`}
-  if(ty==='story'){const ch=chapter(),k=Math.floor(i/5),pg=a.pg[ch.ch]=a.pg[ch.ch]||[];const fresh=pg.indexOf(k)<0&&k<ch.pages.length;
+  if(ty==='story'){const ch=chapter(),k=pageOf(i),pg=a.pg[ch.ch]=a.pg[ch.ch]||[];const fresh=pg.indexOf(k)<0&&k<ch.pages.length;
     if(fresh){pg.push(k);give('egg',5)}else give('ck',2);
     await modal(`<div style="font-size:40px">📜</div><h3>${E(ch.t)} · ${k+1}쪽</h3><p class="small vtale">${E(fill(ch.pages[Math.min(k,ch.pages.length-1)]))}</p><p class="tiny muted">${fresh?'새 이야기! 🥚 알 부화 +5':'다시 읽은 이야기 · 🍪 +2'}</p><button class="btn" data-ok="1">계속 가기</button>`);return fresh?`📜 이야기 ${k+1}쪽 · 🥚+5`:'📜 이야기 · 🍪+2'}}
 function fill(s){return String(s).replace(/\{name\}/g,(A.S.char&&A.S.char.name)||'용사').replace(/\{pet\}/g,chName())}
-function storySheet(ch){const a=adv(),pg=(a.pg[ch.ch]||[]).slice().sort((x,y)=>x-y),sh=document.createElement('div');sh.className='sheet';
+function storySheet(ch){const a=adv(),pg=pagesOf(ch),sh=document.createElement('div');sh.className='sheet';
   sh.innerHTML=`<div class="in"><div class="row between"><h2>📖 ${E(ch.t)}</h2><button class="chip" id="x">닫기</button></div>
-   ${ch.pages.map((p,i)=>pg.indexOf(i)>=0?`<div class="card"><b>${i+1}쪽</b><p class="small vtale">${E(fill(p))}</p></div>`:`<div class="card" style="opacity:.55"><b>${i+1}쪽</b><p class="small">🔒 모험 길 ${i*5+5}번째 칸 이야기 돌에서 열려요</p></div>`).join('')}
-   <p class="tiny muted">이야기는 한 달에 한 장씩 새로 열려요.</p></div>`;
+   <div class="card" style="background:#FFF6D8"><b>🗺️ 모험 길을 돌면 내가 강해져요</b><p class="small" style="margin:4px 0 0">공부 체크 → ⚡ 궁극기 게이지 → 모험 길! 몬스터·상자에서 모은 🧩 장비 조각으로 🏠 내 집에서 ${V.eq.w.ic} 검(무기) · ${V.eq.s.ic} 방패(갑옷) · ${V.eq.c.ic} 부적(아이템)을 강화할 수 있어요. 길을 갈수록 이야기도 한 쪽씩 열려요.</p></div>
+   ${ch.pages.map((p,i)=>pg.indexOf(i)>=0?`<div class="card"><b>${i+1}쪽</b><p class="small vtale">${E(fill(p))}</p></div>`:`<div class="card" style="opacity:.55"><b>${i+1}쪽</b><p class="small">🔒 공부 체크로 ⚡ 궁극기 게이지를 모아 모험 길 ${i*6}번째 칸 📜에 가면 열려요</p></div>`).join('')}
+   <p class="tiny muted">1쪽은 장이 열리자마자 읽을 수 있고, 나머지는 모험 길을 6칸 갈 때마다 한 쪽씩 열려요. 이야기는 한 달에 한 장씩 새로 열려요.</p></div>`;
   A.phone.appendChild(sh);sh.querySelector('#x').onclick=()=>sh.remove()}
 
 /* village-town.js 가 쓰는 도우미 */
