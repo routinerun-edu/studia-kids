@@ -15,18 +15,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.14-1406"></script>
-<script src="game-data.js?v=2026.12.14-1406"></script>
-<script src="sound.js?v=2026.12.14-1406"></script>
-<script src="raid-engine.js?v=2026.12.14-1406"></script>
-<script src="raid.js?v=2026.12.14-1406"></script>
-<script src="village.js?v=2026.12.14-1406"></script>
-<script src="village-roles.js?v=2026.12.14-1406"></script>
-<script src="village-town.js?v=2026.12.14-1406"></script>
-<script src="village-field.js?v=2026.12.14-1406"></script>
-<script src="race-live.js?v=2026.12.14-1406"></script>
+<script src="config.js?v=2026.12.14-1409"></script>
+<script src="game-data.js?v=2026.12.14-1409"></script>
+<script src="sound.js?v=2026.12.14-1409"></script>
+<script src="raid-engine.js?v=2026.12.14-1409"></script>
+<script src="raid.js?v=2026.12.14-1409"></script>
+<script src="village.js?v=2026.12.14-1409"></script>
+<script src="village-roles.js?v=2026.12.14-1409"></script>
+<script src="village-town.js?v=2026.12.14-1409"></script>
+<script src="village-field.js?v=2026.12.14-1409"></script>
+<script src="race-live.js?v=2026.12.14-1409"></script>
 <script>
-window.RR_VERSION='2026.12.14-1406';
+window.RR_VERSION='2026.12.14-1409';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -1015,7 +1015,7 @@ const scr=$('#screen'),nav=$('#nav'),phone=$('#phone');
 /* 월말 보스 레이드 화면(raid.js)이 앱 상태를 쓰는 다리 */
 window.SKAPP={rerender:()=>render(),petKey:()=>{if(!P2())return '';const P=partner();return P?P.id:''},get S(){return S},get UID(){return UID},get MODE_DB(){return MODE_DB},api:(...x)=>api(...x),toast:t=>toast(t),save:()=>save(),computeDaily:st=>computeDaily(st),syncBgm:()=>syncBgm(),phone};
 /* 햇살 마을(village.js)에 앱 상태·함수를 넘겨 줘요 */
-if(SK.VIL&&SK.VIL.bind)SK.VIL.bind({get S(){return S},get UI(){return UI},get READONLY(){return READONLY},get UID(){return UID},render:()=>render(),save:()=>save(),TODAY:()=>TODAY(),hasStudy:L=>hasStudy(L),mlUnread:()=>mlUnread(),mlOpen:a=>mlOpen(a),mlAll:()=>mlAll(),partner:()=>partner(),mySum:()=>v1Sum(),P2:()=>P2(),p2Of:e=>p2Of(e),petName:e=>petName(e),eggs:()=>eggList().filter(e=>e.stage>=1),setPartner:id=>{S.partner=id;save()},monthScoreRaw:()=>monthScoreRaw(),hydrate:r=>hydrate(r),toast:t=>toast(t),V1:()=>V1(),roster:()=>roster(),cookies:()=>petCookies(),newsHTML:()=>V1()?newsHTML():'',zoneMapHTML:()=>zoneMapHTML(),itemsHTML:()=>itemsHTML(),titleShelfHTML:()=>titleShelfHTML(),castleEvHTML:()=>castleEvHTML(),evBind:r=>evBind(r),evNotice:()=>evNotice(),partyHTML:()=>partyHTML(),setParty:id=>setParty(id),libCardHTML:()=>libCardHTML(),api:(x,d,o)=>api(x,d,o),online:()=>MODE_DB&&!!API,shade:()=>shadeInfo(),scr,phone});
+if(SK.VIL&&SK.VIL.bind)SK.VIL.bind({get S(){return S},get UI(){return UI},get READONLY(){return READONLY},get UID(){return UID},render:()=>render(),save:()=>save(),TODAY:()=>TODAY(),hasStudy:L=>hasStudy(L),mlUnread:()=>mlUnread(),mlOpen:a=>mlOpen(a),mlAll:()=>mlAll(),partner:()=>partner(),mySum:()=>v1Sum(),P2:()=>P2(),p2Of:e=>p2Of(e),petName:e=>petName(e),eggs:()=>eggList().filter(e=>e.stage>=1),setPartner:id=>{S.partner=id;save()},monthScoreRaw:()=>monthScoreRaw(),hydrate:r=>hydrate(r),toast:t=>toast(t),V1:()=>V1(),roster:()=>roster(),cookies:()=>petCookies(),newsHTML:()=>V1()?newsHTML():'',zoneMapHTML:()=>zoneMapHTML(),itemsHTML:()=>itemsHTML(),titleShelfHTML:()=>titleShelfHTML(),castleEvHTML:()=>castleEvHTML(),evBind:r=>evBind(r),evNotice:()=>evNotice(),partyHTML:()=>partyHTML(),setParty:id=>setParty(id),libCardHTML:()=>libCardHTML(),api:(x,d,o)=>api(x,d,o),online:()=>MODE_DB&&!!API,shade:()=>shadeInfo(),zone:()=>zoneOpen(),scr,phone});
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;phone.appendChild(el);setTimeout(()=>el.remove(),2400)}
 function subjDot(s){return s?`var(--${s})`:'var(--gold)'}
 const ICONS={
@@ -1315,6 +1315,7 @@ function titleBook(){const T={};const add=(t,mk,ic)=>{if(!t)return;const x=T[t]=
   Object.values((S.arena||{}).awd||{}).forEach(x=>{if(x&&x.t)add(x.t,String(x.d).slice(0,7),['🥇','🥈','🥉'][x.rk-1]||'🐾')});/* 펫 배틀 경기장 주간 1·2·3등 */
   Object.keys(S.dexAt||{}).forEach(k=>{const D=SK.DEX[k];if(D&&D.t)add(D.t,String(S.dexAt[k]).slice(0,7),D.ic)});
   Object.keys(S.zoneU||{}).forEach(z=>{const Z=SK.AREAS[z-1];if(Z&&Z.title)add(Z.title,String(S.zoneU[z]).slice(0,7),'🗺')});
+  {const C=(S.adv&&S.adv.clr)||{};Object.keys(C).forEach(k=>add('먼저 간 기사',String(C[k]).slice(0,7),'🏇'))}/* 모험 길 한 장 30칸 완주 */
   if(SK.MQ){const G=Object.values(S.mqGot||{}).map(x=>String(x.at||'')).sort();SK.MQ.ranks.forEach(([n,t,ic])=>{if(G.length>=n)add(t,G[n-1].slice(0,7),ic)})}
   return Object.values(T).map(x=>({t:x.t,ic:x.ic,n:x.ms.size,last:[...x.ms].sort().pop()})).sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:b.n-a.n)}
 function titleShelfHTML(){const B=titleBook(),cm=monthKeyOf(TODAY());const nNew=B.filter(x=>x.last===cm).length;
@@ -1580,9 +1581,13 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* 새로 열린 구역: 문 열리는 연출 + 보상 (선생님 해금은 서버에서 zoneU로 와요) */
 function zoneCheck(){if(!V1()||!S.char)return;const u=S.zoneU||{},seen=S.zoneSeen=S.zoneSeen||{};const z=SK.AREAS.find(Z=>Z.z>1&&u[Z.z]&&!seen[Z.z]);if(!z||document.querySelector('.modal'))return;
   seen[z.z]=TODAY();S.eggPiece=(S.eggPiece||0)+((window.MR&&MR.C.dg&&MR.C.dg.piece)||3);save();
+  /* 햇살 마을 학생: 별빛 마스터와 관문 수호자 이야기 장면을 먼저 보고 → 해금 보상 창 */
+  if(SK.VIL&&SK.VIL.on&&SK.VIL.on()&&SK.VIL.zoneScene){SK.VIL.zoneScene(z.z).then(()=>zoneDoor(z));return}
+  zoneDoor(z)}
+function zoneDoor(z){
   const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card zmodal zdoor" style="--zc:${z.c}"><div class="door"><i></i><i></i><span>${z.ic}</span></div><h2 style="text-align:center">${z.z}구역 ${esc(z.n)} 해금!</h2>
-   <p class="small" style="text-align:center">선생님이 문을 열어 줬어요! 칭호 [${esc(z.title)}] + 🧩 히든 알 조각 ${(window.MR&&MR.C.dg&&MR.C.dg.piece)||3}개<br>[오늘]에 새 공부 퀘스트가 생겼어요: ${z.acts.map(a=>esc(ACT[a].n)).join(', ')}</p><button class="btn" id="zok">들어가기!</button></div>`;
-  document.body.appendChild(m);if(window.SKSound)SKSound.play('win');m.querySelector('#zok').onclick=()=>{m.remove();UI.tab='today';render()}}
+   <p class="small" style="text-align:center">선생님이 문을 열어 줬어요! 칭호 [${esc(z.title)}] + 🧩 히든 알 조각 ${(window.MR&&MR.C.dg&&MR.C.dg.piece)||3}개<br>[오늘]에 새 공부 퀘스트가 생겼어요: ${z.acts.map(a=>esc(ACT[a].n)).join(', ')}${SK.VIL&&SK.VIL.zoneMod&&SK.VIL.zoneMod[z.z]?`<br>🗺 모험 길: 몬스터 체력 ×${SK.VIL.zoneMod[z.z].hp} · 🍪·🧩 보상마다 +${SK.VIL.zoneMod[z.z].b}`:''}</p><button class="btn" id="zok">들어가기!</button></div>`;
+  document.body.appendChild(m);if(window.SKSound)SKSound.play('win');m.querySelector('#zok').onclick=()=>{m.remove();UI.tab=SK.VIL&&SK.VIL.on&&SK.VIL.on()?'adv':'today';render()}}
 /* 테스트 퀘스트(단어 테스트 등)는 보호자가 확인해야 체크돼요 */
 function parentSheet(name,go){const sh=document.createElement('div');sh.className='sheet';
   sh.innerHTML=`<div class="in" role="dialog"><h2>👨‍👩‍👧 보호자 확인</h2><p class="small"><b>${esc(name)}</b>는 테스트 퀘스트예요. 보호자님(또는 선생님)이 테스트 결과를 보고 눌러 주세요.</p><button class="btn green" id="pok">네, 확인했어요</button><button class="btn ghost" id="pno">아직이요</button></div>`;
