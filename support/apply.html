@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-0802">
-<script src="../game-data.js?v=2026.12.14-0802"></script>
-<script src="../config.js?v=2026.12.14-0802"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-1707">
+<script src="../game-data.js?v=2026.12.14-1707"></script>
+<script src="../config.js?v=2026.12.14-1707"></script>
 <style>
 .apf{display:grid;gap:14px}
 .apf label{display:grid;gap:4px;font-weight:700;font-size:15px}
@@ -37,7 +37,7 @@
 
 <div class="page-hero"><div class="wrap"><div class="txt">
   <div class="crumb"><a href="index.html">지원센터</a> › 입장 신청</div>
-  <h1>왕국 통행증 신청</h1>
+  <h1 id="aph">왕국 통행증 신청</h1>
   <p>보호자가 써 주세요. 선생님이 확인하고 아이디·비밀번호를 연락처로 보내 드려요.</p>
 </div></div></div>
 
@@ -82,6 +82,9 @@
 <script>
 (function(){
   const $=s=>document.querySelector(s), API=(window.RR_CONFIG||{}).API_URL||'';
+  /* ?k=kids → 스터디아 키즈 신청서, ?k=lib → 달빛도서관 체험 신청서 (같은 신청서, 종류만 미리 골라 둬요) */
+  const K=new URLSearchParams(location.search).get('k');
+  if(K==='kids'||K==='lib'){const v=K==='kids'?'member':'trial';const r=document.querySelector('[name=kind][value='+v+']');if(r)r.checked=true;$('#aph').textContent=K==='kids'?'🏰 스터디아 키즈 신청':'🌙 달빛도서관 무료 체험 신청';document.title=$('#aph').textContent+' · 스터디아 왕국 키즈'}
   $('#phone').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)});
   $('#apf').addEventListener('submit',async e=>{
     e.preventDefault();const err=$('#err');err.textContent='';
@@ -101,6 +104,6 @@
   });
 })();
 </script>
-<script src="site.js?v=2026.12.14-0802"></script>
+<script src="site.js?v=2026.12.14-1707"></script>
 </body>
 </html>

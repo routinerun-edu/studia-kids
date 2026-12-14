@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-0802">
-<script src="../game-data.js?v=2026.12.14-0802"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-1707">
+<script src="../game-data.js?v=2026.12.14-1707"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-14',title:'🎫 신청서가 둘로 나뉘었어요: 스터디아 키즈 / 달빛도서관 체험',
+  body:'<p>보호자께서 고르기 쉽게 신청서 주소를 나눴어요.</p><ul><li>🏰 <a href="apply.html?k=kids">스터디아 키즈 신청</a>: 공부 체크·보호자 리포트·달빛도서관까지 모두 쓰는 아이디. 아이디를 받으면 도서관 안내도 함께 보내 드려요.</li><li>🌙 <a href="apply.html?k=lib">달빛도서관 무료 체험 신청</a>: 도서관만 써 보고 싶을 때.</li></ul>'},
  {type:'notice',date:'2026-12-14',title:'🌙 달빛도서관 안내는 도서관 홈페이지에서 봐요',
   body:'<p><a href="https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT" target="_blank" rel="noopener">달빛 숲속 도서관 이용 안내</a>는 소개 영상과 마을 사진이 담긴 도서관 홈페이지에서 봐요. 지원센터 메뉴의 🌙 도서관 안내를 누르면 열려요.</p>'},
  {type:'notice',date:'2026-12-14',title:'📘 안내서가 🏰 스터디아 키즈 · 🌙 달빛도서관 두 개로 나뉘었어요',
@@ -234,6 +236,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.14-0802"></script>
+<script src="site.js?v=2026.12.14-1707"></script>
 </body>
 </html>
