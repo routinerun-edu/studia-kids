@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-0955">
-<script src="../game-data.js?v=2026.12.14-0955"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-1044">
+<script src="../game-data.js?v=2026.12.14-1044"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+ {type:'notice',date:'2026-12-14',title:'🧭 햇살 마을 건물마다 한 주제로 정리했어요 (✨ 새 기능)',
+  body:'<p>공부 체크 화면엔 <b>공부만</b> 남기고, 나머지는 어울리는 건물로 옮겼어요.</p><ul><li>🗺 왕국 지도 → <b>[모험] 탭 맨 위</b></li><li>🏆 칭호·🧰 모아 둔 아이템 → <b>🏠 내 집</b> 진열장·보관함</li><li>🏛 명예의 전당 → <b>🏁 달리기 광장</b></li><li>🥚 알 고르기·펫 바꾸기 → <b>🐾 펫 둥지</b></li><li>👫 파티 친구 → <b>📮 깃털 우체국</b></li><li>❄ 겨울·🌙 협동 이벤트 → <b>🏰 망루 성</b> (소식판엔 알림만)</li></ul><p>[나]의 🧭 자리를 옮겼어요 칸을 누르면 바로 가요. 점수와 기록은 그대로예요.</p>'},
  {type:'notice',date:'2026-12-14',title:'📜 기사단 소식판이 생겼어요 · 🪧 햇살 임무 게시판 (✨ 새 기능)',
   body:'<p>햇살 마을 가운데 광장 게시판이 <b>🪧 햇살 임무 게시판</b>으로 이름이 바뀌었어요. 오늘 할 공부와 <b>🌙 달빛도서관 임무</b> 진행(예: 2/3)이 한눈에 보여요. 도서관 배움터에서 단원 도장을 받으면 임무가 자동으로 완료돼요.</p><p>광장 오른쪽에는 남색 지붕의 <b>📜 기사단 소식판</b>이 새로 섰어요. 새 업데이트·공지·이벤트, 반 친구가 찾은 히든 알 소식, 달빛도서관 가기가 여기 모여요. 새 글이 있으면 빨간 숫자가 떠요!</p>'},
  {type:'notice',date:'2026-12-14',title:'🌙 도서관 퀘스트 단원은 도서관이 정해요',
@@ -206,6 +208,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.14-0955"></script>
+<script src="site.js?v=2026.12.14-1044"></script>
 </body>
 </html>
