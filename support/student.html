@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.14-1047">
-<script src="../game-data.js?v=2026.12.14-1047"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.14-1123">
+<script src="../game-data.js?v=2026.12.14-1123"></script>
 </head>
 <body data-page="student">
 
@@ -178,6 +178,9 @@
     <section id="rank2"><h2>🏁 새 랭킹 (✨ 새 기능)</h2>
       <p>[랭킹] 탭에서 세 줄을 골라서 봐요. <b>기간</b>(일간·주간·지난주·월간·지난달) × <b>과목</b>(전체·수학만·수학+영어·국+영+수·국+영+수+EBS) × <b>구역</b>(전체·1~4구역). 고른 칸은 기억돼요. 아래에는 <b>🏅 지난주 시상대</b>(지난 월~일 1~3등 · 📜 나의 지난주 순위와 그 전주보다 ▲▼ · 🚀 지난주 성장왕, 이번 주가 끝날 때까지)와 <b>🏆 지난달 시상대</b>(1~3등·성장왕, 다음 레이스가 끝날 때까지)가 남아요. 시상대와 [지난달] 칸에는 <b>📜 나의 지난달 최종 순위</b>(○등 · 몇 명 중 · 점수)도 노란 줄로 보여요. 🐾 펫 탭에서는 다 키운 펫 수 → 데리고 다니는 펫 레벨 순서로 펫 랭킹을 봐요. 1~3등만 메달, 나머지는 내 순위만 보여요.</p>
       <p><b>🏃 달리기 지도</b>: 랭킹을 열면 모두 아래 <b>출발</b>에서 위쪽 <b>스터디아 성</b>까지 꼬불꼬불한 길을 한꺼번에 달려가요. 내 캐릭터 위엔 빨간 <b>나</b> 화살표, 1등이 자리에 닿으면 꽃가루가 터져요. 이번 주·이번 달을 보면 <b>흐린 그림자</b>가 어제까지 내 자리이고, 노란 길만큼 오늘 달린 거예요(<b>+오늘 점수</b>가 떠올라요). 이름표 옆 <b>▲▼</b>는 어제보다 오르거나 내려간 순위예요. 이름표는 1~3등과 나만 보이고, 다른 친구는 눌러야 이름이 보여요. 지도 아래 노란 줄은 <b>앞 친구까지 몇 점</b>인지 알려 줘요.</p></section>
+    <section id="race2"><h2>🏟 달리기 광장 추월 레이스 · ⚡ 체크 대시 (✨ 새 기능, 햇살 마을)</h2>
+      <p><b>🏟 추월 레이스</b>: 햇살 마을의 🏃 달리기 광장에서 랭킹을 열면, 친구들이 각자 줄(레인)에서 오른쪽 🏰 결승까지 달려요. 먼저 어제까지 점수만큼 달리고, 이번 주·이번 달은 이어서 <b>오늘 점수</b>만큼 🔥 불꽃을 달고 더 달려요. 카메라는 앞쪽 친구들을 보여 준 뒤 <b>내 캐릭터</b>를 따라와요. 내가 친구를 앞지르면 <b>"추월!"</b>이 터지고, 끝나면 "🔥 2명 추월! 지금 3등"처럼 알려 줘요. 이름은 1~3등과 나만 보여요. 지난주·지난달은 "📜 최종" 표시로 달려요.</p>
+      <p><b>⚡ 체크 대시</b>: 공부를 체크해서 <b>이번 주 순위가 올라가면</b>, 보스 공격 연출 뒤에 짧은 컷신이 나와요. 내 캐릭터가 앞 친구를 쌩 앞지르며 "추월!!" 하고, "7등 → 3등 ⬆", 이번 주 점수, 그리고 "2등까지 2점 · 영어 1개면 돼!"처럼 다음 목표를 알려 줘요. 화면을 누르면 바로 닫혀요. 순위가 그대로면 나오지 않아요.</p></section>
     <section id="cheer"><h2>💬 [나] 격려 카드 (✨ 새 기능)</h2>
       <p>[나] 탭 맨 위에서 펫이 이번 주 기록을 보고 한마디 해 줘요. 🔥 연속 출석 · 📚 이번 주 점수 · 🌱 지난주보다 늘어난 점수, 그리고 <b>이번 주 배지</b>(개근 용사·수학 기사·영어 탐험가·올클리어 장인·일찍이·책벌레·꾸준 새싹 등)가 보여요.</p></section>
     <section id="master"><h2>🧙 마스터의 의뢰 (12/13 끝났어요)</h2>
@@ -358,8 +361,8 @@ if(SK.HID_KEYS){const sil=(k,txt)=>'<div class="eg"><div class="egp"><span data-
   const L=SK.EGGS[SK.LEGEND_KEY];if(L)h+='<p><b>🌈 전설 알 1종</b> '+e(L.hint)+'.</p><div class="eggrow nosq"><div class="egl">'+sil(SK.LEGEND_KEY,'1월 · 도감 펫이 많을수록 세져요')+'</div></div>'}
 D.innerHTML=h})();
 </script>
-<script src="site.js?v=2026.12.14-1047"></script>
-<script src="doc-ui.js?v=2026.12.14-1047"></script>
+<script src="site.js?v=2026.12.14-1123"></script>
+<script src="doc-ui.js?v=2026.12.14-1123"></script>
 
 </body>
 </html>
