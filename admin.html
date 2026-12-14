@@ -7,12 +7,12 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.14-1918';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-1927';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.14-1918"></script>
-<script src="game-data.js?v=2026.12.14-1918"></script>
-<script src="raid-engine.js?v=2026.12.14-1918"></script>
-<script src="library/world/w4-stickers.js?v=2026.12.14-1918"></script>
+<script src="config.js?v=2026.12.14-1927"></script>
+<script src="game-data.js?v=2026.12.14-1927"></script>
+<script src="raid-engine.js?v=2026.12.14-1927"></script>
+<script src="library/world/w4-stickers.js?v=2026.12.14-1927"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -170,7 +170,9 @@ function mqStat(s,q,today){const P=s.mq&&s.mq[q.uid];const items=q.it.map((x,i)=
 function parentLink(s){return BASE+'#parent-'+s.parentCode}
 /* 학생별 '나의 한 주' 영상 (매주 일요일, support/media/me/index.json 의 by[아이디] = 이름표) */
 let MEV=null;fetch('support/media/me/index.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{MEV=j;if(typeof render==='function'&&AUTH&&D)render()}).catch(()=>{});
-function meLink(s){const k=MEV&&MEV.by&&MEV.by[s.id];return k?BASE+'support/me.html?k='+k:''}
+/* 공개 파일이라 아이디는 그대로 두지 않아요: by의 열쇠 = sha256('sk-me:'+아이디) 앞 16자리 (h:1). 옛 모양(아이디 그대로)도 읽어요. */
+const MEH={};function meHash(id){if(MEH[id]!==undefined||!(window.crypto&&crypto.subtle))return;MEH[id]=null;crypto.subtle.digest('SHA-256',new TextEncoder().encode('sk-me:'+id)).then(b=>{MEH[id]=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);if(typeof render==='function'&&AUTH&&D)render()}).catch(()=>{})}
+function meLink(s){if(!MEV||!MEV.by)return'';let k='';if(MEV.h){meHash(s.id);k=MEH[s.id]?MEV.by[MEH[s.id]]:''}else k=MEV.by[s.id];return k?BASE+'support/me.html?k='+k:''}
 let KKALL=false;
 function kkAllHTML(L){return `<div class="note" style="margin:6px 0"><p class="small" style="margin:0 0 6px">학생마다 보호자 리포트 링크가 든 카톡 문구예요. [복사]를 누르고 그 학생 보호자 카톡방에 붙여 넣어 보내 주세요.</p>${L.map(s=>s.parentCode?`<div class="row" style="gap:6px;align-items:flex-start;margin:4px 0"><button class="btn sm" type="button" data-copy="${encodeURIComponent(kakaoText(s,'report',0))}">복사</button><span class="tiny"><b>${esc(s.name)}</b> · ${esc(parentLink(s))}${meLink(s)?' · 🎬 영상 포함':''}</span></div>`:`<p class="tiny muted" style="margin:4px 0">${esc(s.name)}: 보호자 링크 없음 (시트 [계정] 탭 학부모코드)</p>`).join('')||'<p class="tiny muted">학생이 없어요</p>'}</div>`}
 /* 학생 이름 옆 보호자 리포트: [📊 리포트] 새 창 · [🔗 링크] 주소 복사 · [💬 보호자 카톡] 리포트 링크가 든 카톡 문구 복사 (12/11~) */
@@ -544,7 +546,7 @@ function lkBind(){const re=document.getElementById('lkRe');if(re)re.onclick=()=>
 let APL=null,APLF='wait';const APLST={wait:'대기',done:'발급',hold:'보류',cancel:'취소'};
 async function aplLoad(){APL={loading:true};render();try{const j=await api('adminApplies');APL={list:j.list}}catch(e){APL={list:[],err:e.code==='bad_action'?'need':e.message}}render()}
 function aplSuggest(a){const ids=new Set((D&&D.students||[]).map(x=>x.id));const b='sk'+String(a.no).padStart(3,'0');if(!ids.has(b))return b;for(const c of 'abcdefghjk')if(!ids.has(b+c))return b+c;return b+'x'}
-function aplText(j,a,trial){const t=trial?trialLinkText(j,j.pw):studentLinkText(j,j.pw)+`\n\n🌙 같은 아이디로 달빛 숲속 도서관도 써요 (25분 집중·배움터·단원 퀴즈, 도서관 공부는 보호자 리포트에도 나와요)\n도서관: ${BASE}library/\n🏰 스터디아 키즈 이용 안내: ${BASE}support/kids-guide.html\n🌙 달빛도서관 이용 안내: https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT`;return (a&&a.parent?a.parent+'님, 안녕하세요. 신청해 주셔서 고마워요.\n\n':'')+t}
+function aplText(j,a,trial){const t=trial?trialLinkText(j,j.pw):studentLinkText(j,j.pw)+`\n\n🌙 같은 아이디로 달빛 숲속 도서관도 써요 (25분 집중·배움터·단원 퀴즈, 도서관 공부는 보호자 리포트에도 나와요)\n도서관: ${BASE}library/\n🏰 스터디아 키즈 이용 안내: ${BASE}support/kids-guide.html\n🌙 달빛도서관 이용 안내: https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT`;const cd=String((j&&j.consent)||(a&&a.agree)||'').slice(0,10),m=cd.match(/^\d{4}-(\d{2})-(\d{2})$/);const ok=a?`\n\n✅ 보호자 동의 확인: ${m?(+m[1])+'월 '+(+m[2])+'일 ':''}신청서에서 개인정보 수집·이용(아이 이름·학년, 보호자 이름·연락처)에 동의해 주신 것을 확인했어요. 동의하신 적이 없거나 지워 주시길 원하시면 이 메시지에 답장 주세요.\n개인정보 처리방침: ${BASE}support/privacy.html`:'';return (a&&a.parent?a.parent+'님, 안녕하세요. 신청해 주셔서 고마워요.\n\n':'')+t+ok}
 /* ===== 📋 안내 문구: 보호자·학생에게 보낼 문구를 PC에서 고쳐서 [복사] → 카톡 PC·문자·밴드에 붙여 넣기. 고친 글은 이 컴퓨터(localStorage)에 남아요 ===== */
 function msgList(){const S=BASE+'support/';return [
  ['lib','🌙 달빛도서관만 쓰시는 분께 (첫 안내)',`안녕하세요! 🌙 달빛 숲속 도서관을 소개해 드려요.
