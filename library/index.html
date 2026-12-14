@@ -2017,7 +2017,7 @@ const SJ=new THREE.Group(); SJ.position.set(SJX,.25,SJZ); SJ.scale.setScalar(1.3
   SJ.userData.eyes=eyes; add(new THREE.TorusGeometry(.12,.025,6,12,Math.PI),blk,SJ,0,1.62,.52).rotation.z=Math.PI; // 미소
   add(new THREE.ConeGeometry(.07,.22,10),blk,SJ,0,1.42,.48).rotation.x=Math.PI; // 수염
   add(new THREE.SphereGeometry(.5,24,14,0,Math.PI*2,0,Math.PI/2),blk,SJ,0,2.05,-.05); add(new THREE.CylinderGeometry(.5,.52,.18,24),blk,SJ,0,2.02,-.05); // 익선관
-  for(const s of[-1,1]){ const w=add(new THREE.SphereGeometry(.2,14,10),blk,SJ,s*.28,2.45,-.32); w.scale.set(.9,1.2,.25); }
+  for(const s of[-1,1]){ const w=add(new THREE.SphereGeometry(.2,14,10),M('#F2C14E',{emissive:'#C99A2E',emissiveIntensity:.25}),SJ,s*.28,2.45,-.32); /* 12-14 사용자: 익선관 날개 노란색 */ w.scale.set(.9,1.2,.25); }
   const arm=new THREE.Group(); arm.position.set(.62,1.1,0); SJ.add(arm); add(new THREE.CylinderGeometry(.14,.18,.7,12),robe,arm,0,-.3,0); add(new THREE.SphereGeometry(.13,12,10),skin,arm,0,-.68,0); SJ.userData.arm=arm;
   const arm2=add(new THREE.CylinderGeometry(.14,.18,.7,12),robe,SJ,-.62,.8,0); arm2.rotation.z=-.2;
   const bk=add(rbox(.5,.08,.36,.02),M('#2F5A4E'),SJ,-.55,.55,.3); bk.rotation.z=.3; } // 책
