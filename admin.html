@@ -7,12 +7,12 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.14-0809';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-0950';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.14-0809"></script>
-<script src="game-data.js?v=2026.12.14-0809"></script>
-<script src="raid-engine.js?v=2026.12.14-0809"></script>
-<script src="library/world/w4-stickers.js?v=2026.12.14-0809"></script>
+<script src="config.js?v=2026.12.14-0950"></script>
+<script src="game-data.js?v=2026.12.14-0950"></script>
+<script src="raid-engine.js?v=2026.12.14-0950"></script>
+<script src="library/world/w4-stickers.js?v=2026.12.14-0950"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -437,7 +437,7 @@ function render(){
     const lv=x=>{let i=0;while(i<LVL.length-1&&x>=LVL[i+1][0])i++;return i};
     const L=stu.filter(s=>s.active).map(s=>({s,b:s.lib})).sort((a,b)=>((b.b&&b.b.w.m)||-1)-((a.b&&a.b.w.m)||-1));
     const has=L.filter(x=>x.b).length, okSv=(D.serverVersion||'')>='2026.12.13-k20';
-    h+=`<div class="card"><h2>🌙 달빛도서관 (3D) · 최근 7일</h2><p class="small muted">스터디아 아이디로 도서관에 들어온 학생의 공부 기록이에요. <b>공부 시간</b>은 열람실 타이머, <b>오늘의 배움</b>은 배움터 카드 학습 횟수, <b>완료 단원</b>은 확인 퀴즈 4문제 이상 맞혀 받은 단원 도장, <b>첫 시도 정답률</b>은 단원마다 처음 푼 퀴즈의 정답률, <b>오답 복습</b>은 오답 노트를 다시 푼 횟수예요. 도서관 경험치·보석은 게임 안에서만 쓰고 랭킹 점수에는 들어가지 않아요.</p>
+    h+=`<div class="card"><h2>🌙 달빛도서관 (3D) · 최근 7일</h2><p class="small muted">스터디아 아이디로 도서관에 들어온 학생의 공부 기록이에요. <b>공부 시간</b>은 열람실 타이머, <b>오늘의 배움</b>은 배움터 카드 학습 횟수, <b>완료 단원</b>은 확인 퀴즈 4문제 이상 맞혀 받은 단원 도장, <b>첫 시도 정답률</b>은 단원마다 처음 푼 퀴즈의 정답률, <b>오답 복습</b>은 오답 노트를 다시 푼 횟수예요. 도서관 경험치·보석은 게임 안에서만 쓰고 랭킹 점수에는 들어가지 않아요. <b>오늘의 도서관 퀘스트</b> 단원은 학생이 고르지 않고 도서관이 진도(도장 아직인 단원)로 정해요(12/14~).</p>
     ${okSv?'':'<p class="small"><span class="pill bad">서버 업데이트 필요</span> 이 칸은 서버 k20부터 보여요. 앱스크립트에 새 Code.gs를 붙여 넣고 재배포해 주세요.</p>'}
     <p class="small">도서관 기록이 있는 학생 <b>${has}</b>명 / ${L.length}명</p>
     <div class="tscroll"><table><thead><tr><th>학생</th><th>레벨</th><th class="r">공부 시간</th><th class="r">오늘의 배움</th><th class="r">퀴즈 정답률</th><th class="r">오답 복습</th><th class="r">완료 단원</th><th class="r">첫 시도 정답률</th><th>학자 도장·조각</th><th>마지막 공부</th></tr></thead><tbody>
