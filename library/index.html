@@ -272,7 +272,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.15-2011"></script>
+<script src="../config.js?v=2026.12.15-2028"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -373,16 +373,16 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.15-2011';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.15-2028';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.15-2011"></script>
-<script src="world/w4-terrain.js?v=2026.12.15-2011"></script>
-<script src="world/w4-build.js?v=2026.12.15-2011"></script>
-<script src="world/w4-assets.js?v=2026.12.15-2011"></script>
-<script src="world/w4-stickers.js?v=2026.12.15-2011"></script>
-<script src="world/w4-scilab.js?v=2026.12.15-2011"></script>
+<script src="world/w4-palette.js?v=2026.12.15-2028"></script>
+<script src="world/w4-terrain.js?v=2026.12.15-2028"></script>
+<script src="world/w4-build.js?v=2026.12.15-2028"></script>
+<script src="world/w4-assets.js?v=2026.12.15-2028"></script>
+<script src="world/w4-stickers.js?v=2026.12.15-2028"></script>
+<script src="world/w4-scilab.js?v=2026.12.15-2028"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -3403,10 +3403,15 @@ async function mpTick(force){ if(!LINK||MP.busy||intro.on||document.hidden) retu
   const moved=Math.hypot(me.position.x-MP.px,me.position.z-MP.pz)>.05; if(moved){ MP.lastMove=now; MP.px=me.position.x; MP.pz=me.position.z; }
   const gap=MP.full?30000:MP.err>2?15000:(now-MP.lastMove<8000||MP.stk)?2000:5000; if(!force&&now-MP.last<gap) return;
   MP.busy=true; MP.last=now;
-  try{ const j=await lbCall('libPres',{p:{pl:st.place,x:me.position.x,y:me.position.y,z:me.position.z,r:me.rotation.y,s:st.sitting||st.seat2||st.bench?1:0,look:mpLook(),st:MP.stk}}); MP.stk=null; MP.err=0;
+  try{ const j=await lbCall('libPres',{p:{pl:st.place,x:me.position.x,y:me.position.y,z:me.position.z,r:me.rotation.y,s:st.sitting||st.seat2||st.bench?1:0,look:mpLook(),st:MP.stk,m:mpMis()}}); MP.stk=null; MP.err=0;
     MP.full=!!j.full; MP.n=j.n||0; mpApply(j.others||[]); }
   catch(e){ MP.err++; if(e.code==='bad_action'){ MP.full=true; MP.off=1; } }
   finally{ MP.busy=false; mpChip(); } }
+/* 📘 공부 중인 미션도 친구에게 보여요 (12-15 사용자 제보: 열람실 친구 머리 위에 과목이 안 보임, 서버 k39부터 받아요) */
+function mpMis(){ if(!st.studying) return null; const g=TIMES[st.time][1]/60, d=g?Math.floor((TIMES[st.time][1]-st.left)/60):Math.floor(st.up/60); return {i:st.mis,d,g}; }
+function mpBubble(a,m){ const sig=m&&MIS[m.i]?[m.i,m.d,m.g].join(':'):''; if(a.msig===sig) return; a.msig=sig;
+  if(a.bub){ a.g.remove(a.bub); a.bub.material.map.dispose(); a.bub=null; } if(!sig) return;
+  const [mins,pct]=progOf(m.d,m.g); a.bub=progLabel(`${MIS[m.i][0]} ${MIS[m.i][1]}`,mins,pct); a.bub.position.y=2.3; a.g.add(a.bub); }
 function mpChip(){ let c=$('#mpChip'); if(!LINK) return; if(!c){ c=document.createElement('span'); c.id='mpChip'; c.className='chip'; c.style.cssText='font-size:13px'; const m=$('#meChip'); m&&m.parentNode.insertBefore(c,m.nextSibling); }
   const here=Object.keys(MP.av).length; c.textContent=MP.off?'👥 친구 보기 준비 중':MP.full?`👥 지금 ${MP.max||15}명이 가득해서 잠깐 기다려요`:`👥 여기 친구 ${here}명 · 도서관 ${Math.max(1,MP.n)}명`; }
 function mpMake(o){ const L=o.look||{}; const g=critter(L.c||'#F4C9A8',{kind:L.k,acc:L.a,face:L.f}); g.userData.sig=JSON.stringify(L);
@@ -3417,7 +3422,7 @@ function mpApply(list){ const keep={}; const sc=PL[st.place].sc;
   for(const o of list){ keep[o.id]=1; let a=MP.av[o.id]; const sig=JSON.stringify(o.look||{});
     if(a&&(a.pl!==o.pl||a.g.userData.sig!==sig)){ a.g.parent&&a.g.parent.remove(a.g); a=null; }
     if(!a){ a=MP.av[o.id]={g:mpMake(o),pl:o.pl}; a.g.position.set(o.x,o.y||0,o.z); a.g.rotation.y=o.r||0; sc.add(a.g); }
-    a.tx=o.x; a.ty=o.y||0; a.tz=o.z; a.tr=o.r||0; a.s=o.s;
+    a.tx=o.x; a.ty=o.y||0; a.tz=o.z; a.tr=o.r||0; a.s=o.s; mpBubble(a,o.m);
     if(o.st&&o.st.t&&MP.seen[o.id]!==o.st.t){ const fresh=MP.seen[o.id]!=null; MP.seen[o.id]=o.st.t; if(fresh&&W4STK.by[o.st.k]) pop(a.g.position.clone().setY(a.g.position.y+2.4),o.st.k,sc,true); } }
   for(const id in MP.av) if(!keep[id]){ const a=MP.av[id]; a.g.parent&&a.g.parent.remove(a.g); delete MP.av[id]; } }
 function mpClear(){ for(const id in MP.av){ const a=MP.av[id]; a.g.parent&&a.g.parent.remove(a.g); } MP.av={}; }
@@ -3554,7 +3559,7 @@ function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.
 async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
   try{ omPvpShow(await lbCall('libOmMove',{t:OMP2.t,i})); }catch(e){ $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; if(j) setTimeout(()=>omPvpShow(j),1200); } }
 function omPvpLeave(){ if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={goPlace:p=>goPlace(p),omOpen:o=>openOmok(o),omSetB:a=>{ob=a;drawOmok();},omLv:v=>{olv=v;},omTipNow:()=>omTipNow(),otGo:i=>{otOpen();otGo(i);},omOb:()=>ob,say:(n,o)=>botSay(n,o),mePos:()=>me.position,tips:()=>NPC_TIPS.map((t,i)=>npcTip()),npcs:()=>NPCS,bm:{today:()=>bmToday(),name:h=>bmName(h),check:(h,o)=>bmCheck(h,o),done:()=>bmDone(),q:()=>qOpen(),lf:h=>lfOpen(h),go:(p,i)=>goPlace(p,i),shop:()=>{ shopTab='ck'; shopDraw(); $('#info').classList.add('on'); },fl:()=>st.flowers},wgOpen:()=>wgOpen(),WG,wingCheck:q=>wingCheck(q),hmBuild:()=>hmBuild(),mw:t=>makeWings(t),R:()=>R,cam:()=>cam,PL:()=>PL,kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,yc:yardCollide,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,view,jf:(dt,T)=>joyFrame(dt,T)};
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={goPlace:p=>goPlace(p),mpApply:l=>mpApply(l),omOpen:o=>openOmok(o),omSetB:a=>{ob=a;drawOmok();},omLv:v=>{olv=v;},omTipNow:()=>omTipNow(),otGo:i=>{otOpen();otGo(i);},omOb:()=>ob,say:(n,o)=>botSay(n,o),mePos:()=>me.position,tips:()=>NPC_TIPS.map((t,i)=>npcTip()),npcs:()=>NPCS,bm:{today:()=>bmToday(),name:h=>bmName(h),check:(h,o)=>bmCheck(h,o),done:()=>bmDone(),q:()=>qOpen(),lf:h=>lfOpen(h),go:(p,i)=>goPlace(p,i),shop:()=>{ shopTab='ck'; shopDraw(); $('#info').classList.add('on'); },fl:()=>st.flowers},wgOpen:()=>wgOpen(),WG,wingCheck:q=>wingCheck(q),hmBuild:()=>hmBuild(),mw:t=>makeWings(t),R:()=>R,cam:()=>cam,PL:()=>PL,kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,yc:yardCollide,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,view,jf:(dt,T)=>joyFrame(dt,T)};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
