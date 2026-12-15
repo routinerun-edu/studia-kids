@@ -7,12 +7,12 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.14-1423';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.14-1439';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.14-1423"></script>
-<script src="game-data.js?v=2026.12.14-1423"></script>
-<script src="raid-engine.js?v=2026.12.14-1423"></script>
-<script src="library/world/w4-stickers.js?v=2026.12.14-1423"></script>
+<script src="config.js?v=2026.12.14-1439"></script>
+<script src="game-data.js?v=2026.12.14-1439"></script>
+<script src="raid-engine.js?v=2026.12.14-1439"></script>
+<script src="library/world/w4-stickers.js?v=2026.12.14-1439"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -353,7 +353,7 @@ function render(){
     ${cfgCards()}
     <div class="card"><h2>모든 사이트</h2><div class="sgrid">
       ${L('./','🎮 학생 앱','아이들이 매일 체크하는 화면')}
-      ${L('./?v1=1','🧪 학생 앱 새 화면 미리보기','탭 6개·펫·던전·구역·새 랭킹 (이 기기 기록으로 체험)')}
+      ${L('./?v1=1','🧪 학생 앱 체험 (햇살 마을)','이 기기 기록으로 체험 · 마을·모험·펫·던전')}
       ${L('rank.html','🏆 랭킹 크게 보기','교실 화면용 레이스·권역·보스·주간/월간 보스')}
       ${L('rank.html?v1=1','🏁 새 랭킹 미리보기','기간×과목×구역, 지난달 시상대, 펫 랭킹')}
       ${L('support/','🧭 지원센터','안내 사이트 첫 화면')}
@@ -365,6 +365,7 @@ function render(){
       ${L('support/admin.html','🧑‍🏫 선생님 가이드','운영·이벤트·계정 흐름')}
       ${L('support/faq.html','❓ 자주 묻는 질문','헷갈릴 만한 것 Q&A')}
       ${L('support/news.html','📢 공지·이벤트','새 소식 게시판')}
+      ${L('support/media/parent-intro.mp4','🎬 햇살 마을 1분 소개 영상','58초, 마을·모험 길·던전·펫 배틀 (보호자 안내·리플렛 QR과 같은 주소, 12/14 새로)')}
       ${L('support/media/raid-intro.mp4','🎬 월말 레이드 소개 영상','30초, 소리 포함 (홍보용)')}
       ${L('support/admin.html#wrank','🏅 주간 랭킹·학부모 이미지','선생님 화면 [주간 랭킹] 탭 사용법 · 상 기준')}
       ${L('support/weekly.html','🏆 주간 랭킹 영상','40초, 지난주 TOP3·특별상·이번 주 레이스 (보호자 카톡 공유용, 매주 새로)')}
