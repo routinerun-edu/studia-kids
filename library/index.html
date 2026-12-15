@@ -272,7 +272,7 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.15-2028"></script>
+<script src="../config.js?v=2026.12.16-1058"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -373,16 +373,16 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.15-2028';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.16-1058';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.15-2028"></script>
-<script src="world/w4-terrain.js?v=2026.12.15-2028"></script>
-<script src="world/w4-build.js?v=2026.12.15-2028"></script>
-<script src="world/w4-assets.js?v=2026.12.15-2028"></script>
-<script src="world/w4-stickers.js?v=2026.12.15-2028"></script>
-<script src="world/w4-scilab.js?v=2026.12.15-2028"></script>
+<script src="world/w4-palette.js?v=2026.12.16-1058"></script>
+<script src="world/w4-terrain.js?v=2026.12.16-1058"></script>
+<script src="world/w4-build.js?v=2026.12.16-1058"></script>
+<script src="world/w4-assets.js?v=2026.12.16-1058"></script>
+<script src="world/w4-stickers.js?v=2026.12.16-1058"></script>
+<script src="world/w4-scilab.js?v=2026.12.16-1058"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -3398,12 +3398,14 @@ const ERRN={stuck:'끼임',shake:'흔들림',enter:'입장 실패',slow:'느려�
    스터디아로 로그인한 친구만 보여요(혼자 모드는 기기에만 있어서 서로 못 봐요). 같은 장소에 있는 친구가 2초마다 움직임을 받아
    그 사이를 미끄러지듯 걸어가요. 가만히 있으면 5초, 화면을 안 보면 멈춰요. 친구가 15명이 넘으면 잠깐 혼자 모드로 기다려요. */
 const MP={av:{},busy:false,last:0,lastMove:0,px:0,pz:0,stk:null,n:0,full:false,err:0,seen:{}};
+/* 🏡 나의 집은 나만 있는 공간 (12-15 사용자 요청): 집에선 장소 코드를 이 기기만의 'h:무작위'로 보내서 서버가 아무와도 짝짓지 않고, 화면도 친구를 그리지 않아요 */
+MP.homePl='h:'+Math.random().toString(36).slice(2,10);
 function mpLook(){ const L=me.userData.look; return {k:L.kind||'rabbit',c:'#'+me.userData.m.color.getHexString(),a:L.acc||'none',f:L.face||'basic',w:wingG?wingG.userData.type:'',h:haloG?haloG.userData.type:'',o:omCrownG?'crown':''}; }
 async function mpTick(force){ if(!LINK||MP.busy||intro.on||document.hidden) return; const now=Date.now();
   const moved=Math.hypot(me.position.x-MP.px,me.position.z-MP.pz)>.05; if(moved){ MP.lastMove=now; MP.px=me.position.x; MP.pz=me.position.z; }
   const gap=MP.full?30000:MP.err>2?15000:(now-MP.lastMove<8000||MP.stk)?2000:5000; if(!force&&now-MP.last<gap) return;
   MP.busy=true; MP.last=now;
-  try{ const j=await lbCall('libPres',{p:{pl:st.place,x:me.position.x,y:me.position.y,z:me.position.z,r:me.rotation.y,s:st.sitting||st.seat2||st.bench?1:0,look:mpLook(),st:MP.stk,m:mpMis()}}); MP.stk=null; MP.err=0;
+  try{ const j=await lbCall('libPres',{p:{pl:st.place==='home'?MP.homePl:st.place,x:me.position.x,y:me.position.y,z:me.position.z,r:me.rotation.y,s:st.sitting||st.seat2||st.bench?1:0,look:mpLook(),st:MP.stk,m:mpMis()}}); MP.stk=null; MP.err=0;
     MP.full=!!j.full; MP.n=j.n||0; mpApply(j.others||[]); }
   catch(e){ MP.err++; if(e.code==='bad_action'){ MP.full=true; MP.off=1; } }
   finally{ MP.busy=false; mpChip(); } }
@@ -3413,12 +3415,12 @@ function mpBubble(a,m){ const sig=m&&MIS[m.i]?[m.i,m.d,m.g].join(':'):''; if(a.m
   if(a.bub){ a.g.remove(a.bub); a.bub.material.map.dispose(); a.bub=null; } if(!sig) return;
   const [mins,pct]=progOf(m.d,m.g); a.bub=progLabel(`${MIS[m.i][0]} ${MIS[m.i][1]}`,mins,pct); a.bub.position.y=2.3; a.g.add(a.bub); }
 function mpChip(){ let c=$('#mpChip'); if(!LINK) return; if(!c){ c=document.createElement('span'); c.id='mpChip'; c.className='chip'; c.style.cssText='font-size:13px'; const m=$('#meChip'); m&&m.parentNode.insertBefore(c,m.nextSibling); }
-  const here=Object.keys(MP.av).length; c.textContent=MP.off?'👥 친구 보기 준비 중':MP.full?`👥 지금 ${MP.max||15}명이 가득해서 잠깐 기다려요`:`👥 여기 친구 ${here}명 · 도서관 ${Math.max(1,MP.n)}명`; }
+  const here=Object.keys(MP.av).length; c.textContent=MP.off?'👥 친구 보기 준비 중':st.place==='home'?`🏡 나의 집은 나만의 공간 · 도서관 ${Math.max(1,MP.n)}명`:MP.full?`👥 지금 ${MP.max||15}명이 가득해서 잠깐 기다려요`:`👥 여기 친구 ${here}명 · 도서관 ${Math.max(1,MP.n)}명`; }
 function mpMake(o){ const L=o.look||{}; const g=critter(L.c||'#F4C9A8',{kind:L.k,acc:L.a,face:L.f}); g.userData.sig=JSON.stringify(L);
   const tag=label(o.n||'친구',{bg:'#6B5BA8',fg:'#FFF8EA',size:30}); tag.position.y=1.75; g.add(tag);
   if(L.w&&typeof makeWings==='function'&&WINGN[L.w]){ const w=makeWings(L.w); g.add(w); g.userData.w=w; } if(L.h&&HALOS.some(h=>h[0]===L.h)){ const hl=makeHalo(L.h); if(L.o) hl.position.y=1.72; g.add(hl); } if(L.o==='crown'){ const cw=makeOmCrown(); g.add(cw); g.userData.omc=cw; }
   g.traverse(x=>{ x.userData.mpId=o.id; }); return g; }
-function mpApply(list){ const keep={}; const sc=PL[st.place].sc;
+function mpApply(list){ if(st.place==='home') list=[]; const keep={}; const sc=PL[st.place].sc;
   for(const o of list){ keep[o.id]=1; let a=MP.av[o.id]; const sig=JSON.stringify(o.look||{});
     if(a&&(a.pl!==o.pl||a.g.userData.sig!==sig)){ a.g.parent&&a.g.parent.remove(a.g); a=null; }
     if(!a){ a=MP.av[o.id]={g:mpMake(o),pl:o.pl}; a.g.position.set(o.x,o.y||0,o.z); a.g.rotation.y=o.r||0; sc.add(a.g); }
@@ -3573,6 +3575,7 @@ let mapT=0; function mapFrame(dt){ document.body.classList.toggle('notyard',st.p
   g.strokeStyle='#5aa0d8'; g.lineWidth=9; g.beginPath(); for(let x=-48;x<=48;x+=3){ const [a,b]=mxy(x,RIVZ(x)); x===-48?g.moveTo(a,b):g.lineTo(a,b); } g.stroke();
   g.fillStyle='#C9A15A'; const [bx,by]=mxy(BRX,BRS()); g.fillRect(bx-5,by-(BRS()-BRN())*MS,10,(BRS()-BRN())*MS);
   g.font='22px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; for(const [[x,z],ic] of MAPICON()){ const [a,b]=mxy(x,z); g.fillText(ic,a,b); }
+  if(typeof MP!=='undefined') for(const id in MP.av){ const a=MP.av[id]; if(a.pl!=='yard') continue; const [fx,fy]=mxy(a.g.position.x,a.g.position.z); g.fillStyle='#B5A5D9'; g.strokeStyle='#fff'; g.lineWidth=2.5; g.beginPath(); g.arc(fx,fy,6.5,0,6.28); g.fill(); g.stroke(); }  /* 12-15 사용자: 길거리에서도 친구가 보이면 좋겠다 → 작은 지도에 친구 자리(보라 점) */
   const [mx,my]=mxy(me.position.x,me.position.z); g.fillStyle='#F2B544'; g.strokeStyle='#fff'; g.lineWidth=3; g.beginPath(); g.arc(mx,my,8,0,6.28); g.fill(); g.stroke(); g.restore(); }
 MAPC.addEventListener('click',e=>{ e.stopPropagation(); if(st.place!=='yard') return; const r=MAPC.getBoundingClientRect(); const x=((e.clientX-r.left)/r.width*280-140)/MS, z=((e.clientY-r.top)/r.height*280-140)/MS; if(Math.hypot(x,z)>50) return; walkTo([[x,z]]); });
 let mapAllOn=null; MAPB.addEventListener('click',e=>{ e.stopPropagation(); if(mapAllOn){ Object.assign(view,mapAllOn); mapAllOn=null; MAPB.textContent='🗺️ 전체 보기'; } else { mapAllOn={dist:view.dist,pitch:view.pitch}; view.dist=24; view.pitch=1.25; MAPB.textContent='🐰 내 곁으로'; } });
