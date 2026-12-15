@@ -744,6 +744,13 @@ for(const x of[-4,0,4]){ const lamp=add(new THREE.SphereGeometry(.45,16,12),M('#
 for(let i=0;i<9;i++) add(B(.5,.1+Math.random()*.15,.35),M(BOOKC[i%6]),table,-5.6+i*1.4,1.2,(i%2?.4:-.4));
 /* 이름, 색, 미션, 오늘 도장, 진행(분), 목표(분, 0=자유), 꾸미기 */
 const FR={1:['꿀단지곰','#A9C4EB',1,2,12,25,{acc:'glasses',face:'basic'}],2:['말랑찹쌀','#A8D5BA',2,1,31,50,{acc:'none',face:'smile'}],3:['팝콘공주','#F2D16B',3,0,8,0,{acc:'crown',face:'star'}],5:['꼬리살랑','#E8A0A0',1,3,22,25,{acc:'ribbon',face:'wink'}],7:['부엉박사','#D6B4E8',0,2,40,50,{acc:'flower',face:'smile'}],9:['개굴선생','#A8D5BA',2,1,5,25,{acc:'ribbon',face:'basic'}]};
+/* 🎲 날마다 자리 바꾸기 (12-15 사용자 요청): 날짜로 정해지는 순서라 같은 날엔 모든 화면에서 같은 자리, 다음 날엔 새 자리.
+   AI 친구 6명이 10자리 중 어디에 앉을지, 오늘 고른 미션·목표·진행 시간도 날마다 바뀌어요. */
+(function frDaily(){ const d=new Date(), dn=d.getFullYear()*1000+Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+  let sd=(dn*48271+11)%2147483647||9; const r=()=>(sd=sd*16807%2147483647)/2147483647;
+  const L=Object.keys(FR).map(k=>FR[k]); for(const k in FR) delete FR[k];
+  const idx=[0,1,2,3,4,5,6,7,8,9]; for(let i=idx.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+  L.forEach((f,k)=>{ const g=[25,25,50,0][Math.floor(r()*4)], dn2=Math.floor(r()*((g||40)-4))+2; FR[idx[k]]=[f[0],f[1],Math.floor(r()*4),f[3],dn2,g,f[6]]; }); })();
 const seats=[], picks=[];
 for(let i=0;i<10;i++){
   const side=i<5?-1:1, x=-5.2+(i%5)*2.6, z=side*1.75, rot=side<0?0:Math.PI;
