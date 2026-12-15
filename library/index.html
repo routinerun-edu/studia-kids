@@ -395,6 +395,7 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
 <script src="world/w4-assets.js?v=2026.12.18-1455"></script>
 <script src="world/w4-stickers.js?v=2026.12.18-1455"></script>
 <script src="world/w4-scilab.js?v=2026.12.18-1455"></script>
+<script src="world/w4-snow.js?v=2026.12.18-1455"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1720,9 +1721,9 @@ const RULE={start:3,earnDay:8,bm:5,gDay:4,ck:3,egg:10,acc:{none:0,flower:5,ribbo
 const ITEMS={headphone:['acc','🎧 헤드폰',6],moonband:['acc','🌙 달 머리띠',6],strawhat:['acc','👒 밀짚모자',8],leaf:['acc','🍃 나뭇잎 모자',4],starpin:['acc','⭐ 별 핀',5],scarf:['acc','🧣 목도리',7],
  bed:['home','🛏️ 포근 침대',8],shelf:['home','📚 책장',6],plant:['home','🪴 화분',3],rug:['home','🧶 동그란 러그',4],lamp:['home','🌙 달 스탠드',5],sofa:['home','🛋️ 소파',8],desk:['home','✏️ 공부 책상',6],scope:['home','🔭 망원경',10],bowl:['home','🐟 어항',7],piano:['home','🎹 피아노',12]};
 const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-let LB={earn:{},bm:{},ck:0,egg:[],acc:'none',accOwn:{},own:{},g:{},given:0}, LBdirty=false, LBcls=0;
+let LB={earn:{},bm:{},ck:0,egg:[],acc:'none',accOwn:{},own:{},g:{},given:0,sn:{}}, LBdirty=false, LBcls=0;
 try{ const c=JSON.parse(localStorage.getItem(SD_KEY)||'null'); if(c&&c.lib){ Object.assign(LB,c.lib); LBdirty=!!c.dirty; LBcls=+c.cls||0; } }catch(e){}
-function lbSum(){ let e=RULE.start; Object.values(LB.earn).forEach(v=>e+=+v||0); Object.values(LB.bm||{}).forEach(v=>e+=Math.min(RULE.bm,+v||0)); let sp=LB.ck*RULE.ck+LB.egg.length*RULE.egg+LB.given; Object.keys(LB.accOwn).forEach(k=>sp+=RULE.acc[k]||0); Object.keys(LB.own||{}).forEach(k=>sp+=ITEMS[k]?ITEMS[k][2]:0); let g=0; Object.values(LB.g).forEach(v=>g+=+v||0); return {fl:e-sp,g}; }
+function lbSum(){ let e=RULE.start; Object.values(LB.earn).forEach(v=>e+=+v||0); Object.values(LB.bm||{}).forEach(v=>e+=Math.min(RULE.bm,+v||0)); let sp=LB.ck*RULE.ck+LB.egg.length*RULE.egg+LB.given; Object.keys(LB.accOwn).forEach(k=>sp+=RULE.acc[k]||0); Object.keys(LB.own||{}).forEach(k=>sp+=ITEMS[k]?ITEMS[k][2]:0); Object.values(LB.sn||{}).forEach(v=>sp+=Math.min(2,+v||0)); /* ❄️ 눈싸움 충전(하루 2송이까지) */ let g=0; Object.values(LB.g).forEach(v=>g+=+v||0); return {fl:e-sp,g}; }
 let SA={};
 function lbView(){ const S=lbSum(); SA={fl:S.fl,ck:LB.ck,eggDay:LB.egg.length,petAcc:LB.acc,gaugeN:S.g,classFl:LINK?Math.max(0,LBcls-LB.given):0,given:LB.given}; st.flowers=S.fl; }
 lbView();
@@ -3014,7 +3015,7 @@ g4Check(true);
 /* ===== 성장 기록 서버 저장 (스터디아로 로그인했을 때만) =====
    경험치·퀘스트·별빛 보석·정원·단원 도장·학자 도장·조각·물고기 도감·지식 주머니를 '도서관' 탭 '성장' 칸에 저장해요.
    다른 기기에서 들어와도 이어서 해요. 오답 노트는 기기에만 남아요. 서버: libGrLoad·libGrSave (k19) */
-const GRK=['lib3d-xp','lib3d-quest','lib3d-garden','lib3d-lf','lib3d-jip','lib3d-obs','lib3d-dex','lib3d-g4','lib3d-log','lib3d-skq','lib3d-home','lib3d-lab'];
+const GRK=['lib3d-xp','lib3d-quest','lib3d-garden','lib3d-lf','lib3d-jip','lib3d-obs','lib3d-dex','lib3d-g4','lib3d-log','lib3d-skq','lib3d-home','lib3d-lab','lib3d-snow'];
 function grPack(){ const o={}; for(const k of GRK){ try{ const v=localStorage.getItem(k); if(!v) continue; let j=JSON.parse(v); if(k==='lib3d-lf'&&j){ j=Object.assign({},j); const wn={}; for(const h in (j.wr||{})) for(const w of j.wr[h]||[]){ const uk=h+':'+(w.u||''); wn[uk]=(wn[uk]||0)+1; } delete j.wr; j._wrN=wn; } o[k]=j; }catch(e){} } if(st.name) o._nm=String(st.name).trim().slice(0,10); /* 12-14: 도서관 이름 → 선생님 화면 */ return o; }
 function grApply(o,fresh){ o=o||{}; if(fresh) LF.st.wr={};
   for(const k of GRK){ try{ let v=o[k]; if(k==='lib3d-lf'){ v=Object.assign({stamp:{},best:{},band:'34'},v||{},{wr:LF.st.wr||{}}); } if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
@@ -3313,7 +3314,7 @@ const WF=(()=>{ const W=W4T.WF, g=new THREE.Group(); g.position.set(W.x,0,W.z); 
   // 휘어진 물줄기 (뒤·앞 두 겹, 위에서 앞으로 살짝 떨어지는 곡면)
   const sheet=(r,tex,op,zoff)=>{ const geo=new THREE.CylinderGeometry(r,r,5.6,24,12,true,-0.32,0.64); const P=geo.attributes.position; for(let i=0;i<P.count;i++){ const y=P.getY(i), t=(2.8-y)/5.6; P.setZ(i,P.getZ(i)-r+zoff+Math.pow(t,1.8)*-.5+ (1-t)*0); } geo.computeVertexNormals();
     const m=add(geo,new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}),g,0,2.95,0); m.renderOrder=2; return m; };
-  sheet(3.6,tA,.95,.55); sheet(3.7,tB,.55,.7);
+  const shA=sheet(3.6,tA,.95,.55), shB=sheet(3.7,tB,.55,.7);
   // 꼭대기 물 흐름
   const lip=add(new THREE.PlaneGeometry(2.1,2.4),new THREE.MeshBasicMaterial({map:tB,transparent:true,opacity:.9,depthWrite:false}),g,0,5.78,-.5); lip.rotation.x=-Math.PI/2+.12;
   // 연못
@@ -3330,9 +3331,9 @@ const WF=(()=>{ const W=W4T.WF, g=new THREE.Group(); g.position.set(W.x,0,W.z); 
   // 이끼 위 작은 꽃과 풀
   for(let i=0;i<14;i++){ const x=(Math.random()-.5)*8, z=-1.6-Math.random()*4; if(Math.abs(x)<1.4) continue; add(new THREE.SphereGeometry(.09,6,5),M(['#F59AC4','#FFE07A','#FFFFFF','#B49AF0'][i%4]),g,x,1+Math.random()*5,z+2.2); }
   const lb=label('💧 달빛 폭포',{size:34}); lb.position.set(0,7.2,1.6); lb.scale.y/=W4T.WF.sy; g.add(lb); for(const s of mist) s.scale.y/=W4T.WF.sy;
-  const wp=new THREE.Vector3(0,0,2.2).applyAxisAngle(new THREE.Vector3(0,1,0),W4T.WF.rot).add(g.position); COLL.push({x:wp.x,z:wp.z,r:3.1},{x:g.position.x,z:g.position.z,r:4.2});
-  return {tA,tB,foam,drops,rings,mist}; })();
-function wfFrame(dt,T){ if(st.place!=='yard') return; WF.tA.offset.y+=dt*1.25; WF.tB.offset.y+=dt*1.7;
+  const wp=new THREE.Vector3(0,0,2.2).applyAxisAngle(new THREE.Vector3(0,1,0),W4T.WF.rot).add(g.position); const coll=[{x:wp.x,z:wp.z,r:3.1},{x:g.position.x,z:g.position.z,r:4.2}]; COLL.push(...coll);
+  return {tA,tB,foam,drops,rings,mist,W,g,sheets:[shA,shB],lip,pool,lb,coll}; })();
+function wfFrame(dt,T){ if(st.place!=='yard'||WF.frozen) return; /* ❄️ 겨울 이벤트 기간엔 폭포가 얼어요 (world/w4-snow.js) */ WF.tA.offset.y+=dt*1.25; WF.tB.offset.y+=dt*1.7;
   for(const f of WF.foam){ f.scale.setScalar(.8+.35*Math.sin(T*4+f.userData.ph)); }
   for(const d of WF.drops){ const u=d.userData, t=(T*u.sp+u.ph)%1; d.position.set(u.x+u.vx*t,.15+Math.sin(t*Math.PI)*.9,.75+u.vz*t); d.scale.setScalar(1-t*.7); }
   for(const r of WF.rings){ const t=(T*.45+r.userData.ph)%1; r.scale.setScalar(1+t*3.2); r.material.opacity=.6*(1-t); }
@@ -4255,6 +4256,8 @@ let frLast=0; function frame(){
 }
 /* ⚙️ 장영실의 실험 공방 (world/w4-scilab.js): 과학실 뒤쪽 왼편 실험 책상 */
 if(window.W4LAB) W4LAB({lab,SCP,add,B,label,hitBox,walkTo,me,SFX,xpAdd,qGem,questEv,jnEv});
+/* ❄️ 눈꽃 골짜기 (world/w4-snow.js): 겨울 이벤트 기간에 언 폭포 앞 눈꽃 문 → 눈싸움 던전 */
+if(window.W4SNOW) try{ W4SNOW({yard,add,B,label,hitBox,walkTo,me,SFX,xpAdd,critter,PL,st,goPlace,flash,pop,BDOOR,bldHits,getLB:()=>LB,saveSA,view,qbLoad,WF,HYP}); }catch(e){ console.warn('snow',e); }
 const ro=new ResizeObserver(()=>{ const w=stage.clientWidth,h=stage.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }); ro.observe(stage);
 frame();
 }
