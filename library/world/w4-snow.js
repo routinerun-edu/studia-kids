@@ -75,17 +75,17 @@ BDOOR.snow=[FRONT.x,FRONT.z];
 /* =========================================================
    2) 눈꽃 골짜기 장면
    ========================================================= */
-const sc=new THREE.Scene(); sc.background=new THREE.Color('#18283F'); sc.fog=new THREE.Fog('#22344F',30,64);
+const sc=new THREE.Scene(); sc.background=new THREE.Color('#18283F'); sc.fog=new THREE.Fog('#22344F',36,84);
 sc.add(new THREE.HemisphereLight('#E4EEFF','#3A4A6A',.78));
-{ const dl=new THREE.DirectionalLight('#D6E4FF',.55); dl.position.set(7,16,9); dl.castShadow=true; Object.assign(dl.shadow.camera,{left:-18,right:18,top:18,bottom:-18}); dl.shadow.mapSize.set(1024,1024); sc.add(dl); }
+{ const dl=new THREE.DirectionalLight('#D6E4FF',.55); dl.position.set(7,16,9); dl.castShadow=true; Object.assign(dl.shadow.camera,{left:-27,right:27,top:27,bottom:-27}); dl.shadow.mapSize.set(2048,2048); sc.add(dl); }
 const SNP=[];
-const fl=add(new THREE.CylinderGeometry(17.5,17.5,.2,48),LM(SNOWC),sc,0,-.1,0); fl.castShadow=false;
+const fl=add(new THREE.CylinderGeometry(31,31,.2,64),LM(SNOWC),sc,0,-.1,0); fl.castShadow=false;
 /* 눈 둔덕 */
 const R=(a,b)=>a+Math.random()*(b-a);
-for(let i=0;i<46;i++){ const a=R(0,6.28), r=R(3,15); const x=Math.cos(a)*r, z=Math.sin(a)*r; if(Math.hypot(x,z+2)<9.6||(z>8&&Math.abs(x)<6)) continue; const m=add(new THREE.DodecahedronGeometry(R(.4,1),0),LM(i%3?'#F4F8FD':'#E2ECF7'),sc,x,-.05,z); m.scale.y=.35; }
+for(let i=0;i<80;i++){ const a=R(0,6.28), r=R(3,23); const x=Math.cos(a)*r, z=Math.sin(a)*r; if(Math.hypot(x,z+3)<14.4||(z>13&&Math.abs(x)<9)) continue; const m=add(new THREE.DodecahedronGeometry(R(.4,1),0),LM(i%3?'#F4F8FD':'#E2ECF7'),sc,x,-.05,z); m.scale.y=.35; }
 /* 골짜기 절벽(눈 덮인 바위) */
 const rkM=[LM('#8FA3B8'),LM('#7489A0'),LM('#9DB0C4')], capM=LM('#F6FAFF');
-for(let i=0;i<34;i++){ const a=i/34*Math.PI*2+R(-.05,.05), r=R(17,19.5); const x=Math.cos(a)*r, z=Math.sin(a)*r; if(z>13&&Math.abs(x)<4.5) continue; const s=R(2.4,4.2), h=R(3,7);
+for(let i=0;i<48;i++){ const a=i/48*Math.PI*2+R(-.04,.04), r=R(26.5,29.5); const x=Math.cos(a)*r, z=Math.sin(a)*r; const s=R(2.4,4.2), h=R(3,7);
   const m=add(new THREE.DodecahedronGeometry(1,0),rkM[i%3],sc,x,h/2-.6,z); m.scale.set(s,h/2,s); m.rotation.y=R(0,6);
   const c=add(new THREE.DodecahedronGeometry(1,0),capM,sc,x,h-.55,z); c.scale.set(s*.85,.45,s*.85); c.rotation.y=m.rotation.y; }
 /* 얼음 나무 · 눈 덮인 소나무 */
@@ -93,31 +93,31 @@ function iceTree(x,z,s){ const g=new THREE.Group(); g.position.set(x,0,z); g.sca
   const m=LM('#BFE3F2',{emissive:'#7FB6D6',emissiveIntensity:.25,transparent:true,opacity:.92}); add(new THREE.ConeGeometry(.9,1.4,6),m,g,0,1.2,0); add(new THREE.ConeGeometry(.68,1.1,6),m,g,0,1.9,0); add(new THREE.ConeGeometry(.42,.8,6),m,g,0,2.5,0); }
 function pine(x,z,s){ const g=new THREE.Group(); g.position.set(x,0,z); g.scale.setScalar(s); sc.add(g); add(new THREE.CylinderGeometry(.12,.16,.7,6),LM('#6B4A34'),g,0,.35,0);
   add(new THREE.ConeGeometry(1,1.6,7),LM('#2F5A55'),g,0,1.2,0); add(new THREE.ConeGeometry(.92,.5,7),capM,g,0,1.55,0); add(new THREE.ConeGeometry(.7,1.3,7),LM('#356A60'),g,0,2,0); add(new THREE.ConeGeometry(.62,.42,7),capM,g,0,2.35,0); add(new THREE.ConeGeometry(.38,.7,7),capM,g,0,2.75,0); }
-for(let i=0;i<22;i++){ const a=i/22*Math.PI*2+.13, r=R(13.2,15.6), x=Math.cos(a)*r, z=Math.sin(a)*r; if(z>11.5&&Math.abs(x)<6) continue; (i%3?pine:iceTree)(x,z,R(.9,1.35)); }
+for(let i=0;i<34;i++){ const a=i/34*Math.PI*2+.13, r=R(19.5,23.2), x=Math.cos(a)*r, z=Math.sin(a)*r; if(z>15.5&&Math.abs(x)<9) continue; (i%3?pine:iceTree)(x,z,R(.9,1.35)); }
 /* 등불 */
 function lantern(x,z){ add(new THREE.CylinderGeometry(.07,.09,1.7,6),LM('#5A4A3A'),sc,x,.85,z); const l=add(new THREE.OctahedronGeometry(.24,0),new THREE.MeshLambertMaterial({color:'#FFE0A6',emissive:'#FFD28A',emissiveIntensity:1}),sc,x,1.85,z); l.castShadow=false; add(new THREE.ConeGeometry(.3,.22,4),capM,sc,x,2.12,z); const p=new THREE.PointLight('#FFD28A',.55,8); p.position.set(x,1.9,z); sc.add(p); }
-lantern(-6.2,9.2); lantern(6.2,9.2); lantern(-10.2,-2); lantern(10.2,-2);
+lantern(-8.6,16.4); lantern(8.6,16.4); lantern(-16,-3); lantern(16,-3);
 /* 달 */
-{ const mo=add(new THREE.SphereGeometry(2.2,20,14),new THREE.MeshBasicMaterial({color:'#FFF3D0'}),sc,-14,22,-34); mo.castShadow=false; }
+{ const mo=add(new THREE.SphereGeometry(2.2,20,14),new THREE.MeshBasicMaterial({color:'#FFF3D0'}),sc,-20,28,-50); mo.castShadow=false; }
 /* 내리는 눈 */
-const SNF=(()=>{ const N=700, P=new Float32Array(N*3); for(let i=0;i<N;i++){ P[i*3]=R(-24,24); P[i*3+1]=R(0,16); P[i*3+2]=R(-24,24); }
+const SNF=(()=>{ const N=1000, P=new Float32Array(N*3); for(let i=0;i<N;i++){ P[i*3]=R(-30,30); P[i*3+1]=R(0,16); P[i*3+2]=R(-30,30); }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3));
   const pts=new THREE.Points(g,new THREE.PointsMaterial({color:'#FFFFFF',size:.13,transparent:true,opacity:.85,depthWrite:false})); sc.add(pts); return pts; })();
 
 /* ---- 경기장 ---- */
-const AC={x:0,z:-2,r:8.6};   // 눈싸움 마당 (둥근 경기장)
-{ const ring=add(new THREE.RingGeometry(AC.r-.14,AC.r+.14,64),new THREE.MeshBasicMaterial({color:'#B5D8F0',transparent:true,opacity:.75,side:THREE.DoubleSide}),sc,AC.x,.02,AC.z); ring.rotation.x=-Math.PI/2; ring.castShadow=false;
-  for(let i=0;i<24;i++){ const a=i/24*Math.PI*2; if(Math.abs(Math.sin(a)-1)<.08) continue; const m=add(new THREE.DodecahedronGeometry(.3,0),LM('#F6FAFF'),sc,AC.x+Math.cos(a)*(AC.r+.45),.05,AC.z+Math.sin(a)*(AC.r+.45)); m.scale.y=.55; } }
+const AC={x:0,z:-3,r:13};   // 눈싸움 마당 (둥근 경기장)
+{ const ring=add(new THREE.RingGeometry(AC.r-.16,AC.r+.16,96),new THREE.MeshBasicMaterial({color:'#B5D8F0',transparent:true,opacity:.75,side:THREE.DoubleSide}),sc,AC.x,.02,AC.z); ring.rotation.x=-Math.PI/2; ring.castShadow=false;
+  for(let i=0;i<36;i++){ const a=i/36*Math.PI*2; if(Math.abs(Math.sin(a)-1)<.08) continue; const m=add(new THREE.DodecahedronGeometry(.3,0),LM('#F6FAFF'),sc,AC.x+Math.cos(a)*(AC.r+.45),.05,AC.z+Math.sin(a)*(AC.r+.45)); m.scale.y=.55; } }
 /* 진지 깃발: 달빛팀(북쪽 위로 보면 앞) · 별빛팀 */
-const BASE=[{z:AC.z+8.1,c:'#B5A5D9',t:'🌙 달빛팀'},{z:AC.z-8.1,c:'#FFD28A',t:'⭐ 별빛팀'}];
-for(const b of BASE){ const bx=-2.6; add(new THREE.CylinderGeometry(.06,.06,2.6,6),LM('#6B5A4A'),sc,bx,1.3,b.z); const f=add(B(1.1,.66,.04),LM(b.c,{emissive:b.c,emissiveIntensity:.35}),sc,bx+.58,2.25,b.z); f.castShadow=false;
+const BASE=[{z:AC.z+12.2,c:'#B5A5D9',t:'🌙 달빛팀'},{z:AC.z-12.2,c:'#FFD28A',t:'⭐ 별빛팀'}];
+for(const b of BASE){ const bx=-3.6; add(new THREE.CylinderGeometry(.06,.06,2.6,6),LM('#6B5A4A'),sc,bx,1.3,b.z); const f=add(B(1.1,.66,.04),LM(b.c,{emissive:b.c,emissiveIntensity:.35}),sc,bx+.58,2.25,b.z); f.castShadow=false;
   const t=label(b.t,{size:30,bg:'#2B3E5C'}); t.position.set(bx,3.05,b.z); sc.add(t);
   for(let i=0;i<7;i++){ const a=Math.PI*(b.z>AC.z?.15:1.15)+i*.12; } }
 /* 눈벽 6개 (가운데 기준 위아래 대칭) */
-const WALLS=[[-4.2,AC.z+3.2,2.4,.8],[4.2,AC.z+3.2,2.4,.8],[0,AC.z+1.6,2.2,.8],[-4.2,AC.z-3.2,2.4,.8],[4.2,AC.z-3.2,2.4,.8],[0,AC.z-1.6,2.2,.8]].map(([x,z,w,d])=>({x,z,w,d}));
-for(const w of WALLS){ const g=new THREE.Group(); g.position.set(w.x,0,w.z); sc.add(g); add(B(w.w,.7,w.d),LM('#F2F7FD'),g,0,.35,0); for(let i=0;i<4;i++){ const m=add(new THREE.SphereGeometry(.34,7,5),LM(i%2?'#FFFFFF':'#E6EEF8'),g,-w.w/2+.3+i*(w.w-.6)/3,.72,0); m.scale.y=.6; } }
+const WALLS=[[-6.3,AC.z+4.8,2.8,.8],[6.3,AC.z+4.8,2.8,.8],[0,AC.z+2.4,2.6,.8],[-6.3,AC.z-4.8,2.8,.8],[6.3,AC.z-4.8,2.8,.8],[0,AC.z-2.4,2.6,.8],[-10,AC.z,.8,2.8],[10,AC.z,.8,2.8]].map(([x,z,w,d])=>({x,z,w,d}));
+for(const w of WALLS){ const g=new THREE.Group(); g.position.set(w.x,0,w.z); sc.add(g); add(B(w.w,.7,w.d),LM('#F2F7FD'),g,0,.35,0); const L=Math.max(w.w,w.d), vx=w.w>=w.d; for(let i=0;i<4;i++){ const o=-L/2+.3+i*(L-.6)/3; const m=add(new THREE.SphereGeometry(.34,7,5),LM(i%2?'#FFFFFF':'#E6EEF8'),g,vx?o:0,.72,vx?0:o); m.scale.y=.6; } }
 /* 가운데: 눈더미(뭉치기 빨라요) · 얼음 기둥(황금 눈덩이) */
-const PILES=[{x:-2.8,z:AC.z},{x:2.8,z:AC.z}];
+const PILES=[{x:-4.4,z:AC.z},{x:4.4,z:AC.z}];
 const PILE=PILES[0], PILLAR=PILES[1];
 { const m=add(new THREE.SphereGeometry(1,10,7,0,6.28,0,1.5),LM('#FFFFFF'),sc,PILE.x,0,PILE.z); m.scale.set(1.15,.75,1.15); for(let i=0;i<5;i++) add(new THREE.SphereGeometry(.16,6,5),LM('#FFFFFF'),sc,PILE.x+R(-1,1),.12,PILE.z+R(-1,1));
   const t=label('❄️ 눈더미 · 빨리 뭉쳐요',{size:26,bg:'#2B3E5C'}); t.position.set(PILE.x,1.5,PILE.z); sc.add(t); }
@@ -130,7 +130,7 @@ const GOLD={};
   hitBox(sc,1.6,3,1.6,PILLAR.x,1.5,PILLAR.z,()=>goldAsk(),SNP).userData.lbl='✨ 황금 눈덩이 받기'; }
 
 /* ---- 로비: 모이는 판 · AI 판 · 나가는 문 ---- */
-const PADP={x:-3.4,z:10.4,s:3.2}, AIP={x:3.6,z:10.4};
+const PADP={x:-4.8,z:18.2,s:3.4}, AIP={x:5,z:18.2};
 const padM=new THREE.MeshLambertMaterial({color:'#B5A5D9',emissive:'#8C7AC0',emissiveIntensity:.5});
 { const sh=new THREE.Shape(), s=PADP.s/2, r=.6; sh.moveTo(-s+r,-s); sh.lineTo(s-r,-s); sh.quadraticCurveTo(s,-s,s,-s+r); sh.lineTo(s,s-r); sh.quadraticCurveTo(s,s,s-r,s); sh.lineTo(-s+r,s); sh.quadraticCurveTo(-s,s,-s,s-r); sh.lineTo(-s,-s+r); sh.quadraticCurveTo(-s,-s,-s+r,-s);
   const geo=new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelSize:.06,bevelThickness:.04,bevelSegments:2}); geo.rotateX(-Math.PI/2);
@@ -142,16 +142,16 @@ const padM=new THREE.MeshLambertMaterial({color:'#B5A5D9',emissive:'#8C7AC0',emi
   const t=label('🤖 AI랑 바로 하기',{size:30,bg:'#2B3E5C'}); t.position.set(0,2.4,0); g.add(t);
   const sm=new THREE.Group(); sm.position.set(1.6,0,.4); g.add(sm); add(new THREE.SphereGeometry(.45,10,8),LM('#FFFFFF'),sm,0,.42,0); add(new THREE.SphereGeometry(.32,10,8),LM('#FFFFFF'),sm,0,1.02,0); add(new THREE.ConeGeometry(.06,.25,5),LM('#F29A3A'),sm,0,1.02,.32).rotation.x=Math.PI/2; for(const s of[-1,1]) add(new THREE.SphereGeometry(.04,5,4),LM('#2B2A33'),sm,s*.1,1.1,.28);
   hitBox(sc,2.4,2.6,1.4,AIP.x,1.2,AIP.z,()=>walkTo([[AIP.x,AIP.z+1.4]],()=>openLobby('ai')),SNP).userData.lbl='🤖 AI랑 눈싸움 하기'; }
-const EXITP={x:0,z:15.2};
+const EXITP={x:0,z:23.2};
 { const g=new THREE.Group(); g.position.set(EXITP.x,0,EXITP.z); sc.add(g); const iceM=LM('#DDF3FF',{emissive:'#8CC4E6',emissiveIntensity:.4});
   for(const sx of[-1.2,1.2]) add(new THREE.CylinderGeometry(.24,.32,2.8,6),iceM,g,sx,1.4,0); add(new THREE.TorusGeometry(1.2,.18,6,14,Math.PI),iceM,g,0,2.8,0);
   const sw=add(new THREE.CircleGeometry(1,20),new THREE.MeshBasicMaterial({color:'#B5A5D9',transparent:true,opacity:.7,side:THREE.DoubleSide}),g,0,1.9,0); sw.scale.y=1.4; sw.castShadow=false;
   const t=label('🚪 폭포로 나가기',{size:28,bg:'#2B3E5C'}); t.position.set(0,3.6,0); g.add(t);
-  hitBox(sc,2.8,3,1.2,EXITP.x,1.5,EXITP.z,()=>walkTo([[0,13.6]],()=>goPlace('yard')),SNP).userData.lbl='🚪 폭포로 나가기'; }
+  hitBox(sc,2.8,3,1.2,EXITP.x,1.5,EXITP.z,()=>walkTo([[0,21.8]],()=>goPlace('yard')),SNP).userData.lbl='🚪 폭포로 나가기'; }
 
-PL.snow={name:'❄️ 눈꽃 골짜기 · 겨울 이벤트',sc,fl,picks:SNP,bounds:[-14,14,-15,14],spawn:[0,13.2],rot:Math.PI,view:{pitch:.72,dist:16},tg:[1,1,2.2],yardDoor:[FRONT.x,FRONT.z],
+PL.snow={name:'❄️ 눈꽃 골짜기 · 겨울 이벤트',sc,fl,picks:SNP,bounds:[-22,22,-23,22.4],spawn:[0,18.6],rot:Math.PI,view:{pitch:.72,dist:18},tg:[1,1,2.2],yardDoor:[FRONT.x,FRONT.z],
   hint:'👫 모이는 판이나 🤖 AI 판에서 눈싸움을 시작해요 · 꽃 1송이로 3판 · ❄️ 뭉치기(F) 🎯 던지기(스페이스) · 친구를 누르면 그 친구에게 던져요'};
-const HINT_PLAY='❄️ 뭉치기(F) · 🎯 던지기(스페이스) · 상대를 누르면 그쪽으로 · 발밑에 눈꽃 원이 생기면 원 밖으로 피해요!';
+const HINT_PLAY='❄️ 뭉치기(F) · 🎯 던지기(스페이스) · 상대를 누르면 그쪽으로 · 발밑에 눈꽃 원이 생기면 원 밖으로 · 👾 몬스터는 맞히고 문제 풀기!';
 
 /* =========================================================
    3) 화면 (HUD · 창)
@@ -194,7 +194,7 @@ const FAIRY=['솜눈이','싸락이','함박이','눈꽃이','진눈이','서리
 const FCOL=['#E9F2FF','#DDEBFA','#F3F7FF','#CFE3F7','#EAE3FA','#E3F4F1','#FFF1F4'];
 const FKIND=['rabbit','bear','cat','fox','chick','owl','frog'];
 const FFACE=['smile','basic','wink','happy'];
-const LV={easy:{cd:[2.8,3.8],dodge:.3,gat:1.0,spd:2.1},normal:{cd:[1.9,2.7],dodge:.55,gat:.75,spd:2.4}};
+const LV={easy:{cd:[2.8,3.8],dodge:.3,gat:1.0,spd:2.6},normal:{cd:[1.9,2.7],dodge:.55,gat:.75,spd:3}};
 let G=null;          // 지금 경기
 let pick={mode:'ffa',lv:'easy'};
 const now=()=>performance.now()/1000;
@@ -207,17 +207,17 @@ function mkFairy(i,team){ const nm=FAIRY[(i+G.seed)%FAIRY.length], g=critter(FCO
   const hb=hitBox(sc,1.1,1.6,1.1,0,.8,0,null,SNP); hb.userData.lbl='🎯 '+nm+'에게 던지기';
   return {nm,g,hb,bot:1}; }
 
-function newGame(mode,lv){ const seed=Math.floor(Math.random()*FAIRY.length); G={mode,lv,seed,t0:now()+3.2,end:0,P:[],balls:[],ts:[0,0],over:false,started:false};
+function newGame(mode,lv){ const seed=Math.floor(Math.random()*FAIRY.length); G={mode,lv,seed,t0:now()+3.2,end:0,P:[],balls:[],ts:[0,0],over:false,started:false,mons:[],monI:0};
   const meP={nm:st.name||'나',g:me,me:1,team:mode==='team'?0:-1}; G.P.push(meP);
   if(mode==='team'){ for(let i=0;i<2;i++) G.P.push(Object.assign(mkFairy(i,0),{team:0})); for(let i=0;i<3;i++) G.P.push(Object.assign(mkFairy(i+2,1),{team:1})); }
   else for(let i=0;i<7;i++) G.P.push(Object.assign(mkFairy(i,-1),{team:-1}));
-  G.P.forEach((p,i)=>{ Object.assign(p,{i,hand:p.me?1:1,frz:0,shield:0,hits:[],score:0,imm:0,gt:0,stat:{hit:0,dodge:0,made:0,gold:0},gold:0,thrCd:0,ai:p.me?null:{goal:null,gT:0,cd:R(1.2,2.4),dodge:null}});
+  G.P.forEach((p,i)=>{ Object.assign(p,{i,hand:p.me?1:1,frz:0,shield:0,hits:[],score:0,imm:0,gt:0,stat:{hit:0,dodge:0,made:0,gold:0,mon:0},gold:0,thrCd:0,ai:p.me?null:{goal:null,gT:0,cd:R(1.2,2.4),dodge:null}});
     const c=p.team===0?'#B5A5D9':p.team===1?'#FFD28A':(p.me?'#FFE7A8':null); if(c) p.ring=teamRing(c);
-    let x,z; if(mode==='team'){ const same=G.P.filter(q=>q.team===p.team), k=same.indexOf(p); x=(k-1)*2.6; z=AC.z+(p.team===0?5.2:-5.2); }
-    else { const a=Math.PI/2+i/G.P.length*Math.PI*2; x=AC.x+Math.cos(a)*6.4; z=AC.z+Math.sin(a)*6.4; }
+    let x,z; if(mode==='team'){ const same=G.P.filter(q=>q.team===p.team), k=same.indexOf(p); x=(k-(same.length-1)/2)*3.4; z=AC.z+(p.team===0?8:-8); }
+    else { const a=Math.PI/2+i/G.P.length*Math.PI*2; x=AC.x+Math.cos(a)*9.8; z=AC.z+Math.sin(a)*9.8; }
     p.g.position.set(x,0,z); p.g.rotation.y=Math.atan2(AC.x-x,AC.z-z); if(p.hb) p.hb.userData.act=()=>throwAt(meP,p); });
   if(G.mode==='team'){ me.rotation.y=Math.PI; }
-  st.path=[]; st.arrive=null; Object.assign(view,{yaw:0,pitch:.86,dist:17.5});
+  st.path=[]; st.arrive=null; Object.assign(view,{yaw:0,pitch:.86,dist:21});
   PL.snow.tg=[1,1,1.2];
   hud.classList.add('on'); btns.classList.add('on'); $('#hint').textContent=HINT_PLAY; PL.snow.hint=HINT_PLAY;
   countdown(); }
@@ -225,7 +225,8 @@ function countdown(){ let n=3; const f=()=>{ if(!G) return; if(n>0){ sayTip(n===
 function endGame(abort){ if(!G) return; const g=G; G=null;
   g.P.forEach(p=>{ if(p.ring) sc.remove(p.ring); if(p.ice) (p.g.remove(p.ice)); if(p.shG) p.g.remove(p.shG); if(!p.me){ sc.remove(p.g); sc.remove(p.hb); const k=SNP.indexOf(p.hb); if(k>=0) SNP.splice(k,1); } });
   g.balls.forEach(b=>{ sc.remove(b.m); if(b.ring) sc.remove(b.ring); });
-  hud.classList.remove('on'); btns.classList.remove('on'); PL.snow.hint=HINT_LOBBY; PL.snow.tg=[1,1,2.2]; if(st.place==='snow'){ $('#hint').textContent=HINT_LOBBY; Object.assign(view,{pitch:.72,dist:16}); }
+  (g.mons||[]).forEach(m=>{ sc.remove(m.g); sc.remove(m.hb); const k=SNP.indexOf(m.hb); if(k>=0) SNP.splice(k,1); }); if(monQ){ monQ=null; infoClose(); }
+  hud.classList.remove('on'); btns.classList.remove('on'); PL.snow.hint=HINT_LOBBY; PL.snow.tg=[1,1,2.2]; if(st.place==='snow'){ $('#hint').textContent=HINT_LOBBY; Object.assign(view,{pitch:.72,dist:18}); }
   if(!abort) result(g); }
 const HINT_LOBBY=PL.snow.hint;
 
@@ -238,11 +239,12 @@ function throwAt(from,to){ if(!G||!G.started||G.over) return;
   if(from.hand<=0||!to) return;
   from.hand--; from.thrCd=t+(from.me?.9:0); from.gt=0;
   const gold=!!from.gold; from.gold=0; if(gold&&from.me) from.stat.gold++;
-  const p0=from.g.position, p1=to.g.position, dist=Math.hypot(p1.x-p0.x,p1.z-p0.z), dur=Math.min(1.5,1+dist*.035);
+  const p0=from.g.position, p1=to.g.position, dist=Math.hypot(p1.x-p0.x,p1.z-p0.z), dur=Math.min(1.7,1+dist*.045);
   from.g.rotation.y=Math.atan2(p1.x-p0.x,p1.z-p0.z);
   const m=add(ballGeo,gold?goldM:ballM,sc,p0.x,.9,p0.z); m.castShadow=false; if(gold) m.scale.setScalar(1.5);
   const rad=gold?1.35:.9, ring=add(new THREE.RingGeometry(rad-.12,rad,30),new THREE.MeshBasicMaterial({color:to.me?'#5FB0F0':'#9FC8E8',transparent:true,opacity:to.me?.95:.35,side:THREE.DoubleSide,depthWrite:false}),sc,p1.x,.05,p1.z); ring.rotation.x=-Math.PI/2; ring.castShadow=false;
   const b={from,to,gold,m,ring,rad,t0:t,dur,sx:p0.x,sz:p0.z,lx:p1.x,lz:p1.z}; G.balls.push(b);
+  if(to.mon) to.stop=t+dur+.4;
   if(to.me) setTimeout(()=>{ if(G&&G.balls.includes(b)) sayTip(gold?'✨ 황금 눈덩이가 와요! 원 밖으로!':'❄️ 눈덩이가 와요! 원 밖으로 피해요',1000); },60);
   if(to.ai){ to.ai.dodge=Math.random()<LV[G.lv].dodge*(G.mode==='team'&&to.team===1?.85:1)?{at:t+R(.25,.5),b}:null; }
   SFX.pop(); }
@@ -252,6 +254,7 @@ function segBox(ax,az,bx,bz,w,pad){ const x0=w.x-w.w/2-pad, x1=w.x+w.w/2+pad, z0
 function puff(x,y,z,txt){ for(let i=0;i<7;i++){ const m=add(new THREE.SphereGeometry(.12,6,5),LM('#FFFFFF'),sc,x,y,z); m.castShadow=false; const v=[R(-1.4,1.4),R(.8,2),R(-1.4,1.4)]; FX.push({m,v,life:.5}); } if(txt) pop(new THREE.Vector3(x,y+1.4,z),txt,sc,true); }
 const FX=[];
 function land(b){ const {to,from}=b, t=now(), p=to.g.position; sc.remove(b.m); sc.remove(b.ring);
+  if(to.mon) return monLand(b);
   if(!G.P.includes(to)) return;
   const w=wallBlock(b.sx,b.sz,p.x,p.z);
   if(w&&Math.hypot(b.lx-w.x,b.lz-w.z)<3.2){ puff(b.lx,.6,b.lz); if(to.me) sayTip('🧱 눈벽이 막아 줬어요!'); return; }
@@ -272,11 +275,72 @@ function shieldLook(p,on){ if(on&&!p.shG){ p.shG=new THREE.Mesh(new THREE.Sphere
 function nearPile(p){ return Math.hypot(p.g.position.x-PILE.x,p.g.position.z-PILE.z)<2.2; }
 function gather(p){ if(!G||!G.started) return; const t=now(); if(p.frz>t) return p.me&&sayTip('🥶 꽁꽁! 잠깐만요'); if(p.hand>=3) return p.me&&sayTip('눈덩이는 3개까지 들 수 있어요'); if(p.gt) return; p.gt=t+(p.me?(nearPile(p)?.35:.7):(nearPile(p)?.45:LV[G.lv].gat)); if(p.me){ st.path=[]; st.arrive=null; } }
 function nearestFoe(p){ let best=null, bd=1e9; const fw=new THREE.Vector3(Math.sin(p.g.rotation.y),0,Math.cos(p.g.rotation.y));
-  for(const q of foes(p)){ if(!canHit(q)) continue; const dx=q.g.position.x-p.g.position.x, dz=q.g.position.z-p.g.position.z, d=Math.hypot(dx,dz); if(d>14) continue; const front=(dx*fw.x+dz*fw.z)/(d||1); const s=d-front*3; if(s<bd){ bd=s; best=q; } } return best; }
+  for(const q of foes(p)){ if(!canHit(q)) continue; const dx=q.g.position.x-p.g.position.x, dz=q.g.position.z-p.g.position.z, d=Math.hypot(dx,dz); if(d>19) continue; const front=(dx*fw.x+dz*fw.z)/(d||1); const s=d-front*3; if(s<bd){ bd=s; best=q; } } return best; }
 $('#snGat').onclick=e=>{ e.stopPropagation(); if(G) gather(G.P[0]); };
 $('#snThr').onclick=e=>{ e.stopPropagation(); if(G) throwAt(G.P[0],nearestFoe(G.P[0])); };
 addEventListener('keydown',e=>{ if(!G||st.place!=='snow') return; const tg=e.target; if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA')) return; if(document.querySelector('.modal.on')) return;
   if(e.code==='Space'){ e.preventDefault(); throwAt(G.P[0],nearestFoe(G.P[0])); } else if(e.code==='KeyF'){ gather(G.P[0]); } });
+
+/* 👾 보너스 몬스터 (12-16 사용자: 중간중간 보너스 몬스터, 수학 문제를 풀어야 잡혀요 · 초3 곱셈·나눗셈부터)
+   한 판(3분)에 세 번 나와요(25초·70초·115초). 눈덩이로 맞히면 문제 창이 뜨고, 맞히면 +3점.
+   25초 안에 아무도 못 잡으면 사라져요. 눈요정(AI)도 가끔 잡으러 와요. */
+const MON_AT=[25,70,115], MON_LIFE=25, MON_PTS=3;
+const MCOL=[['#7FD3C3','#3FA897'],['#B39DEB','#7B62C4'],['#F5B26B','#D4833A'],['#8EC5F5','#4F92CF']];
+const MNAME=['곱셈 도깨비','나눗셈 슬라임','구구 몬','셈셈 몬스터'];
+function mkMon(){ const k=Math.floor(Math.random()*MCOL.length), [c,c2]=MCOL[k], g=new THREE.Group(); sc.add(g);
+  const body=add(new THREE.IcosahedronGeometry(.72,0),LM(c,{emissive:c2,emissiveIntensity:.35}),g,0,.72,0); body.scale.set(1,.86,1);
+  const belly=add(new THREE.IcosahedronGeometry(.42,0),LM('#FFF6E4'),g,0,.58,.42); belly.scale.set(1,.9,.5);
+  for(const sx of[-1,1]){ const h=add(new THREE.ConeGeometry(.13,.4,5),LM('#FFF3D0'),g,sx*.34,1.38,0); h.rotation.z=-sx*.35;
+    add(new THREE.SphereGeometry(.15,8,6),LM('#FFFFFF'),g,sx*.22,.96,.6); add(new THREE.SphereGeometry(.075,6,5),LM('#2B2B3A'),g,sx*.22,.96,.72);
+    add(new THREE.SphereGeometry(.13,6,5),LM(c2),g,sx*.38,.08,.12); }
+  const ex=add(new THREE.TorusGeometry(.12,.035,5,10,Math.PI),LM('#2B2B3A'),g,0,.74,.68); ex.rotation.z=Math.PI;
+  const t=label('👾 '+MNAME[k]+' · 문제 풀면 +'+MON_PTS,{size:26,bg:'#5C2E6E',fg:'#FFE7FF'}); t.position.y=1.62; t.scale.multiplyScalar(1/1.4); g.add(t); g.scale.setScalar(1.4);
+  const m={mon:1,nm:MNAME[k],g,stat:{},score:0,frz:0,shield:0,imm:0,goal:null,gT:0,stop:0,quiz:false,born:now()};
+  m.hb=hitBox(sc,2.5,2.6,2.5,0,1.2,0,()=>monTap(m),SNP); m.hb.userData.lbl='👾 몬스터에게 던지기';
+  let x=0,z=AC.z; for(let i=0;i<30;i++){ const a=R(0,6.28), r=R(2,AC.r-2.5); x=AC.x+Math.cos(a)*r; z=AC.z+Math.sin(a)*r; const q={x,z}; pushOut(q,.8); if(Math.hypot(me.position.x-q.x,me.position.z-q.z)>4){ x=q.x; z=q.z; break; } }
+  g.position.set(x,0,z); puff(x,.8,z); return m; }
+function monSpawn(){ if(!G) return; const m=mkMon(); G.mons.push(m); SFX.pop(); sayTip(`👾 보너스 몬스터 등장! 눈덩이로 맞히고 곱셈·나눗셈 문제를 풀면 +${MON_PTS}점`,2600); }
+function monKill(m,good){ if(!G) return; const i=G.mons.indexOf(m); if(i>=0) G.mons.splice(i,1); const p=m.g.position; puff(p.x,.9,p.z,good?'⭐':'💨'); sc.remove(m.g); sc.remove(m.hb); const k=SNP.indexOf(m.hb); if(k>=0) SNP.splice(k,1); }
+function monTap(m){ if(!G||!G.started||!G.mons.includes(m)) return; const P0=G.P[0]; if(m.quiz) return;
+  if(P0.hand<=0) return sayTip('눈이 없어요! ❄️ 뭉치기 먼저 (F) · 그다음 몬스터를 눌러요');
+  throwAt(P0,m); }
+function monFrame(dt,t){ if(!G||!G.started) return;
+  const el=t-G.t0; while(G.monI<MON_AT.length&&el>=MON_AT[G.monI]){ G.monI++; monSpawn(); }
+  for(const m of G.mons.slice()){ const pos=m.g.position;
+    if(!m.quiz&&t-m.born>MON_LIFE){ monKill(m,false); sayTip('💨 몬스터가 도망갔어요',1200); continue; }
+    m.g.visible=m.quiz||t-m.born<MON_LIFE-5||Math.sin(t*16)>-.3;
+    m.hb.position.set(pos.x,1,pos.z);
+    if(m.quiz||m.stop>t){ pos.y=0; continue; }
+    if(!m.goal||t>m.gT){ const q={x:AC.x+R(-1,1)*(AC.r-2),z:AC.z+R(-1,1)*(AC.r-2)}; clampArena(q,true); m.goal=[q.x,q.z]; m.gT=t+R(2,3.5); }
+    const gx=m.goal[0]-pos.x, gz=m.goal[1]-pos.z, gd=Math.hypot(gx,gz);
+    if(gd>.2){ const k=Math.min(1,1.4*dt/gd); pos.x+=gx*k; pos.z+=gz*k; m.g.rotation.y=Math.atan2(gx,gz); }
+    pos.y=Math.abs(Math.sin(t*5+m.born))*.35; pushOut(pos,1.05); clampArena(pos,true);
+    /* 눈요정도 가끔 잡으러 와요 (나오고 9초 뒤부터) */
+    if(t-m.born>9&&Math.random()<dt*.07){ const ai=G.P.filter(p=>!p.me&&p.hand>0&&p.frz<t); if(ai.length){ ai.sort((a,b)=>Math.hypot(a.g.position.x-pos.x,a.g.position.z-pos.z)-Math.hypot(b.g.position.x-pos.x,b.g.position.z-pos.z)); throwAt(ai[0],m); } } } }
+function monLand(b){ const m=b.to, from=b.from, p=m.g.position; if(!G||!G.mons.includes(m)||m.quiz) return;
+  const w=wallBlock(b.sx,b.sz,p.x,p.z); if(w&&Math.hypot(b.lx-w.x,b.lz-w.z)<3.2){ puff(b.lx,.6,b.lz); if(from.me) sayTip('🧱 눈벽에 막혔어요! 다른 쪽에서 던져 봐요'); return; }
+  if(Math.hypot(p.x-b.lx,p.z-b.lz)>b.rad+.3){ puff(b.lx,.2,b.lz); if(from.me) sayTip('💨 몬스터가 폴짝 피했어요!'); return; }
+  if(!from.me){ /* 눈요정이 문제 풀기 */ if(Math.random()<.65){ from.score+=MON_PTS; if(G.mode==='team') G.ts[from.team]+=MON_PTS; monKill(m,true); sayTip(`👾 ${from.nm}이(가) 몬스터 문제를 풀었어요! +${MON_PTS}`,1600); } else { puff(p.x,1,p.z,'❓'); m.goal=null; } return; }
+  /* 내가 맞혔어요 → 문제 */
+  m.quiz=true; const P0=G.P[0]; P0.imm=now()+40; st.path=[]; st.arrive=null; const q=mathQ(); monQ={q,m};
+  const opts=q.o.slice().sort(()=>Math.random()-.5);
+  info(`👾 ${m.nm}를 맞혔어요!`,`<div class="lesson" style="text-align:left;font-size:18px">${q.q}</div><div class="grid2">${opts.map(o=>`<button class="opt" data-snmq="${encodeURIComponent(o)}" style="min-height:56px;font-size:18px">${o}</button>`).join('')}</div><div style="font-size:13px;color:var(--muted);margin-top:6px">맞히면 +${MON_PTS}점 · 문제를 푸는 동안은 눈덩이에 안 맞아요 🛡️</div>`); }
+let monQ=null;
+$('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-snmq]'); if(!b||!monQ) return; const {q,m}=monQ; monQ=null; const ok=decodeURIComponent(b.dataset.snmq)===String(q.a);
+  if(G){ const P0=G.P[0]; P0.imm=now()+1.5; if(ok){ P0.score+=MON_PTS; P0.stat.mon=(P0.stat.mon||0)+1; if(G.mode==='team') G.ts[P0.team]+=MON_PTS; monKill(m,true); } else if(G.mons.includes(m)){ m.quiz=false; m.born=Math.min(m.born,now()-MON_LIFE+8); const p=m.g.position, q2={x:AC.x+R(-1,1)*(AC.r-3),z:AC.z+R(-1,1)*(AC.r-3)}; pushOut(q2,.8); puff(p.x,.8,p.z); p.x=q2.x; p.z=q2.z; m.goal=null; } }
+  $('#infoB').innerHTML=`<div class="lesson" style="text-align:left">${ok?`⭕ 정답! 몬스터를 잡았어요 <b>+${MON_PTS}점</b>`:`❌ 아쉬워요. 답은 <b>${q.a}</b>. 몬스터가 도망갔어요! 다시 맞혀 봐요`}<div style="font-size:15px;color:var(--muted);margin-top:6px">${q.ex}</div></div>`;
+  if(ok) SFX.stamp&&SFX.stamp(); setTimeout(()=>{ if(!monQ) infoClose(); },ok?1500:2600); });
+/* 초3 곱셈·나눗셈 문제 만들기 */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function numOpts(c,near){ const S=new Set([c]); const C=[c+1,c-1,c+near,c-near,c+10,c-10,c+2,c*2>c+20?c+near*2:c+3].filter(v=>v>0&&v!==c); while(S.size<4&&C.length) S.add(C.splice(Math.floor(Math.random()*C.length),1)[0]); let k=3; while(S.size<4) S.add(c+(k++)); return [...S].map(String); }
+const MQ=[
+  ()=>{ const a=ri(2,9), b=ri(2,9); return {q:`${a} × ${b} = ?`,a:String(a*b),o:numOpts(a*b,a),ex:`${a}단: ${a} × ${b} = ${a*b}`}; },
+  ()=>{ let a=ri(11,49); if(a%10===0) a++; const b=ri(2,9), t=Math.floor(a/10)*10, u=a%10; return {q:`${a} × ${b} = ?`,a:String(a*b),o:numOpts(a*b,b*10/(Math.random()<.5?1:10)|0||b),ex:`${t} × ${b} = ${t*b}, ${u} × ${b} = ${u*b} → ${t*b} + ${u*b} = ${a*b}`}; },
+  ()=>{ const b=ri(2,9), q=ri(2,9), c=b*q; const W=Math.random()<.4; return {q:W?`눈덩이 ${c}개를 ${b}명이 똑같이 나누면 한 명에 몇 개일까요?`:`${c} ÷ ${b} = ?`,a:String(q),o:numOpts(q,1),ex:`${b} × ${q} = ${c} 이니까 ${c} ÷ ${b} = ${q}`}; },
+  ()=>{ const b=ri(2,4), q=ri(11,Math.floor(99/b)), c=b*q; return {q:`${c} ÷ ${b} = ?`,a:String(q),o:numOpts(q,10),ex:`${b} × ${q} = ${c} 이니까 ${c} ÷ ${b} = ${q}`}; },
+  ()=>{ const b=ri(3,9), q=ri(2,9), r=ri(1,b-1), c=b*q+r, A=`${q} … ${r}`; const S=new Set([A]); for(const v of[`${q} … ${r===b-1?r-1:r+1}`,`${q+1} … ${r}`,`${q-1} … ${r}`,`${q} … ${b-r===r?r+1:b-r}`]) if(S.size<4) S.add(v); let k=2; while(S.size<4) S.add(`${q+k++} … ${r}`); return {q:`${c} ÷ ${b} 의 몫과 나머지는?`,a:A,o:[...S],ex:`${b} × ${q} = ${b*q}, ${c} − ${b*q} = ${r} → 몫 ${q}, 나머지 ${r}`}; },
+  ()=>{ const a=ri(2,9), b=ri(3,9); const W=[`한 봉지에 눈사탕이 ${a}개씩, ${b}봉지에는 모두 몇 개일까요?`,`눈요정 ${b}마리가 눈덩이를 ${a}개씩 만들었어요. 모두 몇 개일까요?`][ri(0,1)]; return {q:W,a:String(a*b),o:numOpts(a*b,a),ex:`${a} × ${b} = ${a*b}`}; }];
+function mathQ(){ const W=[3,4,3,2,2,2]; let r=Math.random()*W.reduce((a,b)=>a+b,0); for(let i=0;i<MQ.length;i++){ r-=W[i]; if(r<=0) return MQ[i](); } return MQ[0](); }
 
 /* 황금 눈덩이 문제 */
 let goldQ=null;
@@ -302,18 +366,18 @@ function openLobby(src){ if(G) return; const s=sLoad(), n=left(), bt=boughtToday
   <div class="snMode"><button data-snm="ffa" aria-pressed="${pick.mode==='ffa'}">🧍 개인전<small>나 + 눈요정 7마리, 모두가 상대</small></button><button data-snm="team" aria-pressed="${pick.mode==='team'}">🤝 팀전<small>달빛팀(나+눈요정 2) 대 별빛팀 눈요정 3</small></button></div>
   <div class="seg" style="display:flex;gap:8px;justify-content:center;margin:4px 0 10px"><button class="opt" data-snl="easy" aria-pressed="${pick.lv==='easy'}">🌱 쉬움</button><button class="opt" data-snl="normal" aria-pressed="${pick.lv==='normal'}">🔥 보통</button></div>
   <button class="go" id="snStart" style="width:100%;min-height:54px;font-size:18px" ${n<1?'disabled':''}>▶ 눈싸움 시작! (3분 · 1판 써요)</button>
-  <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6">❄️ 뭉치기로 눈덩이를 만들고(최대 3개) 🎯 던지기! 내 발밑에 눈꽃 원이 생기면 원 밖으로 피하거나 눈벽 뒤로 숨어요. 맞아도 탈락 없이 2초만 꽁꽁 얼어요.</div>`);
+  <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6">❄️ 뭉치기로 눈덩이를 만들고(최대 3개) 🎯 던지기! 내 발밑에 눈꽃 원이 생기면 원 밖으로 피하거나 눈벽 뒤로 숨어요. 맞아도 탈락 없이 2초만 꽁꽁 얼어요.<br>👾 중간중간 <b>보너스 몬스터</b>가 나와요! 눈덩이로 맞히고 곱셈·나눗셈 문제를 풀면 +3점.</div>`);
   SFX.pop(); }
 $('#infoB').addEventListener('click',e=>{ const t=e.target;
   const m=t.closest('[data-snm]'); if(m){ pick.mode=m.dataset.snm; document.querySelectorAll('[data-snm]').forEach(b=>b.setAttribute('aria-pressed',b===m)); return; }
   const l=t.closest('[data-snl]'); if(l){ pick.lv=l.dataset.snl; document.querySelectorAll('[data-snl]').forEach(b=>b.setAttribute('aria-pressed',b===l)); return; }
   if(t.closest('#snCharge')){ if(charge()) openLobby('ai'); return; }
-  if(t.closest('#snStart')){ if(left()<1) return; const s=sLoad(); s.used++; s.dn++; s.n++; sSave(s); infoClose(); walkTo([[0,AC.z+6]],null); setTimeout(()=>newGame(pick.mode,pick.lv),350); return; }
+  if(t.closest('#snStart')){ if(left()<1) return; const s=sLoad(); s.used++; s.dn++; s.n++; sSave(s); infoClose(); walkTo([[0,AC.z+9]],null); setTimeout(()=>newGame(pick.mode,pick.lv),350); return; }
   if(t.closest('#snAgain')){ infoClose(); openLobby('ai'); return; }
   if(t.closest('#snBye')){ infoClose(); return; } });
 
 /* 결과 */
-const STK=[['hit','🎯','명중왕','가장 많이 맞혔어요'],['dodge','💨','피하기왕','눈덩이를 가장 많이 피했어요'],['made','❄️','눈 뭉치기 장인','눈덩이를 가장 많이 만들었어요'],['gold','✨','황금 눈덩이 박사','문제를 풀고 황금 눈덩이를 던졌어요']];
+const STK=[['hit','🎯','명중왕','가장 많이 맞혔어요'],['dodge','💨','피하기왕','눈덩이를 가장 많이 피했어요'],['made','❄️','눈 뭉치기 장인','눈덩이를 가장 많이 만들었어요'],['gold','✨','황금 눈덩이 박사','문제를 풀고 황금 눈덩이를 던졌어요'],['mon','👾','몬스터 박사','수학 몬스터 문제를 맞혔어요']];
 function result(g){ const P0=g.P[0], s=sLoad(); Object.keys(P0.stat).forEach(k=>s.st[k]=(s.st[k]||0)+P0.stat[k]); sSave(s);
   let top=false, head='';
   if(g.mode==='team'){ const [a,b]=g.ts; top=a>b; head=`<div class="snTk" style="justify-content:center;font-size:20px"><span style="color:#6E5AA8">🌙 달빛팀 ${a}</span> : <span style="color:#A8761C">${b} 별빛팀 ⭐</span></div><div style="text-align:center;font:700 20px 'Gowun Dodum';margin:10px 0">${a>b?'🎉 우리 달빛팀이 이겼어요!':a===b?'🤝 비겼어요! 아슬아슬했어요':'💪 아쉽게 졌어요! 다음 판엔 꼭!'}</div>`; }
@@ -321,11 +385,11 @@ function result(g){ const P0=g.P[0], s=sLoad(); Object.keys(P0.stat).forEach(k=>
     const pod=[L[1],L[0],L[2]].map((p,i)=>p?`<div style="height:${[70,96,56][i]}px"><b>${['🥈','🥇','🥉'][i]}</b>${p.me?'<u>'+p.nm+'</u>':p.nm} ${p.score}</div>`:'').join('');
     head=`<div class="snPod">${pod}</div><div style="text-align:center;font:700 18px 'Gowun Dodum'">${top?`🎉 ${rk}등! 시상대에 올랐어요`:'내 점수'} · ${P0.score}점</div>`; }
   /* 칭찬 스티커: 내가 제일 잘한 것 하나 (모두 하나씩 받아요) */
-  const st0=P0.stat; let best=null, bs=-1; for(const [k,ic,t,d] of STK){ const mine=st0[k]||0; const most=Math.max(...g.P.map(p=>p.stat[k]||0)); const sc0=(k==='gold'?mine*3:mine)+(mine>=most&&mine>0?5:0); if(sc0>bs){ bs=sc0; best=[ic,t,d]; } }
+  const st0=P0.stat; let best=null, bs=-1; for(const [k,ic,t,d] of STK){ const mine=st0[k]||0; const most=Math.max(...g.P.map(p=>p.stat[k]||0)); const sc0=(k==='gold'||k==='mon'?mine*3:mine)+(mine>=most&&mine>0?5:0); if(sc0>bs){ bs=sc0; best=[ic,t,d]; } }
   if(bs<=0) best=['⛄','눈싸움 새싹','끝까지 함께 했어요'];
   const nth=s.dn, xk='snow:'+Math.min(nth,4); let xp=0; if(nth<=3&&typeof xpAdd==='function') xp=xpAdd(xk,15+(top?5:0),'❄️ 눈싸움')||0;
   info('❄️ 눈싸움 끝!',`${head}<div class="snStk"><span>${best[0]}</span><div>칭찬 스티커 <b>${best[1]}</b><div style="font-size:13px;color:var(--muted);font-weight:400">${best[2]}</div></div></div>
-   <div style="font-size:14px;color:var(--muted)">🎯 맞힘 ${st0.hit} · 💨 피함 ${st0.dodge} · ❄️ 뭉침 ${st0.made}${st0.gold?` · ✨ 황금 ${st0.gold}`:''}${xp?` · 경험치 +${xp}`:nth>3?' · 오늘 눈싸움 경험치는 다 받았어요':''}</div>
+   <div style="font-size:14px;color:var(--muted)">🎯 맞힘 ${st0.hit} · 💨 피함 ${st0.dodge} · ❄️ 뭉침 ${st0.made}${st0.gold?` · ✨ 황금 ${st0.gold}`:''}${st0.mon?` · 👾 몬스터 ${st0.mon}`:''}${xp?` · 경험치 +${xp}`:nth>3?' · 오늘 눈싸움 경험치는 다 받았어요':''}</div>
    <div class="row"><button class="ghost" id="snBye">로비로</button><button class="go" id="snAgain">🔁 한 판 더 (남은 ${left()}판)</button></div>`);
   SFX.stamp&&SFX.stamp(); }
 
@@ -333,7 +397,7 @@ function result(g){ const P0=g.P[0], s=sLoad(); Object.keys(P0.stat).forEach(k=>
    5) 매 프레임
    ========================================================= */
 function pushOut(p,r){ for(const w of WALLS){ const hx=w.w/2+r, hz=w.d/2+r, dx=p.x-w.x, dz=p.z-w.z; if(Math.abs(dx)<hx&&Math.abs(dz)<hz){ const ox=hx-Math.abs(dx), oz=hz-Math.abs(dz); if(ox<oz) p.x=w.x+Math.sign(dx||1)*hx; else p.z=w.z+Math.sign(dz||1)*hz; } } }
-function clampArena(p,inGame){ const cx=inGame?AC.x:0, cz=inGame?AC.z:0, rr=inGame?AC.r-.45:16.2, dx=p.x-cx, dz=p.z-cz, d=Math.hypot(dx,dz); if(d>rr){ p.x=cx+dx/d*rr; p.z=cz+dz/d*rr; } }
+function clampArena(p,inGame){ const cx=inGame?AC.x:0, cz=inGame?AC.z:0, rr=inGame?AC.r-.45:24.6, dx=p.x-cx, dz=p.z-cz, d=Math.hypot(dx,dz); if(d>rr){ p.x=cx+dx/d*rr; p.z=cz+dz/d*rr; } }
 /* 눈벽 돌아가기: 누른 곳까지 곧장 가는 길이 벽에 막히면 모서리 하나를 거쳐 가요 */
 function detour(ax,az,bx,bz){ for(const w of WALLS){ if(!segBox(ax,az,bx,bz,w,.42)) continue; const C=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([sx,sz])=>[w.x+sx*(w.w/2+.75),w.z+sz*(w.d/2+.75)]).filter(([x,z])=>!segBox(ax,az,x,z,w,.4)&&!segBox(x,z,bx,bz,w,.4));
   if(C.length){ C.sort((p,q)=>(Math.hypot(p[0]-ax,p[1]-az)+Math.hypot(p[0]-bx,p[1]-bz))-(Math.hypot(q[0]-ax,q[1]-az)+Math.hypot(q[0]-bx,q[1]-bz))); return [C[0],[bx,bz]]; } } return [[bx,bz]]; }
@@ -350,10 +414,10 @@ function aiFrame(p,dt,t){ const A=p.ai, L=LV[G.lv], pos=p.g.position;
   if(!A.tgt||!G.P.includes(A.tgt)||Math.random()<dt*.15){ const F=foes(p); const w=F.map(q=>(q.me?(G.mode==='ffa'?.7:1.1):1)*(canHit(q)?1:.15)); let r=Math.random()*w.reduce((a,b)=>a+b,0); A.tgt=F[0]; for(let i=0;i<F.length;i++){ r-=w[i]; if(r<=0){ A.tgt=F[i]; break; } } }
   const tg=A.tgt, tp=tg.g.position, d=Math.hypot(tp.x-pos.x,tp.z-pos.z);
   /* 던지기 */
-  A.cd-=dt; if(A.cd<=0&&d<11.5&&canHit(tg)&&p.hand>0&&!(tg.me&&G.P[0].imm>t)){ throwAt(p,tg); const [a,b]=L.cd; A.cd=R(a,b)*(G.mode==='team'&&p.team===1?1.2:1); if(G.mode==='team'&&p.team===0) A.cd*=1.1; }
+  A.cd-=dt; if(A.cd<=0&&d<15.5&&canHit(tg)&&p.hand>0&&!(tg.me&&G.P[0].imm>t)){ throwAt(p,tg); const [a,b]=L.cd; A.cd=R(a,b)*(G.mode==='team'&&p.team===1?1.2:1); if(G.mode==='team'&&p.team===0) A.cd*=1.1; }
   /* 움직이기 */
-  if(!A.goal||t>A.gT){ const want=R(4.5,8), ang=Math.atan2(pos.x-tp.x,pos.z-tp.z)+R(-.9,.9); let gx=tp.x+Math.sin(ang)*want, gz=tp.z+Math.cos(ang)*want;
-    if(G.mode==='team'){ const home=AC.z+(p.team===0?3.6:-3.6); gz=gz*.4+home*.6+R(-1.2,1.2); }
+  if(!A.goal||t>A.gT){ const want=R(6,11), ang=Math.atan2(pos.x-tp.x,pos.z-tp.z)+R(-.9,.9); let gx=tp.x+Math.sin(ang)*want, gz=tp.z+Math.cos(ang)*want;
+    if(G.mode==='team'){ const home=AC.z+(p.team===0?5.6:-5.6); gz=gz*.4+home*.6+R(-1.2,1.2); }
     const q={x:gx,z:gz}; clampArena(q,true); A.goal=[q.x,q.z]; A.gT=t+R(1.6,3); }
   const gx=A.goal[0]-pos.x, gz=A.goal[1]-pos.z, gd=Math.hypot(gx,gz);
   if(gd>.2){ const sp=L.spd*(A.fast>t?1.5:1)*dt, k=Math.min(1,sp/gd); pos.x+=gx*k; pos.z+=gz*k; p.g.rotation.y=Math.atan2(gx,gz); pos.y=Math.abs(Math.sin(t*11+p.i))*.08; }
@@ -385,7 +449,7 @@ function aiFrame(p,dt,t){ const A=p.ai, L=LV[G.lv], pos=p.g.position;
   for(const p of G.P){ if(!p.me) aiFrame(p,dt,t); if(p.ring&&!p.me) p.ring.position.set(p.g.position.x,.04,p.g.position.z); if(p.hb) p.hb.position.set(p.g.position.x,.8,p.g.position.z); }
   for(let i=G.balls.length-1;i>=0;i--){ const b=G.balls[i], k=(t-b.t0)/b.dur; if(k>=1){ G.balls.splice(i,1); land(b); continue; }
     b.m.position.set(b.sx+(b.lx-b.sx)*k,.9+Math.sin(k*Math.PI)*2.2-k*.7,b.sz+(b.lz-b.sz)*k); b.ring.material.opacity=(b.to.me?.6:.22)+Math.sin(t*14)*(b.to.me?.35:.1); b.ring.scale.setScalar(1+(1-k)*.25); }
-  hudDraw(t);
+  monFrame(dt,t); hudDraw(t);
   if(t>=G.end&&!G.over){ G.over=true; sayTip('⏰ 끝!',1200); setTimeout(()=>endGame(false),900); } })();
 function hudDraw(t){ const P0=G.P[0], rem=G.started?Math.max(0,G.end-t):DUR, mm=Math.floor(rem/60), ss=Math.floor(rem%60);
   let sc0; if(G.mode==='team') sc0=`<span class="tA">🌙 달빛 ${G.ts[0]}</span><span class="sep">:</span><span class="tB">${G.ts[1]} 별빛 ⭐</span>`;
@@ -394,6 +458,6 @@ function hudDraw(t){ const P0=G.P[0], rem=G.started?Math.max(0,G.end-t):DUR, mm=
   $('#snGat .dots').textContent='●'.repeat(P0.hand)+'○'.repeat(3-P0.hand)+(P0.gt?' …':'');
   $('#snThr').disabled=P0.hand<=0||P0.frz>t; }
 
-if(/[?&]dbg=1/.test(location.search)) window.__snow={G:()=>G,newGame,endGame,openLobby,left,charge,throwAt,gather,land,AC,WALLS,PADP,AIP,FRONT,DOORP,sc,goldAsk};
+if(/[?&]dbg=1/.test(location.search)) window.__snow={monSpawn,mathQ,monTap,monQ:()=>monQ,G:()=>G,newGame,endGame,openLobby,left,charge,throwAt,gather,land,AC,WALLS,PADP,AIP,FRONT,DOORP,sc,goldAsk};
 return {sc};
 };
