@@ -829,6 +829,10 @@ function plaque(sc,text,x,y,z,w=4,bg='#6B4128',fg='#F7E7B4'){ const p=cplane(w,w
 function hitBox(sc,w,h,d,x,y,z,act,list){ const m=new THREE.Mesh(B(w,h,d),new THREE.MeshBasicMaterial({visible:false})); m.position.set(x,y,z); m.userData.act=act; sc.add(m); list.push(m); return m; }
 let flashT=0; function flash(t){ const h=$('#hint'); const old=PL[st.place].hint; h.textContent=t; clearTimeout(flashT); flashT=setTimeout(()=>{ h.textContent=PL[st.place].hint; },2600); }
 const BOTS=[['꿀단지곰','#A9C4EB',{acc:'glasses'},.85],['말랑찹쌀','#A8D5BA',{face:'smile'},.7],['팝콘공주','#F2D16B',{acc:'crown',face:'star'},.6],['꼬리살랑','#E8A0A0',{acc:'ribbon',face:'wink'},.75],['부엉박사','#D6B4E8',{acc:'flower',face:'smile'},.8],['개굴선생','#A8D5BA',{acc:'ribbon'},.55]];
+/* 12-16 '앉을 때 계속 뒤로 앉아져요': me.lookAt()은 뒤쪽(90° 넘게)을 볼 때 회전을 x=180°·z=180°로 바꿔 버려요.
+   그 뒤로는 rotation.y를 넣어도 앞뒤가 뒤집혀서 의자에 거꾸로 앉고 걷는 방향도 반대로 보였어요 → lookAt 대신 y만 돌려요. */
+function meFace(x,z){ me.rotation.set(0,Math.atan2(x-me.position.x,z-me.position.z),0); }
+function meUpright(){ if(!me.rotation.x&&!me.rotation.z) return; const f=new THREE.Vector3(0,0,1).applyQuaternion(me.quaternion); me.rotation.set(0,Math.atan2(f.x,f.z),0); }
 function seatMe(x,y,z,rot){ me.position.set(x,y,z); me.rotation.y=rot; st.path=[]; marker.visible=false; }
 function leaveSeat2(){ const q=st.seat2; if(!q) return; st.seat2=null;
   if(q.pl==='seodang'){ sdStop(); q.s.who=null; q.s.ring.visible=q.s.tag.visible=true; if(q.s.nt){ seod.remove(q.s.nt); q.s.nt=null; } $('#sd').hidden=true; me.position.set(q.s.x,0,q.s.z+1.3); }
@@ -1805,7 +1809,7 @@ const shop=new THREE.Group(); shop.position.set(-12,0,24); shop.rotation.y=1.4; 
 { const l=label('🌸 달빛 꽃집 · 꽃 쓰기',{bg:'#F4A3B5',fg:'#2B2A33',size:40}); l.position.set(0,4.4,0); shop.add(l); }
 const shopHit=new THREE.Mesh(B(4.2,4,3.6),new THREE.MeshBasicMaterial({visible:false})); shopHit.position.y=1.4; shop.add(shopHit);
 const SHOPSPOT=(()=>{ COLL.push({x:shop.position.x,z:shop.position.z,r:2}); const v=new THREE.Vector3(0,0,3).applyAxisAngle(new THREE.Vector3(0,1,0),1.4).add(shop.position); return [v.x,v.z]; })();
-shopHit.userData.go=()=>walkTo([SHOPSPOT],()=>{ me.lookAt(shop.position.x,me.position.y,shop.position.z); openShop(); }); bldHits.push(shopHit);
+shopHit.userData.go=()=>walkTo([SHOPSPOT],()=>{ meFace(shop.position.x,shop.position.z); openShop(); }); bldHits.push(shopHit);
 // 세계관 표지판(정문 옆)
 { const l=label('👑 스터디아 왕국 · 2구역 속삭이는 숲 · 달빛도서관',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,6.2,36); yard.add(l); }
 // 펫(아기 달토끼) 따라다니기
@@ -1874,7 +1878,7 @@ function ntBoard(){ const g=gbC.getContext('2d'); g.fillStyle='#C89B6A'; g.fillR
     g.fillStyle='#8A7766'; g.font='18px "Gowun Dodum",sans-serif'; g.fillText(ntWhen(n.at),16,188); g.restore(); });
   gbT.needsUpdate=true; }
 ntBoard(); ntMark();
-function ntGo(k){ if(k==='master') walkTo(route(MPOD.x+Math.sin(MPOD.rot)*2.4,MPOD.z+Math.cos(MPOD.rot)*2.4),()=>{ me.lookAt(MPOD.x,me.position.y,MPOD.z); ntOpen('master'); }); else walkTo(route(GB.x-1.6,GB.z+.2),()=>ntOpen('guest')); }
+function ntGo(k){ if(k==='master') walkTo(route(MPOD.x+Math.sin(MPOD.rot)*2.4,MPOD.z+Math.cos(MPOD.rot)*2.4),()=>{ meFace(MPOD.x,MPOD.z); ntOpen('master'); }); else walkTo(route(GB.x-1.6,GB.z+.2),()=>ntOpen('guest')); }
 /* 창 */
 { const css=document.createElement('style'); css.textContent=`#mnote .card{width:min(600px,100%);gap:12px}
 #mnote .nbub{display:flex;gap:12px;align-items:flex-start;background:#2C3140;color:#F6EFE0;border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.55}
@@ -2847,7 +2851,7 @@ const garden=(()=>{ const g=new THREE.Group(); g.position.set(GPOS[0],HY(GPOS[0]
   { const cr=new THREE.Group(); cr.position.set(W+.55,0,1.6); g.add(cr); add(B(.6,.32,.45),M('#B4865A'),cr,0,.16,0); for(const [x,z] of[[-.15,-.08],[.12,.06],[0,.12],[.18,-.1]]){ const c=add(new THREE.ConeGeometry(.06,.26,5),M('#F08A3C'),cr,x,.4,z); c.rotation.z=Math.PI/2+.3; } }
   { const hb=add(rbox(.9,.5,.55,.12),M('#E3C26A'),g,W+.6,.25,-1.6); for(const x of[-.2,.2]) add(B(.04,.52,.57),M('#B8962A'),g,W+.6+x,.25,-1.6); }
   const hit=new THREE.Mesh(B(5.4,1.8,6.2),new THREE.MeshBasicMaterial({visible:false})); hit.position.y=.8; g.add(hit);
-  hit.userData.go=()=>walkTo([[g.position.x,g.position.z+D+1.3]],()=>{ me.lookAt(g.position.x,me.position.y,g.position.z); gdOpen(); }); bldHits.push(hit);
+  hit.userData.go=()=>walkTo([[g.position.x,g.position.z+D+1.3]],()=>{ meFace(g.position.x,g.position.z); gdOpen(); }); bldHits.push(hit);
   const slots=[]; for(let i=0;i<9;i++){ const s=new THREE.Group(); s.position.set((i%3-1)*1.3,.34,(Math.floor(i/3)-1)*1.35); g.add(s); slots.push(s); }
   return {g,slots}; })();
 function gdModel(k){ const g=new THREE.Group(), leaf=M('#5FA850'), leaf2=M('#7BC46A'), stem=M('#4E8A44');
@@ -4229,7 +4233,7 @@ let frLast=0; function frame(){
   const dt=Math.min(clock.getDelta(),.05), T=clock.elapsedTime;
   if(st.place==='yard') for(const L of LAMPS){ const f=(.92+Math.sin(T*2.3+L.ph)*.05+Math.sin(T*5.1+L.ph*2)*.03)*TOD.lamp; L.sp.material.opacity=.85*f; L.gd.material.opacity=.5*f; if(L.pl) L.pl.intensity=.9*f; }
   if(st.place==='yard') npcFrame(dt,T);
-  joyFrame(dt,T); if(st.sitting&&st.place==='room'&&!st.path.length) me.rotation.y=st.sitting.rot; /* 12-14 사용자 사진: 열람실 의자에 앉았는데 몸이 옆·뒤를 봄 → 앉아 있는 동안은 늘 책상 쪽 */ yardCollide(); watchFrame(dt); actFrame(dt); petFrame(dt,T); sjFrame(dt,T); csFrame(dt,T); tcFrame(dt,T); wfFrame(dt,T); mapFrame(dt);
+  meUpright(); joyFrame(dt,T); if(st.sitting&&st.place==='room'&&!st.path.length) me.rotation.y=st.sitting.rot; /* 12-14 사용자 사진: 열람실 의자에 앉았는데 몸이 옆·뒤를 봄 → 앉아 있는 동안은 늘 책상 쪽 */ yardCollide(); watchFrame(dt); actFrame(dt); petFrame(dt,T); sjFrame(dt,T); csFrame(dt,T); tcFrame(dt,T); wfFrame(dt,T); mapFrame(dt);
   if(st.path.length){
     const [x,z]=st.path[0], dx=x-me.position.x, dz=z-me.position.z, d=Math.hypot(dx,dz);
     if(d<.08){ st.path.shift(); if(!st.path.length){ marker.visible=false; me.position.y=BY(); const a=st.arrive; st.arrive=null; a&&a(); } }
