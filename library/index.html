@@ -178,6 +178,16 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
  .bar:not(.open) .chips>.tool:not(#back):not(#menuBtn),.bar:not(.open) .chips>.chip{display:none}
  .bar.open{background:rgba(23,33,58,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
  .hint{font-size:12px;padding:7px 12px}}
+/* 12-16 기기별 점검: 패드·탭은 위 버튼이 3줄로 늘어나 작은 지도·안내글과 겹침 → 터치 기기는 모두 '☰ 메뉴'로 접기. 메뉴를 열면 작은 지도·오류 신고를 잠깐 숨겨 버튼이 가려지지 않게 */
+body.mob #menuBtn{display:inline-flex;align-items:center}
+body.mob .bar:not(.open) .chips>.tool:not(#back):not(#menuBtn),body.mob .bar:not(.open) .chips>.chip{display:none}
+body.mob .bar.open{background:rgba(23,33,58,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.bar.open{z-index:8}
+body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!important}
+#gfxBtn[aria-pressed=true]{background:#B5A5D9;color:#18283F;font-weight:700}
+#gfxAsk{position:fixed;left:50%;top:42%;word-break:keep-all;transform:translateX(-50%);z-index:9;background:#F6EFE0;color:#2B2A33;border:3px solid #B5A5D9;border-radius:18px;padding:12px 14px;box-shadow:0 8px 24px #0008;display:flex;flex-direction:column;gap:8px;width:min(320px,calc(100% - 24px));font:15px/1.45 'Gowun Dodum',sans-serif;text-align:center}
+#gfxAsk .r{display:flex;gap:8px}#gfxAsk button{flex:1;min-height:42px;border-radius:14px;border:0;font:700 15px 'Gowun Dodum',sans-serif;cursor:pointer}#gfxAsk .y{background:#B5A5D9;color:#18283F}#gfxAsk .n{background:#E6DCC8;color:#4A4238}
+.liteGo{background:none;border:0;color:#6B5E8C;font:700 14px 'Gowun Dodum',sans-serif;text-decoration:underline;cursor:pointer;min-height:36px;padding:0;margin-top:14px}
 @media(prefers-reduced-motion:reduce){.fade,.toast{transition:none}}
 </style>
 </head>
@@ -213,6 +223,8 @@ body:not(.mob) #actBtn{bottom:96px;right:24px} body:not(.mob) #actBtn::after{con
     <div><div class="sub">머리 장식</div><div class="opts" id="inAcc"></div></div>
     <div class="err" id="inErr" role="alert"></div>
     <button class="go" type="submit">도서관 마당으로 들어가기</button>
+    <button class="liteGo" type="button" id="liteGo" onclick="try{var l=localStorage.getItem('lib3d-gfx')==='lite';localStorage.setItem('lib3d-gfx',l?'std':'lite');}catch(e){}location.reload()">🪶 버벅이면 라이트 버전으로 들어가기</button>
+    <script>try{if(localStorage.getItem('lib3d-gfx')==='lite')document.getElementById('liteGo').textContent='🪶 라이트 버전 켜짐 · ✨ 고화질로 바꾸기';}catch(e){}</script>
   </form>
 </div>
 <div class="fish" id="fish"><span id="fishMsg">연못에 낚싯대를 던져 볼까요?</span><span class="gauge" id="gauge" hidden><i id="gaugeBar"></i></span><button class="act" id="fishAct">던지기</button><button class="ghost" id="fishDex" style="flex:none;padding:0 12px">도감 <b id="dexN">0</b>/8</button><button class="ghost" id="fishEnd" style="flex:none;padding:0 12px">그만하기</button></div>
@@ -395,10 +407,13 @@ else document.fonts.load('700 40px "Gowun Dodum"').catch(()=>{}).then(init);
 
 function init(){
 $('#loading').remove();
-const R = new THREE.WebGLRenderer({antialias:true});
+const GFX_SET=(()=>{ try{ return localStorage.getItem('lib3d-gfx')||''; }catch(e){ return ''; } })();
+const GFX=GFX_SET||((navigator.deviceMemory&&navigator.deviceMemory<=2)?'lite':'std');
+const R = new THREE.WebGLRenderer({antialias:GFX!=='lite',powerPreference:GFX==='lite'?'low-power':'default'});
 R.setPixelRatio(Math.min(devicePixelRatio,2));
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-const GFX=(()=>{ try{ const v=localStorage.getItem('lib3d-gfx'); if(v) return v; }catch(e){} return (navigator.deviceMemory&&navigator.deviceMemory<=2)?'lite':'std'; })(); if(GFX==='lite'){ R.setPixelRatio(1); R.shadowMap.enabled=false; }
+/* 라이트 버전(🪶): 그림자·계단 펴기 끄고, 해상도 1배로, 초당 30장으로 → 패드·휴대폰 버벅임·발열 줄이기 */
+if(GFX==='lite'){ R.setPixelRatio(1); R.shadowMap.enabled=false; }
 stage.appendChild(R.domElement);
 const cam = new THREE.PerspectiveCamera(45,1,.1,300);
 /* 3.0 새 스타일: 툰(만화) 조명 + 둥근 형태 (사용자 12-12 '오른쪽 스타일') */
@@ -3042,8 +3057,14 @@ function jnOpen(){ const W=jnWeek(), sum=f=>W.reduce((a,x)=>a+(x[1][f]||0),0), m
   $('#infoB').onclick=g4Click; $('#info').classList.add('on'); }
 jnSave();
 /* ===== 6단계: 그래픽 모드 (✨ 고운 / 🪶 가벼운: 그림자 끄고 해상도 낮춰 휴대폰·저사양 기기를 덜 무겁게) 기록: lib3d-gfx ===== */
-{ const b=document.createElement('button'); b.className='tool'; b.id='gfxBtn'; b.textContent=GFX==='lite'?'🪶 가볍게':'✨ 고화질'; b.title='누르면 그래픽 모드를 바꾸고 다시 열어요'; $('#decoBtn').after(b);
-  b.onclick=()=>{ try{ localStorage.setItem('lib3d-gfx',GFX==='lite'?'std':'lite'); }catch(e){} flash(GFX==='lite'?'✨ 고운 그래픽으로 바꿔요. 잠깐만요…':'🪶 가벼운 그래픽으로 바꿔요. 휴대폰이 덜 무거워져요…'); setTimeout(()=>location.reload(),900); }; }
+/* 12-16 사용자 '라이트 버전도 누를 수 있게': 휴대폰은 메뉴 속 버튼이 작은 지도에 가려 안 눌렸음 → 메뉴 맨 앞으로, 켜짐/꺼짐이 보이게(보라색=켜짐) */
+function gfxSwitch(to){ try{ localStorage.setItem('lib3d-gfx',to); }catch(e){} flash(to==='lite'?'🪶 라이트 버전으로 바꿔요. 화면이 덜 무거워져요…':'✨ 고화질로 바꿔요. 잠깐만요…'); setTimeout(()=>location.reload(),900); }
+{ const b=document.createElement('button'); b.className='tool'; b.id='gfxBtn'; b.textContent='🪶 라이트 버전'; b.setAttribute('aria-pressed',GFX==='lite'?'true':'false'); b.title=GFX==='lite'?'라이트 버전 켜짐 · 누르면 고화질로 바꿔요':'누르면 그림자를 끄고 가볍게 바꿔요 (버벅일 때)'; $('#tod').before(b);
+  b.onclick=()=>gfxSwitch(GFX==='lite'?'std':'lite'); }
+/* 버벅이면 먼저 물어보기: 마당에서 8초 동안 초당 22장 아래 & 아직 직접 고른 적 없음 → 하루 한 번 */
+function gfxAsk(){ if(GFX==='lite'||GFX_SET||$('#gfxAsk')) return; try{ const d=new Date().toDateString(); if(localStorage.getItem('lib3d-gfxask')===d) return; localStorage.setItem('lib3d-gfxask',d); }catch(e){}
+  const a=document.createElement('div'); a.id='gfxAsk'; a.innerHTML='<div>🐢 화면이 조금 버벅이는 것 같아요.<br><b>라이트 버전</b>으로 바꾸면 훨씬 부드러워져요.</div><div class="r"><button class="y">🪶 바꾸기</button><button class="n">그냥 둘래요</button></div>'; document.body.appendChild(a);
+  a.querySelector('.y').onclick=()=>{ a.remove(); gfxSwitch('lite'); }; a.querySelector('.n').onclick=()=>{ a.remove(); try{ localStorage.setItem('lib3d-gfx','std'); }catch(e){} }; }
 /* ---------- 🖼️ 배움터 위인 소개 액자 (사용자 요청: 세종대왕·최석정·헐버트·장영실을 기억할 수 있게) ----------
    방 뒷벽 왼쪽에 걸린 액자. 누르면 더 자세한 이야기. 내용은 널리 알려진 역사 사실만. */
 const HEROES={
@@ -3374,7 +3395,7 @@ function watchFrame(dt){ const p=me.position;
     if(WD.win>1){ const net=Math.hypot(p.x-WD.sx,p.z-WD.sz); if(WD.trav>1.2&&net<.3) LIBERR.add({w:'shake',m:'제자리에서 덜덜 떨림 · 1초 이동 '+WD.trav.toFixed(1)+' / 실제 '+net.toFixed(2)}); WD.win=0; } }
   else WD.win=0;
   WD.lx=p.x; WD.lz=p.z;
-  if(!document.hidden&&!WD.slow){ WD.fr++; const now=performance.now(), el=now-WD.ft; if(el>8000){ const fps=WD.fr*1000/el; if(fps<14&&st.place==='yard'&&!intro.on){ WD.slow=true; LIBERR.add({w:'slow',m:'화면이 느려요 · 초당 '+fps.toFixed(0)+'장 · '+(localStorage.getItem('lib3d-gfx')||'auto')}); } WD.fr=0; WD.ft=now; } } else { WD.fr=0; WD.ft=performance.now(); } }
+  if(!document.hidden&&!WD.slow){ WD.fr++; const now=performance.now(), el=now-WD.ft; if(el>8000){ const fps=WD.fr*1000/el; if(fps<22&&st.place==='yard'&&!intro.on&&typeof gfxAsk==='function') gfxAsk(); if(fps<14&&st.place==='yard'&&!intro.on){ WD.slow=true; LIBERR.add({w:'slow',m:'화면이 느려요 · 초당 '+fps.toFixed(0)+'장 · '+(localStorage.getItem('lib3d-gfx')||'auto')}); } WD.fr=0; WD.ft=now; } } else { WD.fr=0; WD.ft=performance.now(); } }
 /* 학생 '오류 신고' 버튼 */
 const ERRK=[['stuck','🧱','몸이 끼어서 못 움직여요'],['shake','📳','화면이나 캐릭터가 덜덜 떨려요'],['enter','🚪','건물에 안 들어가져요'],['slow','🐢','너무 느리거나 멈춰요'],['etc','❓','다른 문제가 있어요']];
 const ERRN={stuck:'끼임',shake:'흔들림',enter:'입장 실패',slow:'느려짐',js:'화면 오류',pos:'위치 사라짐',etc:'기타'};
@@ -3624,7 +3645,7 @@ $('#done').onclick=()=>{
 };
 function tick(){ const s=st.left?st.left:st.up, m=String(Math.floor(s/60)).padStart(2,'0'), ss=String(s%60).padStart(2,'0'); $('#clock').textContent=(st.left||!TIMES[st.time][1])?`${m}:${ss}${st.left?'':' 지남'}`:'끝!'; }
 setInterval(()=>{ if(!st.studying) return; if(TIMES[st.time][1]) st.left=Math.max(0,st.left-1); else st.up++; tick(); if((st.left||st.up)%10===0) setBubble(true); },1000);
-$('#menuBtn').onclick=()=>{ const b=document.querySelector('.bar'), o=!b.classList.contains('open'); b.classList.toggle('open',o); $('#menuBtn').setAttribute('aria-expanded',o); $('#menuBtn').textContent=o?'✕ 닫기':'☰ 메뉴'; };
+$('#menuBtn').onclick=()=>{ const b=document.querySelector('.bar'), o=!b.classList.contains('open'); b.classList.toggle('open',o); document.body.classList.toggle('menuopen',o); $('#menuBtn').setAttribute('aria-expanded',o); $('#menuBtn').textContent=o?'✕ 닫기':'☰ 메뉴'; };
 $('#toYard').onclick=()=>st.place!=='yard'&&goPlace('yard');
 $('#toRoom').onclick=()=>st.place!=='room'&&goPlace('room');
 
@@ -4203,7 +4224,8 @@ function occFade(){ if(!OCC.list) occBuild(); if(++OCC.k%3) return;
   for(const [g] of OCC.on) if(!hit.has(g)){ occSet(g,false); OCC.on.delete(g); }
   for(const g of hit) if(!OCC.on.has(g)){ occSet(g,true); OCC.on.set(g,1); } }
 function occClear(){ for(const [g] of OCC.on) occSet(g,false); OCC.on.clear(); }
-function frame(){
+let frLast=0; function frame(){
+  if(GFX==='lite'){ const n=performance.now(); if(n-frLast<30){ requestAnimationFrame(frame); return; } frLast=n; }
   const dt=Math.min(clock.getDelta(),.05), T=clock.elapsedTime;
   if(st.place==='yard') for(const L of LAMPS){ const f=(.92+Math.sin(T*2.3+L.ph)*.05+Math.sin(T*5.1+L.ph*2)*.03)*TOD.lamp; L.sp.material.opacity=.85*f; L.gd.material.opacity=.5*f; if(L.pl) L.pl.intensity=.9*f; }
   if(st.place==='yard') npcFrame(dt,T);
