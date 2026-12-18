@@ -1390,13 +1390,13 @@ const RKG={ hj:{t:'한자 서당',wing:'angel',tabs:[['hj-8급','8급'],['hj-7�
   omok:{t:'오목 정자',wing:'gold',tabs:[['omok','승리 점수']],note:'AI를 이기면 쉬움 1점, 보통 2점, 고수 3점이 쌓여요.'},
   ai:{t:'AI 리터러시',wing:'cyber',tabs:[['ai','AI 퀴즈']]},
   sci:{t:'과학실험실',wing:'butterfly',tabs:[['sci-mov','⚡ 운동과 에너지'],['sci-mat','🧪 물질'],['sci-bio','🌱 생명'],['sci-ear','🌏 지구와 우주']]}};
-const WINGN={angel:'하얀 천사 날개 (한자)',dragon:'빨간 드래곤 날개 (한국사)',gold:'천사 날개 (오목)',cyber:'사이보그 날개 (AI)',butterfly:'나비 날개 (과학)'};
+const WINGN={snow:'눈꽃 날개 (눈싸움)',angel:'하얀 천사 날개 (한자)',dragon:'빨간 드래곤 날개 (한국사)',gold:'천사 날개 (오목)',cyber:'사이보그 날개 (AI)',butterfly:'나비 날개 (과학)'};
 function showRank(g,k){ const G=RKG[g]; k=k||G.tabs[0][0]; $('#infoT').textContent=`🏆 ${G.t} 랭킹`;
   $('#infoB').innerHTML=`${G.tabs.length>1?`<div class="cats">${G.tabs.map(([x,t])=>`<button class="opt" data-rg="${g}" data-rk="${x}" aria-pressed="${x===k}">${t}</button>`).join('')}</div>`:''}<div style="margin:10px 0 6px;font-size:14px;color:var(--muted)">${G.note||'빨리 맞힐수록 보너스 점수!'} 이번 달 1등을 하면 <b>${WINGN[G.wing]}</b>를 얻어요. 랭킹과 날개는 매달 1일에 새로 시작해요.</div>${rkList(RK[k])}`; $('#info').classList.add('on'); }
 $('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-rk]'); if(b) showRank(b.dataset.rg,b.dataset.rk); });
 /* ===== 🪽 1등 날개 모음 (12-14 사용자): 1등을 해서 얻은 날개는 그달 말까지 내 것 → 🏡 나의 집 '날개 옷장'에서 골라 달아요.
    매달 1일에 새로 시작: 날개 모음과 과목 랭킹·한국사 명예의 전당의 학생 점수를 비워요(예시 친구 기록은 남김). 지난달 날개는 업적에 기록만. 이 기기 lib3d-wings */
-const WALL=['angel','dragon','rainbow','butterfly','cyber','gold','brush','star'];
+const WALL=['angel','dragon','rainbow','butterfly','cyber','gold','brush','star','snow'];
 const wgMonKey=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
 const WG={st:(()=>{ let s=null; try{ s=JSON.parse(localStorage.getItem('lib3d-wings')||'null'); }catch(e){} return Object.assign({m:'',got:{},hist:[]},s||{}); })()};
 function wgSave(){ try{ localStorage.setItem('lib3d-wings',JSON.stringify(WG.st)); }catch(e){} }
@@ -1431,6 +1431,15 @@ function makeWings(type){ const g=new THREE.Group(); g.userData.sides=[]; const 
         const m=new THREE.Mesh(g2,fm); m.position.z=-i*.003; m.castShadow=false; fg.add(m); const rib=add(B(.9,.02,.012),rm,fg,Math.cos(a0)*.45,Math.sin(a0)*.45,.006); rib.rotation.z=a0; }
       const rib=add(B(.9,.02,.012),rm,fg,Math.cos(-.45+N*.17)*.45,Math.sin(-.45+N*.17)*.45,.006); rib.rotation.z=-.45+N*.17;
       add(new THREE.CircleGeometry(.045,14),new THREE.MeshBasicMaterial({color:'#D9473F',side:DS}),fg,.55,.42,.012); add(new THREE.SphereGeometry(.05,10,8),rm,fg,0,0,.01); }
+    if(type==='snow'){ /* 12-18 사용자: 눈꽃 골짜기 눈싸움 1등 = 눈 모양 날개 (육각 눈꽃 결정 3개 + 얼음 판) */
+      const fm=new THREE.MeshStandardMaterial({color:'#EAF6FF',emissive:'#9FD4FF',emissiveIntensity:.75,roughness:.35}), im=new THREE.MeshStandardMaterial({color:'#BFE6FF',emissive:'#7FC6EE',emissiveIntensity:.5,transparent:true,opacity:.42,side:DS,depthWrite:false});
+      const flake=(x,y,r,rot)=>{ const f=new THREE.Group(); f.position.set(s*x,y,0); f.rotation.z=rot; w.add(f);
+        const hx=new THREE.Mesh(new THREE.CircleGeometry(r*.62,6),im); hx.position.z=-.012; f.add(hx);
+        for(let k=0;k<6;k++){ const a=k*Math.PI/3, arm=new THREE.Group(); arm.rotation.z=a; f.add(arm); add(B(r,.035,.025),fm,arm,r/2,0,0);
+          for(const t of[.45,.72]){ for(const sg of[-1,1]){ const L=r*(t<.5?.32:.22), br=add(B(L,.026,.02),fm,arm,r*t+Math.cos(sg*1.05)*L/2,Math.sin(sg*1.05)*L/2,0); br.rotation.z=sg*1.05; } }
+          add(new THREE.OctahedronGeometry(.035,0),fm,arm,r,0,0); }
+        add(new THREE.CircleGeometry(.05,6),fm,f,0,0,.014); return f; };
+      w.userData.fl=[flake(.5,.2,.4,s*.2),flake(.95,-.12,.2,s*.5),flake(.36,-.32,.17,0)]; }
     if(type==='star'){ const sh=new THREE.Shape(); for(let i=0;i<10;i++){ const r=i%2?.045:.11, a=i/10*Math.PI*2+Math.PI/2; i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r); } const sg=new THREE.ShapeGeometry(sh); for(let i=0;i<7;i++){ const m=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:i%2?'#CFE3FF':'#FFE08A',emissive:i%2?'#8FB8F0':'#F2C14E',emissiveIntensity:.9,side:THREE.DoubleSide})); const t=i/6; m.position.set(s*(.18+t*.7),.3-t*.12+Math.sin(t*3)*.12,0); m.scale.setScalar(1.3-t*.5); w.add(m); } const ln=add(new THREE.CylinderGeometry(.008,.008,.8,4),M('#FFF2C8',{emissive:'#FFF2C8',emissiveIntensity:.8}),w,s*.52,.28,0); ln.rotation.z=s*1.4; }
     if(type==='butterfly'){ const up=new THREE.Mesh(new THREE.CircleGeometry(.42,24),new THREE.MeshStandardMaterial({color:'#F29E4C',emissive:'#F29E4C',emissiveIntensity:.6,side:DS})); up.scale.set(1,.8,1); up.position.set(s*.4,.2,0); w.add(up);
       const lo=new THREE.Mesh(new THREE.CircleGeometry(.3,20),new THREE.MeshStandardMaterial({color:'#8E6CCF',emissive:'#8E6CCF',emissiveIntensity:.6,side:DS})); lo.position.set(s*.3,-.2,.005); w.add(lo);
@@ -1438,7 +1447,7 @@ function makeWings(type){ const g=new THREE.Group(); g.userData.sides=[]; const 
   }
   const pts=[]; for(let i=0;i<26;i++) pts.push((Math.random()-.5)*2.2,(Math.random()-.4)*1.1,(Math.random()-.5)*.3);
   const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-  const sp=new THREE.Points(pg,new THREE.PointsMaterial({color:{angel:'#FFFFFF',gold:'#FFE08A',rainbow:'#FFFFFF',dragon:'#FFB199',cyber:'#7FEFFF',butterfly:'#FFE6A8',brush:'#FFE6A8',star:'#FFF2A8'}[type],size:.07,transparent:true})); g.add(sp); g.userData.sp=sp;
+  const sp=new THREE.Points(pg,new THREE.PointsMaterial({color:{angel:'#FFFFFF',gold:'#FFE08A',rainbow:'#FFFFFF',dragon:'#FFB199',cyber:'#7FEFFF',butterfly:'#FFE6A8',brush:'#FFE6A8',star:'#FFF2A8',snow:'#FFFFFF'}[type],size:.07,transparent:true})); g.add(sp); g.userData.sp=sp;
   g.position.set(0,.62,-.36); return g; }
 let wingG=null, myWingSel=null, lastWings=[];
 try{ myWingSel=localStorage.getItem('lib3d-wing'); }catch(e){}
@@ -3133,11 +3142,11 @@ hitBox(home,1.2,3,3,-5.2,1.5,-1.4,()=>hmRank(),HMP).userData.lbl='📊 내 랭�
 hitBox(home,1.2,3,2.2,5.2,1.5,-1.4,()=>{ drawDeco(); $('#deco').classList.add('on'); },HMP).userData.lbl='🪞 거울 앞에서 꾸미기';
 /* 🪽 날개 옷장 (왼쪽 벽, 12-14 사용자): 이번 달 1등 해서 얻은 날개가 걸려 있고, 눌러서 골라 달아요 */
 const hmWr=new THREE.Group(); hmWr.position.set(-5.8,2.75,2.6); hmWr.rotation.y=Math.PI/2; home.add(hmWr);
-add(B(3.3,2.4,.12),woodM,hmWr,0,0,-.04); add(B(3.1,2.2,.05),M('#33284A',{emissive:'#33284A',emissiveIntensity:.3}),hmWr,0,0,.03);
+add(B(3.7,2.4,.12),woodM,hmWr,0,0,-.04); add(B(3.5,2.2,.05),M('#33284A',{emissive:'#33284A',emissiveIntensity:.3}),hmWr,0,0,.03);
 { const t=label('🪽 날개 옷장',{size:30,bg:'#6B4128'}); t.position.set(0,1.5,.12); hmWr.add(t); }
 const hmWrDyn=new THREE.Group(); hmWr.add(hmWrDyn);
 hitBox(home,1.1,2.5,3.4,-5.3,2.75,2.6,()=>wgOpen(),HMP).userData.lbl='🪽 날개 옷장 열기';
-function wgPlace(w){ if(w==='dragon') return '한국사 박물관'; for(const g in RKG) if(RKG[g].wing===w) return RKG[g].t; return ''; }
+function wgPlace(w){ if(w==='dragon') return '한국사 박물관'; if(w==='snow') return '❄️ 눈꽃 골짜기 눈싸움'; for(const g in RKG) if(RKG[g].wing===w) return RKG[g].t; return ''; }
 function wgDaysLeft(){ const d=new Date(), e=new Date(d.getFullYear(),d.getMonth()+1,0); return e.getDate()-d.getDate()+1; }
 function wgOpen(){ wingCheck(true); const W=earnedWings(), cur=wingG?wingG.userData.type:'none', mo=new Date().getMonth()+1; $('#infoT').textContent='🪽 날개 옷장';
   const H=(WG.st.hist||[]).slice(0,3);
@@ -3168,8 +3177,8 @@ function hmBuild(){ HSLOT.forEach((s,i)=>{ const g=hmSlotG[i]; while(g.children.
   const hh=HMP.filter(h=>h.userData.slot!=null); hh.forEach(h=>{ const k=HM.st.slots[h.userData.slot]; h.userData.lbl=k&&LB.own&&LB.own[k]?'🛋️ 가구 바꾸기':'🛋️ 가구 놓기'; h.userData.bb=null; });
   while(hmDyn.children.length) hmDyn.remove(hmDyn.children[0]);
   while(hmWrDyn.children.length) hmWrDyn.remove(hmWrDyn.children[0]);
-  { const W=earnedWings(); WALL.forEach((w,i)=>{ const x=-1.14+(i%4)*.76, y=i<4?.5:-.48; add(new THREE.SphereGeometry(.05,8,6),M('#F2C14E'),hmWrDyn,x,y+.36,.1);
-      if(W.includes(w)){ const g=makeWings(w); g.remove(g.userData.sp); g.position.set(x,y-.04,.22); g.scale.setScalar(.52); hmWrDyn.add(g); }
+  { const W=earnedWings(); WALL.forEach((w,i)=>{ const x=-1.36+(i%5)*.68, y=i<5?.5:-.48; add(new THREE.SphereGeometry(.05,8,6),M('#F2C14E'),hmWrDyn,x,y+.36,.1);
+      if(W.includes(w)){ const g=makeWings(w); g.remove(g.userData.sp); g.position.set(x,y-.04,.22); g.scale.setScalar(.44); hmWrDyn.add(g); }
       else { const c=add(new THREE.CircleGeometry(.2,20),new THREE.MeshBasicMaterial({color:'#5A4C72'}),hmWrDyn,x,y,.07); c.castShadow=false; } }); }
   const A=hmAchList().filter(a=>a.on), C=['#F2C14E','#E6E8F0','#E8A070'];
   A.slice(0,10).forEach((a,i)=>{ const row=i<5?1:0, x=-1.1+(i%5)*.55, y=row?1.62:.82; const cup=new THREE.Group(); cup.position.set(x,y,-4.35); hmDyn.add(cup); const m=M(a.c||C[i%3],{emissive:a.c||C[i%3],emissiveIntensity:.35});
@@ -4257,7 +4266,7 @@ let frLast=0; function frame(){
 /* ⚙️ 장영실의 실험 공방 (world/w4-scilab.js): 과학실 뒤쪽 왼편 실험 책상 */
 if(window.W4LAB) W4LAB({lab,SCP,add,B,label,hitBox,walkTo,me,SFX,xpAdd,qGem,questEv,jnEv});
 /* ❄️ 눈꽃 골짜기 (world/w4-snow.js): 겨울 이벤트 기간에 언 폭포 앞 눈꽃 문 → 눈싸움 던전 */
-if(window.W4SNOW) try{ W4SNOW({yard,add,B,label,hitBox,walkTo,me,SFX,xpAdd,critter,PL,st,goPlace,flash,pop,BDOOR,bldHits,getLB:()=>LB,saveSA,view,qbLoad,WF,HYP}); }catch(e){ console.warn('snow',e); }
+if(window.W4SNOW) try{ W4SNOW({wingGive:w=>{ if(!WG.st.got[w]){ WG.st.got[w]=hKey(new Date()); wgSave(); } wingCheck(false); },yard,add,B,label,hitBox,walkTo,me,SFX,xpAdd,critter,PL,st,goPlace,flash,pop,BDOOR,bldHits,getLB:()=>LB,saveSA,view,qbLoad,WF,HYP}); }catch(e){ console.warn('snow',e); }
 const ro=new ResizeObserver(()=>{ const w=stage.clientWidth,h=stage.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }); ro.observe(stage);
 frame();
 }

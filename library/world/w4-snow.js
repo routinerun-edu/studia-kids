@@ -7,7 +7,7 @@
    기록: lib3d-snow {used, d, dn, n, st:{hit,dodge,made,gold}} (성장 기록 GRK로 서버와 같이 저장)
    미리 보기: 주소에 ?snow=1 (기간 전에도 열림), ?snow=0 (닫힘). */
 window.W4SNOW=function(ctx){
-const {yard,add,B,label,hitBox,walkTo,me,SFX,xpAdd,critter,PL,st,goPlace,flash,pop,BDOOR,bldHits,getLB,saveSA,view,qbLoad,WF,HYP}=ctx;
+const {wingGive,yard,add,B,label,hitBox,walkTo,me,SFX,xpAdd,critter,PL,st,goPlace,flash,pop,BDOOR,bldHits,getLB,saveSA,view,qbLoad,WF,HYP}=ctx;
 const $=s=>document.querySelector(s);
 const pad2=n=>String(n).padStart(2,'0');
 const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); };
@@ -366,7 +366,7 @@ function openLobby(src){ if(G) return; const s=sLoad(), n=left(), bt=boughtToday
   <div class="snMode"><button data-snm="ffa" aria-pressed="${pick.mode==='ffa'}">🧍 개인전<small>나 + 눈요정 7마리, 모두가 상대</small></button><button data-snm="team" aria-pressed="${pick.mode==='team'}">🤝 팀전<small>달빛팀(나+눈요정 2) 대 별빛팀 눈요정 3</small></button></div>
   <div class="seg" style="display:flex;gap:8px;justify-content:center;margin:4px 0 10px"><button class="opt" data-snl="easy" aria-pressed="${pick.lv==='easy'}">🌱 쉬움</button><button class="opt" data-snl="normal" aria-pressed="${pick.lv==='normal'}">🔥 보통</button></div>
   <button class="go" id="snStart" style="width:100%;min-height:54px;font-size:18px" ${n<1?'disabled':''}>▶ 눈싸움 시작! (3분 · 1판 써요)</button>
-  <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6">❄️ 뭉치기로 눈덩이를 만들고(최대 3개) 🎯 던지기! 내 발밑에 눈꽃 원이 생기면 원 밖으로 피하거나 눈벽 뒤로 숨어요. 맞아도 탈락 없이 2초만 꽁꽁 얼어요.<br>👾 중간중간 <b>보너스 몬스터</b>가 나와요! 눈덩이로 맞히고 곱셈·나눗셈 문제를 풀면 +3점.</div>`);
+  <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6">❄️ 뭉치기로 눈덩이를 만들고(최대 3개) 🎯 던지기! 내 발밑에 눈꽃 원이 생기면 원 밖으로 피하거나 눈벽 뒤로 숨어요. 맞아도 탈락 없이 2초만 꽁꽁 얼어요.<br>👾 중간중간 <b>보너스 몬스터</b>가 나와요! 눈덩이로 맞히고 곱셈·나눗셈 문제를 풀면 +3점.<br>🪽 개인전 1등, 팀전은 이긴 팀의 최고 점수면 <b>눈꽃 날개</b>를 달아요.</div>`);
   SFX.pop(); }
 $('#infoB').addEventListener('click',e=>{ const t=e.target;
   const m=t.closest('[data-snm]'); if(m){ pick.mode=m.dataset.snm; document.querySelectorAll('[data-snm]').forEach(b=>b.setAttribute('aria-pressed',b===m)); return; }
@@ -384,11 +384,14 @@ function result(g){ const P0=g.P[0], s=sLoad(); Object.keys(P0.stat).forEach(k=>
   else { const L=g.P.slice().sort((x,y)=>y.score-x.score); const rk=L.indexOf(P0)+1; top=rk<=3;
     const pod=[L[1],L[0],L[2]].map((p,i)=>p?`<div style="height:${[70,96,56][i]}px"><b>${['🥈','🥇','🥉'][i]}</b>${p.me?'<u>'+p.nm+'</u>':p.nm} ${p.score}</div>`:'').join('');
     head=`<div class="snPod">${pod}</div><div style="text-align:center;font:700 18px 'Gowun Dodum'">${top?`🎉 ${rk}등! 시상대에 올랐어요`:'내 점수'} · ${P0.score}점</div>`; }
+  /* ❄️ 1등 = 눈꽃 날개 (12-18 사용자). 개인전 1등(같은 점수 1등 포함), 팀전은 이긴 팀에서 내 점수가 가장 높을 때. 점수 0점이면 없어요 */
+  let win1=false; if(P0.score>0){ if(g.mode==='team'){ const mates=g.P.filter(p=>p.team===P0.team); win1=g.ts[0]>g.ts[1]&&P0.score>=Math.max(...mates.map(p=>p.score)); } else win1=P0.score>=Math.max(...g.P.map(p=>p.score)); }
+  if(win1&&typeof wingGive==='function') setTimeout(()=>{ try{ wingGive('snow'); }catch(e){} },600);
   /* 칭찬 스티커: 내가 제일 잘한 것 하나 (모두 하나씩 받아요) */
   const st0=P0.stat; let best=null, bs=-1; for(const [k,ic,t,d] of STK){ const mine=st0[k]||0; const most=Math.max(...g.P.map(p=>p.stat[k]||0)); const sc0=(k==='gold'||k==='mon'?mine*3:mine)+(mine>=most&&mine>0?5:0); if(sc0>bs){ bs=sc0; best=[ic,t,d]; } }
   if(bs<=0) best=['⛄','눈싸움 새싹','끝까지 함께 했어요'];
   const nth=s.dn, xk='snow:'+Math.min(nth,4); let xp=0; if(nth<=3&&typeof xpAdd==='function') xp=xpAdd(xk,15+(top?5:0),'❄️ 눈싸움')||0;
-  info('❄️ 눈싸움 끝!',`${head}<div class="snStk"><span>${best[0]}</span><div>칭찬 스티커 <b>${best[1]}</b><div style="font-size:13px;color:var(--muted);font-weight:400">${best[2]}</div></div></div>
+  info('❄️ 눈싸움 끝!',`${head}${win1?`<div class="snStk" style="background:#E6F4FF;border-color:#8FC6EE"><span>🪽</span><div><b>1등! 눈꽃 날개</b>를 달았어요<div style="font-size:13px;color:var(--muted);font-weight:400">이번 달 말까지 내 날개예요 · 🏡 나의 집 날개 옷장에서 바꿔 달 수 있어요</div></div></div>`:''}<div class="snStk"><span>${best[0]}</span><div>칭찬 스티커 <b>${best[1]}</b><div style="font-size:13px;color:var(--muted);font-weight:400">${best[2]}</div></div></div>
    <div style="font-size:14px;color:var(--muted)">🎯 맞힘 ${st0.hit} · 💨 피함 ${st0.dodge} · ❄️ 뭉침 ${st0.made}${st0.gold?` · ✨ 황금 ${st0.gold}`:''}${st0.mon?` · 👾 몬스터 ${st0.mon}`:''}${xp?` · 경험치 +${xp}`:nth>3?' · 오늘 눈싸움 경험치는 다 받았어요':''}</div>
    <div class="row"><button class="ghost" id="snBye">로비로</button><button class="go" id="snAgain">🔁 한 판 더 (남은 ${left()}판)</button></div>`);
   SFX.stamp&&SFX.stamp(); }
@@ -490,7 +493,7 @@ const RULES=[
   `"먼저 <b>❄️ 뭉치기</b>(F)로 눈덩이를 만들어. 3개까지 들 수 있어.\n가운데 <b>눈더미</b> 옆에서 뭉치면 훨씬 빨라!"`,
   `"<b>🎯 던지기</b>(스페이스)를 누르거나 상대를 콕 누르면 던져.\n내 발밑에 <b>파란 눈꽃 원</b>이 생기면 눈덩이가 오는 거야. 원 밖으로 피하거나 눈벽 뒤에 숨어!"`,
   `"얼음 기둥에서 문제를 맞히면 <b>✨ 황금 눈덩이</b>(2점)를 줘.\n그리고 중간중간 <b>👾 보너스 몬스터</b>가 튀어나와! 눈덩이로 맞히고 곱셈·나눗셈 문제를 풀면 +3점이야."`,
-  `"마지막으로! 꽃 <b>🌸 1송이</b>로 <b>3판</b>을 할 수 있어. 하루에 꽃 2송이까지야.\n끝나면 칭찬 스티커랑 경험치를 받아. 준비됐어?"`];
+  `"마지막으로! 꽃 <b>🌸 1송이</b>로 <b>3판</b>을 할 수 있어. 하루에 꽃 2송이까지야.\n끝나면 칭찬 스티커랑 경험치를 받아. <b>1등</b>을 하면 등에 <b>🪽 눈꽃 날개</b>가 생겨! 준비됐어?"`];
 function rule(i){ const last=i===RULES.length-1;
   scene({...SOM,txt:RULES[i]+`\n<small style="color:#8A7A5C">${i+1} / ${RULES.length}</small>`,
     ch:last?[['좋아, 눈싸움 하러 가자!',()=>openLobby('ai')],['처음부터 다시 듣는다',()=>rule(0)],['구경만 할래',()=>sayTip('솜눈이를 누르면 언제든 다시 이야기해요',2200)]]
