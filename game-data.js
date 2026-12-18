@@ -210,6 +210,15 @@ SK.EGG_STAGES=[30,150,300];
 SK.DG={prac:2};
 SK.PET={from:'2026-11-29',stages:[30,250,550,900],cookie:{att:3,pt:1,emo:2,play:5},feed:{cost:3,full:25,xp:2},pat:{n:5,mood:8,xp:1},ex:{cost:5,n:2,xp:3,pow:1},
   hungerDay:30,moodStudy:10,moodSkip:20,lvXp:20,lvMax:30,powStep:5,powMax:10,sleep:[22,7],sad:{mood:30,full:10}};
+/* 🎀 펫 방 꾸미기 (2026-12-18): 🍪 쿠키로 사는 장식. 한 번 사면 계속 있어요. 랭킹·전투력과 상관없음. at = 펫 방(.proom) 안 자리 */
+SK.PET_DECO=[
+ {id:'plant',ic:'🪴',n:'화분',cost:20,at:'left:8px;bottom:6px;font-size:34px'},
+ {id:'bear',ic:'🧸',n:'곰 인형',cost:30,at:'right:10px;bottom:6px;font-size:32px'},
+ {id:'frame',ic:'🖼️',n:'액자',cost:40,at:'left:14px;top:12px;font-size:28px'},
+ {id:'balloon',ic:'🎈',n:'풍선',cost:50,at:'right:16px;top:10px;font-size:30px'},
+ {id:'lamp',ic:'🌟',n:'별 전등',cost:70,at:'left:30%;bottom:8px;font-size:24px'},
+ {id:'cake',ic:'🎂',n:'케이크',cost:90,at:'left:56px;bottom:6px;font-size:26px'},
+ {id:'castle',ic:'🏰',n:'펫 성',cost:150,at:'right:52px;bottom:4px;font-size:40px'}];
 SK.EGGS={
   fire:{egg:'불꽃알',n:['아기 드레이크','불꽃 드레이크','이그니스 드래곤'],buf:[5,8,10],d:v=>`크리티컬 확률 +${v}%`,who:'한 방의 짜릿함을 좋아하는 용사'},
   leaf:{egg:'비취알',n:['숲 부엉이','숲지기 부엉이','가디언 아울'],buf:[4,4,4],d:v=>`스트릭 방패를 ${v}일 연속마다 받아요 (원래 5일)`,d2:'콤보 +5% 추가',who:'끊기지 않고 꾸준히 하고 싶은 용사'},
