@@ -50,12 +50,13 @@ function podiumHTML(L,art){const top=[L.find(x=>x.rk===2&&L.indexOf(x)<3),L.find
 V.arena=function(){if(P2())return arena2();const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.day[t]||0),L=rivals();
   const sh=document.createElement('div');sh.className='sheet varena';
   sh.innerHTML=`<div class="in"><div class="row between"><h2>🐾 펫 배틀 경기장</h2><button class="chip" id="x">나가기</button></div>
+   <div class="vbtabs"><button type="button" class="vgonest">🐾 펫 둥지</button><button type="button" class="on">⚔️ 펫 배틀</button></div>
    <p class="small">내가 키운 파트너 펫이 반 친구 펫과 <b>자동으로</b> 겨뤄요. 하루 ${ARENA.day}판 · 이기면 🍪 +${ARENA.win}, 져도 🍪 +${ARENA.lose}. 랭킹 점수와는 상관없어요.</p>
    <div class="vastat"><span>🏆 훈련 점수 <b>${r.pt}</b></span><span>✅ ${r.w}승 ${r.l}패</span><span>🎟️ 오늘 남은 판 <b>${left}</b></span></div>
    ${me?`<div class="vame"><span data-spr="pet_${me.id}" data-sc="4"></span><b>${E(eggName(me))}</b><small>Lv${me.lv} · 체력 ${stat(me).hp} · 힘 ${Math.round(stat(me).atk)}</small></div>`:'<p class="small muted">파트너 펫이 있어야 나갈 수 있어요. 펫 둥지에서 알을 키워 봐요!</p>'}
    <h4 style="margin:10px 0 4px">누구랑 겨룰까?</h4>
    <div class="varl">${L.map((x,i)=>`<button type="button" class="varv" data-i="${i}"><span data-spr="pet_${x.pet.id}" data-sc="3"></span><b>${E(x.n)}의 ${E(eggName(x.pet))}</b><small>Lv${x.pet.lv||1}</small></button>`).join('')||'<p class="small muted">아직 펫을 키운 친구가 없어요.</p>'}</div></div>`;
-  a.phone.appendChild(sh);a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();
+  a.phone.appendChild(sh);a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();{const gn=sh.querySelector('.vgonest');if(gn)gn.onclick=()=>{sh.remove();a.UI.tab='pet';a.render();window.scrollTo&&window.scrollTo(0,0)}}
   sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!me){a.toast('파트너 펫이 필요해요');return}if(left<=0&&!V.DEMO){a.toast('오늘 훈련은 끝! 내일 또 와요');return}sh.remove();fight(me,L[+b.dataset.i])})};
 /* 펫 2.0 펫 배틀 경기장: 능력치·상성으로 계산, 추천 상대, 이번 주 점수·순위 */
 function arena2(){const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.day[t]||0),C=SK.P2.arena;let L=rivals();
@@ -65,6 +66,7 @@ function arena2(){const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.d
   const wb=weekBoard(me),ww=r.ww||0;
   const sh=document.createElement('div');sh.className='sheet varena';
   sh.innerHTML=`<div class="in"><div class="row between"><h2>⚔️ 펫 배틀 경기장</h2><button class="chip" id="x">나가기</button></div>
+   <div class="vbtabs"><button type="button" class="vgonest">🐾 펫 둥지</button><button type="button" class="on">⚔️ 펫 배틀</button></div>
    <p class="small">파트너 펫이 반 친구 펫과 <b>자동으로</b> 겨뤄요. 능력치와 속성 상성으로 정해져요. 하루 ${ARENA.day}판 · 이기면 훈련 점수 +${C.winPt}·🍪 +${ARENA.win}, 져도 +${C.losePt}·🍪 +${ARENA.lose}. 공부 랭킹과는 따로예요.</p>
    <div class="vastat"><span>🏆 이번 주 <b>${r.wp||0}</b>점</span><span>✅ ${ww}승</span><span>🎟️ 남은 판 <b>${left}</b></span></div>
    <div class="vawin"><b>🧩 이번 주 ${C.weekWin}승이면 히든 알 조각!</b> ${Math.min(ww,C.weekWin)}/${C.weekWin}<div class="vabar"><i style="width:${Math.min(100,ww/C.weekWin*100)}%"></i></div></div>
@@ -73,7 +75,7 @@ function arena2(){const a=A(),me=myPet(),r=ast(),t=a.TODAY(),left=ARENA.day-(r.d
    <h4 style="margin:10px 0 4px">${rec.length?'다른 친구':'누구랑 겨룰까?'}</h4><div class="varl2">${rest.map(row).join('')||(L.length?'':'<p class="small muted">아직 펫을 키운 친구가 없어요.</p>')}</div>
    <h4 style="margin:12px 0 4px">🏅 이번 주 펫 배틀 1·2·3등</h4>${podiumHTML(wb,art)}<div class="vaboard">${wb.slice(3,8).map(x=>`<div class="${x.me?'me':''}"><span>${x.rk}등 ${E(x.n)}</span><b>${x.wp}점</b></div>`).join('')}${wb.findIndex(x=>x.me)>=8?`<div class="me"><span>${wb.find(x=>x.me).rk}등 나</span><b>${r.wp||0}점</b></div>`:''}<p class="tiny muted">월요일마다 새로 시작 · 다음 주에 경기장에 오면 상을 받아요: 🥇 칭호 [${AWT[0]}] + 🍪 ${C.weekTop[0]} · 🥈 [${AWT[1]}] + 🍪 ${C.weekTop[1]} · 🥉 [${AWT[2]}] + 🍪 ${C.weekTop[2]}</p></div>
    <details class="varule"><summary>대결은 이렇게 정해져요</summary><p class="tiny">민첩이 높은 펫이 먼저 공격해요. HP = 50 + 체력×1.5 · 한 번 공격 = 10 + 힘×0.3 (운 0.5~1.5배) · 피하기 = 민첩×1.5% · 필살기(2배) = 지능×2.5%. 상성: 🔥불 → 🌿숲 → 🪨땅 → ⚡번개 → 💧물 → 🔥불 (이기면 ×${SK.P2.up}, 지면 ×${SK.P2.down}), ✨별은 보통. 20번 주고받아도 안 끝나면 남은 HP 비율이 높은 쪽이 이겨요.</p></details></div>`;
-  a.phone.appendChild(sh);a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();
+  a.phone.appendChild(sh);a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();{const gn=sh.querySelector('.vgonest');if(gn)gn.onclick=()=>{sh.remove();a.UI.tab='pet';a.render();window.scrollTo&&window.scrollTo(0,0)}}
   sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!me){a.toast('파트너 펫이 필요해요');return}if(left<=0&&!V.DEMO){a.toast('오늘 훈련은 끝! 내일 또 와요');return}sh.remove();fight2(me,L[+b.dataset.i])});
   const AW=arenaAward();if(AW){const m=document.createElement('div');m.className='modal';
     m.innerHTML=`<div class="card vaaward"><h2 style="text-align:center">${AWI[AW.me.rk-1]} 지난주 펫 배틀 ${AW.me.rk}등!</h2>${podiumHTML(AW.B.L,art)}<p style="text-align:center">칭호 <b>[${AWT[AW.me.rk-1]}]</b> · 🍪 +${AW.ck}</p><p class="tiny muted" style="text-align:center">칭호는 [나] 칭호 선반에 쌓여요</p><button class="btn gold" type="button">좋아!</button></div>`;

@@ -15,13 +15,13 @@ const V=SK.VIL={
   trip:{cost:30,steps:3,day:3},    /* 모험 1번 = 궁극기 게이지 30% → 3칸, 하루 3번까지 */
   chLen:30,                        /* 한 장(챕터) = 30칸. 1쪽은 장이 열리면 바로 읽고, 2~6쪽은 6칸마다 이야기 돌(6·12·18·24·30칸) */
   pcsPer:4,                        /* (옛 규칙) */
-  eqMax:10,                        /* 내 집 장비 강화: Lv 0~10, 다음 Lv 비용 🧩 2+Lv */
+  eqMax:10,                        /* 내 집 장비 강화: Lv 0~10, 다음 Lv 비용 🔩 2+Lv */
   eq:{w:{n:'검',ic:'⚔️'},s:{n:'방패',ic:'🛡️'},c:{n:'부적',ic:'📿'}},
   grade:['없음','나무','강철','별빛'],
   gname:lv=>!lv?'없음':(lv>=10?'전설':lv>=7?'별빛':lv>=4?'강철':'나무')+' Lv'+lv,
   upCost:lv=>2+lv,
   /* 몬스터 세기 (12/14): 체력 = 기본×마을 + 바퀴×3 + 장비 Lv 합계×mobGear → 장비를 올려도 한 방에 안 끝나요(보통 3~5번, 화난 몬스터 5~7번).
-     ⭐ 화난 몬스터: 장비 Lv 합계 at 이상이면 몬스터 p 확률, 체력 ×hp · 반격 counter% · 🧩 +pc 더 */
+     ⭐ 화난 몬스터: 장비 Lv 합계 at 이상이면 몬스터 p 확률, 체력 ×hp · 반격 counter% · 🔩 +pc 더 */
   mobGear:4,
   elite:{at:3,p:.25,hp:1.5,counter:40,pc:1},
   course:{newDays:3,awayDays:3}    /* 공부한 날이 3일 미만이거나, 3일 넘게 쉬다 오면 [다음 ▶] 코스 */
@@ -592,15 +592,17 @@ function course(){const t=A.TODAY(),L=A.S.logs[t],v=st();
   const last=days[days.length-1];const away=last?Math.round((SK.parseDay(t)-SK.parseDay(last))/864e5):99;
   const on=!!(v.seen[t]&&v.seen[t].c)||days.length<V.course.newDays||away>V.course.awayDays;
   const emoOK=!!(A.S.emo&&A.S.emo[t]&&!A.S.emo[t].demo),d=dayLog(t),unread=typeof A.mlUnread==='function'?A.mlUnread().length:0;
+  /* 오늘 할 일은 늘 3단계 (UX 12/18): ① 공부 체크 → ② 모험 길 한 번 → ③ 마음 체크 마무리.
+     게이지가 모자라면 모험은 '대기'로 두고 다음 단계(마무리)로 넘어가요. 달빛도서관 임무는 했을 때만 보너스 줄로 보여요 */
+  const gOK=(A.S.gauge||0)>=V.trip.cost;
   const steps=[
    {k:'check',ic:'📋',n:'공부 체크하기',sub:'오늘 한 공부를 톡톡 체크해요',ok:A.hasStudy(L),go:()=>{A.UI.tab='today'}},
-   {k:'pet',ic:'🐾',n:chName()+'에게 인사하기',sub:'펫 둥지에 들러요',ok:!!v.pet[t],go:()=>{A.UI.tab='pet'}}];
-  {const q=libQuest();steps.splice(1,0,{k:'lib',ic:'🌙',n:'달빛도서관 임무'+(q.on?' '+q.qd+'/'+q.qn:''),sub:q.on?(q.done?'오늘 도서관 임무 끝!':'도서관 배움터에서 단원 도장을 받으면 자동으로 완료돼요'):'달빛도서관에 들어가면 오늘 공부가 임무로 떠요 (더 하고 싶을 때)',ok:q.done,skip:!q.done,go:goLib})}
-  if(unread)steps.push({k:'post',ic:'📮',n:'편지 읽기',sub:'우체국에 편지 '+unread+'통',ok:false,go:()=>{A.mlOpen(true)}});
-  steps.push({k:'adv',ic:'🗺️',n:'모험 길 한 번 가기',sub:(A.S.gauge||0)>=V.trip.cost?'궁극기 ⚡'+V.trip.cost+'%로 3칸':'궁극기 게이지가 '+V.trip.cost+'% 모이면 열려요',ok:d.tr>0,skip:(A.S.gauge||0)<V.trip.cost&&!d.tr,go:()=>{A.UI.tab='adv'}});
-  steps.push({k:'emo',ic:'🎁',n:'마음 체크로 마무리',sub:'마무리 상자 ⚡+'+((SK.EMO_BOX||{}).gauge||10)+'%',ok:emoOK,go:()=>{A.UI.tab='emo'}});
+   {k:'adv',ic:'🗺️',n:'모험 길 한 번 가기',sub:gOK||d.tr?'궁극기 ⚡'+V.trip.cost+'%로 3칸':'공부 체크로 ⚡ '+V.trip.cost+'%를 모으면 열려요 (지금 '+(A.S.gauge||0)+'%)',ok:d.tr>0,wait:!gOK&&!d.tr,go:()=>{A.UI.tab='adv'}},
+   {k:'emo',ic:'🎁',n:'마음 체크로 마무리',sub:'마무리 상자 ⚡+'+((SK.EMO_BOX||{}).gauge||10)+'% · 🍪',ok:emoOK,go:()=>{A.UI.tab='emo'}}];
+  {const q=libQuest();if(q.done)steps.push({k:'lib',ic:'🌙',n:'달빛도서관 임무 '+q.qd+'/'+q.qn,sub:'오늘 도서관 임무 끝! (보너스)',ok:true,skip:true,go:goLib})}
+  if(unread)steps.push({k:'post',ic:'📮',n:'편지 읽기',sub:'우체국에 편지 '+unread+'통 (보너스)',ok:false,skip:true,go:()=>{A.mlOpen(true)}});
   const why=days.length<V.course.newDays?'new':'back';
-  return {on,why,away,steps,next:steps.find(x=>!x.ok&&!x.skip)}}
+  return {on,why,away,steps,next:steps.find(x=>!x.ok&&!x.skip&&!x.wait)||steps.find(x=>!x.ok&&!x.skip)}}
 V.todo=course;
 /* 🌙 달빛도서관 임무: 도서관이 오늘 공부 계획으로 만든 퀘스트(서버 libSrv.ql). 랭킹 점수와는 상관없어요 */
 function libQuest(){const L=A.S.libSrv||{},on=L.day===A.TODAY()&&+L.qn>0,qn=+L.qn||0,qd=Math.min(qn,+L.qd||0);return {on,qn,qd,done:on&&qd>=qn,ql:on&&Array.isArray(L.ql)?L.ql:[]}}
@@ -610,14 +612,15 @@ V.libQuest=libQuest;
 /* ---------- 마을 화면은 village-town.js (아카데미아식 걷는 마을) ---------- */
 function boardSheet(){const c=course(),sh=document.createElement('div');sh.className='sheet';
   const q=libQuest();
-  sh.innerHTML=`<div class="in" role="dialog" aria-label="햇살 임무 게시판"><div class="row between"><h2>🪧 햇살 임무 게시판</h2><button class="chip" id="x">닫기</button></div>
-   <p class="tiny muted" style="margin:0 0 6px">꾸준 기사단의 오늘 임무예요. 새 소식은 옆 📜 기사단 소식판에 있어요.</p>
+  sh.innerHTML=`<div class="in" role="dialog" aria-label="햇살 임무 게시판"><div class="row between"><h2>🪧 햇살 게시판</h2><button class="chip" id="x">닫기</button></div>
+   <div class="vbtabs"><button type="button" class="on">🪧 오늘 임무</button><button type="button" id="vtnews">📜 소식${(()=>{const n=newsUnseen().length;return n?` <i class="vnew">${n>9?'9+':n}</i>`:''})()}</button></div>
    <button class="btn" id="vcheck">📋 오늘의 퀘스트 (공부 체크) 열기</button>
    <div class="vsteps">${c.steps.map((s,i)=>`<button class="vstep${s.ok?' ok':''}" type="button" data-i="${i}"><span class="ic">${s.ok?'✅':s.ic}</span><span><b>${E(s.n)}</b><small>${E(s.sub)}</small></span></button>`).join('')}</div>
    ${q.on?`<div class="vlibq"><b>🌙 달빛도서관 임무 ${q.qd}/${q.qn}</b>${q.ql.map(x=>`<span>${x.done?'✅':'🌙'} ${E(x.t)}</span>`).join('')}</div>`:''}
    <p class="tiny muted">공부 체크·점수·랭킹 규칙은 그대로예요. 달빛도서관 임무와 모험 길 보상(🍪·🥚·장비)은 랭킹 점수에 안 들어가요.</p></div>`;
   A.phone.appendChild(sh);sh.querySelector('#x').onclick=()=>sh.remove();sh.onclick=e=>{if(e.target===sh)sh.remove()};
   sh.querySelector('#vcheck').onclick=()=>{sh.remove();A.UI.tab='today';A.render()};
+  sh.querySelector('#vtnews').onclick=()=>{sh.remove();newsSheet()};
   sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const s=c.steps[+b.dataset.i];sh.remove();s.go();if(s.k!=='post')A.render()})}
 /* ---------- 📜 기사단 소식판: 새 업데이트·공지(지원센터 공지 게시판과 같은 글) + 오늘 소식 + 달빛도서관 ---------- */
 let NEWS=null,NEWS_ING=0;
@@ -631,8 +634,8 @@ function newsSheet(){loadNews();const t=A.TODAY(),un=new Set(newsUnseen().map(ne
   const ev=L.filter(n=>n.type==='event'&&n.start<=t&&t<=n.end),rest=L.filter(n=>!ev.includes(n)).slice(0,6);
   const item=(n,open)=>`<details class="vnws"${open?' open':''}><summary>${un.has(newsKey(n))?'<i class="vnew">NEW</i>':''}<span class="d">${(n.date||n.start||'').slice(5).replace('-','/')}</span><b>${n.title}</b>${n.type==='event'?`<small>${n.start.slice(5).replace('-','/')}~${n.end.slice(5).replace('-','/')}</small>`:''}</summary><div class="vnb">${n.body||''}</div></details>`;
   const sh=document.createElement('div');sh.className='sheet vnews';
-  sh.innerHTML=`<div class="in" role="dialog" aria-label="기사단 소식판"><div class="row between"><h2>📜 기사단 소식판</h2><button class="chip" id="x">닫기</button></div>
-   <p class="tiny muted" style="margin:0 0 6px">꾸준 기사단이 햇살 마을에 붙여 둔 소식이에요. 오늘 할 공부는 🪧 햇살 임무 게시판에 있어요.</p>
+  sh.innerHTML=`<div class="in" role="dialog" aria-label="기사단 소식판"><div class="row between"><h2>🪧 햇살 게시판</h2><button class="chip" id="x">닫기</button></div>
+   <div class="vbtabs"><button type="button" id="vtboard">🪧 오늘 임무</button><button type="button" class="on">📜 소식</button></div>
    ${!NEWS?'<p class="small muted">소식을 불러오는 중…</p>':''}
    ${ev.length?`<h4 class="vnh">🎉 진행 중 이벤트</h4>${ev.map(n=>item(n,true)).join('')}`:''}
    ${rest.length?`<h4 class="vnh">📢 새 업데이트 · 공지</h4>${rest.map((n,i)=>item(n,i===0||un.has(newsKey(n)))).join('')}`:''}
@@ -642,6 +645,7 @@ function newsSheet(){loadNews();const t=A.TODAY(),un=new Set(newsUnseen().map(ne
    ${typeof A.libCardHTML==='function'?A.libCardHTML():''}</div>`;
   A.phone.appendChild(sh);A.hydrate(sh);sh.querySelector('#x').onclick=()=>{snd('click');sh.remove()};sh.onclick=e=>{if(e.target===sh)sh.remove()};
   {const vb=sh.querySelector('#vevn');if(vb)vb.onclick=()=>{snd('click');sh.remove();V.go('raid')}}
+  {const tb=sh.querySelector('#vtboard');if(tb)tb.onclick=()=>{snd('click');sh.remove();boardSheet()}}
   if(NEWS){const v=st();v.news=Array.from(new Set((v.news||[]).concat(L.slice(0,20).map(newsKey)))).slice(-40);A.save()}
   else{const w=setInterval(()=>{if(NEWS||!NEWS_ING){clearInterval(w);if(NEWS&&sh.isConnected){sh.remove();newsSheet()}}},300)}}
 V.news=()=>newsSheet();
@@ -670,13 +674,13 @@ function homeSheet(tab){const a=adv(),P=A.partner&&A.partner();tab=['eq','bag','
   const eqHTML=['w','s','c'].map(k=>{const lv=a.eq[k]||0,mx=lv>=V.eqMax,cost=V.upCost(lv),ok=!mx&&a.pcs>=cost;
     const tier=lv>=10?3:lv>=7?2:lv>=4?1:0,row={w:0,s:1,c:2}[k];
     return `<div class="vheq"><span class="gic${lv?'':' none'}" style="background-position:-${tier*48}px -${row*48}px"></span><span class="tx"><b>${V.eq[k].n} · ${V.gname(lv)}</b><small>${k==='c'?'공격력 +1 · 크리 확률 +2%':'공격력 +1'} (Lv마다)</small><i class="bar"><i style="width:${lv/V.eqMax*100}%"></i></i></span>
-     <button type="button" class="vhup${ok?'':' off'}" data-up="${k}">${mx?'최고!':`강화<br><small>🧩 ${cost}</small>`}</button></div>`}).join('');
+     <button type="button" class="vhup${ok?'':' off'}" data-up="${k}">${mx?'최고!':`강화<br><small>🔩 ${cost}</small>`}</button></div>`}).join('');
   sh.innerHTML=`<div class="in"><div class="vhroom">
      <span class="vhme">${SK.heroTag(A.S.char,4)}</span>${P?`<span class="vhpetme" data-spr="pet_${P.id}" data-sc="3"></span>`:''}
      <button class="chip vhx" id="x" type="button">나가기 🚪</button><b class="vhtitle">🏠 ${E(A.S.char.name)}의 집</b></div>
-   <div class="vhstat"><span>💪 공격력 <b>${pow}</b></span><span>✨ 크리 <b>${crit}%</b></span><span>🧩 조각 <b>${a.pcs}</b></span></div>
+   <div class="vhstat"><span>💪 공격력 <b>${pow}</b></span><span>✨ 크리 <b>${crit}%</b></span><span>🔩 조각 <b>${a.pcs}</b></span></div>
    <div class="vhtabs">${[['eq','🎒 장비'],['bag','🧰 보관함'],['shelf','🏆 진열장']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>
-   <div class="vhbody">${tab==='eq'?`${eqHTML}<p class="tiny muted">🧩 장비 조각은 모험 들판에서 모아요 (몬스터 🧩2 · 반짝이 · 상자). 장비가 세지면 몬스터를 더 빨리 물리쳐요. 랭킹 점수와는 상관없어요.</p>`
+   <div class="vhbody">${tab==='eq'?`${eqHTML}<p class="tiny muted">🔩 장비 조각은 모험 들판에서 모아요 (몬스터 🔩2 · 반짝이 · 상자). 장비가 세지면 몬스터를 더 빨리 물리쳐요. 랭킹 점수와는 상관없어요.</p>`
      :tab==='bag'?`${typeof A.itemsHTML==='function'?A.itemsHTML():''}<p class="tiny muted">모아 둔 아이템은 월말 레이드 때 꺼내 써요.</p>`
      :`${typeof A.titleShelfHTML==='function'?A.titleShelfHTML():''}`}
      <div class="vhgo"><button type="button" class="btn ghost" data-vgo="pet">🐾 펫 바꾸기·알은 펫 둥지 ›</button><button type="button" class="btn ghost" data-vgo="rank">🏃 랭킹은 달리기 광장 ›</button></div>}</div></div>`;
@@ -684,7 +688,7 @@ function homeSheet(tab){const a=adv(),P=A.partner&&A.partner();tab=['eq','bag','
   const re=t=>{sh.remove();homeSheet(t)};
   sh.querySelector('#x').onclick=()=>{snd('click');sh.remove()};
   sh.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{snd('click');re(b.dataset.tab)});
-  sh.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up,lv=a.eq[k]||0;if(lv>=V.eqMax)return;const cost=V.upCost(lv);if(a.pcs<cost){snd('warn');A.toast(`🧩 장비 조각이 ${cost-a.pcs}개 더 필요해요`);return}
+  sh.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up,lv=a.eq[k]||0;if(lv>=V.eqMax)return;const cost=V.upCost(lv);if(a.pcs<cost){snd('warn');A.toast(`🔩 장비 조각이 ${cost-a.pcs}개 더 필요해요`);return}
     a.pcs-=cost;a.eq[k]=lv+1;A.save();snd('magic');const row=b.closest('.vheq');row.classList.add('flash');setTimeout(()=>{re('eq');A.toast(`🎉 ${V.eq[k].ic} ${V.eq[k].n} ${V.gname(lv+1)}!`)},450)});
   sh.querySelectorAll('[data-vgo]').forEach(b=>b.onclick=()=>{snd('click');sh.remove();V.go(b.dataset.vgo)})}
 V.home=t=>homeSheet(t);
@@ -735,14 +739,14 @@ V.renderAdv=function(){if(A.UI.advV==='map'&&typeof A.zoneMapHTML==='function'){
   const RM=roadMap(cur,n);
   const[hx,hy]=RM.pts[cur];
   let h=`<div class="vadv">${typeof A.zoneMapHTML==='function'?advSeg('road'):''}<div class="vhud"><div class="vnm">🗺️ 모험 길 Lv.${lv}<small>${E(ch.t)} · ${cur}/${n}칸${lap?` · ${lap+1}바퀴`:''}</small></div><div class="vres"><span>⚡${A.S.gauge||0}%</span></div></div>
-   <div class="vzone">${(()=>{const z=zoneNow(),Z=SK.AREAS[z-1],M=V.zoneMod[z];return `${Z.ic} ${E(Z.n)}${z>1?` · 몬스터 체력 ×${M.hp} · 🍪🧩 보상 +${M.b}`:' · 다음 마을로 가면 몬스터가 세지고 보상이 늘어요'}`})()}</div>
-   <div class="vgear">${['w','s','c'].map(k=>`<span>${V.eq[k].ic} ${V.gname(a.eq[k]||0)}</span>`).join('')}<span>🧩 ${a.pcs}</span><span>💪 ${eqp}</span></div>
+   <div class="vzone">${(()=>{const z=zoneNow(),Z=SK.AREAS[z-1],M=V.zoneMod[z];return `${Z.ic} ${E(Z.n)}${z>1?` · 몬스터 체력 ×${M.hp} · 🍪🔩 보상 +${M.b}`:' · 다음 마을로 가면 몬스터가 세지고 보상이 늘어요'}`})()}</div>
+   <div class="vgear">${['w','s','c'].map(k=>`<span>${V.eq[k].ic} ${V.gname(a.eq[k]||0)}</span>`).join('')}<span>🔩 ${a.pcs}</span><span>💪 ${eqp}</span></div>
    <div class="vroad" id="vroad">${RM.svg}
     <div class="vhero adv" id="ahero" style="left:${hx/RW*100}%;top:${hy/RH*100}%">${SK.heroTag(A.S.char,2)}</div>
     <button type="button" class="vdoor${cleared(ch)?' on':''}" id="vdoor" style="left:50%;top:${40/RH*100}%">${cleared(ch)?(nextCh(ch)?'🚪 들어가기 · 다음 장 먼저 보기':'🚪 들어가기'):`🚪 길 끝 · ${n-cur}칸 남았어요`}</button></div>
    <button class="vnext${can?'':' off'}" type="button" id="vgo"><b>⚔️ 모험 떠나기 · ⚡${V.trip.cost}% → ${V.trip.steps}칸</b><small>${can?cheer(d.tr):d.tr>=V.trip.day?`🎉 오늘 최대 ${V.trip.steps*V.trip.day}칸 완주! 내일 또 가요`:`지금 ${d.tr*V.trip.steps}칸 · 공부 체크로 ⚡ 게이지 ${V.trip.cost}%를 모으면 ${V.trip.steps}칸 더! (출석 상자·마음 체크·집중 타이머·달빛 도서관)`}</small></button>
    <div class="row" style="gap:6px;margin-top:6px"><button class="btn ghost" type="button" id="vstory" style="flex:1">📖 이야기 ${pg.length}/${ch.pages.length}</button><button class="btn ghost" type="button" id="vtown" style="flex:1">🏘️ 마을로</button></div>
-   <p class="tiny muted" style="margin-top:6px">✨ 아이템 · 👾 몬스터(톡톡 눌러 물리치기) · 🎁 상자 · 📜 이야기 돌. 받은 🍪는 펫, 🥚는 알 부화, 🧩는 🏠 내 집에서 장비 강화. 랭킹 점수엔 안 들어가요.</p></div>`;
+   <p class="tiny muted" style="margin-top:6px">✨ 아이템 · 👾 몬스터(톡톡 눌러 물리치기) · 🎁 상자 · 📜 이야기 돌. 받은 🍪는 펫, 🥚는 알 부화, 🔩는 🏠 내 집에서 장비 강화. 랭킹 점수엔 안 들어가요.</p></div>`;
   A.scr.innerHTML=h;A.hydrate(A.scr);advSegBind();
   A.scr.querySelector('#vgo').onclick=()=>{if(!can){snd('warn');A.toast(d.tr>=V.trip.day?'오늘 모험은 3번까지예요':'궁극기 게이지 '+V.trip.cost+'%가 필요해요');return}trip()};
   A.scr.querySelector('#vstory').onclick=()=>storySheet(ch);
@@ -777,7 +781,7 @@ async function trip(){const a=adv(),t=A.TODAY(),d=dayLog(t);if(V.busy)return;V.b
   V.busy=0;A.save();
   const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card" style="max-width:340px;text-align:center"><h3>🏘️ 마을로 돌아왔어요!</h3><p class="small">${got.length?got.map(E).join('<br>'):'다음엔 더 멀리 가 보자!'}</p><button class="btn" type="button">좋아요</button></div>`;
   A.phone.appendChild(m);m.querySelector('button').onclick=()=>{m.remove();A.render()}}
-/* 구역(마을)이 바뀌면 몬스터가 세지고 보상이 늘어요: 체력 ×hp, 🍪·🧩 보상마다 +b */
+/* 구역(마을)이 바뀌면 몬스터가 세지고 보상이 늘어요: 체력 ×hp, 🍪·🔩 보상마다 +b */
 V.zoneMod={1:{hp:1,b:0},2:{hp:1.6,b:1},3:{hp:2.6,b:2},4:{hp:4,b:3}};
 function zoneNow(){try{return typeof A.zone==='function'?Math.max(1,Math.min(4,A.zone()||1)):1}catch(e){return 1}}
 function R(n){return n+V.zoneMod[zoneNow()].b}
@@ -790,21 +794,21 @@ function mobOf(i,pos,noEl){const lap=Math.floor(pos/V.chLen),M=V.mobs[(Math.floo
   return {M:Object.assign({},M,{hp,n:(el?'⭐ 화난 ':'')+M.n}),pow:1+L,el}}
 async function nodeEvent(ty,i,o){const a=adv();
   if(o&&o.field&&ty!=='story'){/* 들판: 창 없이 머리 위로 보상이 떠올라요 */
-    if(ty==='item'){if(Math.random()<.5){give('ck',R(1));return {txt:`🍪 쿠키 +${R(1)}`,fl:[`🍪 +${R(1)}`]}}give('pc',R(1));return {txt:`🧩 장비 조각 +${R(1)}`,fl:[`🧩 +${R(1)}`]}}
-    if(ty==='chest'){const egg=Math.random()<.5;give('ck',R(3));if(egg)give('egg',3);else give('pc',R(1));return {txt:`🎁 상자: 🍪+${R(3)} · ${egg?'🥚+3':`🧩+${R(1)}`}`,fl:[`🍪 +${R(3)}`,egg?'🥚 +3':`🧩 +${R(1)}`]}}
-    if(ty==='mob'){const nm=o.name||mobOf(i,a.pos,1).M.n,pc=R(2)+(o.el?V.elite.pc:0);give('pc',pc);give('ck',R(1));return {txt:`👾 ${nm} 처치: 🧩+${pc} · 🍪+${R(1)}`,fl:[`🧩 +${pc}`,`🍪 +${R(1)}`]}}}
+    if(ty==='item'){if(Math.random()<.5){give('ck',R(1));return {txt:`🍪 쿠키 +${R(1)}`,fl:[`🍪 +${R(1)}`]}}give('pc',R(1));return {txt:`🔩 장비 조각 +${R(1)}`,fl:[`🔩 +${R(1)}`]}}
+    if(ty==='chest'){const egg=Math.random()<.5;give('ck',R(3));if(egg)give('egg',3);else give('pc',R(1));return {txt:`🎁 상자: 🍪+${R(3)} · ${egg?'🥚+3':`🔩+${R(1)}`}`,fl:[`🍪 +${R(3)}`,egg?'🥚 +3':`🔩 +${R(1)}`]}}
+    if(ty==='mob'){const nm=o.name||mobOf(i,a.pos,1).M.n,pc=R(2)+(o.el?V.elite.pc:0);give('pc',pc);give('ck',R(1));return {txt:`👾 ${nm} 처치: 🔩+${pc} · 🍪+${R(1)}`,fl:[`🔩 +${pc}`,`🍪 +${R(1)}`]}}}
   if(ty==='item'){const r=Math.random();if(r<.5){give('ck',R(1));snd('item');await modal(`<div style="font-size:44px">🍪</div><h3>길에서 쿠키를 주웠어요</h3><p class="small">🍪 +${R(1)} (펫 먹이)</p><button class="btn" data-ok="1">계속 가기</button>`);return `🍪 쿠키 +${R(1)}`}
-    give('pc',R(1));snd('item');await modal(`<div data-spr="v_gem" data-sc="6"></div><h3>장비 조각 발견!</h3><p class="small">🧩 +${R(1)} (🏠 내 집에서 장비 강화)</p><button class="btn" data-ok="1">계속 가기</button>`);return `🧩 장비 조각 +${R(1)}`}
+    give('pc',R(1));snd('item');await modal(`<div data-spr="v_gem" data-sc="6"></div><h3>장비 조각 발견!</h3><p class="small">🔩 +${R(1)} (🏠 내 집에서 장비 강화)</p><button class="btn" data-ok="1">계속 가기</button>`);return `🔩 장비 조각 +${R(1)}`}
   if(ty==='chest'){await modal(`<div data-spr="chest" data-sc="6" id="vchest" style="cursor:pointer"></div><h3>보물 상자!</h3><p class="small">상자를 눌러서 열어요</p><button class="btn" data-ok="1">열기</button>`);
     snd('magic');const egg=Math.random()<.5;give('ck',R(3));if(egg)give('egg',3);else give('pc',R(1));
-    await modal(`<div style="font-size:44px">✨🎁✨</div><h3>상자 속에서…</h3><p class="small">🍪 +${R(3)} · ${egg?'🥚 알 부화 +3':`🧩 장비 조각 +${R(1)}`}</p><button class="btn" data-ok="1">챙기기</button>`);return `🎁 상자: 🍪+${R(3)} · ${egg?'🥚+3':`🧩+${R(1)}`}`}
+    await modal(`<div style="font-size:44px">✨🎁✨</div><h3>상자 속에서…</h3><p class="small">🍪 +${R(3)} · ${egg?'🥚 알 부화 +3':`🔩 장비 조각 +${R(1)}`}</p><button class="btn" data-ok="1">챙기기</button>`);return `🎁 상자: 🍪+${R(3)} · ${egg?'🥚+3':`🔩+${R(1)}`}`}
   if(ty==='mob'){const mo=mobOf(i,a.pos,1),M=mo.M,hp0=M.hp,pow=mo.pow;
     const win=await new Promise(res=>{const m=document.createElement('div');m.className='modal';let hp=hp0;
       m.innerHTML=`<div class="card vev" style="max-width:340px;text-align:center"><h3>👾 ${E(M.n)}이(가) 나타났다!</h3><div class="vmob" id="vmob"><span data-spr="${M.k}" data-sc="6"></span></div><div class="bar" style="height:12px;margin:6px 0"><i id="vhp" style="width:100%;background:#E2453C"></i></div><p class="small" id="vmt">톡톡 눌러서 물리쳐요! (한 번에 💪${pow})</p><button class="btn gold" type="button" id="vhit">⚔️ 공격!</button></div>`;
       A.phone.appendChild(m);A.hydrate(m);const hit=()=>{hp=Math.max(0,hp-pow);snd('attack');const mb=m.querySelector('#vmob');mb.classList.remove('hurt');void mb.offsetWidth;mb.classList.add('hurt');m.querySelector('#vhp').style.width=(hp/hp0*100)+'%';
         if(hp<=0){m.querySelector('#vhit').disabled=true;m.querySelector('#vmt').textContent='물리쳤다!';setTimeout(()=>{m.remove();res(true)},500)}};
       m.querySelector('#vhit').onclick=hit;m.querySelector('#vmob').onclick=hit});
-    give('pc',R(1));give('ck',R(1));snd('magic');await modal(`<div style="font-size:40px">🏆</div><h3>${E(M.n)}을(를) 물리쳤어요!</h3><p class="small">🧩 장비 조각 +${R(1)} · 🍪 +${R(1)}</p><button class="btn" data-ok="1">계속 가기</button>`);return `👾 ${M.n} 처치: 🧩+${R(1)} · 🍪+${R(1)}`}
+    give('pc',R(1));give('ck',R(1));snd('magic');await modal(`<div style="font-size:40px">🏆</div><h3>${E(M.n)}을(를) 물리쳤어요!</h3><p class="small">🔩 장비 조각 +${R(1)} · 🍪 +${R(1)}</p><button class="btn" data-ok="1">계속 가기</button>`);return `👾 ${M.n} 처치: 🔩+${R(1)} · 🍪+${R(1)}`}
   if(ty==='story'){const ch=chapter(),k=pageOf(i),pg=a.pg[ch.ch]=a.pg[ch.ch]||[];
     if(staged(ch,k)&&pg.indexOf(k)<0){const Z=SK.AREAS[(ch.zone||1)-1];give('ck',2);await modal(`<div style="font-size:40px">🔒📜</div><h3>${E(ch.t)} · ${k+1}쪽</h3><p class="small">이 이야기는 <b>${E(Z.ic+' '+Z.n)}</b>에 들어가면 이어져요. 들어가는 날 지나온 쪽이 한꺼번에 열려요!</p><p class="tiny muted">🍪 +2</p><button class="btn" data-ok="1">계속 가기</button>`);return `📜 ${Z.n}에서 이어지는 이야기 · 🍪+2`}const fresh=pg.indexOf(k)<0&&k<ch.pages.length;
     if(fresh){pg.push(k);give('egg',5)}else give('ck',2);
@@ -840,7 +844,7 @@ function lamps(){const L=A.S.logs||{};let n=0;Object.keys(L).forEach(k=>{const x
 function fill(s){return String(s).replace(/\{lamps\}/g,()=>lamps()).replace(/\{name\}/g,(A.S.char&&A.S.char.name)||'용사').replace(/\{pet\}/g,chName())}
 function storySheet(ch,toPeek){const a=adv(),pg=pagesOf(ch),sh=document.createElement('div');sh.className='sheet';
   sh.innerHTML=`<div class="in"><div class="row between"><h2>📖 ${E(ch.t)}</h2><button class="chip" id="x">닫기</button></div>
-   <div class="card" style="background:#FFF6D8"><b>🗺️ 모험 길을 돌면 내가 강해져요</b><p class="small" style="margin:4px 0 0">공부 체크 → ⚡ 궁극기 게이지 → 모험 길! 몬스터·상자에서 모은 🧩 장비 조각으로 🏠 내 집에서 ${V.eq.w.ic} 검(무기) · ${V.eq.s.ic} 방패(갑옷) · ${V.eq.c.ic} 부적(아이템)을 강화할 수 있어요. 길을 갈수록 이야기도 한 쪽씩 열려요.</p></div>
+   <div class="card" style="background:#FFF6D8"><b>🗺️ 모험 길을 돌면 내가 강해져요</b><p class="small" style="margin:4px 0 0">공부 체크 → ⚡ 궁극기 게이지 → 모험 길! 몬스터·상자에서 모은 🔩 장비 조각으로 🏠 내 집에서 ${V.eq.w.ic} 검(무기) · ${V.eq.s.ic} 방패(갑옷) · ${V.eq.c.ic} 부적(아이템)을 강화할 수 있어요. 길을 갈수록 이야기도 한 쪽씩 열려요.</p></div>
    ${ch.pages.map((p,i)=>pg.indexOf(i)>=0?`<button type="button" class="card vnpick" data-vn="${i}"><b>${i+1}쪽 <span>▶ 보기</span></b><p class="small vtale">${E(fill(((V.vn[ch.ch]||[])[i]||[['n',p]])[0][1]))}</p></button>`:`<div class="card" style="opacity:.55"><b>${i+1}쪽</b><p class="small">${staged(ch,i)?`🔒 ${E(SK.AREAS[(ch.zone||1)-1].ic+' '+SK.AREAS[(ch.zone||1)-1].n)}에 들어가면 이어져요 (공부 점수가 모이면 선생님이 열어 줘요)`:`🔒 공부 체크로 ⚡ 궁극기 게이지를 모아 모험 길 ${i*6}번째 칸 📜에 가면 열려요`}</p></div>`).join('')}
    ${(()=>{const nx=nextCh(ch);if(!nx)return '';if(!cleared(ch))return `<div class="card" style="opacity:.7"><b>🔮 ${E(nx.t)} 미리 보기</b><p class="small">🔒 이번 장 30칸을 끝까지 가면 다음 장 1~2쪽을 먼저 볼 수 있어요 + 🏇 먼저 간 기사 칭호</p></div>`;
      return `<h3 style="margin:12px 2px 6px">🔮 먼저 보는 ${E(nx.t)} <span class="pill">🏇 먼저 간 기사</span></h3>`+[0,1].map(i=>`<button type="button" class="card vnpick" data-vnx="${i}"><b>${i+1}쪽 <span>▶ 보기</span></b><p class="small vtale">${E(fill(nx.pages[i]))}</p></button>`).join('')+`<p class="tiny muted">3~6쪽은 ${Number(nx.from.slice(5,7))}월에 반 친구들과 함께 열려요.</p>`})()}
@@ -928,6 +932,7 @@ const css=`.vtown,.vadv{display:flex;flex-direction:column;gap:8px}
 @keyframes vnb{50%{transform:translateY(3px)}}
 .vnpick{display:block;width:100%;text-align:left;font:inherit;cursor:pointer}.vnpick b{display:flex;justify-content:space-between}.vnpick b span{color:#6B4FD0;font-size:13px}
 .vnpick .vtale{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.vback{border:0;background:#2B1D16;color:#fff;border-radius:12px;padding:6px 12px;font-weight:700;font-family:inherit;margin-bottom:6px;cursor:pointer}
-@media (prefers-reduced-motion: reduce){.vhero,.vhero>span{transition:none;animation:none}}`;
+@media (prefers-reduced-motion: reduce){.vhero,.vhero>span{transition:none;animation:none}}
+ .vbtabs{display:flex;gap:6px;margin:0 0 8px}.vbtabs button{flex:1;border:3px solid #3A2418;background:#FFF7E0;color:#3A2418;font:inherit;font-weight:800;font-size:15px;padding:8px 6px;cursor:pointer}.vbtabs button.on{background:#FFD23F;box-shadow:0 3px 0 #3A2418}.vbtabs .vnew{font-style:normal;background:#E2453C;color:#fff;border-radius:99px;padding:0 6px;font-size:12px}`;
 const tag=document.createElement('style');tag.textContent=css;document.head.appendChild(tag);
 })();

@@ -15,18 +15,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.18-2318"></script>
-<script src="game-data.js?v=2026.12.18-2318"></script>
-<script src="sound.js?v=2026.12.18-2318"></script>
-<script src="raid-engine.js?v=2026.12.18-2318"></script>
-<script src="raid.js?v=2026.12.18-2318"></script>
-<script src="village.js?v=2026.12.18-2318"></script>
-<script src="village-roles.js?v=2026.12.18-2318"></script>
-<script src="village-town.js?v=2026.12.18-2318"></script>
-<script src="village-field.js?v=2026.12.18-2318"></script>
-<script src="race-live.js?v=2026.12.18-2318"></script>
+<script src="config.js?v=2026.12.18-1455"></script>
+<script src="game-data.js?v=2026.12.18-1455"></script>
+<script src="sound.js?v=2026.12.18-1455"></script>
+<script src="raid-engine.js?v=2026.12.18-1455"></script>
+<script src="raid.js?v=2026.12.18-1455"></script>
+<script src="village.js?v=2026.12.18-1455"></script>
+<script src="village-roles.js?v=2026.12.18-1455"></script>
+<script src="village-town.js?v=2026.12.18-1455"></script>
+<script src="village-field.js?v=2026.12.18-1455"></script>
+<script src="race-live.js?v=2026.12.18-1455"></script>
 <script>
-window.RR_VERSION='2026.12.18-2318';
+window.RR_VERSION='2026.12.18-1455';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -615,6 +615,29 @@ details summary{cursor:pointer;padding:4px 0}
 .mrc.me .metag{font-size:11px;padding:1px 6px;box-shadow:0 0 0 2px #fff}.mrc.me::after,.mrc.me.ctl::after{content:'';position:absolute;left:50%;top:46%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:3px solid #FFE066;box-shadow:0 0 10px #FFE066;animation:mrRing2 1.2s ease-in-out infinite;pointer-events:none}
 @keyframes mrRing2{50%{transform:scale(1.15);opacity:.55}}
 .mrc.ctl{transition:left .06s linear,top .06s linear}
+
+/* ===== UX·UI 정리 (2026-12-18): 글씨 크기·버튼 규칙·알림 위치 =====
+   디자인 규칙: 주 버튼 = 주황(#FF7A2F) · 확인/완료 = 초록(#3E9B4B) · 끝/잠김 = 모래색(#B9A88E)
+   카드 = 크림 바탕 + 3px 갈색 테두리 · 본문 14px · 보조 13px 이상 */
+.tiny{font-size:13px}
+.small{font-size:14px}
+.scene.slim{height:178px}
+.scene.slim .hud{transform:scale(.9);transform-origin:top left}
+.studycard{border-width:3px!important;box-shadow:0 0 0 3px #FFD23F,0 6px 0 rgba(0,0,0,.18)!important}
+.quest .check{min-width:84px;font-size:15px;white-space:nowrap}
+.quest.locked .check{background:#B9A88E!important;color:#fff;font-size:13px;opacity:1}
+.toast{bottom:auto!important;top:calc(70px + env(safe-area-inset-top,0px));font-size:14px;line-height:1.45}
+.pdeco{position:absolute;z-index:1;pointer-events:none;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+.decos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:6px}
+.deco{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:3px solid #3A2418;background:#FFF7E0;font:inherit;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.deco span{font-size:30px;line-height:1.1}.deco b{font-size:14px}.deco small{font-size:13px;color:#8A5A1E;font-weight:700}
+.deco.has{background:#E3F4E1;border-color:#3E9B4B;cursor:default}.deco.has small{color:#2E7D3A}
+.charcard{border:3px solid #3A2418;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.vbtabs{display:flex;gap:6px;margin:0 0 4px}.vbtabs button{flex:1;border:3px solid #3A2418;background:#FFF7E0;color:#3A2418;font:inherit;font-weight:800;font-size:15px;padding:8px 6px;cursor:pointer}.vbtabs button.on{background:#FFD23F;box-shadow:0 3px 0 #3A2418}
+.rmore summary{cursor:pointer;font-weight:700;margin:6px 0 2px}
+.backchk{position:sticky;top:0;z-index:6;margin-bottom:6px}
+.sheet>.in{max-width:640px;margin-left:auto;margin-right:auto}body.vfull .vtown>.vnext{max-width:640px;margin-left:auto!important;margin-right:auto!important;width:calc(100% - 20px)}
+.nightq .in{text-align:center}.nightq .big{font-size:44px;line-height:1.1}
 </style>
 
 </head>
@@ -649,7 +672,9 @@ function fit(){var W=document.documentElement.clientWidth,H=vh();
  if(W<700||!('zoom' in document.body.style)){off();return}
  var land=W>H,over=land?70:96,z=Math.min((W-24)/430,H/((land?640:760)+over));z=Math.max(1,Math.min(z,1.9));
  shell.classList.toggle('land',land);
- z=Math.round(z*100)/100;var dw=Math.floor(Math.min((W-24)/z,land?560:640));
+ /* 햇살 마을(꽉 찬 화면)을 PC·가로 태블릿에서 볼 때: 가운데 좁은 기둥 대신 화면 폭을 넓게 써요 (UX 12/18) */
+ var full=document.body.classList.contains('vfull')&&land;if(full)over=0;
+ z=Math.round(z*100)/100;var dw=Math.floor(Math.min((W-(full?0:24))/z,full?1180:land?560:640));
  shell.style.zoom=z;shell.classList.add('zoomed');[ph,mb,ft].forEach(function(e){e.style.maxWidth=dw+'px'});
  ph.style.height=Math.floor(H/z-over)+'px'}
 window.SK_FIT=fit;fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,250)});
@@ -846,7 +871,7 @@ try{GROUND=tileURL(24,32,g=>{g.fillStyle='#6CC04A';g.fillRect(0,0,24,9);g.fillSt
  SAW=tileURL(12,6,g=>{g.fillStyle='#B9ECF8';g.fillRect(4,0,4,2);g.fillRect(2,2,8,2);g.fillRect(0,4,12,2)})}catch(e){}
 function sceneHTML(inner,opts){opts=opts||{};
   const clouds=[[14,26],[40,34],[22,30]].map(([y,d],i)=>`<div class="cloud" data-spr="cloud" data-sc="4" style="top:${y}px;left:0;animation-duration:${d}s;animation-delay:-${i*9}s"></div>`).join('');
-  return `<div class="scene" id="scene">${clouds}<div class="saw" style="background-image:url(${SAW})"></div>
+  return `<div class="scene${opts.slim?' slim':''}" id="scene">${clouds}<div class="saw" style="background-image:url(${SAW})"></div>
    ${opts.deco===false?'':'<div data-spr="tree" data-sc="5" style="position:absolute;bottom:58px;left:-14px"></div><div data-spr="mush" data-sc="4" style="position:absolute;bottom:60px;left:120px"></div>'}
    <div class="ground" style="background-image:url(${GROUND})"></div>${inner}
    <div class="fx" id="fx"></div><canvas class="fx" id="pfx" width="420" height="250"></canvas><div class="flash" id="flash"></div></div>`}
@@ -1075,7 +1100,10 @@ function render(){setTimeout(syncBgm,0);setTimeout(enhanceScroll,30);
 const BIGSCREEN=matchMedia('(min-width:700px)');
 function vScroller(){return BIGSCREEN.matches?scr:(document.scrollingElement||document.documentElement)}
 let moreEl=null,railEl=null;
-function updateVScroll(){if(!moreEl)return;const el=vScroller();const max=el.scrollHeight-el.clientHeight;const can=max>60&&!document.querySelector('.sheet,.modal')&&!document.getElementById('splash');
+/* "아래에 더 있어요"는 처음 한 번 내려 볼 때까지만 (UX 12/18) */
+function moreSeen(){try{return localStorage.getItem('sk-moreseen')==='1'}catch(e){return false}}
+function moreMark(){const el=vScroller();if(el&&el.scrollTop>120&&!moreSeen()){try{localStorage.setItem('sk-moreseen','1')}catch(e){}}}
+function updateVScroll(){moreMark();if(!moreEl)return;const el=vScroller();const max=el.scrollHeight-el.clientHeight;const can=max>60&&!document.querySelector('.sheet,.modal')&&!document.getElementById('splash')&&!moreSeen();
   const nearEnd=el.scrollTop>=max-40;moreEl.classList.toggle('off',!can||nearEnd);railEl.classList.toggle('off',!can);
   if(can){const ratio=el.clientHeight/el.scrollHeight,rail=railEl.clientHeight;const th=Math.max(24,rail*ratio);railEl.firstChild.style.height=th+'px';railEl.firstChild.style.top=((rail-th)*(el.scrollTop/max))+'px'}}
 function enhanceScroll(){
@@ -1221,7 +1249,7 @@ function questRow(q,i,L,k){const A=ACT[q.a];if(q.a==='ebs'&&!q.done&&ebsMode()==
     <button class="check" data-m1="1" ${L.hidden||L.hiddenReq||wf||closed?'disabled':''}>${L.hidden?'✓':L.hiddenReq?'대기':wf?'끝':'알리기'}</button></div>`}
   return `<div class="quest ${q.done?'done':''} ${(wf||closed)&&!q.done?'locked':''}"><span class="dot" style="background:${subjDot(A.s)}"></span>
     <div class="body"><div class="t">${esc(A.n)}</div><div class="tiny muted">${A.pt}점${A.test?' · 👨‍👩‍👧 보호자 확인':''} · ${ebsShut?'토·일은 EBS 쉬는 날이에요':wf&&!q.done?'이번 주는 다 채웠어!':wkTxt}${A.s?' · '+esc(SUBJ[A.s].boss):''}</div></div>
-    <button class="check" data-i="${i}" aria-label="${esc(A.n)} ${q.done?'완료 취소':'완료하고 공격'}" ${(wf||closed)&&!q.done||closed?'disabled':''}>${q.done?'✓':'공격!'}</button></div>`}
+    <button class="check" data-i="${i}" aria-label="${esc(A.n)} ${q.done?'완료 취소':'완료하고 공격'}" ${(wf||closed)&&!q.done||closed?'disabled':''}>${q.done?'✓':(wf||closed)?(wf&&!closed?'✓ 이번 주 끝':'마감'):'⚔️ 했어요'}</button></div>`}
 /* ---------- v1.0 미리보기 (test로 시작하는 아이디, 또는 주소 뒤 ?v1=1) ---------- */
 const V1QS=new URLSearchParams(location.search);
 let PARENT_ID='',PARENT_LIB=null,PARENT_LERR=null;
@@ -1422,7 +1450,7 @@ function petSay(c){if(c.sleep)return '쿨쿨… 내일 또 같이 공부하자�
 function petRoomHTML(){const c=petCare();if(!c.P)return `<div class="card petroom"><h3>🏠 내 펫 방</h3><p class="small">알이 부화하면 여기서 펫을 돌볼 수 있어요. 공부한 날 ${eggStages((incubating()||{}).id||'fire')[0]}일이면 부화!</p>${petPreviewHTML(incubating())}</div>`;
   const C=SK.PET,P=c.P,T=eggStages(P.id),nx=T.find(t=>P.xp<t),bar=(v,cl)=>`<div class="bar pbar ${cl}"><i style="width:${Math.round(v)}%"></i></div>`;
   return `<div class="card petroom ${c.sleep?'night':''}"><div class="row between"><h3>🏠 ${esc(petName(P))} <span class="tiny">Lv.${c.lv}${P2()?' / '+petLvMax():''}</span></h3><span class="pill">🍪 ${c.cookies}</span></div>
-   <div class="proom"><div class="pbub">${esc(petSay(c))}</div><div class="pbig ${c.sad?'sad':''} ${c.sleep?'zz':''}" id="pbig">${P.stage>=3&&!(P2()&&SK.PET_ART[P.id])?'<span class="pcrown" data-spr="crown" data-sc="4"></span>':''}${P2()&&SK.PET_ART[P.id]?SK.petImg(P.id,p2Of(P).es,SK.PET_PX?102:P.stage>=4?150:P.stage>=2?130:110,'','pgpt'):`<span data-spr="pet_${P.id}" data-sc="${P.stage>=4?7:P.stage>=2?6:5}"></span>`}<b class="pemo" title="${c.emo.t}">${c.emo.e}</b></div></div>
+   <div class="proom">${decoRoomHTML()}<div class="pbub">${esc(petSay(c))}</div><div class="pbig ${c.sad?'sad':''} ${c.sleep?'zz':''}" id="pbig">${P.stage>=3&&!(P2()&&SK.PET_ART[P.id])?'<span class="pcrown" data-spr="crown" data-sc="4"></span>':''}${P2()&&SK.PET_ART[P.id]?SK.petImg(P.id,p2Of(P).es,SK.PET_PX?102:P.stage>=4?150:P.stage>=2?130:110,'','pgpt'):`<span data-spr="pet_${P.id}" data-sc="${P.stage>=4?7:P.stage>=2?6:5}"></span>`}<b class="pemo" title="${c.emo.t}">${c.emo.e}</b></div></div>
    <p class="tiny" style="margin:2px 0 0;text-align:center">${c.sleep?'':'펫을 톡 눌러서 쓰다듬어 줘요 · '}지금 기분: <b>${c.emo.e} ${c.emo.t}</b></p>
    <div class="pstats"><span>🍖 배부름</span>${bar(c.p.full,'full')}<span>💖 기분 ${c.emo.e}</span>${bar(c.p.mood,'mood')}<span>💪 힘 ${c.powLv}단계</span>${bar((c.p.pow%C.powStep)/C.powStep*100,'pow')}<span>⭐ 성장 ${P2()?p2Of(P).es+'/6':P.stage+'/'+T.length}</span>${bar(nx?(P.xp-(T[T.indexOf(nx)-1]||0))/(nx-(T[T.indexOf(nx)-1]||0))*100:100,'grow')}<span>🎀 친밀도</span>${bar(c.lvIn/C.lvXp*100,'lv')}</div>
    <div class="pbtns"><button data-pc="feed" class="btn ${c.sleep||c.cookies<C.feed.cost?'poff':''}">🍖 먹이<small>🍪${C.feed.cost}</small></button><button data-pc="pat" class="btn ${c.sleep||c.p.day.pat>=C.pat.n?'poff':''}">🤗 교감<small>${C.pat.n-c.p.day.pat}/${C.pat.n}</small></button>${P2()?'':`<button data-pc="ex" class="btn ${c.sleep||c.p.day.ex>=C.ex.n||c.cookies<C.ex.cost?'poff':''}">🏃 운동<small>🍪${C.ex.cost} · ${C.ex.n-c.p.day.ex}/${C.ex.n}</small></button>`}</div>${P2()?p2CardHTML(P,c):''}
@@ -1467,36 +1495,51 @@ function petFly(list){const r=document.querySelector('.proom');if(!r)return;list
 /* 🐾 펫 둥지: 데려갈 펫 고르기 (햇살 마을에선 내 집 대신 여기서) */
 function partnerPickHTML(){const P=partner(),eg=eggList().filter(e=>e.stage>=1);if(eg.length<2)return '';
   return `<div class="card"><div class="row between"><h3>🐾 데려갈 펫</h3><span class="tiny muted">마을·모험·공부 체크에 같이 가요</span></div><div class="chips">${eg.map(e=>`<button class="chip" data-equip="${e.id}" aria-pressed="${!!P&&P.id===e.id}">${esc(petName(e))}${P&&P.id===e.id?' · 함께':''}</button>`).join('')}</div></div>`}
-function renderPet(){const VT=!!(SK.VIL&&SK.VIL.on());let h=`<h1>펫</h1>`+petRoomHTML()+(VT?partnerPickHTML():'')+eggCardHTML()+petFriendsHTML();
-  scr.innerHTML=h;petBind()}
+function renderPet(){const VT=!!(SK.VIL&&SK.VIL.on());let h=`<h1>펫</h1>`+(VT?`<div class="vbtabs"><button type="button" class="on">🐾 펫 둥지</button><button type="button" id="goArena">⚔️ 펫 배틀</button></div>`:'')+petRoomHTML()+(VT?decoHTML():'')+(VT?partnerPickHTML():'')+eggCardHTML()+petFriendsHTML();
+  scr.innerHTML=h;petBind();
+  {const ga=scr.querySelector('#goArena');if(ga)ga.onclick=()=>{if(SK.VIL&&SK.VIL.go)SK.VIL.go('boss')}}
+  decoBind()}
+/* 🎀 펫 방 꾸미기 (UX 12/18): 🍪 쿠키로 펫 방 장식을 사서 놓아요. 펫 단계가 다 자란 뒤에도 매일 들를 목표. 랭킹·전투력과는 상관없어요 */
+function decoOwn(){const p=S.pet||{};return Array.isArray(p.deco)?p.deco:[]}
+function decoRoomHTML(){const own=decoOwn();return (SK.PET_DECO||[]).filter(d=>own.includes(d.id)).map(d=>`<span class="pdeco" style="${d.at}">${d.ic}</span>`).join('')}
+function decoHTML(){const L=SK.PET_DECO||[];if(!L.length||!petCare().P)return '';const own=decoOwn(),ck=petCare().cookies;
+  return `<details class="card fold decoc"${own.length?'':' open'}><summary class="row between"><b>🎀 펫 방 꾸미기 ${own.length}/${L.length}</b><span class="pill">🍪 ${ck}</span></summary>
+   <p class="tiny muted">🍪 쿠키로 장식을 사서 펫 방에 놓아요. 한 번 사면 계속 있어요. 랭킹 점수·펫 전투력과는 상관없어요.</p>
+   <div class="decos">${L.map(d=>{const has=own.includes(d.id);return `<button type="button" class="deco${has?' has':''}" data-deco="${d.id}" ${has?'disabled':''}><span>${d.ic}</span><b>${esc(d.n)}</b><small>${has?'✓ 놓았어요':'🍪 '+d.cost}</small></button>`}).join('')}</div></details>`}
+function decoBind(){scr.querySelectorAll('[data-deco]').forEach(b=>b.onclick=()=>{const d=(SK.PET_DECO||[]).find(x=>x.id===b.dataset.deco),c=petCare();if(!d||!c.P)return;if(decoOwn().includes(d.id))return;
+  if(c.cookies<d.cost){dgWarn(`🍪 쿠키가 모자라요 (${d.cost}개 필요). 공부·마음 체크로 쿠키를 모아요!`,b);return}
+  confirmSheet(`${d.ic} ${d.n}을(를) 살까요?`.replace('을(를)',josa(d.n,'을','를')),`🍪 ${d.cost}개를 써서 펫 방에 놓아요. 한 번 사면 계속 있어요.`,()=>{const p=c.p;p.spent=(p.spent||0)+d.cost;p.deco=decoOwn().concat(d.id);save();toast(`${d.ic} ${d.n} 놓았어요! 펫이 좋아해요`);render()})})}
 function renderToday(){
   if(UI.mode==='student'&&!READONLY&&S.char){attMark();const k0=TODAY();if(attOK(S.logs[k0])&&!(S.attBox||{})[k0]){attAfterCheck(k0);save()}}
   const k=TODAY(),L=log(k),sc=dayScore(k);const ended=dayEnded(k),closed=SK.closed()||ended;
   const mk=monthKeyOf(k);const firstOpen=L.q.find(q=>!q.done&&!ACT[q.a].teacher&&!weekFull(q.a,k)&&(q.a!=='ebs'||ebsOK(k)));const bossS=firstOpen?ACT[firstOpen.a].s:SUBJ_KEYS.sort((a,b)=>bossLeft(b,mk)/bossHp(b,mk)-bossLeft(a,mk)/bossHp(a,mk))[0];
   const left=pctOf(bossLeft(bossS,mk),bossHp(bossS,mk));const ms=monthScoreRaw();const stg=SK.stage(ms);
   const done=L.q.filter(q=>q.done).length+(L.life.clean?1:0)+(L.life.bag?1:0);
-  let h=sceneHTML(`<div class="hud"><div class="nm">${esc(S.char.name)}<small>${esc(KINGDOMS[S.char.kingdom].n)} · ${esc(ANIMALS[S.char.animal]?ANIMALS[S.char.animal].n:'')} ${esc(S.char.job)}</small></div><div class="tagr">${Number(k.slice(5,7))}월 ${ms}/${BASE}<br>${esc(stg[1])}<div class="hudres"><span id="hudG" title="궁극기 게이지">⚡${S.gauge||0}%</span>${(()=>{const E=incubating();return E?`<span id="hudE" title="알 부화">🥚${E.xp}</span>`:'<span id="hudE">🥚-</span>'})()}</div></div></div>${heroHTML()}<div class="boss sleep" style="right:20px;transform:scale(.8);transform-origin:bottom right"><span data-spr="${bossS}" data-sc="6"></span></div>`)+
+  const VTOWN=!!(SK.VIL&&SK.VIL.on());/* 햇살 마을: 공부 체크를 맨 위로, 장면은 낮게 (UX 12/18) */
+  let h=sceneHTML(`<div class="hud"><div class="nm">${esc(S.char.name)}<small>${esc(KINGDOMS[S.char.kingdom].n)} · ${esc(ANIMALS[S.char.animal]?ANIMALS[S.char.animal].n:'')} ${esc(S.char.job)}</small></div><div class="tagr">${Number(k.slice(5,7))}월 ${ms}/${BASE}<br>${esc(stg[1])}<div class="hudres"><span id="hudG" title="궁극기 게이지">⚡${S.gauge||0}%</span>${VTOWN?`<span id="hudE" title="쿠키">🍪${petCookies()}</span>`:(()=>{const E=incubating();return E?`<span id="hudE" title="알 부화">🥚${E.xp}</span>`:'<span id="hudE">🥚-</span>'})()}</div></div></div>${heroHTML()}<div class="boss sleep" style="right:20px;transform:scale(.8);transform-origin:bottom right"><span data-spr="${bossS}" data-sc="6"></span></div>`,VTOWN?{slim:1}:null)+
    `<div><p class="tiny muted">${fmt(k)} · 밤 ${SK.DEADLINE_HOUR-12}시 마감${(()=>{const G=SK.GOLDEN,h=SK.seoulHour();return G&&G.pct?(h>=G.from&&h<G.to?`<span class="goldb">골든타임 진행 중 +${G.pct}%</span>`:h<G.from?` · 골든타임 ${G.from-12}~${G.to-12}시`:''):''})()}</p><h1>오늘의 퀘스트</h1></div>
     <div class="bubble">${ended&&!SK.closed()?'"마음 체크까지 끝! 오늘 공부 체크는 마감됐어. 푹 쉬고 내일 또 만나!"':closed?'"밤 12시가 지나서 오늘 체크는 끝났어. 빠뜨린 게 있으면 내일 선생님께 말해 줘!"':`"${done}개 했어! ${esc(SUBJ[bossS].boss)} 체력 ${left}% 남았어"`}</div>`;
-  let emoH='';  if(S.emo&&!(S.emo[k]&&!S.emo[k].demo))emoH=`<button class="card evcard" id="emoNudge" type="button" style="background:linear-gradient(180deg,#FFE3EC,#fff)"><div class="row" style="gap:10px"><span style="font-size:30px">🎁</span><div style="flex:1"><b>${SK.seoulHour()>=SK.EMO_BOX.nudgeHour?'공부 다 했으면 오늘 마무리하자!':'오늘 마무리 상자가 기다려!'}</b><div class="tiny">마음 체크 톡톡 고르면 🎁 ⚡+${SK.EMO_BOX.gauge}% · 🍪+${SK.EMO_BOX.cookie} · 🥚+${SK.EMO_EGG||1}</div><div class="tiny">이번 주 ${emoWeekN()}/${SK.EMO_BOX.week}번 → 주간 선물 🥚+${SK.EMO_BOX.weekEgg}</div></div><span class="pill">마무리하기</span></div></button>`;
+  let emoH='';  if(S.emo&&!(S.emo[k]&&!S.emo[k].demo)&&(!VTOWN||hasStudy(L)))emoH=`<button class="card evcard" id="emoNudge" type="button" style="background:linear-gradient(180deg,#FFE3EC,#fff)"><div class="row" style="gap:10px"><span style="font-size:30px">🎁</span><div style="flex:1"><b>${SK.seoulHour()>=SK.EMO_BOX.nudgeHour?'공부 다 했으면 오늘 마무리하자!':'오늘 마무리 상자가 기다려!'}</b><div class="tiny">마음 체크 톡톡 고르면 🎁 ⚡+${SK.EMO_BOX.gauge}% · 🍪+${SK.EMO_BOX.cookie} · 🥚+${SK.EMO_EGG||1}</div><div class="tiny">이번 주 ${emoWeekN()}/${SK.EMO_BOX.week}번 → 주간 선물 🥚+${SK.EMO_BOX.weekEgg}</div></div><span class="pill">마무리하기</span></div></button>`;
   if(emoH&&SK.seoulHour()>=SK.EMO_BOX.nudgeHour&&hasStudy(L)){h+=emoH.replace('id="emoNudge"','id="emoNudge" data-top="1"');emoH=' '}
-  const VTOWN=!!(SK.VIL&&SK.VIL.on());/* 햇살 마을: 오늘 소식·달빛도서관 가기는 📜 기사단 소식판으로 옮겼어요 */
+  const H0=h;h='';/* 햇살 마을: 아래 소식·도서관·출석·선물은 공부 체크 카드 뒤로 보내요 */
   h+=mlEnvHTML()+mqCardHTML()+(V1()&&!VTOWN?newsHTML():'');
   if(V1())h+=VTOWN?libLineHTML():libTodayHTML()+libCardHTML()+libPlanHTML();
-  if(V1()){h+=(emoH.trim()?emoH:emoH?'':`<button class="card evcard" id="emoNudge" type="button" style="padding:10px 14px"><div class="row between"><b class="small">💗 오늘 마음 체크 완료!</b><span class="tiny muted">다시 하기 ›</span></div></button>`)+(VTOWN?'':petTopHTML())}
+  if(V1()){h+=(emoH.trim()?emoH:emoH||!(S.emo&&S.emo[k]&&!S.emo[k].demo)?'':`<button class="card evcard" id="emoNudge" type="button" style="padding:10px 14px"><div class="row between"><b class="small">💗 오늘 마음 체크 완료!</b><span class="tiny muted">다시 하기 ›</span></div></button>`)+(VTOWN?'':petTopHTML())}
   if(!VTOWN)h+=winterCardHTML(k);
   h+=VTOWN?attFoldHTML():attHTML();
   if(!V1())h+=emoH.trim();
   if(giftReady())h+=`<button class="giftcard" id="gift" type="button"><span class="giftbox" data-spr="chest" data-sc="5"></span><div><b>신규 용사 선물이 도착했어!</b><p class="small">눌러서 열어 봐</p></div></button>`;
   if(blessActive())h+=`<div class="banner" style="background:#5B3B8C"><span data-spr="star" data-sc="5"></span><div><b>마스터의 가호</b><p class="small" style="opacity:.9">숙제검사 통과! ${fmt(S.bless.until)}까지 모든 공격 +${BLESS_PCT}%</p></div></div>`;
-  h+=`<div class="card" style="gap:8px"><div class="row between"><h3>공부 체크</h3><span class="num small"><b style="font-size:20px">${sc.rank}</b> / ${DAILY_CAP}점</span></div>`;
+  let EX=h;if(VTOWN)h=H0;else{h=H0+EX;EX=''}
+  h+=`<div class="card${VTOWN?' studycard':''}" id="studyCard" style="gap:8px"><div class="row between"><h3>${VTOWN?'📋 ':''}공부 체크</h3><span class="num small"><b style="font-size:20px">${sc.rank}</b> / ${DAILY_CAP}점</span></div>`;
   L.q.forEach((q,i)=>{if(SK.STUDY.includes(q.a))h+=questRow(q,i,L,k)});
   h+=`<p class="tiny muted">${sc.ac?'올클리어 달성! +'+SK.ALLCLEAR+'점':'공부 체크를 다 하면 올클리어 +'+SK.ALLCLEAR+'점'}</p></div>`;
+  h+=EX;
   if(V1()){const zl=L.q.map((q,i)=>[q,i]).filter(([q])=>ACT[q.a]&&ACT[q.a].zone);if(zl.length){const p=zoneProg();h+=`<div class="card zq" style="gap:8px;--zc:${SK.AREAS[p.cur-1].c}"><div class="row between"><h3>${SK.AREAS[p.cur-1].ic} 구역 퀘스트</h3><span class="tiny muted">${p.cur}구역까지 열림</span></div>`+zl.map(([q,i])=>questRow(q,i,L,k)).join('')+`<p class="tiny muted">올클리어와 상관없어요. 하루 랭킹 상한 ${DAILY_CAP}점은 그대로예요.</p></div>`}if(!VTOWN)h+=zoneMiniHTML()}
   h+=`<div class="card" style="gap:8px"><div class="row between"><h3>공부 지원 체크</h3><span class="tiny muted">올클리어와 상관없어요</span></div>`;
   SK.SUPPORT.forEach(a=>{const i=L.q.findIndex(q=>q.a===a);if(i>=0)h+=questRow(L.q[i],i,L,k)});
-  h+=`<div class="quest ${L.life.clean?'done':''}"><span class="dot" style="background:var(--gold)"></span><div class="body"><div class="t">${ACT.clean.n}</div><div class="tiny muted">+1점 · 궁극기 게이지 +20%</div></div><button class="check" data-life="clean" ${closed?'disabled':''}>${L.life.clean?'✓':'완료'}</button></div>
-  ${SK.newOn()||L.life.bag?'':'<!--'}<div class="quest ${L.life.bag?'done':''}"><span class="dot" style="background:var(--gold)"></span><div class="body"><div class="t">${ACT.bag.n}</div><div class="tiny muted">+1점 · 습관</div></div><button class="check" data-life="bag" ${closed?'disabled':''}>${L.life.bag?'✓':'완료'}</button></div>${SK.newOn()||L.life.bag?'':'-->'}</div>`;
+  h+=`<div class="quest ${L.life.clean?'done':''}"><span class="dot" style="background:var(--gold)"></span><div class="body"><div class="t">${ACT.clean.n}</div><div class="tiny muted">+1점 · 궁극기 게이지 +20%</div></div><button class="check" data-life="clean" ${closed?'disabled':''}>${L.life.clean?'✓':'했어요'}</button></div>
+  ${SK.newOn()||L.life.bag?'':'<!--'}<div class="quest ${L.life.bag?'done':''}"><span class="dot" style="background:var(--gold)"></span><div class="body"><div class="t">${ACT.bag.n}</div><div class="tiny muted">+1점 · 습관</div></div><button class="check" data-life="bag" ${closed?'disabled':''}>${L.life.bag?'✓':'했어요'}</button></div>${SK.newOn()||L.life.bag?'':'-->'}</div>`;
   {const SS=shieldState();const mOn=miniOn(L),mWait=!!L.miniReq&&!mOn;const showMini=SK.MINI&&(!hasStudy(L)||mOn||mWait);
    if(window.mrCardHTML)h+=V1()?mrCardHTML({noSolo:true,urgent:true}):mrCardHTML();
    if(!VTOWN)h+=coopCardHTML(k);
@@ -1627,6 +1670,8 @@ function itemsHTML(){return `<div class="card"><div class="row between"><h3>모�
 function partyHTML(){if(!S.char||S.char.kingdom!=='gds')return '';const friends=Object.keys(ALL).filter(id=>id!==UID&&ALL[id].char);
   return `<div class="card"><h3>파티 친구 <span class="tiny muted">와글와글 왕국</span></h3><p class="small muted">파티 친구와 같은 날 체크하면 데미지 +30%</p><div class="chips">${friends.length?friends.map(id=>`<button class="chip" data-party="${esc(id)}" aria-pressed="${S.party===id}">${esc(ALL[id].char.name)}</button>`).join(''):'<span class="small muted">반 친구가 캐릭터를 만들면 고를 수 있어요</span>'}</div></div>`}
 /* 햇살 마을 [나]: 다른 건물로 옮긴 것 안내 (처음 며칠 헷갈리지 않게) */
+/* 받침 보고 조사 고르기: 떡볶이를 · 김밥을 */
+function josa(w,a,b){const c=String(w||'').trim().slice(-1).charCodeAt(0);if(!(c>=0xAC00&&c<=0xD7A3))return a+'('+b+')';return (c-0xAC00)%28?a:b}
 function movedHTML(){const M=[['map','🗺 왕국 지도','모험 탭'],['home','🏆 칭호·모아 둔 아이템','🏠 내 집'],['rank','🏛 명예의 전당','🏃 달리기 광장'],['pet','🥚 알 고르기·펫 바꾸기','🐾 펫 둥지']].concat(S.char&&S.char.kingdom==='gds'?[['post','👫 파티 친구','📮 깃털 우체국']]:[],[['news','📢 공지·이벤트','📜 기사단 소식판']]);
   return `<div class="card moved"><h3>🧭 자리를 옮겼어요</h3><p class="tiny muted">[나]에는 내 소개와 성장만 남겼어요. 누르면 바로 가요.</p>${M.map(([k,a,b])=>`<button class="mvrow" type="button" data-mv="${k}"><span>${a}</span><b>${b} ›</b></button>`).join('')}</div>`}
 function setParty(id){S.party=S.party===id?null:id;save()}
@@ -1719,7 +1764,11 @@ function renderBoss(){
     <p class="tiny muted">1점 = 10 데미지. 공격 한 번이 과목 보스, 레이드, 히든보스에 함께 들어가요. 랭킹과 보호자 리포트에는 원래 점수 그대로 나가요.</p></div>`;
   /* 주간·월간 보스 카드도 보스전에 (test 계정은 위 [⚔️ 주간·월간 보스] 칸에 따로 있어요) */
   if(!V1()&&window.mrSoloHTML){const sc=mrSoloHTML();if(sc)h=h+sc+weekBossListHTML()}
+  /* 햇살 마을: 체크하고 보스를 때린 뒤 바로 다음 공부 체크로 돌아가는 버튼 (UX 12/18) */
+  if(fx&&SK.VIL&&SK.VIL.on()){const T=TODAY(),LT=log(T),left=LT.q.filter(q=>SK.STUDY.includes(q.a)&&!q.done&&!ACT[q.a].teacher&&!weekFull(q.a,T)).length;
+    h=`<button class="btn backchk" id="backChk" type="button">📋 공부 체크로 돌아가기${left?` · 남은 공부 ${left}개`:' · 마무리하러 가기'}</button>`+h}
   scr.innerHTML=h;if(window.mrBind)mrBind(scr);hydrate(scr);
+  {const bc=scr.querySelector('#backChk');if(bc)bc.onclick=()=>{UI.tab='today';render();scr.scrollTop=0;window.scrollTo(0,0)}}
   scr.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{UI.boss=b.dataset.b;render()});
   scr.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{UI.bm=b.dataset.bm;render()});
   if($('#atk'))$('#atk').onclick=()=>askQuest(openQ);
@@ -1977,11 +2026,14 @@ function petRankHTML(people,me){const L=people.map(p=>({p,v:v1Of(p)})).filter(x=
 function renderRankV1(){const me=MODE_DB?UID:'me';const VT=!!(SK.VIL&&SK.VIL.on());const t=UI.rankTab==='zone'||UI.rankTab==='pet'||(VT&&UI.rankTab==='hof')?UI.rankTab:'race';
   const per=RKPREF.per||'week',sj=RKPREF.sj||'all',ar=RKPREF.ar||0;
   const all=roster().filter(p=>p.id===me||sumDays(p.d,periodKeys('month'))>0||sumDays(p.d,monthKeysOf(monthKeyOf(addDays(monthKeyOf(TODAY())+'-01',-1))))>0);
-  let h=`<h1>랭킹</h1>${MODE_DB?'<a class="btn ghost" href="rank.html" style="text-align:center;text-decoration:none">랭킹 크게 보기</a>':''}<div class="tabs">${[['race','🏁 레이스'],['pet','🐾 펫']].concat(VT?[['hof','🏛 명예의 전당']]:[],[['zone','권역 대항전']]).map(([id,l])=>`<button data-t="${id}" aria-pressed="${t===id}">${l}</button>`).join('')}</div>`;
+  let h=`<h1>랭킹</h1>${MODE_DB?'<a class="btn ghost" href="rank.html" style="text-align:center;text-decoration:none">랭킹 크게 보기</a>':''}<div class="tabs">${[['race','🏁 레이스'],['pet','🐾 펫']].concat(VT?[['hof','🏛 명예']]:[],[['zone','권역 대항전']]).map(([id,l])=>`<button data-t="${id}" aria-pressed="${t===id}">${l}</button>`).join('')}</div>`;
   if(t==='hof'){h+=hofHTML();scr.innerHTML=h;hydrate(scr);scr.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{UI.rankTab=b.dataset.t;render()});return}
   if(t==='pet'){h+=petRankHTML(all,me);scr.innerHTML=h;hydrate(scr);scr.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{UI.rankTab=b.dataset.t;render()});return}
   const sel=(k,opts,v)=>`<div class="rsel">${opts.map(([id,l])=>`<button data-${k}="${id}" aria-pressed="${String(v)===String(id)}">${l}</button>`).join('')}</div>`;
-  h+=`<div class="card rfilt">${sel('per',[['today','일간'],['week','주간'],['lastweek','지난주'],['month','월간'],['lastmonth','지난달']],per)}${sel('sj',SK.RANK_SUBJ.map(x=>[x[0],x[1]]),sj)}${sel('ar',[[0,'전체 구역']].concat(SK.AREAS.map(Z=>[Z.z,Z.z+'구역'])),ar)}</div>`;
+  /* 햇살 마을: 기간만 늘 보이고, 과목·구역은 [더 보기] 안으로 (UX 12/18) */
+  const more=sj!=='all'||+ar;
+  h+=VT?`<div class="card rfilt">${sel('per',[['today','일간'],['week','주간'],['lastweek','지난주'],['month','월간'],['lastmonth','지난달']],per)}<details class="rmore"${more?' open':''}><summary class="small">🔎 과목·구역으로 보기${more?' (고른 중)':''}</summary>${sel('sj',SK.RANK_SUBJ.map(x=>[x[0],x[1]]),sj)}${sel('ar',[[0,'전체 구역']].concat(SK.AREAS.map(Z=>[Z.z,Z.z+'구역'])),ar)}</details></div>`
+   :`<div class="card rfilt">${sel('per',[['today','일간'],['week','주간'],['lastweek','지난주'],['month','월간'],['lastmonth','지난달']],per)}${sel('sj',SK.RANK_SUBJ.map(x=>[x[0],x[1]]),sj)}${sel('ar',[[0,'전체 구역']].concat(SK.AREAS.map(Z=>[Z.z,Z.z+'구역'])),ar)}</div>`;
   const people=all.filter(p=>!+ar||((v1Of(p)||{}).area||1)===+ar);
   const keys=periodKeys(per),yk=yKeysOf(per);const list=people.map(p=>({id:p.id,n:p.d.char.name,c:p.d.char,v:sumSubj(p.d,keys,sj),y:yk?sumSubj(p.d,yk,sj):undefined,me:p.id===me})).sort((a,b)=>b.v-a.v);
   const my=list.findIndex(x=>x.me),R=SK.RANK_SUBJ.find(x=>x[0]===sj);
@@ -2149,7 +2201,7 @@ function checkHidEgg(){if(READONLY||!S.char||UI.mode!=='student'||document.query
    <p class="tiny muted" style="text-align:center">히든 알은 ${HK().length}종! 아직 ${left.length-1}종이 숨어 있어요. 부화 ${eggStages(id)[0]}일 · 다 자람 ${eggStages(id).slice(-1)[0]}일</p>
    <button class="btn gold" id="hok">${incubating()?'좋아! (지금 알이 다 자라면 품을 수 있어)':'바로 품기!'}</button></div>`;
   phone.appendChild(m);hydrate(m);if(window.SKSound){SKSound.play('kill');SKSound.buzz([60,40,60,40,160])}
-  m.querySelector('#hok').onclick=()=>{m.remove();if(!incubating()){(S.eggs=S.eggs||[]).push({id,start:TODAY()});save();toast(E.egg+'을(를) 품었어!')}render()};return true}
+  m.querySelector('#hok').onclick=()=>{m.remove();if(!incubating()){(S.eggs=S.eggs||[]).push({id,start:TODAY()});save();toast(E.egg+josa(E.egg,'을','를')+' 품었어!')}render()};return true}
 function hidChoose(){const m=document.createElement('div');m.className='modal';const H=SK.P2.healers;
   m.innerHTML=`<div class="card hidrev" role="dialog" aria-label="치유 펫 고르기"><h2 style="text-align:center">🧩 조각 ${SK.HID.per}개! 첫 히든 알은 골라요</h2><p class="small" style="text-align:center">두 알 모두 하트를 채워 주는 <b>치유 펫</b>이에요. 모험과 보스전이 훨씬 편해져요.</p>
    <div class="eggpick">${H.map(id=>{const E=SK.EGGS[id];return `<button class="egp rare" data-hc="${id}">${SK.petImg(id,0,64)}<b>${esc(E.egg)}</b><span class="tiny">${esc(E.d())}</span><span class="tiny muted">보스전: ${esc(E.boss)}</span></button>`}).join('')}</div></div>`;
@@ -2246,12 +2298,12 @@ function renderMe(){
   let h=`${UI.justMade?'<h1>캐릭터 카드 완성!</h1>':''}${V1()&&!UI.justMade?cheerHTML():''}
   <div class="charcard" style="background:linear-gradient(150deg,${c.color},${K.c})">
     <div class="row">${SK.heroTag(c,5,'style="background:rgba(255,255,255,.25);padding:4px"')}<div style="min-width:0"><h2>${esc(c.name)}</h2><p class="small">${K.n} 소속 · Lv.${lv} ${SK.LV_TITLES[Math.min(4,lv-1)]}</p></div></div>
-    <p>${esc(c.food)}을(를) 좋아하는 ${esc(c.per)} ${esc(ANIMALS[c.animal]?ANIMALS[c.animal].n:'')} ${esc(c.job)}.</p>
+    <p>${esc(c.food)}${josa(c.food,'을','를')} 좋아하는 ${esc(c.per)} ${esc(ANIMALS[c.animal]?ANIMALS[c.animal].n:'')} ${esc(c.job)}.</p>
     <div class="dream"><span class="tiny" style="opacity:.8">나의 꿈</span><br>${esc(c.dream)}</div>
     <p class="tiny" style="opacity:.85">모험의 목표: ${esc(c.goal)} · 오라 ${esc(c.colorName||'')}</p></div>
   ${V1()?(VT?'':zoneMapHTML()):eggCardHTML()}
   ${mqWearHTML()}
-  ${VT?movedHTML():hofHTML()}
+  ${VT?(TODAY()<='2026-12-31'?movedHTML():''):hofHTML()}
   <div class="card"><div class="row between"><h3>${Number(TODAY().slice(5,7))}월 성장 단계</h3><span class="pill">${esc(stg[1])}${stg[2]?' · '+esc(stg[2]):''}</span></div><div class="bar gauge"><i style="width:${pctOf(ms,BASE)}%"></i></div>
     <p class="tiny muted">${ms}점 · ${nextStg?`${nextStg[0]-ms}점 더 하면 '${nextStg[1]}' (${nextStg[2]})`:'최고 단계!'} · 기준치 ${BASE}점을 채우면 보스 6마리를 모두 잡을 수 있어요. 매달 1일 새로 시작.</p>
     ${VT?'':`<div class="bossgrid">${SUBJ_KEYS.map(x=>`<div class="bcell ${bossLeft(x)?'':'kill'}"><span data-spr="${x}" data-sc="2"></span><span class="nm">${SUBJ[x].n}</span><div class="bar"><i style="width:${pctOf(bossLeft(x),bossHp(x,monthKeyOf(TODAY())))}%"></i></div></div>`).join('')}</div>`}</div>
