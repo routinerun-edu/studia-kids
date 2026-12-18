@@ -7,12 +7,12 @@
 <title>스터디아 키즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.17-0901';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.18-2318';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.17-0901"></script>
-<script src="game-data.js?v=2026.12.17-0901"></script>
-<script src="raid-engine.js?v=2026.12.17-0901"></script>
-<script src="library/world/w4-stickers.js?v=2026.12.17-0901"></script>
+<script src="config.js?v=2026.12.18-2318"></script>
+<script src="game-data.js?v=2026.12.18-2318"></script>
+<script src="raid-engine.js?v=2026.12.18-2318"></script>
+<script src="library/world/w4-stickers.js?v=2026.12.18-2318"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -266,7 +266,7 @@ function render(){
   const newErr=D.errors.filter(e=>new Date(e.time).getTime()>LAST_ERR_SEEN).length;
   let h=`<div class="top"><h1>스터디아 선생님</h1><span class="pill">${fmt(today)}</span><span class="sp"></span>
     <span class="tiny muted" id="upd">방금 새로 고침</span><a class="btn ghost sm" href="support/" target="_blank" rel="noopener" style="text-decoration:none">지원센터</a><a class="btn ghost sm" href="rank.html" target="_blank" rel="noopener" style="text-decoration:none">랭킹 사이트</a><button class="btn ghost sm" id="rf">새로 고침</button><button class="btn ghost sm" id="lo">로그아웃</button></div>
-  <div class="tabs">${[['home','현황'],['wrank','🏆 주간 랭킹'],['sites','사이트·새 기능'],['msg','📋 안내 문구'],['adjust','점수 조정'],['patrol','🔦 오늘의 순찰'],...(SK.MQ&&SK.MQ.off?[]:[['master','🧙 마스터 의뢰']]),['lib','🌙 도서관'],['kidnote','🕊️ 친구 쪽지'],['bke','📚 숲속 책알'],['libnote','💌 도서관 한마디'+(NTA&&NTA.open?' ('+NTA.open+')':'')],['liberr','🛠️ 도서관 오류'+(LE&&LE.newN?' ('+LE.newN+')':'')],['apl','📝 신청자'+(D&&D.aplN?' ('+D.aplN+')':'')],['lk','🔗 전용 링크'],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
+  <div class="tabs">${[['home','현황'],['wrank','🏆 주간 랭킹'],['sites','사이트·새 기능'],['msg','📋 안내 문구'],['adjust','점수 조정'],['patrol','🔦 오늘의 순찰'],...(SK.MQ&&SK.MQ.off?[]:[['master','🧙 마스터 의뢰']]),['lsum','📋 도서관 오늘·주간'],['lib','🌙 도서관'],['kidnote','🕊️ 친구 쪽지'],['bke','📚 숲속 책알'],['libnote','💌 도서관 한마디'+(NTA&&NTA.open?' ('+NTA.open+')':'')],['liberr','🛠️ 도서관 오류'+(LE&&LE.newN?' ('+LE.newN+')':'')],['apl','📝 신청자'+(D&&D.aplN?' ('+D.aplN+')':'')],['lk','🔗 전용 링크'],['students','학생 계정'],['new','계정 만들기'],['errors','오류 기록'+(newErr?' ('+newErr+')':'')]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div>`;
   if(TAB==='home'){
     const PR=perRange(today);const act=stu.filter(s=>s.active);
     const cells={};stu.forEach(s=>PR.days.forEach(k=>{const e=dayOf(s,k);if(e&&e.cell)cells[e.cell]=(cells[e.cell]||0)+1}));
@@ -463,6 +463,7 @@ function render(){
   if(TAB==='lk') h+=lkTab();
   if(TAB==='msg') h+=msgTab();
   if(TAB==='liberr') h+=leTab(stu);
+  if(TAB==='lsum') h+=lsTab(stu,today);
   if(TAB==='students'){
     h+=`<div class="card"><h2>학생 계정</h2><p class="small muted"><b>EBS</b> 칸: 닫힘(앱에 EBS가 안 보여요) · 평일만(토·일은 체크 못 해요) · 매일. EBS는 주 4번까지예요. 비밀번호는 시트에 암호화돼 저장되어 선생님도 원래 비밀번호를 볼 수 없어요. 잊었다면 [새 비밀번호]로 다시 발급하세요. [삭제]는 계정과 기록을 모두 지우고 되돌릴 수 없어요. 잠깐 쉬게 하려면 [멈추기]를 쓰세요.</p>
     <div class="tscroll"><table><thead><tr><th>이름</th><th>아이디</th><th>상태</th><th>캐릭터</th><th>🌙 도서관 이름</th><th>보호자 동의</th><th>마지막 접속</th><th>EBS</th><th>히든미션</th><th>구역</th><th>펫</th><th>메모</th><th></th></tr></thead><tbody>
@@ -491,7 +492,7 @@ function render(){
     LAST_ERR_SEEN=Date.now();localStorage.setItem(KEY+':errseen',LAST_ERR_SEEN);
   }
   {const need=SERVER_NEED,sv=D.serverVersion||'';h+=`<p class="tiny muted" style="text-align:center;margin-top:8px">서버(Code.gs) 버전 ${esc(sv||'알 수 없음')} ${sv>=need?'✓ 최신':`<span class="pill bad">새 Code.gs 배포 필요 (${need})</span>`}</p>`}
-  app.innerHTML=h;if(SK.hydrate)SK.hydrate(app);bind();if(TAB==='liberr')leBind();if(TAB==='libnote')ntaBind();if(TAB==='kidnote')knaBind();if(TAB==='apl')aplBind();if(TAB==='lk')lkBind();if(TAB==='msg')msgBind();if(TAB==='bke'&&document.getElementById('bkeRe'))document.getElementById('bkeRe').onclick=()=>bkeLoad();if(NTA===null&&AUTH)ntaLoad();if(document.getElementById('mrbox'))mrAdmin();
+  app.innerHTML=h;if(SK.hydrate)SK.hydrate(app);bind();if(TAB==='liberr')leBind();if(TAB==='lsum')lsBind();if(TAB==='libnote')ntaBind();if(TAB==='kidnote')knaBind();if(TAB==='apl')aplBind();if(TAB==='lk')lkBind();if(TAB==='msg')msgBind();if(TAB==='bke'&&document.getElementById('bkeRe'))document.getElementById('bkeRe').onclick=()=>bkeLoad();if(NTA===null&&AUTH)ntaLoad();if(document.getElementById('mrbox'))mrAdmin();
 }
 /* ---------- 🕊️ 친구 쪽지 (서버 k28: adminKidNotes·adminKidNoteHide) ----------
    햇살 마을 '깃털 우체국'에서 학생끼리 보낸 쪽지. 정해진 응원 문장·스티커만 보낼 수 있어요(하루 3통). 이상하면 숨기기. */
@@ -704,6 +705,59 @@ function ntaBind(){const g=id=>document.getElementById(id);
   document.querySelectorAll('[data-ntax]').forEach(b=>b.onclick=async()=>{const n=NTA.list.find(x=>x.row===+b.dataset.row&&x.at===b.dataset.at);if(!n)return;let on=String(n.rx||'').split(',').filter(Boolean);on=on.includes(b.dataset.ntax)?on.filter(k=>k!==b.dataset.ntax):on.concat(b.dataset.ntax);b.disabled=true;
     try{const j=await api('adminNoteReact',{row:n.row,at:n.at,rx:on.join(',')});n.rx=j.rx;n.rxAt=j.rxAt;render()}catch(e){alert(e.code==='bad_action'?'서버를 k26으로 다시 배포해야 반응을 누를 수 있어요':e.message);b.disabled=false}});
   document.querySelectorAll('[data-ntah]').forEach(b=>b.onclick=async()=>{const undo=!!b.dataset.undo;try{await api('adminNoteHide',{rows:[{row:+b.dataset.ntah,at:b.dataset.at}],undo});const n=NTA.list.find(x=>x.row===+b.dataset.ntah&&x.at===b.dataset.at);if(n){n.hide=undo?0:1;n.by=undo?'':'선생님'}NTA.open=NTA.list.filter(n=>n.k==='master'&&!n.re&&!n.rx&&!n.hide).length;render()}catch(e){alert(e.message)}})}
+/* ---------- 📋 도서관 오늘·주간 정리 (서버 k40: adminOverview students[].lib.dd · k23 adminLibErr) ----------
+   학생마다 오늘(또는 이번 주·지난주) 도서관에서 한 공부와 겪은 오류를 한눈에. [정리 복사]로 카톡·메모에 붙여 넣어요. */
+let LS=null;const LSF={p:'today'};
+const LSUB={obs:'수학',jip:'국어',en:'영어',sci:'과학',museum:'한국사',seodang:'한자',ai:'AI',omok:'오목'};
+async function lsLoad(){LS={loading:true};try{const j=await api('adminLibErr',{days:14});LS={list:j.list||[]}}catch(e){LS={list:[],err:e.code==='bad_action'?'need':e.message}}if(TAB==='lsum')render()}
+function lsRange(today){const ws=weekStart(today);if(LSF.p==='week')return{a:ws,b:today,t:'이번 주 ('+fmt(ws)+'~'+fmt(today)+')'};if(LSF.p==='last'){const a=add(ws,-7),b=add(ws,-1);return{a,b,t:'지난주 ('+fmt(a)+'~'+fmt(b)+')'}}if(LSF.p==='d7'){const a=add(today,-6);return{a,b:today,t:'최근 7일 ('+fmt(a)+'~'+fmt(today)+')'}}if(LSF.p==='yday'){const y=add(today,-1);return{a:y,b:y,t:'어제 '+fmt(y)}}return{a:today,b:today,t:'오늘 '+fmt(today)}}
+function lsDays(a,b){const o=[];for(let k=a;k<=b;k=add(k,1))o.push(k);return o}
+function lsStu(s,R){const dd=(s.lib&&s.lib.dd)||{},T={m:0,l:0,q:0,ok:0,n:0,rv:0,g:0,su:[],s:{},act:0};
+  lsDays(R.a,R.b).forEach(k=>{const D=dd[k];if(!D)return;['m','l','q','ok','n','rv','g'].forEach(f=>T[f]+=D[f]||0);(D.su||[]).forEach(u=>T.su.push(u));Object.entries(D.s||{}).forEach(([h,a])=>{const x=T.s[h]||(T.s[h]=[0,0]);x[0]+=a[0];x[1]+=a[1]});if(D.m||D.l||D.q||D.rv||D.g)T.act++});
+  T.on=!!(T.m||T.l||T.q||T.rv||T.g);return T}
+function lsErr(R){const m={},solo=[];(LS&&LS.list||[]).forEach(e=>{const k=String(new Date(e.at).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}));if(k<R.a||k>R.b)return;if(e.id){(m[e.id]=m[e.id]||[]).push(e)}else solo.push(e)});return{m,solo}}
+function lsErrTxt(L){if(!L||!L.length)return'';const c={};L.forEach(e=>{const k=(e.k==='신고'?'신고 ':'')+((LEW[e.w]||['',e.w])[1]);c[k]=(c[k]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+' '+n).join(', ')}
+function lsNote(T,R){if(!T.on)return'안 왔어요';const out=[];const pc=T.n?Math.round(T.ok/T.n*100):null;
+  if(pc!=null&&T.n>=5&&pc<60)out.push('정답률 낮음');const low=Object.entries(T.s).filter(([h,a])=>a[1]>=5&&a[0]/a[1]<.6).map(([h])=>LSUB[h]||h);if(low.length)out.push(low.join('·')+' 다시 보기');
+  if(T.su.length)out.push('🎖️ 도장 '+T.su.length);if(T.g>=(R.a===R.b?2:8))out.push('⏱️ 집중 잘함');if(T.m&&!T.q&&!T.l)out.push('열람실만');if(T.rv)out.push('오답 복습함');return out.join(' · ')||'좋아요'}
+function lsTab(stu,today){
+  const okSv=(D.serverVersion||'')>='2026.12.18-k40';
+  if(!LS){lsLoad();}
+  const R=lsRange(today),E=lsErr(R),L=stu.filter(s=>s.active).map(s=>({s,T:lsStu(s,R),E:E.m[s.id]||[]})).sort((a,b)=>(b.T.on-a.T.on)||(b.T.m-a.T.m)||(b.T.q-a.T.q));
+  const on=L.filter(x=>x.T.on),sum=f=>on.reduce((a,x)=>a+x.T[f],0),qn=sum('n'),allE=[].concat(...L.map(x=>x.E),E.solo),rep=allE.filter(e=>e.k==='신고'),open=allE.filter(e=>!e.done).length;
+  const subj={};on.forEach(x=>Object.entries(x.T.s).forEach(([h,a])=>{const y=subj[h]||(subj[h]=[0,0]);y[0]+=a[0];y[1]+=a[1]}));
+  const near={};allE.forEach(e=>{const k=e.n||e.p||'(모름)';near[k]=(near[k]||0)+1});const nearT=Object.entries(near).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const multi=R.a!==R.b,days=lsDays(R.a,R.b);
+  const bars=s=>{const dd=(s.lib&&s.lib.dd)||{},mx=Math.max(25,...days.map(k=>(dd[k]||{}).m||0));return `<span style="display:inline-flex;align-items:flex-end;gap:2px;height:26px">${days.map(k=>{const D=dd[k]||{},a=D.m||D.l||D.q||D.g;return `<i title="${fmt(k)} · ${D.m||0}분 · 배움 ${D.l||0} · 퀴즈 ${D.q||0}" style="display:block;width:8px;border-radius:2px;background:${a?'#7A4FD0':'#E5DFF2'};height:${a?Math.max(5,Math.round((D.m||0)/mx*24)):3}px"></i>`}).join('')}</span>`};
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
+  const txt=[`[달빛 숲속 도서관] ${R.t} 정리`,`온 학생 ${on.length}/${L.length}명 · 공부 ${sum('m')}분 · 25분 완주 ${sum('g')}번 · 오늘의 배움 ${sum('l')}번 · 퀴즈 정답률 ${pct(sum('ok'),qn)}${qn?' ('+sum('ok')+'/'+qn+')':''} · 단원 도장 ${on.reduce((a,x)=>a+x.T.su.length,0)}개`,
+    `오류 ${allE.length}건 (학생 신고 ${rep.length} · 확인 안 함 ${open})${nearT.length?' · 많은 곳: '+nearT.slice(0,3).map(([n,c])=>n+' '+c).join(', '):''}`,'',
+    ...L.map(({s,T,E:e})=>`- ${s.name}: ${T.on?`${T.m}분${multi?' ('+T.act+'일)':''} · 25분 ${T.g}번 · 배움 ${T.l} · 퀴즈 ${pct(T.ok,T.n)}${T.su.length?' · 도장 '+T.su.join(', '):''}`:'안 왔어요'}${e.length?' · 오류 '+lsErrTxt(e):''}${T.on?' → '+lsNote(T,R):''}`),
+    ...(E.solo.length?['',`아이디 없이 들어온 기기(혼자 모드) 오류 ${E.solo.length}건: ${lsErrTxt(E.solo)}`]:[])].join('\n');
+  const btn=(k,l)=>`<button class="btn ${LSF.p===k?'':'ghost'} sm" data-lsp="${k}" aria-pressed="${LSF.p===k}">${l}</button>`;
+  return `<div class="card"><div class="row" style="flex-wrap:wrap;gap:6px"><h2 style="flex:1;min-width:200px">📋 도서관 오늘·주간 정리</h2>${btn('today','오늘')}${btn('yday','어제')}${btn('week','이번 주')}${btn('last','지난주')}${btn('d7','최근 7일')}<button class="btn ghost sm" id="lsRe">새로 고침</button></div>
+   <p class="small muted">학생마다 달빛 숲속 도서관에서 한 공부와 겪은 오류를 모아 봐요. 공부 기록은 아이가 도서관을 쓰는 동안 저장될 때마다(나갈 때 포함) 채워져요. 주간은 월요일부터예요. <b>[정리 복사]</b>를 누르면 카톡·메모에 붙여 넣을 글로 복사돼요.</p>
+   ${okSv?'':'<p class="small"><span class="pill bad">서버 업데이트 필요</span> 날짜별 공부 기록은 서버 k40부터 보여요. 그 전엔 오류만 정리돼요. 앱스크립트에 새 Code.gs를 붙여 넣고 재배포해 주세요.</p>'}
+   ${LS&&LS.err==='need'?'<p class="small"><span class="pill bad">서버 업데이트 필요</span> 오류 기록은 서버 k23부터 보여요.</p>':LS&&LS.err?`<p class="small" style="color:var(--bad)">${esc(LS.err)}</p>`:''}
+   <h3 style="margin:8px 0 4px">${esc(R.t)}</h3>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0">
+    <div class="stat"><span class="tiny muted">온 학생</span><b>${on.length}/${L.length}명</b></div><div class="stat"><span class="tiny muted">⏱️ 공부 시간</span><b>${sum('m')}분</b></div><div class="stat"><span class="tiny muted">🌙 25분 완주</span><b>${sum('g')}번</b></div><div class="stat"><span class="tiny muted">📖 오늘의 배움</span><b>${sum('l')}번</b></div><div class="stat"><span class="tiny muted">✏️ 퀴즈 정답률</span><b>${pct(sum('ok'),qn)}</b></div><div class="stat"><span class="tiny muted">🎖️ 단원 도장</span><b>${on.reduce((a,x)=>a+x.T.su.length,0)}개</b></div><div class="stat ${open?'alert':''}"><span class="tiny muted">🛠️ 오류 (신고)</span><b>${allE.length}건 (${rep.length})</b></div></div>
+   ${Object.keys(subj).length?`<p class="small">과목별 정답률: ${Object.entries(subj).sort((a,b)=>b[1][1]-a[1][1]).map(([h,a])=>`<span class="pill ${a[1]>=5&&a[0]/a[1]<.6?'bad':''}">${LSUB[h]||esc(h)} ${pct(a[0],a[1])} <span class="tiny">(${a[1]}문제)</span></span>`).join(' ')}</p>`:''}
+   ${nearT.length?`<p class="small">오류가 많은 곳: ${nearT.map(([n,c])=>`${esc(n)} <b>${c}</b>`).join(' · ')} <button class="btn ghost sm" data-t="liberr">🛠️ 오류 자세히</button></p>`:''}
+   <div class="row" style="margin:6px 0"><button class="btn sm" data-copy="${encodeURIComponent(txt)}">📋 정리 복사</button></div>
+   <div class="tscroll"><table><thead><tr><th>학생</th>${multi?'<th>날마다</th>':''}<th class="r">공부 시간</th><th class="r">25분 완주</th><th class="r">오늘의 배움</th><th class="r">퀴즈</th><th>과목</th><th class="r">오답 복습</th><th>단원 도장</th><th>오류</th><th>한 줄 정리</th></tr></thead><tbody>
+   ${L.map(({s,T,E:e})=>{const nm=libNmOf(s);return `<tr style="${T.on?'':'opacity:.6'}"><td>${esc(s.name)}${s.trial?' <span class="pill bad">🎟️ 체험</span>':''}<br><span class="tiny muted">${esc(s.id)}${nm?' · 🌙 '+esc(nm.n):''}</span></td>${multi?`<td>${bars(s)}<br><span class="tiny muted">${T.act}일</span></td>`:''}
+     <td class="r">${T.m}분</td><td class="r">${T.g}번</td><td class="r">${T.l}번</td><td class="r">${T.n?`${pct(T.ok,T.n)}<br><span class="tiny muted">${T.ok}/${T.n}</span>`:'-'}</td>
+     <td class="tiny">${Object.entries(T.s).map(([h,a])=>`<span style="${a[1]>=5&&a[0]/a[1]<.6?'color:var(--bad);font-weight:700':''}">${LSUB[h]||esc(h)} ${a[0]}/${a[1]}</span>`).join('<br>')||'-'}</td><td class="r">${T.rv}번</td>
+     <td class="tiny">${T.su.length?T.su.map(esc).join('<br>'):'-'}</td>
+     <td class="tiny">${e.length?`${esc(lsErrTxt(e))}${e.some(x=>!x.done)?'<br><span class="pill bad">확인 안 함 '+e.filter(x=>!x.done).length+'</span>':''}`:'<span class="muted">없음</span>'}</td>
+     <td class="small" style="min-width:170px;white-space:normal">${esc(lsNote(T,R))}</td></tr>`}).join('')||'<tr><td colspan="11" class="muted">학생이 없어요</td></tr>'}
+   </tbody></table></div>
+   ${E.solo.length?`<p class="small">🔸 아이디 없이 들어온 기기(혼자 모드) 오류 <b>${E.solo.length}건</b>: ${esc(lsErrTxt(E.solo))}</p>`:''}
+   <p class="tiny muted">한 줄 정리: 5문제 넘게 풀었는데 정답률 60% 아래면 "정답률 낮음"·"과목 다시 보기", 25분 완주가 하루 2번(주간 8번) 넘으면 "집중 잘함", 타이머만 쓰고 배움·퀴즈가 없으면 "열람실만"으로 적어요. 도장은 그 기간에 받거나 다시 찍은 단원이에요. 체험 아이디는 기록이 서버에 남지 않아서 오류만 보여요.</p></div>`}
+function lsBind(){const g=id=>document.getElementById(id);
+  app.querySelectorAll('[data-lsp]').forEach(b=>b.onclick=()=>{LSF.p=b.dataset.lsp;render()});
+  if(g('lsRe'))g('lsRe').onclick=()=>{LS=null;refresh()}}
 /* ---------- 🛠️ 도서관 오류 (서버 k23: adminLibErr·adminLibErrDone) ----------
    도서관이 자동으로 남긴 기록(끼임·흔들림·입장 실패·화면 오류·느려짐)과 학생이 직접 누른 '오류 신고'를 모아 봐요. */
 let LE=null;const LEF={days:30,w:'',k:'',n:'',who:'',open:false};
