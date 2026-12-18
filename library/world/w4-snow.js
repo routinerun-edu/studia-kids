@@ -423,14 +423,91 @@ function aiFrame(p,dt,t){ const A=p.ai, L=LV[G.lv], pos=p.g.position;
   if(gd>.2){ const sp=L.spd*(A.fast>t?1.5:1)*dt, k=Math.min(1,sp/gd); pos.x+=gx*k; pos.z+=gz*k; p.g.rotation.y=Math.atan2(gx,gz); pos.y=Math.abs(Math.sin(t*11+p.i))*.08; }
   else { p.g.rotation.y=Math.atan2(tp.x-pos.x,tp.z-pos.z); pos.y=0; }
   pushOut(pos,.4); clampArena(pos,true); }
+/* =========================================================
+   📖 이야기 장면 (12-18 사용자: 롤플레잉처럼 글 + 고르기 1·2·3로 만들어 보자)
+   ① 얼어붙은 폭포 앞: 하루 한 번, 문에 다가가면 이야기가 떠요 (들어가기·지나가기·폭포 구경)
+   ② 골짜기 안: 안내 요정 솜눈이. 처음 들어오면 저절로, 그다음엔 누르면 이야기
+   기록: lib3d-snow 의 sy(폭포 이야기 본 날짜) · sv(골짜기 이야기 본 적 있음)
+   ========================================================= */
+const sty=document.createElement('style'); sty.textContent=`
+#snStory{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:linear-gradient(to top,rgba(10,18,34,.55),rgba(10,18,34,0) 55%);padding:0 10px 22px}
+#snStory.on{display:flex}
+#snStory .box{width:min(760px,100%);background:#F7F1E3;border:3px solid #2B3E5C;border-radius:22px;box-shadow:0 8px 26px #0008;padding:18px 20px 16px;font-family:"Gowun Dodum",sans-serif;color:#22304A;position:relative;animation:snUp .25s ease-out}
+@keyframes snUp{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+#snStory .who{position:absolute;top:-18px;left:18px;display:flex;align-items:center;gap:6px;background:#2B3E5C;color:#F3E9FF;border-radius:14px;padding:4px 14px 4px 6px;font-weight:700;font-size:15px}
+#snStory .who i{font-style:normal;display:inline-flex;width:28px;height:28px;border-radius:50%;background:#E6F4FF;align-items:center;justify-content:center;font-size:17px}
+#snStory .txt{font-size:17px;line-height:1.75;margin:8px 2px 12px;white-space:pre-line}
+#snStory .txt b{color:#5B4A9E}
+#snStory .sign{background:#2B3E5C;color:#E6F4FF;border-radius:12px;padding:8px 12px;margin:-4px 0 12px;font-size:15px;line-height:1.6;text-align:center}
+#snStory .ch{display:flex;flex-direction:column;gap:8px}
+#snStory .ch button{display:flex;align-items:center;gap:10px;text-align:left;min-height:48px;border-radius:14px;border:2px solid #D9CBA8;background:#FFFDF6;color:#22304A;font:700 16px "Gowun Dodum",sans-serif;padding:8px 14px;cursor:pointer}
+#snStory .ch button:hover{border-color:#8C7AC0;background:#F3E9FF}
+#snStory .ch button span{flex:none;width:28px;height:28px;border-radius:50%;background:#2B3E5C;color:#FFE7A8;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+#snStory .skip{position:absolute;top:10px;right:14px;border:0;background:none;color:#8A7A5C;font:13px "Gowun Dodum",sans-serif;cursor:pointer}
+body.mob #snStory{padding-bottom:12px} body.mob #snStory .txt{font-size:16px}`;
+document.head.appendChild(sty);
+const story=document.createElement('div'); story.id='snStory'; story.innerHTML='<div class="box"><div class="who"><i></i><b></b></div><button class="skip" type="button">닫기 ✕</button><div class="txt"></div><div class="ch"></div></div>'; document.body.appendChild(story);
+let stCh=[];
+function scene(o){ /* o:{who,ic,txt,sign,ch:[[글,함수]]} */
+  story.querySelector('.who i').textContent=o.ic||'📖'; story.querySelector('.who b').textContent=o.who||'이야기';
+  story.querySelector('.txt').innerHTML=o.txt+(o.sign?`<div class="sign">${o.sign}</div>`:'');
+  stCh=o.ch||[['닫기',null]];
+  story.querySelector('.ch').innerHTML=stCh.map((c,i)=>`<button type="button" data-sc="${i}"><span>${i+1}</span>${c[0]}</button>`).join('');
+  story.classList.add('on'); SFX.pop&&SFX.pop(); }
+function sceneClose(){ story.classList.remove('on'); stCh=[]; }
+const storyOn=()=>story.classList.contains('on');
+story.addEventListener('click',e=>{ if(e.target.closest('.skip')) return sceneClose(); const b=e.target.closest('[data-sc]'); if(!b) return; e.stopPropagation(); const f=stCh[+b.dataset.sc]; sceneClose(); f&&f[1]&&f[1](); });
+['pointerdown','mousedown','touchstart','wheel'].forEach(k=>story.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
+addEventListener('keydown',e=>{ if(!storyOn()) return; const n=+e.key; if(n>=1&&n<=stCh.length){ e.preventDefault(); e.stopImmediatePropagation(); const f=stCh[n-1]; sceneClose(); f[1]&&f[1](); } else if(e.key==='Escape'){ sceneClose(); } else if(/^(Space|KeyE|Enter|Key[WASD]|Arrow)/.test(e.code)) { e.stopImmediatePropagation(); } },true);
+
+/* ① 얼어붙은 폭포 앞 */
+const enterValley=()=>{ const s=sLoad(); s.sy=today(); sSave(s); goPlace('snow'); };
+function doorStory(){ st.path=[]; st.arrive=null; const s=sLoad(), fl=st.flowers||0;
+  scene({who:'달빛 숲속 도서관',ic:'🌙',txt:`산책로를 걷다 보니 언덕 서쪽에서 무언가 반짝여요.\n늘 졸졸 흐르던 <b>달빛 폭포</b>가 꽁꽁 얼어 있고, 그 앞에 보랏빛 <b>눈꽃 문</b>이 생겼어요.`,
+    sign:`❄️ 눈꽃 골짜기 · 눈싸움 이벤트<br>12월 16일 ~ 2월 14일`,
+    ch:[[`눈꽃 문으로 들어간다 <small style="font-weight:400;color:#8A7A5C">· 꽃 주머니 🌸 ${fl}송이 · 남은 판 ${left()}판</small>`,enterValley],
+        ['그냥 지나간다',()=>{ const s=sLoad(); s.sy=today(); sSave(s); sayTip('❄️ 눈꽃 문은 2월 14일까지 열려 있어요',2200); }],
+        ['얼어붙은 폭포를 먼저 구경한다',fallsStory]]}); }
+function fallsStory(){ scene({who:'얼어붙은 달빛 폭포',ic:'🧊',txt:`가까이 가 보니 물줄기가 그대로 얼어 <b>고드름 커튼</b>이 되었어요.\n얼음 속에서 작은 눈요정들이 키득키득 웃는 소리가 들려요.\n"올겨울엔 겨울잠 대신 <b>눈싸움 축제</b>를 열 거야! 들어올 사람~?"`,
+  ch:[['"나도 할래!" 눈꽃 문으로 들어간다',enterValley],['조금 있다가 다시 온다',()=>{ const s=sLoad(); s.sy=today(); sSave(s); }]]}); }
+let wasNear=true;
+function yardFrame(){ const d=Math.hypot(me.position.x-FRONT.x,me.position.z-FRONT.z), near=d<3.4;
+  if(near&&!wasNear&&!storyOn()&&!document.querySelector('.modal.on')&&sLoad().sy!==today()) doorStory();
+  wasNear=near; }
+/* 문을 눌렀을 때도 오늘 처음이면 이야기부터 */
+doorHit.userData.go=()=>walkTo([[FRONT.x,FRONT.z]],()=>{ if(sLoad().sy!==today()) doorStory(); else goPlace('snow'); });
+
+/* ② 골짜기 안내 요정 솜눈이 */
+const GUIDE={x:-1.9,z:16.6};
+const guide=(()=>{ const g=critter('#F3F7FF',{kind:'rabbit',face:'happy',acc:'none'}); g.position.set(GUIDE.x,0,GUIDE.z); g.rotation.y=Math.PI*.9; g.scale.setScalar(1.1); sc.add(g); hat(g,'#8FC6EE');
+  const t=label('❄️ 안내 요정 솜눈이 · 💬 이야기',{size:26,bg:'#3B2F5C',fg:'#F3E9FF'}); t.position.y=1.85; g.add(t);
+  hitBox(sc,1.4,1.8,1.4,GUIDE.x,.9,GUIDE.z,()=>walkTo([[GUIDE.x+.9,GUIDE.z+.9]],()=>guideStory(false)),SNP).userData.lbl='💬 솜눈이와 이야기하기'; return g; })();
+const SOM={who:'안내 요정 솜눈이',ic:'❄️'};
+function guideStory(first){ if(G) return; const n=left();
+  scene({...SOM,txt:first?`"우와, 손님이다! 안녕? 나는 눈꽃 골짜기 안내 요정 <b>솜눈이</b>야.\n여기선 눈요정들이랑 3분 동안 눈싸움을 해. 맞아도 탈락은 없고 2초만 꽁꽁 얼어!"`:`"또 왔구나! 오늘은 뭐 할래?"\n<small style="color:#8A7A5C">남은 판 ${n}판 · 꽃 주머니 🌸 ${st.flowers||0}송이</small>`,
+    ch:[['눈싸움 규칙을 듣는다',()=>rule(0)],['AI 눈요정들이랑 바로 한다',()=>openLobby('ai')],['친구랑 같이 하고 싶어',padStory]]}); }
+const RULES=[
+  `"먼저 <b>❄️ 뭉치기</b>(F)로 눈덩이를 만들어. 3개까지 들 수 있어.\n가운데 <b>눈더미</b> 옆에서 뭉치면 훨씬 빨라!"`,
+  `"<b>🎯 던지기</b>(스페이스)를 누르거나 상대를 콕 누르면 던져.\n내 발밑에 <b>파란 눈꽃 원</b>이 생기면 눈덩이가 오는 거야. 원 밖으로 피하거나 눈벽 뒤에 숨어!"`,
+  `"얼음 기둥에서 문제를 맞히면 <b>✨ 황금 눈덩이</b>(2점)를 줘.\n그리고 중간중간 <b>👾 보너스 몬스터</b>가 튀어나와! 눈덩이로 맞히고 곱셈·나눗셈 문제를 풀면 +3점이야."`,
+  `"마지막으로! 꽃 <b>🌸 1송이</b>로 <b>3판</b>을 할 수 있어. 하루에 꽃 2송이까지야.\n끝나면 칭찬 스티커랑 경험치를 받아. 준비됐어?"`];
+function rule(i){ const last=i===RULES.length-1;
+  scene({...SOM,txt:RULES[i]+`\n<small style="color:#8A7A5C">${i+1} / ${RULES.length}</small>`,
+    ch:last?[['좋아, 눈싸움 하러 가자!',()=>openLobby('ai')],['처음부터 다시 듣는다',()=>rule(0)],['구경만 할래',()=>sayTip('솜눈이를 누르면 언제든 다시 이야기해요',2200)]]
+           :[['다음 이야기',()=>rule(i+1)],['이제 알겠어! 바로 할래',()=>openLobby('ai')]]}); }
+function padStory(){ scene({...SOM,txt:`"저기 보랏빛 <b>👫 모이는 판</b> 보이지? 친구들이 그 위에 같이 서면 한 팀이 돼.\n최대 6명까지 모일 수 있고, 모자란 자리는 눈요정들이 채워 줘.\n<small style="color:#8A7A5C">친구와 함께하기는 곧 열려요! 지금은 판에 서면 눈요정들과 해요.</small>"`,
+  ch:[['모이는 판으로 가 본다',()=>walkTo([[PADP.x,PADP.z]],null)],['AI 눈요정들이랑 먼저 한다',()=>openLobby('ai')]]}); }
+let valleyIn=false;
+function valleyFrame(){ if(!valleyIn){ valleyIn=true; const s=sLoad(); if(!s.sv){ s.sv=1; sSave(s); setTimeout(()=>{ if(st.place==='snow'&&!G) guideStory(true); },700); } }
+  guide.position.y=Math.abs(Math.sin(now()*2.2))*.08; }
 (function loop(){ requestAnimationFrame(loop); const t=now(), dt=Math.min(.1,t-lastT); lastT=t;
   /* 마당 문 옆 눈꽃 */
-  if(st.place!=='snow'){ if(G) endGame(true); btns.classList.remove('on'); document.body.classList.remove('snOn'); hud.classList.remove('on'); prevMe=null; return; }
+  if(st.place!=='snow'){ valleyIn=false; if(st.place==='yard') yardFrame(); if(G) endGame(true); btns.classList.remove('on'); document.body.classList.remove('snOn'); hud.classList.remove('on'); prevMe=null; return; }
   /* 내리는 눈 */
   { const P=SNF.geometry.attributes.position; for(let i=0;i<P.count;i++){ let y=P.getY(i)-dt*(1+(i%5)*.15); if(y<0) y=16; P.setY(i,y); P.setX(i,P.getX(i)+Math.sin(t*.6+i)*dt*.2); } P.needsUpdate=true; }
   GOLD.ball.position.y=2.55+Math.sin(t*2)*.12; GOLD.ball.rotation.y=t; padM.emissiveIntensity=.4+Math.sin(t*2.4)*.2; GOLD.padRing.rotation.z=t*.8;
   document.body.classList.toggle('snOn',btns.classList.contains('on'));
-  const mp=me.position;
+  valleyFrame(); const mp=me.position;
   /* 눌러서 걷기: 눈벽 돌아가기 */
   if(st.path.length&&st.path!==lastPath){ const out=[]; let ax=mp.x, az=mp.z; for(const [x,z] of st.path){ const seg=detour(ax,az,x,z); out.push(...seg); ax=x; az=z; } st.path=out; lastPath=out; }
   pushOut(mp,.38); clampArena(mp,!!(G&&G.started));
