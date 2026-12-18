@@ -1216,7 +1216,7 @@ function libClean_(L) {
   Object.keys(L.g || {}).forEach(function (d) { if (re.test(d)) out.g[d] = Math.max(0, Math.min(LIB.gDay, Math.floor(Number(L.g[d]) || 0))); });
   Object.keys(L.sq || {}).forEach(function (d) { if (re.test(d)) out.sq[d] = Math.max(0, Math.min(LIB.sqDay, Math.floor(Number(L.sq[d]) || 0))); });
   Object.keys(L.us || {}).forEach(function (d) { if (re.test(d)) out.us[d] = Math.max(0, Math.min(LIB.usDay, Math.floor(Number(L.us[d]) || 0))); });
-  Object.keys(L.sn || {}).forEach(function (d) { if (re.test(d)) out.sn[d] = Math.max(0, Math.min(LIB.snDay, Math.floor(Number(L.sn[d]) || 0))); });  // k40: ❄️ 눈싸움 충전 (꽃 1송이 = 3판, 하루 2송이)
+  Object.keys(L.sn || {}).forEach(function (d) { if (re.test(d)) out.sn[d] = Math.max(0, Math.min(LIB.snDay, Math.floor(Number(L.sn[d]) || 0))); });  // k41: ❄️ 눈싸움 충전 (꽃 1송이 = 3판, 하루 2송이)
   (Array.isArray(L.egg) ? L.egg : []).forEach(function (x) { if (x && re.test(String(x.d))) out.egg.push({ d: String(x.d), p: LIB.eggCost }); });
   out.ck = Math.max(0, Math.floor(Number(L.ck) || 0));
   out.given = Math.max(0, Math.floor(Number(L.given) || 0));

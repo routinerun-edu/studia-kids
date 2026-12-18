@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.18-1455">
-<script src="../game-data.js?v=2026.12.18-1455"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.19-0844">
+<script src="../game-data.js?v=2026.12.19-0844"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'event',date:'2026-12-19',start:'2026-12-16',end:'2027-02-14',title:'❄️ 눈꽃 골짜기 눈싸움 이벤트 (2/14까지)',
+  body:'<p>달빛 숲속 도서관 언덕 서쪽 <b>달빛 폭포가 꽁꽁 얼었어요!</b> 폭포 앞 <b>눈꽃 문</b>으로 들어가면 눈요정들과 3분 눈싸움을 해요. 🌸 꽃 1송이로 3판, 하루 2송이까지.</p><p>개인전·팀전, ✨ 황금 눈덩이, 곱셈·나눗셈 문제를 풀어야 잡히는 👾 <b>보너스 몬스터</b>가 있어요. <b>1등</b>을 하면 등에 <b>🪽 눈꽃 날개</b>가 생겨요!</p>'},
  {type:'notice',date:'2026-12-18',title:'✨ 햇살 마을이 더 쉬워졌어요: 바로 체크 · 3단계 할 일 · 펫 방 꾸미기',
   body:'<p>지도 아래 <b>🪧 오늘 할 일</b>을 누르면 걷지 않고 <b>바로 공부 체크</b>가 열려요. 공부 체크 칸은 이제 화면 맨 위에 있고, 버튼 이름은 <b>[⚔️ 했어요]</b>예요(이번 주 다 채운 과목은 [✓ 이번 주 끝]).</p><p>오늘 할 일은 늘 <b>3단계: 공부 체크 → 모험 길 한 번 → 마음 체크</b>. 게시판과 소식판은 <b>🪧 햇살 게시판</b> 하나에서 [오늘 임무 | 소식]으로 봐요. 펫 둥지와 펫 배틀도 위 칸으로 바로 오가요.</p><p>새 <b>🎀 펫 방 꾸미기</b>: 🍪 쿠키로 화분·곰 인형·풍선·펫 성 같은 장식을 사서 펫 방에 놓아요. 밤 9시 반이 넘었는데 아직 체크를 안 했으면 마을에 들어올 때 "바로 체크할까?"를 한 번 물어봐요. 장비 조각 그림은 🔩로 바뀌었어요(🧩는 히든 알 조각). 점수·랭킹 규칙은 그대로예요.</p>'},
  {type:'notice',date:'2026-12-17',title:'🪶 도서관 라이트 버전 · 패드·탭 화면 정리',
@@ -274,6 +276,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.18-1455"></script>
+<script src="site.js?v=2026.12.19-0844"></script>
 </body>
 </html>
