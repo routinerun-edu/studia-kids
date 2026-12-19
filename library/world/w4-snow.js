@@ -1,13 +1,15 @@
 /* ===== ❄️ 눈꽃 골짜기 (겨울 이벤트 던전 · 12-15 사용자 기획) =====
    기간: 2026-12-16 ~ 2027-02-14. 이 기간엔 언덕 서쪽 달빛 폭포가 얼고, 폭포 앞에 눈꽃 문이 생겨요.
    입장은 자유, 눈싸움은 꽃 1송이 = 3판(하루 최대 2송이). 꽃 기록은 LB.sn {날짜:송이}(서버 k40 libSum_에서도 빼요).
-   1단계(이 파일): 골짜기·입구·모이는 판·AI랑 바로 하기(개인전 8명 / 팀전 3대3). 친구와 함께(서버 snowSync)는 2단계.
+   1단계: 골짜기·입구·모이는 판·AI랑 바로 하기(개인전 8명 / 팀전 3대3).
+   2단계(12-19, 서버 k42 libSnow): 모이는 판에 선 친구들(최대 6명)이 같이 해요. 판장이 시작, 눈요정은 판장 기기가 움직이고,
+   맞았는지는 맞는 쪽 기기가 정해요(눈요정은 판장 기기). 점수는 서버가 더해서 모두 같은 점수를 봐요.
    눈덩이는 던질 때 '그 친구가 있던 자리'로 1~1.5초 날아가요. 그 자리에 눈꽃 원이 생기고, 원 밖으로 피하거나 눈벽 뒤면 안 맞아요.
    맞으면 2초 꽁꽁(천천히), 탈락 없음. 10초 안에 3번 맞으면 5초 눈꽃 방패.
    기록: lib3d-snow {used, d, dn, n, st:{hit,dodge,made,gold}} (성장 기록 GRK로 서버와 같이 저장)
    미리 보기: 주소에 ?snow=1 (기간 전에도 열림), ?snow=0 (닫힘). */
 window.W4SNOW=function(ctx){
-const {wingGive,yard,add,B,label,hitBox,walkTo,me,SFX,xpAdd,critter,PL,st,goPlace,flash,pop,BDOOR,bldHits,getLB,saveSA,view,qbLoad,WF,HYP}=ctx;
+const {link,call,look,mkAv,wingGive,yard,add,B,label,hitBox,walkTo,me,SFX,xpAdd,critter,PL,st,goPlace,flash,pop,BDOOR,bldHits,getLB,saveSA,view,qbLoad,WF,HYP}=ctx;
 const $=s=>document.querySelector(s);
 const pad2=n=>String(n).padStart(2,'0');
 const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); };
@@ -222,7 +224,7 @@ function newGame(mode,lv){ const seed=Math.floor(Math.random()*FAIRY.length); G=
   hud.classList.add('on'); btns.classList.add('on'); $('#hint').textContent=HINT_PLAY; PL.snow.hint=HINT_PLAY;
   countdown(); }
 function countdown(){ let n=3; const f=()=>{ if(!G) return; if(n>0){ sayTip(n===3?`${G.mode==='team'?'🌙 나는 달빛팀! 별빛팀 눈요정을 맞혀요':'🧍 개인전! 모두가 상대예요'} · ${n}`:String(n),900); SFX.pop(); n--; setTimeout(f,1000); } else { sayTip('❄️ 시작!',1000); G.started=true; G.t0=now(); G.end=G.t0+DUR; SFX.stamp&&SFX.stamp(); } }; f(); }
-function endGame(abort){ if(!G) return; const g=G; G=null;
+function endGame(abort){ if(!G) return; const g=G; G=null; window.__snMP=false;
   g.P.forEach(p=>{ if(p.ring) sc.remove(p.ring); if(p.ice) (p.g.remove(p.ice)); if(p.shG) p.g.remove(p.shG); if(!p.me){ sc.remove(p.g); sc.remove(p.hb); const k=SNP.indexOf(p.hb); if(k>=0) SNP.splice(k,1); } });
   g.balls.forEach(b=>{ sc.remove(b.m); if(b.ring) sc.remove(b.ring); });
   (g.mons||[]).forEach(m=>{ sc.remove(m.g); sc.remove(m.hb); const k=SNP.indexOf(m.hb); if(k>=0) SNP.splice(k,1); }); if(monQ){ monQ=null; infoClose(); }
@@ -236,15 +238,21 @@ function canHit(p){ const t=now(); return p.frz<t&&p.shield<t&&p.imm<t; }
 function foes(p){ return G.P.filter(q=>q!==p&&(G.mode==='ffa'||q.team!==p.team)); }
 function throwAt(from,to){ if(!G||!G.started||G.over) return;
   const t=now(); if(from.me){ if(from.frz>t) return sayTip('🥶 꽁꽁! 잠깐만 기다려요'); if(from.thrCd>t) return; if(from.hand<=0) return sayTip('눈이 없어요! ❄️ 뭉치기 먼저 (F)'); if(!to) return sayTip('던질 상대가 안 보여요'); }
+  if(to&&!to.mon&&G.mode==='team'&&to.team===from.team){ if(from.me) sayTip('같은 달빛팀 친구예요! 별빛팀에게 던져요'); return; }
   if(from.hand<=0||!to) return;
   from.hand--; from.thrCd=t+(from.me?.9:0); from.gt=0;
   const gold=!!from.gold; from.gold=0; if(gold&&from.me) from.stat.gold++;
+  if(G.mp) mpEmit({k:'t',f:from.sl,to:to.mon?'m'+to.id:to.sl,g:gold?1:0});
+  spawnBall(from,to,gold); }
+/* 눈덩이 날리기. 친구와 함께일 땐 '맞는 쪽' 기기만 맞음을 정하고(vis=0), 나머지 화면은 보여 주기만 해요(vis=1) */
+function spawnBall(from,to,gold){ const t=now();
   const p0=from.g.position, p1=to.g.position, dist=Math.hypot(p1.x-p0.x,p1.z-p0.z), dur=Math.min(1.7,1+dist*.045);
   from.g.rotation.y=Math.atan2(p1.x-p0.x,p1.z-p0.z);
   const m=add(ballGeo,gold?goldM:ballM,sc,p0.x,.9,p0.z); m.castShadow=false; if(gold) m.scale.setScalar(1.5);
   const rad=gold?1.35:.9, ring=add(new THREE.RingGeometry(rad-.12,rad,30),new THREE.MeshBasicMaterial({color:to.me?'#5FB0F0':'#9FC8E8',transparent:true,opacity:to.me?.95:.35,side:THREE.DoubleSide,depthWrite:false}),sc,p1.x,.05,p1.z); ring.rotation.x=-Math.PI/2; ring.castShadow=false;
-  const b={from,to,gold,m,ring,rad,t0:t,dur,sx:p0.x,sz:p0.z,lx:p1.x,lz:p1.z}; G.balls.push(b);
-  if(to.mon) to.stop=t+dur+.4;
+  const vis=!!G.mp&&(to.mon?!(from.me||from.ai):!owns(to));
+  const b={from,to,gold,m,ring,rad,t0:t,dur,sx:p0.x,sz:p0.z,lx:p1.x,lz:p1.z,vis}; G.balls.push(b);
+  if(to.mon&&!vis) to.stop=t+dur+.4;
   if(to.me) setTimeout(()=>{ if(G&&G.balls.includes(b)) sayTip(gold?'✨ 황금 눈덩이가 와요! 원 밖으로!':'❄️ 눈덩이가 와요! 원 밖으로 피해요',1000); },60);
   if(to.ai){ to.ai.dodge=Math.random()<LV[G.lv].dodge*(G.mode==='team'&&to.team===1?.85:1)?{at:t+R(.25,.5),b}:null; }
   SFX.pop(); }
@@ -254,6 +262,7 @@ function segBox(ax,az,bx,bz,w,pad){ const x0=w.x-w.w/2-pad, x1=w.x+w.w/2+pad, z0
 function puff(x,y,z,txt){ for(let i=0;i<7;i++){ const m=add(new THREE.SphereGeometry(.12,6,5),LM('#FFFFFF'),sc,x,y,z); m.castShadow=false; const v=[R(-1.4,1.4),R(.8,2),R(-1.4,1.4)]; FX.push({m,v,life:.5}); } if(txt) pop(new THREE.Vector3(x,y+1.4,z),txt,sc,true); }
 const FX=[];
 function land(b){ const {to,from}=b, t=now(), p=to.g.position; sc.remove(b.m); sc.remove(b.ring);
+  if(b.vis){ puff(b.lx,.3,b.lz); return; }
   if(to.mon) return monLand(b);
   if(!G.P.includes(to)) return;
   const w=wallBlock(b.sx,b.sz,p.x,p.z);
@@ -262,7 +271,7 @@ function land(b){ const {to,from}=b, t=now(), p=to.g.position; sc.remove(b.m); s
   if(d>b.rad){ puff(b.lx,.2,b.lz); to.stat.dodge++; if(to.me){ sayTip('💨 휙, 피했다!'); } return; }
   if(!canHit(to)){ puff(p.x,1,p.z); if(to.me&&to.shield>t) sayTip('🛡️ 눈꽃 방패가 막았어요'); return; }
   /* 맞음! */
-  const pts=b.gold?2:1; from.score+=pts; from.stat.hit++; if(G.mode==='team') G.ts[from.team]+=pts;
+  const pts=b.gold?2:1; from.stat.hit++; if(G.mp) mpEmit({k:'h',f:from.sl,to:to.sl,p:pts}); else { from.score+=pts; if(G.mode==='team') G.ts[from.team]+=pts; }
   to.frz=t+2; to.hits=to.hits.filter(h=>h>t-10); to.hits.push(t);
   puff(p.x,1,p.z,'퍽!'); freezeLook(to,true); SFX.sit&&SFX.sit();
   if(to.hits.length>=3){ to.shield=t+7; to.hits=[]; shieldLook(to,true); if(to.me) setTimeout(()=>sayTip('🛡️ 눈꽃 방패! 5초 동안 안 맞아요',1600),400); }
@@ -287,7 +296,7 @@ addEventListener('keydown',e=>{ if(!G||st.place!=='snow') return; const tg=e.tar
 const MON_AT=[25,70,115], MON_LIFE=25, MON_PTS=3;
 const MCOL=[['#7FD3C3','#3FA897'],['#B39DEB','#7B62C4'],['#F5B26B','#D4833A'],['#8EC5F5','#4F92CF']];
 const MNAME=['곱셈 도깨비','나눗셈 슬라임','구구 몬','셈셈 몬스터'];
-function mkMon(){ const k=Math.floor(Math.random()*MCOL.length), [c,c2]=MCOL[k], g=new THREE.Group(); sc.add(g);
+function mkMon(k0){ const k=k0!=null?k0:Math.floor(Math.random()*MCOL.length), [c,c2]=MCOL[k], g=new THREE.Group(); sc.add(g);
   const body=add(new THREE.IcosahedronGeometry(.72,0),LM(c,{emissive:c2,emissiveIntensity:.35}),g,0,.72,0); body.scale.set(1,.86,1);
   const belly=add(new THREE.IcosahedronGeometry(.42,0),LM('#FFF6E4'),g,0,.58,.42); belly.scale.set(1,.9,.5);
   for(const sx of[-1,1]){ const h=add(new THREE.ConeGeometry(.13,.4,5),LM('#FFF3D0'),g,sx*.34,1.38,0); h.rotation.z=-sx*.35;
@@ -295,16 +304,17 @@ function mkMon(){ const k=Math.floor(Math.random()*MCOL.length), [c,c2]=MCOL[k],
     add(new THREE.SphereGeometry(.13,6,5),LM(c2),g,sx*.38,.08,.12); }
   const ex=add(new THREE.TorusGeometry(.12,.035,5,10,Math.PI),LM('#2B2B3A'),g,0,.74,.68); ex.rotation.z=Math.PI;
   const t=label('👾 '+MNAME[k]+' · 문제 풀면 +'+MON_PTS,{size:26,bg:'#5C2E6E',fg:'#FFE7FF'}); t.position.y=1.62; t.scale.multiplyScalar(1/1.4); g.add(t); g.scale.setScalar(1.4);
-  const m={mon:1,nm:MNAME[k],g,stat:{},score:0,frz:0,shield:0,imm:0,goal:null,gT:0,stop:0,quiz:false,born:now()};
+  const m={mon:1,k,nm:MNAME[k],g,stat:{},score:0,frz:0,shield:0,imm:0,goal:null,gT:0,stop:0,quiz:false,born:now()};
   m.hb=hitBox(sc,2.5,2.6,2.5,0,1.2,0,()=>monTap(m),SNP); m.hb.userData.lbl='👾 몬스터에게 던지기';
   let x=0,z=AC.z; for(let i=0;i<30;i++){ const a=R(0,6.28), r=R(2,AC.r-2.5); x=AC.x+Math.cos(a)*r; z=AC.z+Math.sin(a)*r; const q={x,z}; pushOut(q,.8); if(Math.hypot(me.position.x-q.x,me.position.z-q.z)>4){ x=q.x; z=q.z; break; } }
   g.position.set(x,0,z); puff(x,.8,z); return m; }
-function monSpawn(){ if(!G) return; const m=mkMon(); G.mons.push(m); SFX.pop(); sayTip(`👾 보너스 몬스터 등장! 눈덩이로 맞히고 곱셈·나눗셈 문제를 풀면 +${MON_PTS}점`,2600); }
+function monSpawn(){ if(!G) return; const m=mkMon(); m.id=G.monI; G.mons.push(m); SFX.pop(); sayTip(`👾 보너스 몬스터 등장! 눈덩이로 맞히고 곱셈·나눗셈 문제를 풀면 +${MON_PTS}점`,2600); }
 function monKill(m,good){ if(!G) return; const i=G.mons.indexOf(m); if(i>=0) G.mons.splice(i,1); const p=m.g.position; puff(p.x,.9,p.z,good?'⭐':'💨'); sc.remove(m.g); sc.remove(m.hb); const k=SNP.indexOf(m.hb); if(k>=0) SNP.splice(k,1); }
 function monTap(m){ if(!G||!G.started||!G.mons.includes(m)) return; const P0=G.P[0]; if(m.quiz) return;
   if(P0.hand<=0) return sayTip('눈이 없어요! ❄️ 뭉치기 먼저 (F) · 그다음 몬스터를 눌러요');
   throwAt(P0,m); }
 function monFrame(dt,t){ if(!G||!G.started) return;
+  if(G.mp&&!G.mp.host){ for(const m of G.mons){ const pos=m.g.position; if(!m.quiz&&m.tx!=null){ const k=Math.min(1,dt*3); pos.x+=(m.tx-pos.x)*k; pos.z+=(m.tz-pos.z)*k; } pos.y=m.quiz?0:Math.abs(Math.sin(t*5+m.k))*.35; m.hb.position.set(pos.x,1,pos.z); } return; }
   const el=t-G.t0; while(G.monI<MON_AT.length&&el>=MON_AT[G.monI]){ G.monI++; monSpawn(); }
   for(const m of G.mons.slice()){ const pos=m.g.position;
     if(!m.quiz&&t-m.born>MON_LIFE){ monKill(m,false); sayTip('💨 몬스터가 도망갔어요',1200); continue; }
@@ -320,14 +330,14 @@ function monFrame(dt,t){ if(!G||!G.started) return;
 function monLand(b){ const m=b.to, from=b.from, p=m.g.position; if(!G||!G.mons.includes(m)||m.quiz) return;
   const w=wallBlock(b.sx,b.sz,p.x,p.z); if(w&&Math.hypot(b.lx-w.x,b.lz-w.z)<3.2){ puff(b.lx,.6,b.lz); if(from.me) sayTip('🧱 눈벽에 막혔어요! 다른 쪽에서 던져 봐요'); return; }
   if(Math.hypot(p.x-b.lx,p.z-b.lz)>b.rad+.3){ puff(b.lx,.2,b.lz); if(from.me) sayTip('💨 몬스터가 폴짝 피했어요!'); return; }
-  if(!from.me){ /* 눈요정이 문제 풀기 */ if(Math.random()<.65){ from.score+=MON_PTS; if(G.mode==='team') G.ts[from.team]+=MON_PTS; monKill(m,true); sayTip(`👾 ${from.nm}이(가) 몬스터 문제를 풀었어요! +${MON_PTS}`,1600); } else { puff(p.x,1,p.z,'❓'); m.goal=null; } return; }
+  if(!from.me){ /* 눈요정이 문제 풀기 */ if(Math.random()<.65){ if(G.mp){ mpEmit({k:'m',f:from.sl,id:m.id}); G.mp.dead[m.id]=1; } else { from.score+=MON_PTS; if(G.mode==='team') G.ts[from.team]+=MON_PTS; } monKill(m,true); sayTip(`👾 ${from.nm}이(가) 몬스터 문제를 풀었어요! +${MON_PTS}`,1600); } else { puff(p.x,1,p.z,'❓'); m.goal=null; } return; }
   /* 내가 맞혔어요 → 문제 */
   m.quiz=true; const P0=G.P[0]; P0.imm=now()+40; st.path=[]; st.arrive=null; const q=mathQ(); monQ={q,m};
   const opts=q.o.slice().sort(()=>Math.random()-.5);
   info(`👾 ${m.nm}를 맞혔어요!`,`<div class="lesson" style="text-align:left;font-size:18px">${q.q}</div><div class="grid2">${opts.map(o=>`<button class="opt" data-snmq="${encodeURIComponent(o)}" style="min-height:56px;font-size:18px">${o}</button>`).join('')}</div><div style="font-size:13px;color:var(--muted);margin-top:6px">맞히면 +${MON_PTS}점 · 문제를 푸는 동안은 눈덩이에 안 맞아요 🛡️</div>`); }
 let monQ=null;
 $('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-snmq]'); if(!b||!monQ) return; const {q,m}=monQ; monQ=null; const ok=decodeURIComponent(b.dataset.snmq)===String(q.a);
-  if(G){ const P0=G.P[0]; P0.imm=now()+1.5; if(ok){ P0.score+=MON_PTS; P0.stat.mon=(P0.stat.mon||0)+1; if(G.mode==='team') G.ts[P0.team]+=MON_PTS; monKill(m,true); } else if(G.mons.includes(m)){ m.quiz=false; m.born=Math.min(m.born,now()-MON_LIFE+8); const p=m.g.position, q2={x:AC.x+R(-1,1)*(AC.r-3),z:AC.z+R(-1,1)*(AC.r-3)}; pushOut(q2,.8); puff(p.x,.8,p.z); p.x=q2.x; p.z=q2.z; m.goal=null; } }
+  if(G){ const P0=G.P[0]; P0.imm=now()+1.5; if(ok){ P0.stat.mon=(P0.stat.mon||0)+1; if(G.mp){ mpEmit({k:'m',f:P0.sl,id:m.id}); G.mp.dead[m.id]=1; } else { P0.score+=MON_PTS; if(G.mode==='team') G.ts[P0.team]+=MON_PTS; } monKill(m,true); } else if(G.mons.includes(m)){ m.quiz=false; m.born=Math.min(m.born,now()-MON_LIFE+8); const p=m.g.position, q2={x:AC.x+R(-1,1)*(AC.r-3),z:AC.z+R(-1,1)*(AC.r-3)}; pushOut(q2,.8); puff(p.x,.8,p.z); p.x=q2.x; p.z=q2.z; m.goal=null; } }
   $('#infoB').innerHTML=`<div class="lesson" style="text-align:left">${ok?`⭕ 정답! 몬스터를 잡았어요 <b>+${MON_PTS}점</b>`:`❌ 아쉬워요. 답은 <b>${q.a}</b>. 몬스터가 도망갔어요! 다시 맞혀 봐요`}<div style="font-size:15px;color:var(--muted);margin-top:6px">${q.ex}</div></div>`;
   if(ok) SFX.stamp&&SFX.stamp(); setTimeout(()=>{ if(!monQ) infoClose(); },ok?1500:2600); });
 /* 초3 곱셈·나눗셈 문제 만들기 */
@@ -358,9 +368,9 @@ $('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-sng]')
   if(ok) SFX.stamp&&SFX.stamp(); setTimeout(infoClose,ok?1300:2200); });
 
 /* 로비 창 */
-function openLobby(src){ if(G) return; const s=sLoad(), n=left(), bt=boughtToday();
+function openLobby(src){ if(G) return; if(src==='pad'&&linked()) return padOpen(); const s=sLoad(), n=left(), bt=boughtToday();
   info(src==='pad'?'👫 모이는 판':'🤖 AI랑 바로 하기',`
-  ${src==='pad'?`<div class="lesson" style="text-align:left;font-size:14px;margin:0 0 8px">친구들이 이 판 위에 함께 서면 같이 눈싸움을 해요 (최대 6명). <b>친구와 함께하기는 곧 열려요!</b> 지금은 AI 눈요정들과 해요.</div>`:''}
+  ${src==='pad'?`<div class="lesson" style="text-align:left;font-size:14px;margin:0 0 8px">친구들이 이 판 위에 함께 서면 같이 눈싸움을 해요 (최대 6명). <b>친구와 함께하기는 스터디아 왕국 통행증(로그인)으로 들어왔을 때 열려요.</b> 지금은 AI 눈요정들과 해요.</div>`:''}
   <div class="snTk"><span>❄️ 남은 판</span><b>${n}판</b><button class="opt" id="snCharge" ${bt>=DAYMAX||(st.flowers||0)<1?'disabled':''} style="min-height:44px">🌸 꽃 1송이 → ${PER}판</button></div>
   <div style="font-size:13px;color:var(--muted);margin:4px 2px 8px">내 꽃 ${st.flowers||0}송이 · 오늘 충전 ${bt}/${DAYMAX}번 · 남은 판은 이벤트 기간(2월 14일까지) 동안 그대로 있어요</div>
   <div class="snMode"><button data-snm="ffa" aria-pressed="${pick.mode==='ffa'}">🧍 개인전<small>나 + 눈요정 7마리, 모두가 상대</small></button><button data-snm="team" aria-pressed="${pick.mode==='team'}">🤝 팀전<small>달빛팀(나+눈요정 2) 대 별빛팀 눈요정 3</small></button></div>
@@ -371,10 +381,107 @@ function openLobby(src){ if(G) return; const s=sLoad(), n=left(), bt=boughtToday
 $('#infoB').addEventListener('click',e=>{ const t=e.target;
   const m=t.closest('[data-snm]'); if(m){ pick.mode=m.dataset.snm; document.querySelectorAll('[data-snm]').forEach(b=>b.setAttribute('aria-pressed',b===m)); return; }
   const l=t.closest('[data-snl]'); if(l){ pick.lv=l.dataset.snl; document.querySelectorAll('[data-snl]').forEach(b=>b.setAttribute('aria-pressed',b===l)); return; }
-  if(t.closest('#snCharge')){ if(charge()) openLobby('ai'); return; }
+  if(t.closest('#snCharge')){ if(charge()) openLobby(PADS.on?'pad':'ai'); return; }
   if(t.closest('#snStart')){ if(left()<1) return; const s=sLoad(); s.used++; s.dn++; s.n++; sSave(s); infoClose(); walkTo([[0,AC.z+9]],null); setTimeout(()=>newGame(pick.mode,pick.lv),350); return; }
   if(t.closest('#snAgain')){ infoClose(); openLobby('ai'); return; }
+  if(t.closest('#snPadGo')){ infoClose(); padIn=false; walkTo([[PADP.x,PADP.z]],null); return; }
+  if(t.closest('#snPadStart')){ padPoll('start',{mode:pick.mode,lv:pick.lv}); return; }
+  if(t.closest('#snPadAi')){ padClose(true); openLobby('ai'); return; }
   if(t.closest('#snBye')){ infoClose(); return; } });
+
+/* =========================================================
+   👫 친구와 함께 (12-19 사용자 선택: 모이는 판 · 서버 k42 libSnow)
+   - 모이는 판에 서면 방에 들어가요(서버 전체 방 1개, 최대 6명). 먼저 선 친구가 👑 판장.
+   - 판장이 모드·난이도를 고르고 시작 → 모두 1판씩 쓰고 4.5초 뒤 같이 시작해요.
+   - 개인전: 친구 + 눈요정으로 8명 채움 / 팀전: 친구들(달빛팀) 대 눈요정(별빛팀, 친구 수만큼, 최소 3).
+   - 눈요정과 몬스터는 판장 기기가 움직여요(판장이 나가면 다음 친구 기기가 이어받아요).
+   - 맞았는지는 맞는 쪽 기기가 정해요. 내 발밑 눈꽃 원은 내 화면 기준이라 피하기가 공평해요.
+   - 경기 중엔 1.2초마다 주고받고, 친구 보기(libPres)는 잠깐 멈춰요(window.__snMP).
+   ========================================================= */
+const linked=()=>{ try{ return !!(link&&link()&&call); }catch(e){ return false; } };
+function mpEmit(e){ if(G&&G.mp) G.mp.q.push(e); }
+function owns(p){ return !!(p.me||(G&&G.mp&&G.mp.host&&(p.ai||p.mon))); }
+const PADS={on:false,timer:0,busy:false,joined:false,host:false,j:null};
+function rmFrame(p,dt,t){ const pos=p.g.position;
+  if(p.tx!=null){ const dx=p.tx-pos.x, dz=p.tz-pos.z, d=Math.hypot(dx,dz); if(d>8){ pos.x=p.tx; pos.z=p.tz; } else { const k=Math.min(1,dt*3.2); pos.x+=dx*k; pos.z+=dz*k; }
+    if(d>.15){ p.g.rotation.y=Math.atan2(dx,dz); pos.y=Math.abs(Math.sin(t*9+p.sl))*.08; } else pos.y=0; }
+  freezeLook(p,p.frz>t); if(p.shield>t) shieldLook(p,true); else if(p.shG) shieldLook(p,false);
+  if(p.g.userData.w&&p.g.userData.w.userData.sides){ const s=Math.sin(t*3.2)*.28; p.g.userData.w.userData.sides.forEach((w,i)=>{ w.rotation.y=(i?-1:1)*(.35+s); }); } }
+function mpP(sl){ return G.P.find(p=>p.sl===sl); }
+function newGameMP(R){ const seed=(R.seed||0)%FAIRY.length, off=R.now/1000-now(), team=R.mode==='team';
+  G={mode:R.mode,lv:R.lv,seed,t0:R.t0/1000-off,end:R.end/1000-off,P:[],balls:[],ts:[0,0],over:false,started:false,mons:[],monI:0,cdN:0,
+     mp:{slot:R.me,host:R.host===R.me,ack:0,q:[],dead:{},last:0,busy:false,err:0}};
+  window.__snMP=true;
+  const meP={nm:st.name||'나',g:me,me:1,sl:R.me,team:team?0:-1}; G.P.push(meP);
+  R.pl.forEach((o,i)=>{ if(i===R.me) return; const g=mkAv({id:'sn'+i,n:o.n,look:o.lk||{}}); sc.add(g);
+    const hb=hitBox(sc,1.1,1.6,1.1,0,.8,0,null,SNP); hb.userData.lbl='🎯 '+o.n+'에게 던지기'; G.P.push({nm:o.n,g,hb,rm:1,sl:i,team:team?0:-1}); });
+  for(let i=0;i<R.ai;i++){ const f=mkFairy(i,team?1:-1); f.sl=10+i; f.team=team?1:-1; G.P.push(f); }
+  const host=G.mp.host;
+  G.P.forEach(p=>{ Object.assign(p,{hand:1,frz:0,shield:0,hits:[],score:0,imm:0,gt:0,stat:{hit:0,dodge:0,made:0,gold:0,mon:0},gold:0,thrCd:0,ai:(!p.me&&p.sl>=10&&host)?{goal:null,gT:0,cd:R0(1.2,2.4),dodge:null}:null,rai:(!p.me&&p.sl>=10&&!host)?1:0});
+    const c=p.team===0?'#B5A5D9':p.team===1?'#FFD28A':(p.me?'#FFE7A8':null); if(c) p.ring=teamRing(c); });
+  /* 자리는 모든 화면에서 같게: 자리 번호 순서로 */
+  const ord=G.P.slice().sort((a,b)=>a.sl-b.sl);
+  ord.forEach((p,i)=>{ let x,z; if(team){ const same=ord.filter(q=>q.team===p.team), k=same.indexOf(p); x=(k-(same.length-1)/2)*3.2; z=AC.z+(p.team===0?8:-8); }
+    else { const a=Math.PI/2+i/ord.length*Math.PI*2; x=AC.x+Math.cos(a)*9.8; z=AC.z+Math.sin(a)*9.8; }
+    p.g.position.set(x,0,z); p.g.rotation.y=Math.atan2(AC.x-x,AC.z-z); if(!p.me){ p.tx=x; p.tz=z; } if(p.hb) p.hb.userData.act=()=>throwAt(meP,p); });
+  st.path=[]; st.arrive=null; Object.assign(view,{yaw:0,pitch:.86,dist:21}); PL.snow.tg=[1,1,1.2];
+  hud.classList.add('on'); btns.classList.add('on'); $('#hint').textContent=HINT_PLAY; PL.snow.hint=HINT_PLAY; }
+const R0=(a,b)=>a+Math.random()*(b-a);
+async function mpSync(force){ const M=G&&G.mp; if(!M||M.busy) return; const t=now(); if(!force&&t-M.last<(M.err>2?3:1.2)) return; M.busy=true; M.last=t;
+  const P0=G.P[0], fz=p=>Math.max(0,Math.round((p.frz-t)*1000)), sh=p=>p.shield>t?Math.round((p.shield-t)*1000):0;
+  const s={x:me.position.x,z:me.position.z,r:me.rotation.y,h:P0.hand,f:fz(P0),sh:sh(P0)};
+  if(M.host){ s.ai=G.P.filter(p=>p.sl>=10).sort((a,b)=>a.sl-b.sl).map(p=>[p.g.position.x,p.g.position.z,p.g.rotation.y,fz(p),sh(p)]); s.mo=G.mons.map(m=>[m.id,m.k,m.g.position.x,m.g.position.z]); }
+  const ev=M.q.splice(0);
+  try{ const j=await call('libSnow',{op:'sync',s,ev,ack:M.ack}); M.err=0; if(G&&G.mp===M) mpApply(j); }
+  catch(e){ M.err++; if(G&&G.mp===M) M.q.unshift(...ev); }
+  finally{ M.busy=false; } }
+function mpApply(j){ const M=G.mp, t=now(); if(j.st!=='play'||!j.in) return;
+  /* 판장이 바뀌면 눈요정·몬스터를 이어받거나 넘겨줘요 */
+  if(j.host===M.slot&&!M.host){ M.host=true; G.P.forEach(p=>{ if(p.rai){ p.rai=0; p.ai={goal:null,gT:0,cd:R0(1,2),dodge:null}; p.hand=Math.max(1,p.hand||0); p.tx=null; } }); G.mons.forEach(m=>{ m.tx=null; m.born=Math.min(m.born,t); }); }
+  else if(j.host!==M.slot&&M.host){ M.host=false; G.P.forEach(p=>{ if(p.ai){ p.ai=null; p.rai=1; } }); }
+  for(const k in (j.ps||{})){ const sl=+k, v=j.ps[k]; if(sl===M.slot) continue; const p=mpP(sl); if(!p) continue;
+    p.tx=v.x; p.tz=v.z; p.hand=v.h; p.frz=t+(v.f||0)/1000; p.shield=v.sh?t+v.sh/1000:0; p.gone=!!v.gone; p.g.visible=!v.gone;
+    if(sl===j.host&&!M.host){ (v.ai||[]).forEach((a,i)=>{ const q=mpP(10+i); if(q&&q.rai){ q.tx=a[0]; q.tz=a[1]; q.frz=t+(a[3]||0)/1000; q.shield=a[4]?t+a[4]/1000:0; } });
+      const ids={}; (v.mo||[]).forEach(([id,kk,x,z])=>{ ids[id]=1; if(M.dead[id]) return; let m=G.mons.find(q=>q.id===id); if(!m){ m=mkMon(kk); m.id=id; m.g.position.set(x,0,z); G.mons.push(m); SFX.pop(); sayTip(`👾 보너스 몬스터 등장! 눈덩이로 맞히고 문제를 풀면 +${MON_PTS}점`,2400); } m.tx=x; m.tz=z; });
+      G.mons.slice().forEach(m=>{ if(!ids[m.id]&&!m.quiz) monKill(m,false); }); } }
+  G.P.forEach(p=>{ p.score=(j.sc||{})[p.sl]||0; }); G.ts=(j.ts||[0,0]).slice();
+  for(const e of (j.ev||[])){ if(e.i<=M.ack) continue; M.ack=e.i; if(e.by===M.slot) continue; mpEvent(e); } }
+function mpEvent(e){ const M=G.mp, P0=G.P[0];
+  if(e.k==='t'){ const from=mpP(e.f); let to=null; if(typeof e.to==='string'){ const id=+e.to.slice(1); to=G.mons.find(m=>m.id===id); } else to=mpP(e.to);
+    if(!from||!to||G.over) return; if(from.rm||from.rai) from.hand=Math.max(0,(from.hand||1)-1); spawnBall(from,to,!!e.g); return; }
+  if(e.k==='h'){ const to=mpP(e.to), from=mpP(e.f); if(to&&!to.me){ const p=to.g.position; puff(p.x,1,p.z,'퍽!'); to.frz=Math.max(to.frz||0,now()+2); }
+    if(e.f===M.slot){ P0.stat.hit++; sayTip(e.p===2?'✨ 황금 명중! +2':`🎯 ${to?to.nm:'친구'} 맞혔다! +1`,1200); } return; }
+  if(e.k==='m'){ M.dead[e.id]=1; const m=G.mons.find(q=>q.id===e.id); if(m){ if(monQ&&monQ.m===m){ monQ=null; infoClose(); } monKill(m,true); } const who=mpP(e.f); sayTip(`👾 ${who?who.nm:'친구'}이(가) 몬스터 문제를 풀었어요! +${MON_PTS}`,1600); } }
+
+/* 모이는 판 창 */
+function padOpen(){ if(G) return; PADS.on=true; PADS.j=null; info('👫 모이는 판 · 친구와 함께','<div id="snPad"><div class="lesson" style="font-size:15px">판에 서는 중…</div></div>'); SFX.pop();
+  padPoll(left()>=1?'join':'poll'); clearInterval(PADS.timer); PADS.timer=setInterval(()=>{ if(PADS.on&&!document.hidden) padPoll(PADS.joined||left()<1?'poll':'join'); },2000); }
+function padClose(leave){ if(!PADS.on) return; PADS.on=false; clearInterval(PADS.timer); if(leave&&PADS.joined) call('libSnow',{op:'leave'}).catch(()=>{}); PADS.joined=false; PADS.host=false; }
+async function padPoll(op,extra){ if(PADS.busy&&op!=='start') return; PADS.busy=true;
+  try{ const j=await call('libSnow',Object.assign({op,lk:look()},PADS.host?{mode:pick.mode,lv:pick.lv}:{},extra||{})); if(!PADS.on) return;
+    if(j.st==='play'){ if(j.in) return padGo(j); PADS.joined=false; PADS.j=j; return padRender(); }
+    PADS.joined=!!j.in; PADS.host=!!j.host; PADS.j=j; padRender(); }
+  catch(e){ if(PADS.on){ PADS.err=e.message||'연결이 잠깐 끊겼어요'; padRender(); } }
+  finally{ PADS.busy=false; } }
+function padGo(j){ const s=sLoad(); s.used++; s.dn++; s.n++; s.mp=(s.mp||0)+1; sSave(s); padClose(false); infoClose(); newGameMP(j); }
+function padRender(){ const box=$('#snPad'); if(!box||!PADS.on) return; const j=PADS.j||{}, n=left(), bt=boughtToday(), err=PADS.err; PADS.err='';
+  const tk=`<div class="snTk"><span>❄️ 남은 판</span><b>${n}판</b><button class="opt" id="snCharge" ${bt>=DAYMAX||(st.flowers||0)<1?'disabled':''} style="min-height:44px">🌸 꽃 1송이 → ${PER}판</button></div>`;
+  let h='';
+  if(j.st==='play'){ const sec=Math.max(0,Math.ceil((j.end-j.now)/1000)); h=`<div class="lesson" style="font-size:15px">⛄ 지금 다른 친구들이 눈싸움 중이에요. 약 <b>${Math.floor(sec/60)}분 ${sec%60}초</b> 뒤에 판이 다시 열려요.</div>`; }
+  else if(n<1&&!PADS.joined){ h=`<div class="lesson" style="font-size:15px">남은 판이 있어야 판에 설 수 있어요. 꽃 1송이로 ${PER}판을 충전해요!</div>`; }
+  else if(j.full){ h=`<div class="lesson" style="font-size:15px">판이 가득 찼어요 (최대 ${j.max}명). 조금 뒤에 다시 와요!</div>`; }
+  else if(j.m){ const M=j.m, k=M.length, ai=pick.mode==='team'?Math.max(3,k):Math.max(0,8-k);
+    h=`<div style="font:700 15px 'Gowun Dodum';margin:6px 2px">판 위의 친구 ${k}/${j.max||6}명</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${M.map((x,i)=>`<span style="background:${x.me?'#EEE8FA':'#F4F7FB'};border:2px solid ${x.me?'#8C7AC0':'#D7E3EE'};border-radius:14px;padding:5px 10px;font:700 15px 'Gowun Dodum'">${i===0?'👑 ':''}${esc(x.n)}${x.me?' (나)':''}</span>`).join('')}</div>`;
+    if(PADS.host){ h+=`<div class="snMode"><button data-snm="ffa" aria-pressed="${pick.mode==='ffa'}">🧍 개인전<small>친구 ${k} + 눈요정 ${Math.max(0,8-k)}, 모두가 상대</small></button><button data-snm="team" aria-pressed="${pick.mode==='team'}">🤝 팀전<small>달빛팀(친구 ${k}) 대 별빛팀 눈요정 ${Math.max(3,k)}</small></button></div>
+      <div class="seg" style="display:flex;gap:8px;justify-content:center;margin:4px 0 10px"><button class="opt" data-snl="easy" aria-pressed="${pick.lv==='easy'}">🌱 쉬움</button><button class="opt" data-snl="normal" aria-pressed="${pick.lv==='normal'}">🔥 보통</button></div>
+      <button class="go" id="snPadStart" style="width:100%;min-height:54px;font-size:18px" ${k<2?'disabled':''}>${k<2?'친구를 기다리는 중…':`▶ 친구 ${k}명과 시작! (모두 1판씩 써요)`}</button>`; }
+    else { const md=j.mode==='team'?'🤝 팀전':'🧍 개인전'; h+=`<div class="lesson" style="font-size:15px">👑 판장 <b>${esc(M[0]?M[0].n:'')}</b>이(가) 시작하기를 기다려요 · ${md} · ${j.lv==='normal'?'🔥 보통':'🌱 쉬움'}</div>`; }
+    if(k<2) h+=`<div style="font-size:13px;color:var(--muted);margin:8px 2px">친구가 이 판에 서면 이름이 떠요. 친구에게 "눈꽃 골짜기 모이는 판으로 와!" 하고 말해 봐요.</div>`; }
+  else h=`<div class="lesson" style="font-size:15px">판에 서는 중…</div>`;
+  box.innerHTML=tk+(err?`<div style="color:#B04A4A;font:700 14px 'Gowun Dodum';margin:6px 2px">${esc(err)}</div>`:'')+h+
+    `<button class="ghost" id="snPadAi" style="width:100%;margin-top:10px">🤖 기다리지 않고 AI 눈요정들이랑 하기</button>
+    <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6">판에서 내려오거나 창을 닫으면 판에서 나가요. 친구와 함께는 서버 전체에서 한 판만 열려요(최대 6명).</div>`; }
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* 결과 */
 const STK=[['hit','🎯','명중왕','가장 많이 맞혔어요'],['dodge','💨','피하기왕','눈덩이를 가장 많이 피했어요'],['made','❄️','눈 뭉치기 장인','눈덩이를 가장 많이 만들었어요'],['gold','✨','황금 눈덩이 박사','문제를 풀고 황금 눈덩이를 던졌어요'],['mon','👾','몬스터 박사','수학 몬스터 문제를 맞혔어요']];
@@ -393,7 +500,7 @@ function result(g){ const P0=g.P[0], s=sLoad(); Object.keys(P0.stat).forEach(k=>
   const nth=s.dn, xk='snow:'+Math.min(nth,4); let xp=0; if(nth<=3&&typeof xpAdd==='function') xp=xpAdd(xk,15+(top?5:0),'❄️ 눈싸움')||0;
   info('❄️ 눈싸움 끝!',`${head}${win1?`<div class="snStk" style="background:#E6F4FF;border-color:#8FC6EE"><span>🪽</span><div><b>1등! 눈꽃 날개</b>를 달았어요<div style="font-size:13px;color:var(--muted);font-weight:400">이번 달 말까지 내 날개예요 · 🏡 나의 집 날개 옷장에서 바꿔 달 수 있어요</div></div></div>`:''}<div class="snStk"><span>${best[0]}</span><div>칭찬 스티커 <b>${best[1]}</b><div style="font-size:13px;color:var(--muted);font-weight:400">${best[2]}</div></div></div>
    <div style="font-size:14px;color:var(--muted)">🎯 맞힘 ${st0.hit} · 💨 피함 ${st0.dodge} · ❄️ 뭉침 ${st0.made}${st0.gold?` · ✨ 황금 ${st0.gold}`:''}${st0.mon?` · 👾 몬스터 ${st0.mon}`:''}${xp?` · 경험치 +${xp}`:nth>3?' · 오늘 눈싸움 경험치는 다 받았어요':''}</div>
-   <div class="row"><button class="ghost" id="snBye">로비로</button><button class="go" id="snAgain">🔁 한 판 더 (남은 ${left()}판)</button></div>`);
+   <div class="row"><button class="ghost" id="snBye">로비로</button>${g.mp?`<button class="go" id="snPadGo">👫 모이는 판으로 (남은 ${left()}판)</button>`:`<button class="go" id="snAgain">🔁 한 판 더 (남은 ${left()}판)</button>`}</div>`);
   SFX.stamp&&SFX.stamp(); }
 
 /* =========================================================
@@ -498,14 +605,14 @@ function rule(i){ const last=i===RULES.length-1;
   scene({...SOM,txt:RULES[i]+`\n<small style="color:#8A7A5C">${i+1} / ${RULES.length}</small>`,
     ch:last?[['좋아, 눈싸움 하러 가자!',()=>openLobby('ai')],['처음부터 다시 듣는다',()=>rule(0)],['구경만 할래',()=>sayTip('솜눈이를 누르면 언제든 다시 이야기해요',2200)]]
            :[['다음 이야기',()=>rule(i+1)],['이제 알겠어! 바로 할래',()=>openLobby('ai')]]}); }
-function padStory(){ scene({...SOM,txt:`"저기 보랏빛 <b>👫 모이는 판</b> 보이지? 친구들이 그 위에 같이 서면 한 팀이 돼.\n최대 6명까지 모일 수 있고, 모자란 자리는 눈요정들이 채워 줘.\n<small style="color:#8A7A5C">친구와 함께하기는 곧 열려요! 지금은 판에 서면 눈요정들과 해요.</small>"`,
+function padStory(){ scene({...SOM,txt:`"저기 보랏빛 <b>👫 모이는 판</b> 보이지? 친구들이 그 위에 같이 서면 한 팀이 돼.\n최대 6명까지 모일 수 있고, 모자란 자리는 눈요정들이 채워 줘.\n<small style="color:#8A7A5C">판에 먼저 선 친구가 👑 판장이야. 판장이 시작을 누르면 다 같이 들어가!</small>"`,
   ch:[['모이는 판으로 가 본다',()=>walkTo([[PADP.x,PADP.z]],null)],['AI 눈요정들이랑 먼저 한다',()=>openLobby('ai')]]}); }
 let valleyIn=false;
 function valleyFrame(){ if(!valleyIn){ valleyIn=true; const s=sLoad(); if(!s.sv){ s.sv=1; sSave(s); setTimeout(()=>{ if(st.place==='snow'&&!G) guideStory(true); },700); } }
   guide.position.y=Math.abs(Math.sin(now()*2.2))*.08; }
 (function loop(){ requestAnimationFrame(loop); const t=now(), dt=Math.min(.1,t-lastT); lastT=t;
   /* 마당 문 옆 눈꽃 */
-  if(st.place!=='snow'){ valleyIn=false; if(st.place==='yard') yardFrame(); if(G) endGame(true); btns.classList.remove('on'); document.body.classList.remove('snOn'); hud.classList.remove('on'); prevMe=null; return; }
+  if(st.place!=='snow'){ if(PADS.on) padClose(true); valleyIn=false; if(st.place==='yard') yardFrame(); if(G) endGame(true); btns.classList.remove('on'); document.body.classList.remove('snOn'); hud.classList.remove('on'); prevMe=null; return; }
   /* 내리는 눈 */
   { const P=SNF.geometry.attributes.position; for(let i=0;i<P.count;i++){ let y=P.getY(i)-dt*(1+(i%5)*.15); if(y<0) y=16; P.setY(i,y); P.setX(i,P.getX(i)+Math.sin(t*.6+i)*dt*.2); } P.needsUpdate=true; }
   GOLD.ball.position.y=2.55+Math.sin(t*2)*.12; GOLD.ball.rotation.y=t; padM.emissiveIntensity=.4+Math.sin(t*2.4)*.2; GOLD.padRing.rotation.z=t*.8;
@@ -515,7 +622,8 @@ function valleyFrame(){ if(!valleyIn){ valleyIn=true; const s=sLoad(); if(!s.sv)
   if(st.path.length&&st.path!==lastPath){ const out=[]; let ax=mp.x, az=mp.z; for(const [x,z] of st.path){ const seg=detour(ax,az,x,z); out.push(...seg); ax=x; az=z; } st.path=out; lastPath=out; }
   pushOut(mp,.38); clampArena(mp,!!(G&&G.started));
   /* 모이는 판 위에 서면 */
-  const onPad=!G&&Math.abs(mp.x-PADP.x)<PADP.s/2&&Math.abs(mp.z-PADP.z)<PADP.s/2; if(onPad&&!padIn&&!st.path.length&&!document.querySelector('.modal.on')) openLobby('pad'); if(!st.path.length) padIn=onPad;
+  const onPad=!G&&Math.abs(mp.x-PADP.x)<PADP.s/2&&Math.abs(mp.z-PADP.z)<PADP.s/2; if(onPad&&!padIn&&!st.path.length&&!document.querySelector('.modal.on')) openLobby('pad');
+  if(PADS.on&&(!$('#info').classList.contains('on')||(!onPad&&!st.path.length))) padClose(true); if(!st.path.length) padIn=onPad;
   for(let i=FX.length-1;i>=0;i--){ const f=FX[i]; f.life-=dt; f.m.position.x+=f.v[0]*dt; f.m.position.y+=f.v[1]*dt; f.m.position.z+=f.v[2]*dt; f.v[1]-=6*dt; f.m.scale.setScalar(Math.max(.1,f.life*2)); if(f.life<=0){ sc.remove(f.m); FX.splice(i,1); } }
   if(!G){ prevMe=null; return; }
   const P0=G.P[0];
@@ -525,12 +633,13 @@ function valleyFrame(){ if(!valleyIn){ valleyIn=true; const s=sLoad(); if(!s.sv)
   freezeLook(P0,P0.frz>t); if(P0.shield&&P0.shield<t){ shieldLook(P0,false); P0.shield=0; }
   /* 내 뭉치기 진행 (움직이면 취소) */
   if(P0.gt){ const moving=st.path.length||Object.values(window.__snKeys||{}).some(Boolean); if(t>=P0.gt){ P0.gt=0; P0.hand=Math.min(3,P0.hand+1); P0.stat.made++; SFX.pop(); pop(new THREE.Vector3(mp.x,2.2,mp.z),'❄️',sc,true); } }
-  if(!G.started){ return hudDraw(t); }
-  for(const p of G.P){ if(!p.me) aiFrame(p,dt,t); if(p.ring&&!p.me) p.ring.position.set(p.g.position.x,.04,p.g.position.z); if(p.hb) p.hb.position.set(p.g.position.x,.8,p.g.position.z); }
+  if(G.mp) mpSync(false);
+  if(!G.started){ if(G.mp){ const n=Math.ceil(G.t0-t); if(n<=0){ G.started=true; sayTip('❄️ 시작!',1000); SFX.stamp&&SFX.stamp(); } else if(n!==G.cdN&&n<=4){ G.cdN=n; sayTip(n>3?(G.mode==='team'?'🌙 친구들과 달빛팀! 별빛팀 눈요정을 맞혀요':'🧍 친구들과 개인전! 모두가 상대예요'):String(n),900); SFX.pop(); } } if(!G.started) return hudDraw(t); }
+  for(const p of G.P){ if(p.ai) aiFrame(p,dt,t); else if(!p.me) rmFrame(p,dt,t); if(p.ring&&!p.me) p.ring.position.set(p.g.position.x,.04,p.g.position.z); if(p.hb) p.hb.position.set(p.g.position.x,.8,p.g.position.z); }
   for(let i=G.balls.length-1;i>=0;i--){ const b=G.balls[i], k=(t-b.t0)/b.dur; if(k>=1){ G.balls.splice(i,1); land(b); continue; }
     b.m.position.set(b.sx+(b.lx-b.sx)*k,.9+Math.sin(k*Math.PI)*2.2-k*.7,b.sz+(b.lz-b.sz)*k); b.ring.material.opacity=(b.to.me?.6:.22)+Math.sin(t*14)*(b.to.me?.35:.1); b.ring.scale.setScalar(1+(1-k)*.25); }
   monFrame(dt,t); hudDraw(t);
-  if(t>=G.end&&!G.over){ G.over=true; sayTip('⏰ 끝!',1200); setTimeout(()=>endGame(false),900); } })();
+  if(t>=G.end&&!G.over){ G.over=true; sayTip('⏰ 끝!',1200); if(G.mp){ const g=G; setTimeout(()=>{ if(G===g){ g.mp.last=0; mpSync(true); } },1600); setTimeout(()=>{ if(G===g) endGame(false); },3400); } else setTimeout(()=>endGame(false),900); } })();
 function hudDraw(t){ const P0=G.P[0], rem=G.started?Math.max(0,G.end-t):DUR, mm=Math.floor(rem/60), ss=Math.floor(rem%60);
   let sc0; if(G.mode==='team') sc0=`<span class="tA">🌙 달빛 ${G.ts[0]}</span><span class="sep">:</span><span class="tB">${G.ts[1]} 별빛 ⭐</span>`;
   else { const L=G.P.slice().sort((a,b)=>b.score-a.score), rk=L.indexOf(P0)+1; sc0=`<span>내 점수 <b>${P0.score}</b></span><span class="sep">·</span><span>${rk}등</span><span class="sep">·</span><span>1등 ${L[0].score}</span>`; }
@@ -538,6 +647,6 @@ function hudDraw(t){ const P0=G.P[0], rem=G.started?Math.max(0,G.end-t):DUR, mm=
   $('#snGat .dots').textContent='●'.repeat(P0.hand)+'○'.repeat(3-P0.hand)+(P0.gt?' …':'');
   $('#snThr').disabled=P0.hand<=0||P0.frz>t; }
 
-if(/[?&]dbg=1/.test(location.search)) window.__snow={monSpawn,mathQ,monTap,monQ:()=>monQ,G:()=>G,newGame,endGame,openLobby,left,charge,throwAt,gather,land,AC,WALLS,PADP,AIP,FRONT,DOORP,sc,goldAsk};
+if(/[?&]dbg=1/.test(location.search)) window.__snow={PADS,padPoll,mpSync,newGameMP,monSpawn,mathQ,monTap,monQ:()=>monQ,G:()=>G,newGame,endGame,openLobby,left,charge,throwAt,gather,land,AC,WALLS,PADP,AIP,FRONT,DOORP,sc,goldAsk};
 return {sc};
 };

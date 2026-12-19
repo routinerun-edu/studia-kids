@@ -3436,7 +3436,7 @@ const MP={av:{},busy:false,last:0,lastMove:0,px:0,pz:0,stk:null,n:0,full:false,e
 /* 🏡 나의 집은 나만 있는 공간 (12-15 사용자 요청): 집에선 장소 코드를 이 기기만의 'h:무작위'로 보내서 서버가 아무와도 짝짓지 않고, 화면도 친구를 그리지 않아요 */
 MP.homePl='h:'+Math.random().toString(36).slice(2,10);
 function mpLook(){ const L=me.userData.look; return {k:L.kind||'rabbit',c:'#'+me.userData.m.color.getHexString(),a:L.acc||'none',f:L.face||'basic',w:wingG?wingG.userData.type:'',h:haloG?haloG.userData.type:'',o:omCrownG?'crown':''}; }
-async function mpTick(force){ if(!LINK||MP.busy||intro.on||document.hidden) return; const now=Date.now();
+async function mpTick(force){ if(!LINK||MP.busy||intro.on||document.hidden) return; if(window.__snMP){ if(Object.keys(MP.av).length) mpClear(); return; } /* ❄️ 친구와 함께 눈싸움 중엔 눈싸움 쪽(libSnow)이 친구를 보여 줘요 */ const now=Date.now();
   const moved=Math.hypot(me.position.x-MP.px,me.position.z-MP.pz)>.05; if(moved){ MP.lastMove=now; MP.px=me.position.x; MP.pz=me.position.z; }
   const gap=MP.full?30000:MP.err>2?15000:(now-MP.lastMove<8000||MP.stk)?2000:5000; if(!force&&now-MP.last<gap) return;
   MP.busy=true; MP.last=now;
@@ -4266,7 +4266,7 @@ let frLast=0; function frame(){
 /* ⚙️ 장영실의 실험 공방 (world/w4-scilab.js): 과학실 뒤쪽 왼편 실험 책상 */
 if(window.W4LAB) W4LAB({lab,SCP,add,B,label,hitBox,walkTo,me,SFX,xpAdd,qGem,questEv,jnEv});
 /* ❄️ 눈꽃 골짜기 (world/w4-snow.js): 겨울 이벤트 기간에 언 폭포 앞 눈꽃 문 → 눈싸움 던전 */
-if(window.W4SNOW) try{ W4SNOW({wingGive:w=>{ if(!WG.st.got[w]){ WG.st.got[w]=hKey(new Date()); wgSave(); } wingCheck(false); },yard,add,B,label,hitBox,walkTo,me,SFX,xpAdd,critter,PL,st,goPlace,flash,pop,BDOOR,bldHits,getLB:()=>LB,saveSA,view,qbLoad,WF,HYP}); }catch(e){ console.warn('snow',e); }
+if(window.W4SNOW) try{ W4SNOW({link:()=>LINK,call:lbCall,look:mpLook,mkAv:mpMake,wingGive:w=>{ if(!WG.st.got[w]){ WG.st.got[w]=hKey(new Date()); wgSave(); } wingCheck(false); },yard,add,B,label,hitBox,walkTo,me,SFX,xpAdd,critter,PL,st,goPlace,flash,pop,BDOOR,bldHits,getLB:()=>LB,saveSA,view,qbLoad,WF,HYP}); }catch(e){ console.warn('snow',e); }
 const ro=new ResizeObserver(()=>{ const w=stage.clientWidth,h=stage.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }); ro.observe(stage);
 frame();
 }
