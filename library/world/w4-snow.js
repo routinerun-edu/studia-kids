@@ -34,6 +34,12 @@ function charge(){ const L=getLB(); if(boughtToday()>=DAYMAX) return flash(`꽃 
   if((st.flowers||0)<1) return flash('🌸 꽃이 모자라요. 열람실 25분 집중이나 오늘의 건물 미션으로 꽃을 모아 봐요'), false;
   L.sn=L.sn||{}; L.sn[today()]=boughtToday()+1; saveSA(); SFX.stamp&&SFX.stamp(); flash(`🌸 꽃 1송이로 눈싸움 ${PER}판을 충전했어요!`); return true; }
 
+/* ⏰ 하루 30분 (12-19 사용자: "이것도 하루 30분 컷트", 오목 정자처럼 기기마다 lib3d-snt)
+   눈꽃 골짜기 안에 있는 동안(화면을 보고 있을 때)만 세요. 다 쓰면 하던 판은 끝까지 하고, 결과를 본 뒤 폭포 앞으로 나가요. 새 판·입장은 내일. */
+const SN_MAX=1800; let snUse={d:'',s:0}; try{ snUse=JSON.parse(localStorage.getItem('lib3d-snt')||'null')||snUse; }catch(e){}
+function snLeft(){ if(snUse.d!==today()) snUse={d:today(),s:0}; return Math.max(0,SN_MAX-snUse.s); }
+const snMin=()=>Math.ceil(snLeft()/60);
+const snOut=()=>flash('⏰ 오늘 눈꽃 골짜기 30분을 다 썼어요. 내일 또 만나요!');
 /* =========================================================
    1) 마당: 얼어붙은 달빛 폭포 + 눈꽃 문
    ========================================================= */
@@ -368,11 +374,11 @@ $('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-sng]')
   if(ok) SFX.stamp&&SFX.stamp(); setTimeout(infoClose,ok?1300:2200); });
 
 /* 로비 창 */
-function openLobby(src){ if(G) return; if(src==='pad'&&linked()) return padOpen(); const s=sLoad(), n=left(), bt=boughtToday();
+function openLobby(src){ if(G) return; if(snLeft()<=0) return snOut(); if(src==='pad'&&linked()) return padOpen(); const s=sLoad(), n=left(), bt=boughtToday();
   info(src==='pad'?'👫 모이는 판':'🤖 AI랑 바로 하기',`
   ${src==='pad'?`<div class="lesson" style="text-align:left;font-size:14px;margin:0 0 8px">친구들이 이 판 위에 함께 서면 같이 눈싸움을 해요 (최대 6명). <b>친구와 함께하기는 스터디아 왕국 통행증(로그인)으로 들어왔을 때 열려요.</b> 지금은 AI 눈요정들과 해요.</div>`:''}
   <div class="snTk"><span>❄️ 남은 판</span><b>${n}판</b><button class="opt" id="snCharge" ${bt>=DAYMAX||(st.flowers||0)<1?'disabled':''} style="min-height:44px">🌸 꽃 1송이 → ${PER}판</button></div>
-  <div style="font-size:13px;color:var(--muted);margin:4px 2px 8px">내 꽃 ${st.flowers||0}송이 · 오늘 충전 ${bt}/${DAYMAX}번 · 남은 판은 이벤트 기간(2월 14일까지) 동안 그대로 있어요</div>
+  <div style="font-size:13px;color:var(--muted);margin:4px 2px 8px">⏰ 오늘 골짜기 시간 ${snMin()}분 남음 (하루 30분) · 내 꽃 ${st.flowers||0}송이 · 오늘 충전 ${bt}/${DAYMAX}번 · 남은 판은 이벤트 기간(2월 14일까지) 동안 그대로 있어요</div>
   <div class="snMode"><button data-snm="ffa" aria-pressed="${pick.mode==='ffa'}">🧍 개인전<small>나 + 눈요정 7마리, 모두가 상대</small></button><button data-snm="team" aria-pressed="${pick.mode==='team'}">🤝 팀전<small>달빛팀(나+눈요정 2) 대 별빛팀 눈요정 3</small></button></div>
   <div class="seg" style="display:flex;gap:8px;justify-content:center;margin:4px 0 10px"><button class="opt" data-snl="easy" aria-pressed="${pick.lv==='easy'}">🌱 쉬움</button><button class="opt" data-snl="normal" aria-pressed="${pick.lv==='normal'}">🔥 보통</button></div>
   <button class="go" id="snStart" style="width:100%;min-height:54px;font-size:18px" ${n<1?'disabled':''}>▶ 눈싸움 시작! (3분 · 1판 써요)</button>
@@ -382,10 +388,10 @@ $('#infoB').addEventListener('click',e=>{ const t=e.target;
   const m=t.closest('[data-snm]'); if(m){ pick.mode=m.dataset.snm; document.querySelectorAll('[data-snm]').forEach(b=>b.setAttribute('aria-pressed',b===m)); return; }
   const l=t.closest('[data-snl]'); if(l){ pick.lv=l.dataset.snl; document.querySelectorAll('[data-snl]').forEach(b=>b.setAttribute('aria-pressed',b===l)); return; }
   if(t.closest('#snCharge')){ if(charge()) openLobby(PADS.on?'pad':'ai'); return; }
-  if(t.closest('#snStart')){ if(left()<1) return; const s=sLoad(); s.used++; s.dn++; s.n++; sSave(s); infoClose(); walkTo([[0,AC.z+9]],null); setTimeout(()=>newGame(pick.mode,pick.lv),350); return; }
+  if(t.closest('#snStart')){ if(left()<1) return; if(snLeft()<=0) return snOut(); const s=sLoad(); s.used++; s.dn++; s.n++; sSave(s); infoClose(); walkTo([[0,AC.z+9]],null); setTimeout(()=>newGame(pick.mode,pick.lv),350); return; }
   if(t.closest('#snAgain')){ infoClose(); openLobby('ai'); return; }
   if(t.closest('#snPadGo')){ infoClose(); padIn=false; walkTo([[PADP.x,PADP.z]],null); return; }
-  if(t.closest('#snPadStart')){ padPoll('start',{mode:pick.mode,lv:pick.lv}); return; }
+  if(t.closest('#snPadStart')){ if(snLeft()<=0) return snOut(); padPoll('start',{mode:pick.mode,lv:pick.lv}); return; }
   if(t.closest('#snPadAi')){ padClose(true); openLobby('ai'); return; }
   if(t.closest('#snBye')){ infoClose(); return; } });
 
@@ -466,18 +472,18 @@ async function padPoll(op,extra){ if(PADS.busy&&op!=='start') return; PADS.busy=
 function padGo(j){ const s=sLoad(); s.used++; s.dn++; s.n++; s.mp=(s.mp||0)+1; sSave(s); padClose(false); infoClose(); newGameMP(j); }
 function padRender(){ const box=$('#snPad'); if(!box||!PADS.on) return; const j=PADS.j||{}, n=left(), bt=boughtToday(), err=PADS.err; PADS.err='';
   const tk=`<div class="snTk"><span>❄️ 남은 판</span><b>${n}판</b><button class="opt" id="snCharge" ${bt>=DAYMAX||(st.flowers||0)<1?'disabled':''} style="min-height:44px">🌸 꽃 1송이 → ${PER}판</button></div>`;
-  let h='';
+  let h=`<div style="font-size:13px;color:var(--muted);margin:4px 2px 8px">⏰ 오늘 골짜기 시간 ${snMin()}분 남음 (하루 30분)</div>`;
   if(j.st==='play'){ const sec=Math.max(0,Math.ceil((j.end-j.now)/1000)); h=`<div class="lesson" style="font-size:15px">⛄ 지금 다른 친구들이 눈싸움 중이에요. 약 <b>${Math.floor(sec/60)}분 ${sec%60}초</b> 뒤에 판이 다시 열려요.</div>`; }
-  else if(n<1&&!PADS.joined){ h=`<div class="lesson" style="font-size:15px">남은 판이 있어야 판에 설 수 있어요. 꽃 1송이로 ${PER}판을 충전해요!</div>`; }
-  else if(j.full){ h=`<div class="lesson" style="font-size:15px">판이 가득 찼어요 (최대 ${j.max}명). 조금 뒤에 다시 와요!</div>`; }
+  else if(n<1&&!PADS.joined){ h+=`<div class="lesson" style="font-size:15px">남은 판이 있어야 판에 설 수 있어요. 꽃 1송이로 ${PER}판을 충전해요!</div>`; }
+  else if(j.full){ h+=`<div class="lesson" style="font-size:15px">판이 가득 찼어요 (최대 ${j.max}명). 조금 뒤에 다시 와요!</div>`; }
   else if(j.m){ const M=j.m, k=M.length, ai=pick.mode==='team'?Math.max(3,k):Math.max(0,8-k);
-    h=`<div style="font:700 15px 'Gowun Dodum';margin:6px 2px">판 위의 친구 ${k}/${j.max||6}명</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${M.map((x,i)=>`<span style="background:${x.me?'#EEE8FA':'#F4F7FB'};border:2px solid ${x.me?'#8C7AC0':'#D7E3EE'};border-radius:14px;padding:5px 10px;font:700 15px 'Gowun Dodum'">${i===0?'👑 ':''}${esc(x.n)}${x.me?' (나)':''}</span>`).join('')}</div>`;
+    h+=`<div style="font:700 15px 'Gowun Dodum';margin:6px 2px">판 위의 친구 ${k}/${j.max||6}명</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${M.map((x,i)=>`<span style="background:${x.me?'#EEE8FA':'#F4F7FB'};border:2px solid ${x.me?'#8C7AC0':'#D7E3EE'};border-radius:14px;padding:5px 10px;font:700 15px 'Gowun Dodum'">${i===0?'👑 ':''}${esc(x.n)}${x.me?' (나)':''}</span>`).join('')}</div>`;
     if(PADS.host){ h+=`<div class="snMode"><button data-snm="ffa" aria-pressed="${pick.mode==='ffa'}">🧍 개인전<small>친구 ${k} + 눈요정 ${Math.max(0,8-k)}, 모두가 상대</small></button><button data-snm="team" aria-pressed="${pick.mode==='team'}">🤝 팀전<small>달빛팀(친구 ${k}) 대 별빛팀 눈요정 ${Math.max(3,k)}</small></button></div>
       <div class="seg" style="display:flex;gap:8px;justify-content:center;margin:4px 0 10px"><button class="opt" data-snl="easy" aria-pressed="${pick.lv==='easy'}">🌱 쉬움</button><button class="opt" data-snl="normal" aria-pressed="${pick.lv==='normal'}">🔥 보통</button></div>
       <button class="go" id="snPadStart" style="width:100%;min-height:54px;font-size:18px" ${k<2?'disabled':''}>${k<2?'친구를 기다리는 중…':`▶ 친구 ${k}명과 시작! (모두 1판씩 써요)`}</button>`; }
     else { const md=j.mode==='team'?'🤝 팀전':'🧍 개인전'; h+=`<div class="lesson" style="font-size:15px">👑 판장 <b>${esc(M[0]?M[0].n:'')}</b>이(가) 시작하기를 기다려요 · ${md} · ${j.lv==='normal'?'🔥 보통':'🌱 쉬움'}</div>`; }
     if(k<2) h+=`<div style="font-size:13px;color:var(--muted);margin:8px 2px">친구가 이 판에 서면 이름이 떠요. 친구에게 "눈꽃 골짜기 모이는 판으로 와!" 하고 말해 봐요.</div>`; }
-  else h=`<div class="lesson" style="font-size:15px">판에 서는 중…</div>`;
+  else h+=`<div class="lesson" style="font-size:15px">판에 서는 중…</div>`;
   box.innerHTML=tk+(err?`<div style="color:#B04A4A;font:700 14px 'Gowun Dodum';margin:6px 2px">${esc(err)}</div>`:'')+h+
     `<button class="ghost" id="snPadAi" style="width:100%;margin-top:10px">🤖 기다리지 않고 AI 눈요정들이랑 하기</button>
     <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6">판에서 내려오거나 창을 닫으면 판에서 나가요. 친구와 함께는 서버 전체에서 한 판만 열려요(최대 6명).</div>`; }
@@ -571,7 +577,7 @@ story.addEventListener('click',e=>{ if(e.target.closest('.skip')) return sceneCl
 addEventListener('keydown',e=>{ if(!storyOn()) return; const n=+e.key; if(n>=1&&n<=stCh.length){ e.preventDefault(); e.stopImmediatePropagation(); const f=stCh[n-1]; sceneClose(); f[1]&&f[1](); } else if(e.key==='Escape'){ sceneClose(); } else if(/^(Space|KeyE|Enter|Key[WASD]|Arrow)/.test(e.code)) { e.stopImmediatePropagation(); } },true);
 
 /* ① 얼어붙은 폭포 앞 */
-const enterValley=()=>{ const s=sLoad(); s.sy=today(); sSave(s); goPlace('snow'); };
+const enterValley=()=>{ const s=sLoad(); s.sy=today(); sSave(s); if(snLeft()<=0) return snOut(); goPlace('snow'); };
 function doorStory(){ st.path=[]; st.arrive=null; const s=sLoad(), fl=st.flowers||0;
   scene({who:'달빛 숲속 도서관',ic:'🌙',txt:`산책로를 걷다 보니 언덕 서쪽에서 무언가 반짝여요.\n늘 졸졸 흐르던 <b>달빛 폭포</b>가 꽁꽁 얼어 있고, 그 앞에 보랏빛 <b>눈꽃 문</b>이 생겼어요.`,
     sign:`❄️ 눈꽃 골짜기 · 눈싸움 이벤트<br>12월 16일 ~ 2월 14일`,
@@ -585,7 +591,10 @@ function yardFrame(){ const d=Math.hypot(me.position.x-FRONT.x,me.position.z-FRO
   if(near&&!wasNear&&!storyOn()&&!document.querySelector('.modal.on')&&sLoad().sy!==today()) doorStory();
   wasNear=near; }
 /* 문을 눌렀을 때도 오늘 처음이면 이야기부터 */
-doorHit.userData.go=()=>walkTo([[FRONT.x,FRONT.z]],()=>{ if(sLoad().sy!==today()) doorStory(); else goPlace('snow'); });
+doorHit.userData.go=()=>walkTo([[FRONT.x,FRONT.z]],()=>{ if(sLoad().sy!==today()) doorStory(); else if(snLeft()<=0) snOut(); else goPlace('snow'); });
+setInterval(()=>{ if(st.place!=='snow'||document.hidden) return; snLeft(); snUse.s++; if(snUse.s%5===0||snUse.s>=SN_MAX) try{ localStorage.setItem('lib3d-snt',JSON.stringify(snUse)); }catch(e){}
+  const l=snLeft(); if(l===300) sayTip('⏰ 오늘 눈꽃 골짜기 시간이 5분 남았어요',2600); if(l===60) sayTip('⏰ 1분 남았어요! 하던 판은 끝까지 할 수 있어요',2600);
+  if(l<=0&&!G&&(!$('#info').classList.contains('on')||snUse.s>SN_MAX+90)){ padClose(true); sceneClose(); infoClose(); goPlace('yard'); snOut(); } },1000);
 
 /* ② 골짜기 안내 요정 솜눈이 */
 const GUIDE={x:-1.9,z:16.6};
