@@ -469,7 +469,7 @@ async function padPoll(op,extra){ if(PADS.busy&&op!=='start') return; PADS.busy=
     PADS.joined=!!j.in; PADS.host=!!j.host; PADS.j=j; padRender(); }
   catch(e){ if(PADS.on){ PADS.err=e.message||'연결이 잠깐 끊겼어요'; padRender(); } }
   finally{ PADS.busy=false; } }
-function padGo(j){ const s=sLoad(); s.used++; s.dn++; s.n++; s.mp=(s.mp||0)+1; sSave(s); padClose(false); infoClose(); newGameMP(j); }
+function padGo(j){ if(snLeft()<=0){ padClose(true); infoClose(); return snOut(); } const s=sLoad(); s.used++; s.dn++; s.n++; s.mp=(s.mp||0)+1; sSave(s); padClose(false); infoClose(); newGameMP(j); }
 function padRender(){ const box=$('#snPad'); if(!box||!PADS.on) return; const j=PADS.j||{}, n=left(), bt=boughtToday(), err=PADS.err; PADS.err='';
   const tk=`<div class="snTk"><span>❄️ 남은 판</span><b>${n}판</b><button class="opt" id="snCharge" ${bt>=DAYMAX||(st.flowers||0)<1?'disabled':''} style="min-height:44px">🌸 꽃 1송이 → ${PER}판</button></div>`;
   let h=`<div style="font-size:13px;color:var(--muted);margin:4px 2px 8px">⏰ 오늘 골짜기 시간 ${snMin()}분 남음 (하루 30분)</div>`;
