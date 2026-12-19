@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.19-0844">
-<script src="../game-data.js?v=2026.12.19-0844"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.19-1234">
+<script src="../game-data.js?v=2026.12.19-1234"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-19',title:'👫 눈싸움, 이제 친구랑 같이! (하루 30분)',
+  body:'<p>눈꽃 골짜기 입구 보랏빛 <b>모이는 판</b>에 친구들이 같이 서면 함께 눈싸움을 해요(최대 6명). 먼저 선 친구가 <b>👑 판장</b>이 되어 개인전·팀전을 고르고 시작을 눌러요. 팀전은 친구들이 한 팀(🌙 달빛팀)이에요.</p><p>눈꽃 골짜기는 <b>하루 30분</b>까지 놀 수 있어요. 하던 판은 끝까지 할 수 있어요. 하는 방법 영상은 안내 홈페이지에 있어요.</p>'},
 {type:'event',date:'2026-12-19',start:'2026-12-16',end:'2027-02-14',title:'❄️ 눈꽃 골짜기 눈싸움 이벤트 (2/14까지)',
   body:'<p>달빛 숲속 도서관 언덕 서쪽 <b>달빛 폭포가 꽁꽁 얼었어요!</b> 폭포 앞 <b>눈꽃 문</b>으로 들어가면 눈요정들과 3분 눈싸움을 해요. 🌸 꽃 1송이로 3판, 하루 2송이까지.</p><p>개인전·팀전, ✨ 황금 눈덩이, 곱셈·나눗셈 문제를 풀어야 잡히는 👾 <b>보너스 몬스터</b>가 있어요. <b>1등</b>을 하면 등에 <b>🪽 눈꽃 날개</b>가 생겨요!</p>'},
  {type:'notice',date:'2026-12-18',title:'✨ 햇살 마을이 더 쉬워졌어요: 바로 체크 · 3단계 할 일 · 펫 방 꾸미기',
@@ -276,6 +278,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.19-0844"></script>
+<script src="site.js?v=2026.12.19-1234"></script>
 </body>
 </html>
