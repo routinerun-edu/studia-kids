@@ -66,6 +66,7 @@ tbody th{font-size:16px;color:var(--ink);text-align:left;position:sticky;left:0;
 <script src="../quiz.js?v=1"></script>
 <script src="../room/books.js?v=1"></script>
 <script src="../water/quiz.js?v=1"></script>
+<script src="../land/quiz.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s), esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 단원: 위쪽 단추로 고른 단원만 보여 줘요. x 실험(8개 뒤는 특별 실험), g 게임, q 단원 문제 */
@@ -73,7 +74,9 @@ const UN=[
 {n:'1단원 자석',x:[['stick','붙는 물체'],['gap','뜬 클립'],['pole','자석의 극'],['push','밀고 당기기'],['comp','나침반'],['float','물에 띄우기'],['make','머리핀'],['life','생활 속'],['spy','극 탐정']],q:MAGQ,
  g:{stick:'철을 찾아라',gap:'클립 비행',pole:'클립 낚시',push:'밀어서 골인',comp:'바늘 맞추기',float:'보물 나침반',make:'한쪽으로 쓱쓱',life:'캔 분리 대작전',spy:'탐정 대결'}},
 {n:'2단원 물',x:[['wform','그릇 바꾸기'],['wmelt','얼음의 변신'],['wfreeze','물이 얼 때'],['wthaw','녹을 때'],['wdry','물 그림'],['wboil','끓음'],['wdew','차가운 컵'],['wuse','생활 속 물'],['wcone','사막의 물']],q:WATQ,
- g:{wform:'세 모습 나누기',wmelt:'변신 화살표',wfreeze:'얼음 높이 맞히기',wthaw:'늘까, 줄까, 그대로일까',wdry:'빨래 말리기 대작전',wboil:'불 조절 요리사',wdew:'물방울 컵 찾기',wuse:'변신 짝 맞추기',wcone:'마실 물 모으기'}}];
+ g:{wform:'세 모습 나누기',wmelt:'변신 화살표',wfreeze:'얼음 높이 맞히기',wthaw:'늘까, 줄까, 그대로일까',wdry:'빨래 말리기 대작전',wboil:'불 조절 요리사',wdew:'물방울 컵 찾기',wuse:'변신 짝 맞추기',wcone:'마실 물 모으기'}},
+{n:'3단원 땅',x:[['ehill','흙 언덕'],['eriver','강 따라'],['erise','화산'],['emarsh','마시멜로'],['erock','암석'],['eash','화산 마을'],['ebreak','우드록'],['eshake','지진판'],['eisle','섬 만들기']],q:LANQ,
+ g:{ehill:'깎일까, 쌓일까',eriver:'돌멩이 제자리',erise:'화산을 찾아라',emarsh:'분출물 받기',erock:'암석 감별사',eash:'피해일까, 도움일까',ebreak:'끊어지기 직전',eshake:'지진 대피 출동',eisle:'섬마을 지키기'}}];
 let U=Math.min(UN.length-1,+localStorage.getItem('magnetlab-admin-unit')||0), EX=UN[U].x, GAMES=UN[U].g, QZ=UN[U].q; const nx=o=>EX.filter(e=>o.ex[e[0]]).length;
 const KEY='magnetlab-admin'; let TOK=sessionStorage.getItem(KEY)||'', D=null, SEL='', timer=0, SAVED=0, LATE=false; const EDIT={};
 const ERR={pw:'비밀번호가 맞지 않아요',nopw:'기록 시트의 설정 시트 노란 칸에 비밀번호를 6자 이상으로 먼저 적어 주세요',wait:'여러 번 틀려서 잠시 잠겼어요. 10분 뒤에 다시 해 주세요',busy:'잠시 뒤에 다시 눌러 주세요',nokey:'기록 시트의 설정 시트에서 정답 파일 열쇠를 찾지 못했어요',noid:'이미 지워진 아이디예요',full:'아이디를 더 만들 수 없어요'};
