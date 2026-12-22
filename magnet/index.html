@@ -49,6 +49,7 @@ h1,h2{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;line-height:1.1
 .sheet{background:var(--paper);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 14px 40px #0006}
 .top{display:flex;align-items:center;gap:12px}.top h2{flex:1;font-size:clamp(22px,3.4vw,30px)}
 .x{width:44px;height:44px;border-radius:50%;border:2px solid #C9B793;background:none;font-size:20px;line-height:1}
+.sndb{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--green);background:var(--green);color:var(--gold);font-weight:700;font-size:15px;white-space:nowrap}.sndb[aria-pressed=false]{background:none;color:#6d5f48;border-color:#C9B793}
 .steps{display:flex;gap:6px}.steps span{flex:1;text-align:center;padding:6px 2px;border-radius:999px;background:#EDE3CF;color:#6d5f48;font-weight:700;font-size:15px;white-space:nowrap}
 .steps .on{background:var(--green);color:var(--gold)}.steps .ok{background:var(--mint);color:var(--green)}
 .play{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -106,13 +107,13 @@ a.mini{display:inline-flex;align-items:center;text-decoration:none}
     <div class="say"><svg viewBox="0 0 58 66" aria-hidden="true"><path d="M8 66c0-20 8-28 21-28s21 8 21 28z" fill="#2F7A5C"/><path d="M29 39l-8 10 8 6 8-6z" fill="#FFFBF2"/><path d="M0 14l14-3v7L0 20zM58 14l-14-3v7l14 2z" fill="#2B2A33"/><circle cx="29" cy="27" r="15" fill="#F6D7B8"/><path d="M13 23C13 8 20 3 29 3s16 5 16 20c-9-4-23-4-32 0z" fill="#2B2A33"/><circle cx="23" cy="28" r="2" fill="#2B2A33"/><circle cx="35" cy="28" r="2" fill="#2B2A33"/><path d="M22 35q7-4 14 0M29 37v8" stroke="#2B2A33" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="19" cy="33" r="2.6" fill="#EFA08E"/><circle cx="39" cy="33" r="2.6" fill="#EFA08E"/></svg>
     <div><b>장영실 선생님</b><br>먼저 <b>어떻게 될지 예상</b>하고, <b>손으로 직접 움직여 보며</b> 확인하는 것이 과학이니라. 실험을 끝내면 노트에 도장을 찍어 주마.</div></div>
     <div class="bar"><span class="n" id="cnt"></span><span class="dots" id="dots"></span><span id="ttl"></span><span class="sp"></span>
-      <a class="mini" id="roomBtn" href="room/">과학자료실</a><button class="mini" id="noteBtn">실험 노트 보기</button><button class="mini" id="snd" aria-pressed="true">소리 켜짐</button><button class="mini" id="outBtn">나가기</button></div>
+      <a class="mini" id="roomBtn" href="room/">과학자료실</a><button class="mini" id="noteBtn">실험 노트 보기</button><button class="mini" data-snd aria-pressed="true">소리 켜짐</button><button class="mini" id="outBtn">나가기</button></div>
     <p class="who" id="who" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
-    <p class="foot">화면 속 실험은 이해를 돕기 위해 힘의 크기와 거리를 알맞게 바꾼 것이에요. 진짜 자석으로 할 때는 카드, 휴대 전화, 시계 가까이에 대지 않아요.</p>
+    <p class="foot">화면 속 실험은 이해를 돕기 위해 힘의 크기와 거리를 알맞게 바꾼 것이에요. 윙윙, 웅 하는 소리도 힘을 느껴 보라고 넣은 것이고, 진짜 자기장은 소리가 나지 않아요. 진짜 자석으로 할 때는 카드, 휴대 전화, 시계 가까이에 대지 않아요.</p>
   </div>
 </main>
-<main id="lab" class="lab" hidden><div class="sheet"><div class="top"><h2 id="T"></h2><button class="x" id="X" aria-label="실험 목록으로">✕</button></div><div id="B" style="display:contents"></div></div></main>
+<main id="lab" class="lab" hidden><div class="sheet"><div class="top"><h2 id="T"></h2><button class="sndb" data-snd aria-pressed="true">소리 켜짐</button><button class="x" id="X" aria-label="실험 목록으로">✕</button></div><div id="B" style="display:contents"></div></div></main>
 <script src="site.js?v=1"></script>
 <script>
 {
@@ -122,8 +123,30 @@ const $=s=>document.querySelector(s), KEY='magnetlab-4-1', read=k=>{ try{ return
 const slot=id=>KEY+':'+id, load=id=>Object.assign({done:{},title:0,snd:1,q:[]},read(slot(id)),{id});
 let ST=load(read(KEY+'-now').id||'');
 const save=()=>{ if(ST.id) write(slot(ST.id),ST); };
-let AC=null; const tone=(f,t=.1,v=.08,ty='sine',w=0)=>{ if(!ST.snd) return; try{ AC=AC||new (window.AudioContext||webkitAudioContext)(); const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+w; o.type=ty; o.frequency.value=f; g.gain.setValueAtTime(v,n); g.gain.exponentialRampToValueAtTime(.0001,n+t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n+t); }catch(e){} };
-const SFX={pop:()=>tone(620,.08),clack:()=>{tone(1500,.04,.07,'square');tone(300,.07,.1,'triangle');},find:()=>{tone(660,.12);tone(990,.2,.08,'sine',.1);},no:()=>tone(200,.16,.08,'triangle'),stamp:()=>{tone(120,.2,.2,'triangle');[523,659,784].forEach((f,i)=>tone(f,.3,.07,'sine',.15+i*.1));}};
+/* 소리는 파일 없이 그 자리에서 만들어요. 모든 소리는 OUT을 지나므로 끄면 울리던 소리도 바로 멎어요. */
+let AC=null, OUT=null, NOISE=null;
+function audio(){ if(!AC){ AC=new (window.AudioContext||webkitAudioContext)(); const c=AC.createDynamicsCompressor(); OUT=AC.createGain(); OUT.connect(c).connect(AC.destination); NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate); const d=NOISE.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; } if(AC.state==='suspended') AC.resume(); OUT.gain.value=ST.snd?1:0; return AC; }
+const play=f=>{ if(!ST.snd) return; try{ audio(); f(AC.currentTime+.003); }catch(e){} };
+const ping=(n,f,t,v,ty='sine',f2=0)=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type=ty; o.frequency.setValueAtTime(f,n); if(f2) o.frequency.exponentialRampToValueAtTime(f2,n+t); g.gain.setValueAtTime(v,n); g.gain.exponentialRampToValueAtTime(.0001,n+t); o.connect(g).connect(OUT); o.start(n); o.stop(n+t+.01); };
+const tick=(n,f,q,t,v)=>{ const b=AC.createBufferSource(), p=AC.createBiquadFilter(), g=AC.createGain(); b.buffer=NOISE; p.type='bandpass'; p.frequency.value=f; p.Q.value=q; g.gain.setValueAtTime(v,n); g.gain.exponentialRampToValueAtTime(.0001,n+t); b.connect(p).connect(g).connect(OUT); b.start(n,Math.random()*.8,t+.02); };
+/* 철이 붙는 소리: 짧게 부딪히는 소리 + 쇠가 떨리는 높은 울림. k가 클수록 크고 무거운 물체 */
+const iron=(n,k=1,v=1)=>{ const p=(1.25-.35*k)*(.95+Math.random()*.1); tick(n,3800*p,.8,.018,.5*v); [[2350,.075,.075],[3870,.055,.055],[5620,.04,.035],[7900,.025,.02]].forEach(([f,t,a])=>ping(n,f*p,t*(.7+.5*k),a*v)); ping(n,330*p,.05,.16*k*v,'triangle',150); tick(n+.021,4600*p,1.2,.01,.16*v); };
+/* 자석끼리 붙는 소리: 묵직하게 착, 아주 짧은 간격으로 한 번 더 튕겨요 */
+const magnet=n=>{ [[0,1],[.03,.4],[.052,.18]].forEach(([d,v])=>{ tick(n+d,2100,.7,.03,.75*v); ping(n+d,1240,.06,.13*v); ping(n+d,2080,.045,.09*v); ping(n+d,3350,.03,.05*v); ping(n+d,210,.09,.34*v,'triangle',85); }); };
+const tone=(f,t=.1,v=.08,ty='sine',w=0)=>play(n=>ping(n+w,f,t,v,ty));
+const SFX={pop:()=>tone(620,.08),clack:()=>{tone(1500,.04,.07,'square');tone(300,.07,.1,'triangle');},find:()=>{tone(660,.12);tone(990,.2,.08,'sine',.1);},no:()=>tone(200,.16,.08,'triangle'),stamp:()=>{tone(120,.2,.2,'triangle');[523,659,784].forEach((f,i)=>tone(f,.3,.07,'sine',.15+i*.1));},
+  iron:k=>play(n=>iron(n,k)), magnet:()=>play(magnet), pile:()=>play(n=>{ for(let i=0;i<9;i++) iron(n+i*.026+Math.random()*.02,.25+Math.random()*.3,.75-i*.055); }),
+  drop:(v=1)=>play(n=>{ [[0,1],[.075,.45],[.12,.2]].forEach(([d,k])=>{ tick(n+d,2900,1.5,.02,.22*k*v); ping(n+d,3100+d*2000,.05,.05*k*v); ping(n+d,240,.05,.16*k*v,'triangle',140); }); })};
+/* 계속 나는 소리: 자기장(약한 윙윙), 밀어내는 힘(웅), 문지르기(슥슥). 0에서 1 사이 세기로 조절하고, 가만히 두면 작아져요. */
+const HUM={n:null,a:0,l:[0,0,0],
+  make(){ const lfo=(hz,d,g)=>{ const o=AC.createOscillator(), k=AC.createGain(); o.frequency.value=hz; k.gain.value=d; o.connect(k).connect(g.gain); o.start(); }, ch=(L,cut,hz,d)=>{ const lp=AC.createBiquadFilter(), am=AC.createGain(), g=AC.createGain(); lp.frequency.value=cut; am.gain.value=1-d; g.gain.value=0; lfo(hz,d,am); const os=L.map(([ty,f,v])=>{ const o=AC.createOscillator(), k=AC.createGain(); o.type=ty; o.frequency.value=f; k.gain.value=v; o.connect(k).connect(lp); o.start(); return o; }); lp.connect(am).connect(g).connect(OUT); return {g,os,f:L.map(x=>x[1])}; };
+    const b=AC.createBufferSource(), p=AC.createBiquadFilter(), g=AC.createGain(); b.buffer=NOISE; b.loop=true; p.type='bandpass'; p.frequency.value=2400; p.Q.value=.9; g.gain.value=0; b.connect(p).connect(g).connect(OUT); b.start();
+    this.n=[ch([['sine',196,.6],['sine',199.4,.6],['triangle',392,.22]],900,2.6,.42),ch([['sawtooth',92,.5],['sawtooth',93.6,.5],['triangle',184,.5]],460,7,.22),{g}]; },
+  set(v){ if(!ST.snd||!AC||AC.state!=='running') return; v=(v||[]).map(x=>clamp(x||0,0,1)); while(v.length<3) v.push(0); if(!this.n){ if(!v.some(x=>x>.01)) return; this.make(); }
+    const d=Math.abs(v[0]-this.l[0])+Math.abs(v[1]-this.l[1]); this.l=v; this.a=clamp(this.a*.992+d*6,.25,1); const T=AC.currentTime, n=this.n, go=(p,x,t)=>p.setTargetAtTime(x,T,t);
+    go(n[0].g.gain,v[0]**1.5*.05*this.a,.08); go(n[1].g.gain,v[1]**1.3*.3*this.a,.05); go(n[2].g.gain,v[2]*.09,.03); [0,1].forEach(i=>n[i].os.forEach((o,j)=>go(o.frequency,n[i].f[j]*(1+v[i]*(i?.35:.12)),.08))); },
+  off(){ this.a=0; this.l=[0,0,0]; if(this.n) this.n.forEach(x=>x.g.gain.setTargetAtTime(0,AC.currentTime,.03)); } };
+document.addEventListener('visibilitychange',()=>document.hidden&&HUM.off());
 
 /* ===== 그림 도우미 ===== */
 const PI=Math.PI, N0=-PI/2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ease=(a,b,k)=>a+(b-a)*Math.min(1,k), wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), hyp=Math.hypot;
@@ -153,7 +176,7 @@ const btn=(v,t,on,dis)=>`<button data-xc="${v}" class="${on?'on':''}" aria-press
 const row=(...b)=>`<div class="row">${b.join('')}</div>`;
 const STEPS=['예상하기','해 보기','결과 보기','정리하기'];
 const stepBar=i=>`<div class="steps">${STEPS.map((t,j)=>`<span class="${j===i?'on':j<i?'ok':''}">${j<i?'✓ ':''}${t}</span>`).join('')}</div>`;
-const SIM={raf:0,stop(){ cancelAnimationFrame(this.raf); this.raf=0; },
+const SIM={raf:0,stop(){ cancelAnimationFrame(this.raf); this.raf=0; HUM.off(); },
   run(cv,step,draw){ this.stop(); const g=cv.getContext('2d'), k=Math.max(1.5,Math.min(3,(devicePixelRatio||1)*cv.clientWidth/W)); cv.width=W*k; cv.height=H*k; g.setTransform(k,0,0,k,0,0); let last=performance.now();
     const loop=now=>{ let dt=clamp((now-last)/1000,0,.5); last=now; while(dt>0){ const h=Math.min(.03,dt); step(h); dt-=h; } g.clearRect(0,0,W,H); draw(g); this.raf=requestAnimationFrame(loop); }; this.raf=requestAnimationFrame(loop); } };
 /* 자석 끌기 도우미: 아무 데나 눌러도 자석이 손을 따라와요 */
@@ -175,7 +198,7 @@ function mkExp(C){ const E={k:C.k,n:C.n,d:C.d,sp:C.special,C}; EXP.push(E); let 
     cv.onpointermove=e=>{ if(e.buttons||e.pointerType==='touch') C.move&&C.move(s,...xy(e),got); };
     cv.onpointerup=cv.onpointercancel=()=>{ C.up&&C.up(s,got); paint(); };
     cv.onkeydown=e=>{ const d={ArrowLeft:[-14,0],ArrowRight:[14,0],ArrowUp:[0,-14],ArrowDown:[0,14]}[e.key]; if(!d||!C.pos) return; e.preventDefault(); const[x,y]=C.pos(s); C.down(s,x,y,got); C.move(s,x+d[0],y+d[1],got); C.up(s,got); paint(); };
-    paint(); SIM.run(cv,dt=>C.step(s,dt,got),g=>{ C.draw(g,s); const l=C.live(s); if(l!==liveS){ liveS=l; $('#xLive').textContent=l; paint(); } }); }
+    paint(); SIM.run(cv,dt=>C.step(s,dt,got),g=>{ C.draw(g,s); HUM.set(C.hum(s)); const l=C.live(s); if(l!==liveS){ liveS=l; $('#xLive').textContent=l; paint(); } }); }
   function paint(){ const c=$('#xCtrl'); if(!c) return; const h=C.ctrl(s); if(h!==ctrlS){ const f=document.activeElement&&document.activeElement.dataset.xc; ctrlS=h; c.innerHTML=h; if(f){ const b=c.querySelector(`[data-xc="${f}"]`); b&&b.focus(); } }
     const n=C.find.filter(([k])=>found[k]).length; $('#xFind').innerHTML=C.find.map(([k,t])=>`<li class="${found[k]?'ok':''}">${found[k]?'✓ ':''}${t}</li>`).join(''); $('#xNeed').textContent=n>=C.need?'다 찾았어요! 결과를 보러 가요':`찾아낼 것 ${n}/${C.need}`; $('#xNext').disabled=n<C.need; }
   function got(k){ if(found[k]) return; found[k]=1; SFX.find(); paint(); }
@@ -213,7 +236,7 @@ function shelf(){ const o=MAG.roomOpen(), t=`<h2>과학자료실</h2><p>${o?'실
 function gate(m=''){ SIM.stop(); CUR=null; $('#lab').hidden=$('#home').hidden=true; $('#hero').hidden=$('#gate').hidden=false; $('#gateMsg').textContent=m; shelf(); hero(); }
 function leave(m){ write(KEY+'-now',{}); ST=load(''); $('#gid').value=''; gate(m); scrollTo(0,0); }
 /* 서버에 있는 기록으로 도장을 채워요. 다른 기기에서 한 실험도 이어져요. */
-function enter(j){ const snd=ST.snd; if(ST.id!==j.id) ST=load(j.id); ST.snd=snd; for(const k in j.done) if(RUN[k]) ST.done[k]=ST.done[k]||{ok:j.done[k].ok,at:0}; if(cnt()>=8) ST.title=1; write(KEY+'-now',{id:j.id}); save(); if(!CUR) home(); flush(); }
+function enter(j){ if(ST.id!==j.id) ST=load(j.id); sndT(); for(const k in j.done) if(RUN[k]) ST.done[k]=ST.done[k]||{ok:j.done[k].ok,at:0}; if(cnt()>=8) ST.title=1; write(KEY+'-now',{id:j.id}); save(); if(!CUR) home(); flush(); }
 $('#gateForm').onsubmit=async e=>{ e.preventDefault(); const id=$('#gid').value.trim(), b=$('#gateGo'); if(!id){ $('#gateMsg').textContent='아이디를 먼저 적어 주세요'; $('#gid').focus(); return; } b.disabled=true; b.textContent='확인하고 있어요'; $('#gateMsg').textContent='';
   try{ const j=await MAG.call({action:'login',id}); if(j.ok){ enter(j); scrollTo(0,0); } else { $('#gateMsg').textContent=WHY[j.code]||'잠시 뒤에 다시 눌러 주세요'; $('#gid').focus(); } }catch(_){ $('#gateMsg').textContent=WHY.net; } b.disabled=false; b.textContent='실험실 들어가기'; };
 async function boot(){ if(!ST.id) return gate(); home(); const me=ST; try{ const j=await MAG.call({action:'login',id:me.id}); if(ST!==me) return; if(j.ok) enter(j); else if(WHY[j.code]) leave(WHY[j.code]); }catch(e){ off=1; whoDraw(); } }
@@ -242,11 +265,13 @@ mkExp((()=>{ const O=[['nail','철 못',1,75,262],['marble','유리구슬',0,195
   step(S,dt,got){ const P=[[S.x-36,S.y+54],[S.x+36,S.y+54]]; const cntAt=[0,0];
     for(const o of S.o){ if(o.at){ const i=o.at-1, j=cntAt[i]++; const tx0=P[i][0]+(o.k==='scis'?62:0)+(i?1:-1)*(j*20), ty=P[i][1]+20+(j%3)*10; o.x=ease(o.x,tx0,dt*16); o.y=ease(o.y,ty,dt*16); continue; }
       const near=(x,y,r)=>P.findIndex(p=>hyp(p[0]-x,p[1]-y)<r);
-      if(o.f===2){ let i=near(o.x-60,o.y,42); if(i>=0){ o.at=i+1; S.blade=1; SFX.clack(); S.msg='가위의 날은 철이라서 착 붙었어요!'; } else if(near(o.x+52,o.y,40)>=0&&!S.hand){ S.hand=1; SFX.no(); S.msg='가위 손잡이는 플라스틱이라 붙지 않아요'; }
+      if(o.f===2){ let i=near(o.x-60,o.y,42); if(i>=0){ o.at=i+1; S.blade=1; SFX.iron(1); S.msg='가위의 날은 철이라서 착 붙었어요!'; } else if(near(o.x+52,o.y,40)>=0&&!S.hand){ S.hand=1; SFX.no(); S.msg='가위 손잡이는 플라스틱이라 붙지 않아요'; }
         if(S.hand&&S.blade) got('scis'); continue; }
       const i=near(o.x,o.y,o.f?52:44); if(i<0) continue;
-      if(o.f){ o.at=i+1; SFX.clack(); S.msg=`${o.n}: 자석에 붙어요. 철로 되어 있어요`; if(!S.r[o.k]) S.r[o.k]=1; } else if(!S.r[o.k]){ S.r[o.k]=2; SFX.no(); S.msg=`${o.n}: 자석에 붙지 않아요`; if(o.k==='can') S.msg+='. 금속인데도요!'; }
+      if(o.f){ o.at=i+1; SFX.iron({nail:.8,bull:.9,clip:.3,tie:.15}[o.k]); S.msg=`${o.n}: 자석에 붙어요. 철로 되어 있어요`; if(!S.r[o.k]) S.r[o.k]=1; } else if(!S.r[o.k]){ S.r[o.k]=2; SFX.no(); S.msg=`${o.n}: 자석에 붙지 않아요`; if(o.k==='can') S.msg+='. 금속인데도요!'; }
       const v=Object.values(S.r); if(v.filter(z=>z===1).length>=3) got('iron'); if(v.filter(z=>z===2).length>=3) got('non'); if(S.r.can) got('can'); } },
+  /* 소리 세기 [자기장, 밀어내는 힘, 문지르기] */
+  hum(S){ const d=Math.min(...S.o.filter(o=>!o.at).map(o=>Math.min(hyp(S.x-36-o.x,S.y+54-o.y),hyp(S.x+36-o.x,S.y+54-o.y)))); return [1-(d-45)/110]; },
   live:S=>S.msg,
   draw(g,S){ table(g,W,H); const lab=o=>{ const r=S.r[o.k]; if(o.k==='scis'){ tag(g,S.blade?'날 붙음':'날',o.x0-52,o.y0+48,S.blade?'#FFE7A8':'#46685c',S.blade?'#2B2A33':'#E6F7EE'); tag(g,S.hand?'손잡이 안 붙음':'손잡이',o.x0+58,o.y0+48,S.hand?'#A9C4E8':'#46685c',S.hand?'#2B2A33':'#E6F7EE'); return; } tag(g,o.n,o.x0,o.y0+48,r===1?'#FFE7A8':r===2?'#A9C4E8':'#46685c',r?'#2B2A33':'#E6F7EE'); };
     S.o.forEach(lab); S.o.filter(o=>!o.at).forEach(o=>pic(g,o.k,o.x,o.y)); shoe(g,S.x,S.y); S.o.filter(o=>o.at).forEach(o=>pic(g,o.k,o.x,o.y)); tag(g,'노랑 = 붙음',90,34,'#FFE7A8'); tag(g,'파랑 = 안 붙음',550,34,'#A9C4E8'); },
@@ -267,11 +292,12 @@ mkExp((()=>{ const TX=330,TOP=235,FL=388,R=96,PY=196; const NM={'':'','paper':'�
   act(S,v){ S.pl=v.slice(2); S.pt=0; if(S.pl) S.y=Math.min(S.y,PY-32); },
   ...dragXY(280,280,50,340,S=>{ if(S.pl) S.y=Math.min(S.y,PY-32); }),
   step(S,dt,got){ S.t+=dt; const my=S.y+20, gap=TOP-my;
-    if(S.held){ const ty=Math.max(TOP,my+2); S.cy=ease(S.cy,ty,dt*20);
-      if(S.pl==='iron'){ S.held=0; S.why='iron'; S.v=0; SFX.no(); got('iron'); }
-      else if(gap>R){ S.held=0; S.why='far'; S.v=0; SFX.no(); got('fall'); }
+    if(S.held){ const tc=gap<=18; if(tc&&S.tc===false) SFX.iron(.35); S.tc=tc; const ty=Math.max(TOP,my+2); S.cy=ease(S.cy,ty,dt*20);
+      if(S.pl==='iron'){ S.held=0; S.why='iron'; S.v=0; got('iron'); }
+      else if(gap>R){ S.held=0; S.why='far'; S.v=0; got('fall'); }
       else if(gap>18){ S.ft+=dt; if(S.ft>.5) got('float'); if(S.pl){ S.pt+=dt; if(S.pt>.7){ S.seen[S.pl]=1; if(S.seen.paper&&S.seen.plas) got('thru'); } } } else S.ft=0; }
-    else { S.v+=900*dt; S.cy=Math.min(FL,S.cy+S.v*dt); if(S.cy>=FL) S.v=0; if(!S.pl&&S.cy-my<R-8&&S.cy>my-20){ S.held=1; S.why=''; S.ft=0; SFX.clack(); } } },
+    else { S.v+=900*dt; S.cy=Math.min(FL,S.cy+S.v*dt); if(S.cy>=FL){ if(S.v>60) SFX.drop(); S.v=0; } if(!S.pl&&S.cy-my<R-8&&S.cy>my-20){ S.held=1; S.why=''; S.ft=0; S.tc=gap<=18; SFX.iron(.35); } } },
+  hum(S){ const gap=TOP-S.y-20; return [S.held?(gap>18?1.05-gap/R*.75:.15):S.pl?0:1-(S.cy-S.y-20-R)/90]; },
   live:S=>{ const gap=TOP-S.y-20; if(!S.held) return S.why==='iron'?'철판을 끼우니 툭! 자석의 힘이 철판에 막혀 클립까지 닿지 못해요. 판을 비우고 자석을 내려 다시 붙여요':'툭! 너무 멀어지니 떨어졌어요. '+(S.pl?'판을 비우고 ':'')+'자석을 바닥까지 내려 다시 붙여요';
     if(S.pl) return `${NM[S.pl]}을 끼워도 클립이 그대로 떠 있어요!`.replace('종이을','종이를'); return gap>18?`${(gap/20).toFixed(0)}cm 떨어졌는데도 클립이 공중에 떠 있어요!`:'클립이 자석에 붙어 있어요. 자석을 천천히 위로 올려 보세요'; },
   draw(g,S){ room(g,W,H,398); const my=S.y+20;
@@ -300,7 +326,8 @@ mkExp((()=>{ const CC=['#F2C14E','#EE6C5B','#7FC8A9','#8FB8F0','#E8E8E8']; const
   ctrl:S=>row(...Object.entries(M).map(([k,m])=>btn('m:'+k,m.n,S.m===k))),
   act(S,v){ S.m=v.slice(2); S.on=0; S.k=0; S.y=110; S.x=320; },
   ...dragXY(220,420,80,325),
-  step(S,dt,got){ const b=S.y+(S.m==='shoe'?86:20); if(b>330&&!S.on){ S.on=1; SFX.clack(); } S.k=ease(S.k,S.on,dt*12); if(S.m==='shoe') S.y=Math.min(S.y,262); if(S.on&&S.y<165) got(S.m); },
+  step(S,dt,got){ const b=S.y+(S.m==='shoe'?86:20); if(b>330&&!S.on){ S.on=1; SFX.pile(); } S.k=ease(S.k,S.on,dt*12); if(S.m==='shoe') S.y=Math.min(S.y,262); if(S.on&&S.y<165) got(S.m); },
+  hum:S=>[S.on?.12:1-(330-S.y-(S.m==='shoe'?86:20))/150],
   live:S=>!S.on?(S.m==='cut'?'가운데를 잘랐더니 두 조각 모두 N극과 S극이 있어요. 클립 상자에 넣어 보세요':'자석을 아래 클립 상자까지 내려 보세요'):S.y>=165?'클립이 붙었어요! 이제 위로 들어 올려 보세요':{bar:'클립이 양쪽 끝에 많이 붙었어요. 가운데에는 거의 없어요',shoe:'말굽자석도 양쪽 끝, 두 군데에 많이 붙었어요',cut:'자른 조각마다 양쪽 끝에 붙었어요. 자석의 극은 언제나 두 개예요!'}[S.m],
   draw(g,S){ room(g,W,H,400); g.fillStyle='#8A5A34'; g.fillRect(80,338,480,72); g.fillStyle='#5d3b20'; g.fillRect(92,342,456,62);
     const m=M[S.m]; g.save(); g.beginPath(); g.rect(92,320,456,80); g.clip(); PILE.forEach(p=>clip(g,p[0],p[1],p[2],p[3])); g.restore();
@@ -320,16 +347,17 @@ mkExp((()=>{ const L=150,RH=28;
   q:'두 막대자석의 <b>N극과 N극</b>을 마주 보게 가까이 가져가면 어떻게 될까요?',
   pred:[['a','서로 밀어낸다'],['b','서로 끌어당겨 붙는다'],['c','아무 일도 일어나지 않는다']],ans:'a',
   help:'왼쪽 자석을 끌어서 오른쪽 자석에 가까이 가요. 뒤집기로 극을 바꿔 봐요.',
-  init:()=>({m:'bar',x:120,y:230,rx:470,fl:1,fr:0,f:0,st:0,t:{},ring:[1,1,0,0,1],ry:[0,0,0,0,0],hi:0,lo:0}),
+  init:()=>({m:'bar',x:120,y:230,rx:470,fl:1,fr:0,f:0,st:0,t:{},ring:[1,1,0,0,1],ry:[0,0,0,0,0],hi:0,lo:0,pr:[],fa:[],pu:0}),
   ctrl:S=>row(btn('m:bar','막대자석',S.m==='bar'),btn('m:ring','고리 자석 탑',S.m==='ring'))+(S.m==='bar'?row(btn('fl','왼쪽 뒤집기'),btn('fr','오른쪽 뒤집기')):`<div class="lbl">뒤집을 고리 (그림을 눌러도 돼요)</div>`+row(...[0,1,2,3,4].map(i=>`<button data-xc="r:${i}" style="flex-basis:44px">${i+1}층</button>`))),
   act(S,v){ if(v.startsWith('m:')) S.m=v.slice(2); else if(v.startsWith('r:')) S.ring[+v.slice(2)]^=1; else { S[v]^=1; S.st=0; S.t={}; } },
   down(S,x,y){ if(S.m==='ring'){ const i=S.ry.findIndex(r=>Math.abs(y-r)<RH/2+4); if(i>=0&&Math.abs(x-320)<110){ S.ring[i]^=1; SFX.pop(); } } else S.dg=x-S.x; },
   move(S,x){ if(S.m==='bar'&&S.dg!=null) S.x=clamp(x-S.dg,85,S.st?405:Math.min(480,S.rx-L-(S.same?34:0))); },
   up(S){ S.dg=null; }, pos:S=>[S.x,S.y],
-  step(S,dt,got){ if(S.m==='ring'){ let y=366; let gaps=0; for(let i=0;i<5;i++){ if(i){ const same=S.ring[i]!==S.ring[i-1]; if(same) gaps++; y-=RH+(same?32:1); } S.ry[i]=S.ry[i]?ease(S.ry[i],y,dt*9):y; } S.gaps=gaps; if(gaps===4&&Math.abs(S.ry[4]-y)<4) S.hi=1; if(gaps===0&&Math.abs(S.ry[4]-y)<4) S.lo=1; if(S.hi&&S.lo) got('tower'); return; }
+  step(S,dt,got){ if(S.m==='ring'){ let y=366; let gaps=0; for(let i=0;i<5;i++){ let same=false; if(i){ same=S.ring[i]!==S.ring[i-1]; if(same) gaps++; y-=RH+(same?32:1); } S.ry[i]=S.ry[i]?ease(S.ry[i],y,dt*9):y; if(i){ /* 고리 사이: 떠오르면 웅, 내려앉으면 착 */ const p=S.pr[i]; if(p!=null&&p!==same&&same) S.pu=1; if(p&&!same) S.fa[i]=1; S.pr[i]=same; if(S.fa[i]&&!same&&S.ry[i-1]-S.ry[i]<RH+5){ S.fa[i]=0; SFX.magnet(); } if(same) S.fa[i]=0; } } S.pu=Math.max(0,S.pu-dt*.9); S.gaps=gaps; if(gaps===4&&Math.abs(S.ry[4]-y)<4) S.hi=1; if(gaps===0&&Math.abs(S.ry[4]-y)<4) S.lo=1; if(S.hi&&S.lo) got('tower'); return; }
     /* 왼쪽 자석의 오른쪽 극 / 오른쪽 자석의 왼쪽 극 (1=N) */ S.a=S.fl; S.b=S.fr?0:1; S.same=S.a===S.b; let gap=S.rx-S.x-L; S.f=0;
     if(S.same){ if(gap<150){ S.f=1; S.rx=Math.min(555,S.rx+(160-gap)*5*dt); S.t.r=(S.t.r||0)+dt; if(S.t.r>.35) got(S.a?'nn':'ss'); if(S.rx>=555&&S.x>555-L-34) S.x=555-L-34; } }
-    else if(S.st){ S.rx=S.x+L; S.f=-1; } else if(gap<130){ S.f=-1; S.rx-=(200-gap)*4*dt; if(S.rx<=S.x+L){ S.rx=S.x+L; S.st=1; SFX.clack(); got('ns'); } } },
+    else if(S.st){ S.rx=S.x+L; S.f=-1; } else if(gap<130){ S.f=-1; S.rx-=(200-gap)*4*dt; if(S.rx<=S.x+L){ S.rx=S.x+L; S.st=1; SFX.magnet(); got('ns'); } } },
+  hum(S){ if(S.m==='ring') return [0,S.pu]; const gap=S.rx-S.x-L; return S.st?[0]:S.same?[(1-(gap-150)/150)*.5*(gap>150),(160-gap)/105]:[1-(gap-40)/260]; },
   live:S=>{ if(S.m==='ring') return S.gaps===4?'같은 극끼리 마주 보니 고리가 모두 떠서 탑이 높아졌어요!':S.gaps===0?'다른 극끼리 마주 보니 딱 붙어서 탑이 낮아졌어요!':'고리를 뒤집어 가장 높은 탑과 가장 낮은 탑을 만들어 보세요'; const p=`${S.a?'N':'S'}극과 ${S.b?'N':'S'}극`; return S.f>0?`${p}: 슝! 서로 밀어내요`:S.f<0?`${p}: ${S.st?'착! ':''}서로 끌어당겨요`:`지금 마주 보는 극은 ${p}이에요. 가까이 가져가 보세요`; },
   draw(g,S){ if(S.m==='ring'){ room(g,W,H,388); g.fillStyle='#8A5A34'; rr(g,220,380,200,20,8); g.fill(); g.fillStyle='#D9B27A'; g.fillRect(313,60,14,322);
       S.ry.forEach((y,i)=>{ const up=S.ring[i]; for(const[dy,c]of[[RH/4,up?BLU:RED],[-RH/4,up?RED:BLU]]){ g.fillStyle=c; rr(g,240,y+dy-RH/4,160,RH/2,5); g.fill(); } tx(g,up?'N':'S',258,y-1,14,'#fff'); tx(g,up?'S':'N',258,y+13,14,'#fff'); tx(g,`${i+1}층`,436,y+7,18,'#E6F7EE','left'); if(i&&S.ring[i]!==S.ring[i-1]) tx(g,'밀어냄',190,y+RH/2+22,18,'#FFE7A8'); }); return; }
@@ -360,6 +388,7 @@ mkExp((()=>{ const CX=320,CY=220,L=170, RG=[...Array(8)].map((_,i)=>[CX+Math.cos
     if(!S.off){ const n=P.find(p=>p[2]>0), s=P.find(p=>p[2]<0), dn=hyp(n[0]-CX,n[1]-CY), ds=hyp(s[0]-CX,s[1]-CY), toS=Math.atan2(s[1]-CY,s[0]-CX), toN=Math.atan2(n[1]-CY,n[0]-CX);
       if(ds<dn-40&&ds<170&&Math.abs(wrap(T-toS))<.5){ S.who='S'; } else if(dn<ds-40&&dn<170&&Math.abs(wrap(T-toN-PI))<.5){ S.who='N'; } if(S.who){ S.near=1; if(ok){ S.ht+=dt; if(S.ht>.4) got(S.who==='S'?'toS':'toN'); } } else S.ht=0; }
     else if(S.near&&ok){ S.ht+=dt; if(S.ht>.3) got('back'); } },
+  hum(S){ if(S.m==='ring') return [.75+.2*Math.sin(S.ang)]; if(S.off) return [0]; const d=hyp(clamp(CX,S.x-L/2,S.x+L/2)-CX,S.y-CY); return [1-(d-92)/150]; },
   live:S=>S.m==='ring'?'빨간 바늘은 모두 S극 쪽을, 반대쪽 파란 바늘은 N극 쪽을 향해요. 자석을 돌려 보세요':S.off?'자석을 치우니 빨간 바늘이 다시 북쪽을 가리켜요':S.who==='S'?'빨간 바늘이 S극 쪽으로 끌려와요!':S.who==='N'?'빨간 바늘이 N극에서 밀려나고, 파란 쪽이 끌려와요!':'자석의 한쪽 끝을 나침반에 가까이 가져가 보세요',
   draw(g,S){ table(g,W,H); if(S.m==='ring'){ RG.forEach((c,i)=>compass(g,c[0],c[1],42,S.as[i])); bar(g,CX,CY,L,46,S.fl,S.ang); return; } compass(g,CX,CY,72,S.a,1); if(!S.off) bar(g,S.x,S.y,L,42,S.fl); tx(g,'북쪽 ↑',585,48,20,'#CFE8D8'); },
   thumb(g){ compass(g,190,190,115,0); bar(g,470,190,240,64,1); },
@@ -383,6 +412,7 @@ mkExp((()=>{ const CX=215,CY=225;
   act(S,v){ if(v==='go'){ S.w=(Math.random()<.5?-1:1)*(5+Math.random()*4); S.th+=Math.random()*2; S.sp=1; S.q=0; } else { S.m=v.slice(2); S.sp=0; S.q=0; S.w=0; S.et=0; if(S.m!=='earth') S.th=S.m==='mag'?.4:1.1; } },
   ...spinDrag(CX,CY), pos:S=>[CX+80*Math.cos(S.th),CY+80*Math.sin(S.th)],
   step(S,dt,got){ if(S.m==='earth'){ S.et+=dt; if(S.et>1.5) got('earth'); return; } if(spin(S,dt,S.m==='mag')&&S.sp){ if(S.m==='iron'&&S.log.iron.at(-1)===DIR(S.th)){ S.w=2.5; S.q=0; return; } S.sp=0; const l=S.log[S.m]; l.push(DIR(S.th)); if(l.length>3) l.shift(); S[S.m+'N']=(S[S.m+'N']||0)+1; SFX.pop(); if(S.magN>=2) got('mag'); if(S.ironN>=2) got('iron'); } },
+  hum:S=>[S.m==='earth'?.55:S.m==='mag'&&(S.sp||S.dg)?.3+Math.abs(S.w)/9:0],
   live:S=>S.m==='earth'?'지구는 커다란 자석이에요. 북쪽이 S극이라서 자석의 N극이 북쪽으로 끌려가요':S.dg?'빙글빙글! 손을 놓으면 어떻게 될까요?':S.sp?'물 위에서 흔들리며 돌고 있어요. 멈출 때까지 기다려요':S.log[S.m].length?(S.m==='mag'?'멈췄어요! 자석의 N극이 북쪽을 가리켜요':`멈췄어요! 쇠막대의 노란 점은 ${S.log.iron.at(-1)}을 가리켜요`):'접시를 끌어서 빙글 돌려 보세요',
   draw(g,S){ table(g,W,H); if(S.m==='earth'){ const x=320,y=222; g.strokeStyle='rgba(207,232,216,.5)'; g.lineWidth=2.5; for(const s of[-1,1]) for(const k of[70,125,185]){ g.beginPath(); g.ellipse(x+s*k*.72,y,k*.72,60+k*.72,0,0,7); g.stroke(); }
       g.fillStyle='#3F7FB8'; g.beginPath(); g.arc(x,y,100,0,7); g.fill(); g.fillStyle='#6FAE72'; for(const e of[[-38,-34,40,24,.4],[30,14,34,42,-.3],[-30,52,24,18,0]]){ g.beginPath(); g.ellipse(x+e[0],y+e[1],e[2],e[3],e[4],0,7); g.fill(); } bar(g,x,y,140,38,0,N0); /* 위(북쪽)=S */
@@ -410,8 +440,9 @@ mkExp((()=>{ const PX0=180,PX1=460,PY=318, RND=[...Array(12)].map((_,i)=>((i*2.4
     const ox=S.x; S.x=clamp(x-S.dg[0],80,560); S.y=clamp(y-S.dg[1],70,PY-78); const on=S.y>PY-94&&S.x>PX0-10&&S.x<PX1+10, dx=S.x-ox; S.ct=on; if(!on) return;
     if(dx>0) S.mg=Math.min(1,S.mg+dx/280*.21); else if(dx<0){ S.mg=Math.max(0,S.mg+dx/280*.21); } S.dir=dx>0?1:dx<0?-1:S.dir; S.peak=Math.max(S.peak,S.mg); if(S.peak-S.mg>.12){ got('weak'); } if(dx>0&&S.mg>.98) S.peak=S.mg; },
   up(S){ S.dg=null; S.ct=0; }, pos:S=>S.m==='float'?[260+80*Math.cos(S.th),220+80*Math.sin(S.th)]:S.m==='test'?[S.px,S.py]:[S.x,S.y],
-  step(S,dt,got){ if(S.m==='test'){ if(S.py>350){ S.tt+=dt; if(S.mg<.5&&S.tt>.25&&!S.low){ S.low=1; SFX.no(); if(S.mg<.15) got('before'); } if(S.mg<.5&&S.tt>.25) S.no=1; if(S.mg>=.5&&!S.c){ S.c=1; SFX.clack(); } } else { S.tt=0; } if(S.c&&S.py<270) got('after'); }
+  step(S,dt,got){ if(S.m==='test'){ if(S.py>350){ S.tt+=dt; if(S.mg<.5&&S.tt>.25&&!S.low){ S.low=1; SFX.no(); if(S.mg<.15) got('before'); } if(S.mg<.5&&S.tt>.25) S.no=1; if(S.mg>=.5&&!S.c){ S.c=1; SFX.iron(.35); setTimeout(SFX.iron,70,.3); } } else { S.tt=0; } if(S.c&&S.py<270) got('after'); }
     if(S.m==='float'&&!S.end&&spin(S,dt,S.mg>=.5)){ S.end=1; S.sp=0; if(S.mg>=.5){ SFX.pop(); got('float'); } } },
+  hum(S){ const v=S.ct?Math.abs(S.x-(S.lx==null?S.x:S.lx)):0; S.lx=S.x; S.rb=ease(S.rb||0,Math.min(1,v/9),.35); return S.m==='rub'?[(1-(PY-78-S.y)/140)*.8,0,S.rb]:S.m==='test'&&!S.c?[S.mg*(1-(366-S.py)/150)]:S.m==='float'&&S.mg>=.5&&!S.end?[.3+Math.abs(S.w)/9]:[0]; },
   live:S=>S.m==='test'?(S.c?(S.py<270?'머리핀에 철 클립이 붙었어요! 머리핀이 자석처럼 되었어요':'클립이 붙었어요! 들어 올려 보세요'):S.py>350?'클립이 꿈쩍도 하지 않아요. 자석으로 문지르고 다시 대 볼까요?':'머리핀을 끌어 아래 클립에 대 보세요'):
     S.m==='rub'?(S.ct&&S.dir<0?'앗, 왔다 갔다 문지르면 자석의 성질이 약해져요. 한쪽 방향으로만!':S.mg>=.95?'머리핀 속 작은 자석들이 나란해졌어요! 이제 클립에 대 보세요':S.mg>.02?'좋아요! 끝까지 문지른 다음 자석을 들어서 왼쪽으로 돌아와요':'자석의 N극을 머리핀 왼쪽 끝에 대고 오른쪽으로 쭉 문질러요'):
     !S.end?'나뭇잎이 물 위에서 돌고 있어요. 멈출 때까지 기다려요':S.mg>=.5?'머리핀의 N극이 북쪽을 가리켜요. 나만의 나침반 완성!':'아무 방향으로나 멈췄어요. 아직 자석이 아니에요',
@@ -442,8 +473,9 @@ mkExp((()=>{ const G=[['📎','자석 클립 통',0,'뚜껑의 자석에 철 클
   put(S,b,got){ const it=G[S.i]; if(!it) return; if(b===it[2]){ SFX.clack(); S.msg=`맞아요! ${it[1]}: ${it[3]}`; S.i++; if(S.i>=6) got('use'); } else { SFX.no(); S.msg=`음, 다시 생각해 봐요. ${it[1]}: ${it[3]}`; } S.x=320; S.y=130; },
   down(S,x,y){ if(S.m==='use'&&S.i<6) S.dg=[x-S.x,y-S.y]; }, move(S,x,y){ if(S.dg){ S.x=clamp(x-S.dg[0],60,580); S.y=clamp(y-S.dg[1],70,370); } }, up(S,got){ if(S.dg&&S.y>235) this.put(S,clamp(Math.floor(S.x/213.4),0,2),got); else { S.x=320; S.y=130; } S.dg=null; },
   step(S,dt,got){ if(S.m!=='mac'||!S.run) return; S.t+=dt; S.sp+=dt; if(S.sp>.95){ S.sp=0; S.cans.push({f:S.n++%2?0:1,x:60,y:232,s:0,v:0}); }
-    for(const c of S.cans){ if(c.s===0){ c.x+=95*dt; if(S.mag&&c.f&&c.x>205) c.s=1; else if(c.x>322){ c.s=3; c.to=0; } } else if(c.s===1){ c.x+=60*dt; c.y-=260*dt; if(c.y<=166){ c.y=166; c.s=2; SFX.clack(); } } else if(c.s===2){ c.x+=110*dt; if(c.x>522){ c.s=3; c.to=1; } } else { c.v+=900*dt; c.y+=c.v*dt; c.x+=(c.to?14:30)*dt; if(c.y>370){ c.del=1; if(c.to) S.far++; else S.near[c.f]++; } } }
+    for(const c of S.cans){ if(c.s===0){ c.x+=95*dt; if(S.mag&&c.f&&c.x>205) c.s=1; else if(c.x>322){ c.s=3; c.to=0; } } else if(c.s===1){ c.x+=60*dt; c.y-=260*dt; if(c.y<=166){ c.y=166; c.s=2; SFX.iron(1); } } else if(c.s===2){ c.x+=110*dt; if(c.x>522){ c.s=3; c.to=1; } } else { c.v+=900*dt; c.y+=c.v*dt; c.x+=(c.to?14:30)*dt; if(c.y>370){ c.del=1; SFX.drop(.6); if(c.to) S.far++; else S.near[c.f]++; } } }
     S.cans=S.cans.filter(c=>!c.del); if(S.mag&&S.far>=3) got('sort'); if(!S.mag&&S.near[1]>=2&&S.near[0]>=1) got('mix'); },
+  hum:S=>[S.m==='mac'&&S.run&&S.mag?.4+.4*S.cans.some(c=>c.s===1):0],
   live:S=>S.m==='use'?(S.msg||(S.i<6?'물건을 끌어서 알맞은 성질 상자에 넣어 보세요':'')):!S.run?'기계를 돌려 보세요. 자석을 넣기 전과 넣은 뒤를 비교해요':S.mag?'철 캔은 위 이동판에 붙어 먼 통으로, 알루미늄 캔은 가까운 통으로 떨어져요':'자석이 없으니 두 캔이 한 통에 섞여 떨어져요',
   draw(g,S){ if(S.m==='use'){ table(g,W,H); BX.forEach((b,i)=>{ const x=24+i*202, hot=S.dg&&S.y>235&&Math.floor(S.x/213.4)===i; g.fillStyle=hot?'#FFE7A8':'#C58C50'; rr(g,x,272,188,140,14); g.fill(); g.fillStyle='#5d3b20'; rr(g,x+12,284,164,18,8); g.fill(); const w=[['철이','붙는 성질'],['극끼리 밀고','당기는 성질'],['방향을','가리키는 성질']][i]; tx(g,w[0],x+94,350,23,'#2B2A33'); tx(g,w[1],x+94,382,23,'#2B2A33'); });
       tx(g,`${Math.min(6,S.i)}/6`,590,52,24,'#FFE7A8'); if(S.i<6){ g.fillStyle='#FFFBF2'; rr(g,S.x-120,S.y-62,240,124,18); g.fill(); g.font='46px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign='center'; g.fillStyle='#000'; g.fillText(G[S.i][0],S.x,S.y+4); tx(g,G[S.i][1],S.x,S.y+44,23,'#2B2A33'); } else tx(g,'모두 알맞게 나누었어요!',320,140,30,'#FFE7A8'); return; }
@@ -467,7 +499,8 @@ mkExp((()=>{ const RX=320,Y0=170; const newQ=S=>{ S.q=S.rd===2&&S.hist[0]===S.hi
   ctrl:S=>row(btn('flip','막대자석 뒤집기'))+(S.win?'':`<div class="lbl">고리 자석의 아랫면은?</div>`+row(btn('a:1','N극',0,!Object.keys(S.ty).length),btn('a:0','S극',0,!Object.keys(S.ty).length))),
   act(S,v,got){ if(v==='flip'){ S.top^=1; S.y=375; S.msg=''; return; } if(S.win) return; if(+v.slice(2)===S.q){ S.rd++; got('r'+S.rd); S.msg=S.rd<3?`정답! 고리 자석 ${S.rd}개의 비밀을 풀었어요. 다음 고리예요`:'사건 해결! 세 고리의 극을 모두 밝혔어요'; if(S.rd<3) newQ(S); else S.win=1; } else { SFX.no(); S.msg='단서를 다시 봐요. 밀어내면 같은 극, 끌어당기면 다른 극이에요'; } },
   ...dragXY(RX,RX,250,375,S=>{ if(S.y<340) S.msg=''; }),
-  step(S,dt){ const tip=S.y-60, d=tip-Y0, same=S.top===S.q; S.st=0; let T=Y0; if(d<85){ S.st=same?1:-1; T=same?tip-108:tip-17; S.ty[S.top]=1; } S.ry=ease(S.ry,T,dt*(S.st<0?14:7)); },
+  step(S,dt){ const tip=S.y-60, d=tip-Y0, same=S.top===S.q; S.st=0; let T=Y0; if(d<85){ S.st=same?1:-1; T=same?tip-108:tip-17; S.ty[S.top]=1; } S.ry=ease(S.ry,T,dt*(S.st<0?14:7)); if(S.st<0){ if(!S.tc&&Math.abs(S.ry-T)<4){ S.tc=1; SFX.magnet(); } } else S.tc=0; },
+  hum(S){ const d=S.y-60-Y0; return S.st>0?[0,1-(d-20)/90]:S.st<0?[S.tc?0:.8]:[(1-(d-85)/110)*.7]; },
   live:S=>S.msg||(S.st>0?`막대자석의 ${S.top?'N':'S'}극을 대니 고리가 위로 밀려나요!`:S.st<0?`막대자석의 ${S.top?'N':'S'}극을 대니 고리가 끌려 내려와요!`:'막대자석을 위로 올려 고리에 가까이 대 보세요'),
   draw(g,S){ room(g,W,H,424); g.fillStyle='#D9B27A'; g.fillRect(RX-6,30,12,210); g.fillStyle='#7d5a3a'; g.fillRect(RX-50,22,100,12); bar(g,RX,S.y,120,46,S.top?0:1,PI/2); ring(g,RX,S.ry,S.win?'#C9A45C':undefined);
     if(S.st){ g.save(); g.translate(440,S.ry); g.rotate(S.st>0?-PI/2:PI/2); arrow(g,-20,0,34); g.restore(); tx(g,S.st>0?'밀어냄':'끌어당김',470,S.ry+8,22,'#FFE7A8','left'); } for(let i=0;i<3;i++){ g.fillStyle=i<S.rd?'#FFE7A8':'#46685c'; g.beginPath(); g.arc(50+i*40,50,14,0,7); g.fill(); if(i<S.rd) tx(g,'✓',50+i*40,57,18,'#2B2A33'); } },
@@ -485,7 +518,8 @@ function notes(){ SIM.stop(); $('#home').hidden=$('#hero').hidden=true; $('#lab'
   $('#B').innerHTML=(L.length?L.map(e=>{ const c=e.C.concl; return `<div class="note"><b>${e.n}</b><br>${fillIn(c.t,i=>`<b>${c.a[i]}</b>`,c.a)}<small>${e.C.note}</small></div>`; }).join(''):'<div class="say">'+EYE+'<div>아직 노트가 비어 있구나. 실험을 하나 끝내면 알아낸 것이 여기에 적힌단다.</div></div>')+'<div class="nav"><button class="go" data-xb>실험 고르러 가기</button></div>'; scrollTo(0,0); }
 $('#grid').onclick=e=>{ const b=e.target.closest('[data-go]'); if(b){ SFX.pop(); RUN[b.dataset.go].start(); } };
 $('#lab').addEventListener('click',e=>CUR&&CUR.click(e)); $('#X').onclick=e=>{ e.stopPropagation(); home(); }; $('#noteBtn').onclick=notes;
-const sndT=()=>{ $('#snd').textContent=ST.snd?'소리 켜짐':'소리 꺼짐'; $('#snd').setAttribute('aria-pressed',!!ST.snd); }; $('#snd').onclick=()=>{ ST.snd=ST.snd?0:1; save(); sndT(); SFX.pop(); }; sndT();
+const sndT=()=>document.querySelectorAll('[data-snd]').forEach(b=>{ b.textContent=ST.snd?'소리 켜짐':'소리 꺼짐'; b.setAttribute('aria-pressed',!!ST.snd); });
+document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); ST.snd=ST.snd?0:1; save(); sndT(); if(ST.snd) SFX.pop(); else { HUM.off(); if(AC) OUT.gain.value=0; } }); sndT();
 $('#outBtn').onclick=()=>leave('');
 addEventListener('online',flush);
 /* 철 가루 그림: 자석을 옮기면 가루가 자기장 방향으로 늘어서요 */
