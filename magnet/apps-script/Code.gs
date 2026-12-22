@@ -1,8 +1,10 @@
 /**
- * 장영실의 자석 실험실: 학생 기록 모으기 (자석 실험실 전용)
- * 기록 시트의 [확장 프로그램] > [Apps Script]에 붙여 넣고 웹 앱으로 배포해요.
- * 실험을 끝낼 때마다 '기록' 시트에 한 줄씩 쌓이고, '한눈에' 시트는 수식으로 채워져요.
- * 별명만 받아요. 실명이나 연락처는 받지 않아요.
+ * 장영실의 자석 실험실: 학생 아이디와 실험 기록 (자석 실험실 전용)
+ * 기록 시트의 [확장 프로그램] > [Apps Script]에 있고, 웹 앱으로 배포해서 써요.
+ * 고친 뒤에는 [배포] > [배포 관리] > 연필 > [새 버전]으로 배포해야 주소가 그대로예요.
+ *
+ * 시트: '학생'(선생님이 정한 아이디) · '기록'(실험을 끝낼 때마다 한 줄) · '한눈에'(수식) · '설정'(관리자 비밀번호)
+ * 관리자 비밀번호는 선생님이 '설정' 시트 B2 칸에 직접 적어요. 코드에는 적지 않아요.
  * @OnlyCurrentDoc
  */
 const EXPS = {
@@ -10,46 +12,152 @@ const EXPS = {
   push: '밀고 당기는 자석', comp: '나침반을 움직여라', float: '물에 띄운 자석',
   make: '자석이 된 머리핀', life: '생활 속 자석', spy: '극 탐정'
 };
-const HEAD = ['시각', '별명', '실험', '예상', '정리하기에서 다시 생각한 횟수', '걸린 시간(초)'];
-const MAX_ROWS = 50000;
+const LOG_HEAD = ['시각', '아이디', '실험', '예상', '정리하기에서 다시 생각한 횟수', '걸린 시간(초)'];
+const STU_HEAD = ['아이디', '이름 또는 메모', '사용', '만든 날', '마지막 접속'];
+const MAX_ROWS = 50000, MAX_STUDENTS = 500, PW_MIN = 6;
 
 function doGet() {
   return ContentService.createTextOutput('자석 실험실 기록 서버가 켜져 있어요.');
 }
 
-/** ok: 적었어요. bad: 잘못된 기록이라 다시 보내지 않아도 돼요. 둘 다 아니면 학생 화면이 나중에 다시 보내요. */
 function doPost(e) {
   let d;
-  try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, bad: 1 }); }
-  const nick = clean_(d && d.nick);
-  if (!nick || !Object.prototype.hasOwnProperty.call(EXPS, d.exp)) return out_({ ok: false, bad: 1 });
-  const id = String(d.id || '').replace(/[^a-z0-9]/g, '').slice(0, 24);
-  const lock = LockService.getScriptLock();
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, code: 'bad' }); }
+  if (!d || typeof d !== 'object') return out_({ ok: false, code: 'bad' });
   try {
-    lock.waitLock(20000);
-    const cache = CacheService.getScriptCache();
-    if (id && cache.get(id)) return out_({ ok: true });
-    const s = log_();
-    if (s.getLastRow() >= MAX_ROWS) return out_({ ok: false });
-    s.appendRow([when_(d.at), nick, EXPS[d.exp], d.predict ? '맞음' : '다름', num_(d.wrong, 99), num_(d.sec, 86400)]);
-    if (id) cache.put(id, '1', 21600);
-    return out_({ ok: true });
+    if (d.action === 'login') return out_(login_(d));
+    if (d.action === 'record') return out_(locked_(function () { return record_(d); }));
+    if (d.action === 'adminLogin') return out_(locked_(function () { return adminLogin_(d); }));
+    if (/^admin(Data|Add|Set|Del|Out)$/.test(d.action)) {
+      if (!d.token || !CacheService.getScriptCache().get('adm:' + d.token)) return out_({ ok: false, code: 'auth' });
+      if (d.action === 'adminData') return out_(adminData_());
+      return out_(locked_(function () { return { adminAdd: adminAdd_, adminSet: adminSet_, adminDel: adminDel_, adminOut: adminOut_ }[d.action](d); }));
+    }
+    return out_({ ok: false, code: 'bad' });
   } catch (err) {
-    return out_({ ok: false });
-  } finally {
-    lock.releaseLock();
+    return out_({ ok: false, code: 'busy' });
   }
 }
 
-function log_() {
+/* ===== 학생 ===== */
+function login_(d) {
+  const s = findStudent_(d.id);
+  if (!s) return { ok: false, code: 'noid' };
+  if (!s.on) return { ok: false, code: 'off' };
+  s.sheet.getRange(s.row, 5).setValue(new Date());
+  const done = {}, keys = Object.keys(EXPS);
+  logRows_().forEach(function (r) {
+    if (id_(r[1]) !== s.id) return;
+    const k = keys.find(function (x) { return EXPS[x] === r[2]; });
+    if (k) done[k] = { ok: r[3] === '맞음' ? 1 : 0 };
+  });
+  return { ok: true, id: s.id, done: done };
+}
+
+/** code가 'bad', 'noid', 'off'이면 학생 화면이 그 기록을 다시 보내지 않아요. 나머지 실패는 나중에 다시 보내요. */
+function record_(d) {
+  if (!Object.prototype.hasOwnProperty.call(EXPS, d.exp)) return { ok: false, code: 'bad' };
+  const s = findStudent_(d.id);
+  if (!s) return { ok: false, code: 'noid' };
+  if (!s.on) return { ok: false, code: 'off' };
+  const rid = String(d.rid || '').replace(/[^a-z0-9]/g, '').slice(0, 24), cache = CacheService.getScriptCache();
+  if (rid && cache.get('r:' + rid)) return { ok: true };
+  const log = sheet_('기록', LOG_HEAD), row = log.getLastRow() + 1;
+  if (row > MAX_ROWS) return { ok: false, code: 'full' };
+  if (row > log.getMaxRows()) log.insertRowsAfter(log.getMaxRows(), 200);
+  log.getRange(row, 2).setNumberFormat('@');
+  log.getRange(row, 1, 1, 6).setValues([[when_(d.at), s.id, EXPS[d.exp], d.predict ? '맞음' : '다름', num_(d.wrong, 99), num_(d.sec, 86400)]]);
+  if (rid) cache.put('r:' + rid, '1', 21600);
+  return { ok: true };
+}
+
+/* ===== 관리자 ===== */
+function adminLogin_(d) {
+  const cache = CacheService.getScriptCache(), pw = String(sheet_('설정', ['항목', '값']).getRange(2, 2).getDisplayValue()).trim();
+  if (pw.length < PW_MIN) return { ok: false, code: 'nopw' };
+  const miss = Number(cache.get('miss') || 0);
+  if (miss >= 10) return { ok: false, code: 'wait' };
+  if (String(d.pw || '').trim() !== pw) { cache.put('miss', String(miss + 1), 600); return { ok: false, code: 'pw' }; }
+  cache.remove('miss');
+  const token = Utilities.getUuid();
+  cache.put('adm:' + token, '1', 21600);
+  return { ok: true, token: token };
+}
+function adminOut_(d) { CacheService.getScriptCache().remove('adm:' + d.token); return { ok: true }; }
+
+function adminData_() {
+  const keys = Object.keys(EXPS), byName = {};
+  keys.forEach(function (k) { byName[EXPS[k]] = k; });
+  return {
+    ok: true,
+    sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl(),
+    students: students_().map(function (r) { return { id: id_(r[0]), name: String(r[1]), on: r[2] !== '중지' ? 1 : 0, made: ms_(r[3]), last: ms_(r[4]) }; }).filter(function (s) { return s.id; }),
+    log: logRows_().filter(function (r) { return byName[r[2]]; }).map(function (r) { return [ms_(r[0]), id_(r[1]), byName[r[2]], r[3] === '맞음' ? 1 : 0, Number(r[4]) || 0, Number(r[5]) || 0]; })
+  };
+}
+/** list: [[아이디, 이름 또는 메모], ...] */
+function adminAdd_(d) {
+  const sh = sheet_('학생', STU_HEAD), have = {}, add = [], skip = [];
+  students_().forEach(function (r) { have[id_(r[0])] = 1; });
+  (Array.isArray(d.list) ? d.list : []).slice(0, 200).forEach(function (x) {
+    const raw = String((x && x[0]) || '').trim(), id = id_(raw);
+    if (!id || id !== raw.toLowerCase() || have[id]) { skip.push([raw.slice(0, 30), have[id] ? 'dup' : 'bad']); return; }
+    have[id] = 1; add.push([id, memo_(x[1]), '사용', new Date(), '']);
+  });
+  if (Object.keys(have).length > MAX_STUDENTS) return { ok: false, code: 'full' };
+  if (add.length) {
+    const row = sh.getLastRow() + 1;
+    if (row + add.length > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), add.length + 50);
+    sh.getRange(row, 1, add.length, 2).setNumberFormat('@');
+    sh.getRange(row, 1, add.length, 5).setValues(add);
+  }
+  return { ok: true, added: add.length, skip: skip };
+}
+function adminSet_(d) {
+  const s = findStudent_(d.id);
+  if (!s) return { ok: false, code: 'noid' };
+  if (d.name !== undefined) s.sheet.getRange(s.row, 2).setNumberFormat('@').setValue(memo_(d.name));
+  if (d.on !== undefined) s.sheet.getRange(s.row, 3).setValue(d.on ? '사용' : '중지');
+  return { ok: true };
+}
+/** 아이디만 지우고 실험 기록은 '기록' 시트에 남겨요. */
+function adminDel_(d) {
+  const s = findStudent_(d.id);
+  if (!s) return { ok: false, code: 'noid' };
+  s.sheet.deleteRow(s.row);
+  return { ok: true };
+}
+
+/* ===== 도우미 ===== */
+function locked_(f) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { const r = f(); SpreadsheetApp.flush(); return r; } finally { lock.releaseLock(); }
+}
+function sheet_(name, head) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let s = ss.getSheetByName('기록');
-  if (!s) { s = ss.insertSheet('기록'); s.appendRow(HEAD); s.setFrozenRows(1); }
+  let s = ss.getSheetByName(name);
+  if (!s) { s = ss.insertSheet(name); s.appendRow(head); s.setFrozenRows(1); }
   return s;
 }
+function rows_(name, head) {
+  const s = sheet_(name, head), n = s.getLastRow() - 1;
+  return n > 0 ? s.getRange(2, 1, n, head.length).getValues() : [];
+}
+function students_() { return rows_('학생', STU_HEAD); }
+function logRows_() { return rows_('기록', LOG_HEAD); }
+function findStudent_(v) {
+  const id = id_(v);
+  if (!id) return null;
+  const all = students_(), i = all.findIndex(function (r) { return id_(r[0]) === id; });
+  return i < 0 ? null : { id: id, row: i + 2, on: all[i][2] !== '중지', sheet: sheet_('학생', STU_HEAD) };
+}
+/** 아이디: 한글, 영어, 숫자, -, _ 로 2자에서 20자까지. 대문자와 소문자는 같게 봐요. */
+function id_(v) { const t = String(v === undefined || v === null ? '' : v).trim().toLowerCase(); return /^[a-z0-9가-힣_][a-z0-9가-힣_-]{1,19}$/.test(t) ? t : ''; }
+/** 시트가 수식으로 읽을 수 있는 앞 글자를 빼고 20자까지만 남겨요. */
+function memo_(v) { return String(v || '').replace(/[\r\n\t]+/g, ' ').replace(/^[\s=+\-@']+/, '').trim().slice(0, 20); }
 /** 인터넷이 끊겨 늦게 온 기록도 실험한 시각으로 적어요. 30일보다 오래됐거나 앞선 시각이면 지금으로 적어요. */
 function when_(at) { const n = Number(at), now = Date.now(); return new Date(n > now - 30 * 864e5 && n <= now ? n : now); }
-/** 시트가 수식이나 검색 기호로 읽을 수 있는 글자를 빼고 12자까지만 남겨요. */
-function clean_(v) { return String(v || '').replace(/[\s*?~<>=+@'"]+/g, ' ').replace(/^[\s-]+/, '').trim().slice(0, 12); }
+function ms_(v) { const n = v ? new Date(v).getTime() : 0; return n > 0 ? n : 0; }
 function num_(v, max) { const n = Math.floor(Number(v)); return n >= 0 ? Math.min(n, max) : 0; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
