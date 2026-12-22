@@ -79,7 +79,7 @@ h1,h2{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;line-height:1.1
 .stamp.gold{border-color:#A87A1C;color:#8a620f;background:radial-gradient(#FFF4CC,transparent 70%)}
 @keyframes st{from{transform:scale(2.4) rotate(-30deg);opacity:0}}
 .c{text-align:center}
-.nick{display:flex;gap:8px;align-items:center}.nick input{width:150px;min-height:44px;border-radius:12px;border:2px solid #6f9686;background:var(--card);padding:0 12px;font-size:16px}
+.nick{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 16px;color:#EAF6EF}.nick[hidden]{display:none}.nick label{display:flex;gap:8px;align-items:center}.nick input{width:150px;min-height:44px;border-radius:12px;border:2px solid #6f9686;background:var(--card);padding:0 12px;font-size:16px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.lab{padding:0}.sheet{border-radius:0;padding:12px 12px 24px;min-height:100vh;box-shadow:none}.steps{gap:4px}.steps span{font-size:13px}.grid{gap:10px}.wrap{padding:0 12px 32px}.ex b{font-size:18px;padding:10px 10px 2px}.ex span{font-size:14px;padding:0 10px}.q{font-size:18px}.sen{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.stamp{animation:none}}
@@ -92,23 +92,25 @@ h1,h2{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;line-height:1.1
     <div class="say"><svg viewBox="0 0 58 66" aria-hidden="true"><path d="M8 66c0-20 8-28 21-28s21 8 21 28z" fill="#2F7A5C"/><path d="M29 39l-8 10 8 6 8-6z" fill="#FFFBF2"/><path d="M0 14l14-3v7L0 20zM58 14l-14-3v7l14 2z" fill="#2B2A33"/><circle cx="29" cy="27" r="15" fill="#F6D7B8"/><path d="M13 23C13 8 20 3 29 3s16 5 16 20c-9-4-23-4-32 0z" fill="#2B2A33"/><circle cx="23" cy="28" r="2" fill="#2B2A33"/><circle cx="35" cy="28" r="2" fill="#2B2A33"/><path d="M22 35q7-4 14 0M29 37v8" stroke="#2B2A33" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="19" cy="33" r="2.6" fill="#EFA08E"/><circle cx="39" cy="33" r="2.6" fill="#EFA08E"/></svg>
     <div><b>장영실 선생님</b><br>먼저 <b>어떻게 될지 예상</b>하고, <b>손으로 직접 움직여 보며</b> 확인하는 것이 과학이니라. 실험을 끝내면 노트에 도장을 찍어 주마.</div></div>
     <div class="bar"><span class="n" id="cnt"></span><span class="dots" id="dots"></span><span id="ttl"></span><span class="sp"></span>
-      <label class="nick" id="nickBox" hidden>별명 <input id="nick" maxlength="12" autocomplete="off" placeholder="예: 달빛토끼"></label>
       <button class="mini" id="noteBtn">실험 노트 보기</button><button class="mini" id="snd" aria-pressed="true">소리 켜짐</button></div>
+    <form class="nick" id="nickBox" hidden><label id="nickL">별명 <input id="nick" maxlength="12" autocomplete="off" placeholder="예: 달빛토끼"></label><button class="mini" id="nickGo"></button><span id="nickMsg" aria-live="polite"></span></form>
     <div class="grid" id="grid"></div>
     <p class="foot">화면 속 실험은 이해를 돕기 위해 힘의 크기와 거리를 알맞게 바꾼 것이에요. 진짜 자석으로 할 때는 카드, 휴대 전화, 시계 가까이에 대지 않아요.</p>
   </div>
 </main>
 <main id="lab" class="lab" hidden><div class="sheet"><div class="top"><h2 id="T"></h2><button class="x" id="X" aria-label="실험 목록으로">✕</button></div><div id="B" style="display:contents"></div></div></main>
 <script>
-/* 앱스크립트로 학생 기록을 모으려면, 배포한 웹 앱 주소를 아래 따옴표 안에 넣어요. 비워 두면 기록은 이 기기에만 남아요. */
+/* 자석 실험실 전용 기록 시트의 웹 앱 주소예요. 비워 두면 별명 칸이 숨고 기록은 이 기기에만 남아요. */
 const API_URL='';
 </script>
 <script>
 {
 /* ===== 저장 · 소리 ===== */
-const $=s=>document.querySelector(s), KEY='magnetlab-4-1';
-let ST={done:{},title:0,nick:'',snd:1}; try{ Object.assign(ST,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
-const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(ST)); }catch(e){} };
+const $=s=>document.querySelector(s), KEY='magnetlab-4-1', read=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null')||{}; }catch(e){ return {}; } }, write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+/* 별명마다 저장 칸이 따로라서 한 기기를 여럿이 써도 도장이 섞이지 않아요. q는 아직 시트로 보내지 못한 기록이에요. */
+const slot=n=>KEY+(n?':'+n:''), load=n=>Object.assign({done:{},title:0,snd:1,q:[]},read(slot(n)),{nick:n});
+let ST=load(read(KEY+'-now').nick||'');
+const save=()=>write(slot(ST.nick),ST);
 let AC=null; const tone=(f,t=.1,v=.08,ty='sine',w=0)=>{ if(!ST.snd) return; try{ AC=AC||new (window.AudioContext||webkitAudioContext)(); const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+w; o.type=ty; o.frequency.value=f; g.gain.setValueAtTime(v,n); g.gain.exponentialRampToValueAtTime(.0001,n+t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n+t); }catch(e){} };
 const SFX={pop:()=>tone(620,.08),clack:()=>{tone(1500,.04,.07,'square');tone(300,.07,.1,'triangle');},find:()=>{tone(660,.12);tone(990,.2,.08,'sine',.1);},no:()=>tone(200,.16,.08,'triangle'),stamp:()=>{tone(120,.2,.2,'triangle');[523,659,784].forEach((f,i)=>tone(f,.3,.07,'sine',.15+i*.1));}};
 
@@ -175,7 +177,7 @@ function mkExp(C){ const E={k:C.k,n:C.n,d:C.d,sp:C.special,C}; EXP.push(E); let 
     <div class="nav"><button class="gh" data-xn="3">결과 다시</button><button class="go" id="xDone" ${fill[0]&&fill[1]?'':'disabled'}>실험 노트에 적기</button></div>`; }
   function done(){ const A=C.concl.a, i=fill[0]!==A[0]?0:fill[1]!==A[1]?1:-1; if(i>=0){ wrong++; SFX.no(); return s4(`<div class="say"><span class="em">💡</span><div>${i+1}번째 빈칸을 다시 생각해 볼까요? ${C.concl.h[i]}</div></div>`); }
     const first=!ST.done[C.k]; ST.done[C.k]={ok:pick===C.ans?1:0,at:Date.now()}; const n=cnt(); let extra=''; if(n>=8&&!ST.title){ ST.title=1; extra='<div class="say"><span class="em">🏅</span><div>도장 8개를 모두 모았어요! 칭호 <b>자석 박사</b>를 받았어요.</div></div>'; } save(); SFX.stamp();
-    send({nick:ST.nick,exp:C.k,name:C.n,predict:pick===C.ans?1:0,wrong,sec:Math.round((Date.now()-t0)/1000)});
+    send({exp:C.k,predict:pick===C.ans?1:0,wrong,sec:Math.round((Date.now()-t0)/1000)});
     B().innerHTML=`${stepBar(4)}<div class="note"><b>실험 노트</b><br>${sent(i=>`<b>${A[i]}</b>`)}<small>${C.note}</small></div><div class="stamp${C.special?' gold':''}"><b>${C.special?'🔍':'🧲'}</b>참 잘했어요<span>${C.n}</span></div>
     <div class="c"><b>${first?'새 도장을 찍었어요!':'다시 해 봐도 멋져요!'} 도장 ${n}/8${C.special?' + 황금 도장':''}</b></div>${extra}${first&&n===4&&!C.special?'<div class="say"><span class="em">🔓</span><div>특별 실험 <b>극 탐정</b>이 열렸어요!</div></div>':''}<div class="nav"><button class="go" data-xb>다른 실험 보기</button></div>`; scrollTo(0,0); }
   function click(e){ let b; const q=a=>b=e.target.closest(a);
@@ -186,7 +188,18 @@ function mkExp(C){ const E={k:C.k,n:C.n,d:C.d,sp:C.special,C}; EXP.push(E); let 
     else if(q('#xDone')) done(); else if(q('[data-xb]')) home(); }
   const api={start,click,get s(){return s;},get found(){return found;}}; RUN[C.k]=api; }
 const cnt=()=>EXP.filter(e=>!e.sp&&ST.done[e.k]).length;
-function send(o){ if(!API_URL) return; try{ fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{}); }catch(e){} }
+/* 기록 보내기: 별명이 없거나 인터넷이 끊기면 q에 모아 두었다가 나중에 보내요. id가 같으면 서버가 한 번만 적어요. */
+let busy=false; const why={}; const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function send(o){ if(!API_URL) return; ST.q.push(Object.assign({id:uid(),at:Date.now()},o)); ST.q=ST.q.slice(-60); save(); flush(); }
+async function flush(){ if(!API_URL||busy||!ST.nick) return; const me=ST; busy=true; why.off=0; nickDraw();
+  try{ while(me.q.length){ const o=me.q[0], r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({nick:me.nick},o))}), j=await r.json(); if(!j.ok&&!j.bad) throw 0; me.q=me.q.filter(x=>x.id!==o.id); write(slot(me.nick),me); } }catch(e){ why.off=1; }
+  busy=false; nickDraw(); if(ST!==me) flush(); }
+function nickDraw(){ if(!API_URL) return; $('#nickBox').hidden=false; $('#nickL').hidden=!!ST.nick; $('#nickL').style.display=ST.nick?'none':''; $('#nickGo').textContent=ST.nick?'다른 별명으로 바꾸기':'이 별명으로 하기';
+  $('#nickMsg').textContent=!ST.nick?(why.empty?'별명을 먼저 적어 주세요':'별명을 적으면 선생님이 실험 기록을 볼 수 있어요'):`${ST.nick}의 실험실. `+(!ST.q.length?'기록을 모두 보냈어요':why.off&&!busy?'인터넷이 연결되면 기록을 다시 보내요':'기록을 보내고 있어요'); }
+/* 시트가 수식이나 검색 기호로 읽을 수 있는 글자는 빼요 (Code.gs의 clean_과 같아요) */
+const cleanNick=v=>String(v||'').replace(/[\s*?~<>=+@'"]+/g,' ').replace(/^[\s-]+/,'').trim().slice(0,12);
+/* 별명 없이 하던 실험은 처음 적은 별명의 것으로 옮겨요 */
+function nickSet(n){ const old=ST, snd=ST.snd; if(n&&!old.nick){ ST=load(n); for(const k in old.done) ST.done[k]=ST.done[k]||old.done[k]; ST.title=ST.title||old.title; ST.q=ST.q.concat(old.q); write(KEY,{}); } else ST=load(n); ST.snd=snd; why.empty=0; save(); write(KEY+'-now',{nick:n}); home(); flush(); }
 
 /* ========== 1. 자석에 붙는 물체 ========== */
 mkExp((()=>{ const O=[['nail','철 못',1,75,262],['marble','유리구슬',0,195,262],['bull','철 집게',1,315,262],['can','알루미늄 캔',0,440,258],['eras','지우개',0,560,262],['clip','철 클립',1,75,368],['chop','나무젓가락',0,205,368],['scis','가위',2,370,366],['tie','빵 끈',1,555,368]];
@@ -448,7 +461,7 @@ mkExp((()=>{ const RX=320,Y0=170; const newQ=S=>{ S.q=S.rd===2&&S.hist[0]===S.hi
   concl:{t:'막대자석의 N극을 가까이 했을 때 고리 자석이 밀려나면 그 면은 {0}이고, 끌려오면 그 면은 {1}이에요.',o:[['N극','S극'],['N극','S극']],a:['N극','S극'],h:['같은 극끼리는 어떻게 되었나요?','다른 극끼리는 어떻게 되었나요?']},note:'극 표시가 없는 자석도 다른 자석으로 극을 알아낼 수 있어요.'}; })());
 
 /* ===== 첫 화면 ===== */
-function home(){ SIM.stop(); CUR=null; $('#lab').hidden=true; $('#home').hidden=false; const n=cnt(); $('#cnt').textContent=`도장 ${n}/8`; $('#dots').innerHTML=[...Array(8)].map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join(''); $('#ttl').textContent=ST.title?'칭호: 자석 박사':'8개를 모으면 자석 박사!';
+function home(){ SIM.stop(); CUR=null; $('#lab').hidden=true; $('#home').hidden=false; const n=cnt(); nickDraw(); $('#cnt').textContent=`도장 ${n}/8`; $('#dots').innerHTML=[...Array(8)].map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join(''); $('#ttl').textContent=ST.title?'칭호: 자석 박사':'8개를 모으면 자석 박사!';
   $('#grid').innerHTML=EXP.map((e,i)=>{ const d=ST.done[e.k], lock=e.sp&&n<4; return `<button class="ex ${e.sp?'sp':''}" data-go="${e.k}" ${lock?'disabled':''}><canvas data-th="${i}" width="480" height="${e.sp?270:300}" aria-hidden="true"></canvas>${e.sp?'<div>':''}<b>${e.sp?'특별 실험: ':''}${e.n}</b><span>${lock?'도장 4개를 모으면 열려요':e.d}</span>${e.sp?'</div>':''}${d?'<i class="st">참잘</i>':''}</button>`; }).join('');
   document.querySelectorAll('[data-th]').forEach(c=>{ const g=c.getContext('2d'); g.scale(.75,.75); EXP[+c.dataset.th].C.thumb(g); }); hero(); }
 function notes(){ SIM.stop(); $('#home').hidden=true; $('#lab').hidden=false; $('#T').textContent='내 실험 노트'; CUR={click:e=>{ if(e.target.closest('[data-xb]')) home(); }}; const L=EXP.filter(e=>ST.done[e.k]);
@@ -456,14 +469,15 @@ function notes(){ SIM.stop(); $('#home').hidden=true; $('#lab').hidden=false; $(
 $('#grid').onclick=e=>{ const b=e.target.closest('[data-go]'); if(b){ SFX.pop(); RUN[b.dataset.go].start(); } };
 $('#lab').addEventListener('click',e=>CUR&&CUR.click(e)); $('#X').onclick=e=>{ e.stopPropagation(); home(); }; $('#noteBtn').onclick=notes;
 const sndT=()=>{ $('#snd').textContent=ST.snd?'소리 켜짐':'소리 꺼짐'; $('#snd').setAttribute('aria-pressed',!!ST.snd); }; $('#snd').onclick=()=>{ ST.snd=ST.snd?0:1; save(); sndT(); SFX.pop(); }; sndT();
-if(API_URL){ $('#nickBox').hidden=false; $('#nick').value=ST.nick; $('#nick').oninput=e=>{ ST.nick=e.target.value.trim(); save(); }; }
+$('#nickBox').onsubmit=e=>{ e.preventDefault(); if(ST.nick){ nickSet(''); $('#nick').value=''; $('#nick').focus(); return; } const n=cleanNick($('#nick').value); if(n) nickSet(n); else { why.empty=1; nickDraw(); $('#nick').focus(); } };
+addEventListener('online',flush); flush();
 /* 철 가루 그림: 자석을 옮기면 가루가 자기장 방향으로 늘어서요 */
 let HM=null; function hero(){ const c=$('#heroCv'), w=c.clientWidth, h=c.clientHeight; if(!w) return; const k=Math.min(2,devicePixelRatio||1); c.width=w*k; c.height=h*k; const g=c.getContext('2d'); g.scale(k,k); const L=Math.min(260,w*.42); const m=HM||[w*(w<700?.62:.68),h*.55]; const x=clamp(m[0],L/2,w-L/2), y=clamp(m[1],30,h-50), P=poles(x,y,L,0,-.25); g.lineCap='round';
   const st=w<700?13:15; for(let i=0,yy=6;yy<h;yy+=st,i++) for(let xx=(i%2)*st/2;xx<w;xx+=st){ const jx=xx+Math.sin(xx*7+yy)*3, jy=yy+Math.cos(xx+yy*5)*3; let a=0,b=0; for(const p of P){ const dx=jx-p[0],dy=jy-p[1],d=Math.max(14,hyp(dx,dy)); a+=p[2]*dx/d**3; b+=p[2]*dy/d**3; } const s=clamp(hyp(a,b)*9000,.12,1), t=Math.atan2(b,a), l=3+s*6; g.strokeStyle=`rgba(214,232,222,${.16+s*.74})`; g.lineWidth=1+s*1.6; g.beginPath(); g.moveTo(jx-Math.cos(t)*l,jy-Math.sin(t)*l); g.lineTo(jx+Math.cos(t)*l,jy+Math.sin(t)*l); g.stroke(); }
   bar(g,x,y,L,L*.24,0,-.25); }
 const hv=$('.hero'); hv.addEventListener('pointermove',e=>{ const r=hv.getBoundingClientRect(); HM=[e.clientX-r.left,e.clientY-r.top]; requestAnimationFrame(hero); }); addEventListener('resize',()=>{ HM=null; if(!$('#home').hidden) hero(); });
 document.fonts&&document.fonts.ready.then(()=>{ if(!CUR) home(); }); home();
-if(/[?&]dbg=1/.test(location.search)) window.__lab={RUN,EXP,ST,home};
+if(/[?&]dbg=1/.test(location.search)) window.__lab={RUN,EXP,get ST(){return ST;},home};
 }
 </script>
 </body>
