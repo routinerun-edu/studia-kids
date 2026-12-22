@@ -43,6 +43,12 @@ h1,h2{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;line-height:1.1
 .ex.sp{grid-column:1/-1;flex-direction:row;align-items:center;padding:0;background:var(--gold)}
 .ex.sp canvas{width:34%;max-width:250px;aspect-ratio:16/9}.ex.sp div{padding:12px 6px;display:flex;flex-direction:column}
 .st{position:absolute;right:8px;top:8px;width:46px;height:46px;border-radius:50%;border:3px solid var(--red);background:#FFFBF2ee;color:var(--red);font:700 15px/38px "Gowun Batang",serif;text-align:center;transform:rotate(-14deg)}
+.cell{display:flex;flex-direction:column;gap:8px}.cell .ex{flex:1}
+.gm{min-height:52px;border:0;border-radius:14px;padding:6px 12px;background:var(--gold);color:var(--ink);font-weight:700;line-height:1.3}.gm:disabled{background:#35574b;color:#CFE8D8;cursor:default}.gm:hover:not(:disabled){box-shadow:0 0 0 3px #fff8}
+.cv.tap{cursor:pointer;width:min(100%,max(300px,calc((100vh - 270px)*1.4545)));margin:auto}.how{margin:0;padding-left:1.2em}.how li{margin:4px 0}
+.score{text-align:center}.score b{display:block;font:400 64px/1.1 "Jua",sans-serif;color:var(--green)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;align-items:start}.duo>div{background:var(--card);border-radius:16px;padding:14px 16px}.duo h3{font:400 20px/1.3 "Jua",sans-serif;color:var(--green);margin:0 0 8px}.duo p{margin:4px 0}
+.rk{list-style:none;margin:0;padding:0}.rk li{display:flex;gap:10px;padding:7px 10px;border-radius:10px}.rk li span:nth-child(2){flex:1;overflow-wrap:anywhere}.rk .me{background:var(--mint);font-weight:700}.rk .gap{padding:0 10px;color:var(--mut)}
 .foot{color:#B9D3C6;font-size:14px;margin-top:22px}
 
 .lab{max-width:1120px;margin:auto;padding:14px 16px 28px}
@@ -181,6 +187,8 @@ const stepBar=i=>`<div class="steps">${STEPS.map((t,j)=>`<span class="${j===i?'o
 const SIM={raf:0,stop(){ cancelAnimationFrame(this.raf); this.raf=0; HUM.off(); },
   run(cv,step,draw){ this.stop(); const g=cv.getContext('2d'), k=Math.max(1.5,Math.min(3,(devicePixelRatio||1)*cv.clientWidth/W)); cv.width=W*k; cv.height=H*k; g.setTransform(k,0,0,k,0,0); let last=performance.now();
     const loop=now=>{ let dt=clamp((now-last)/1000,0,.5); last=now; while(dt>0){ const h=Math.min(.03,dt); step(h); dt-=h; } g.clearRect(0,0,W,H); draw(g); this.raf=requestAnimationFrame(loop); }; this.raf=requestAnimationFrame(loop); } };
+/* 미니게임이 실험의 그림을 같이 써요 */
+const PIC={}, GAME={};
 /* 자석 끌기 도우미: 아무 데나 눌러도 자석이 손을 따라와요 */
 const dragXY=(x0,x1,y0,y1,after)=>({down(S,x,y){ S.dg=[x-S.x,y-S.y]; },move(S,x,y,got){ if(!S.dg) return; const ox=S.x,oy=S.y; S.x=clamp(x-S.dg[0],x0,x1); S.y=clamp(y-S.dg[1],y0,y1); after&&after(S,ox,oy,got); },up(S){ S.dg=null; },pos:S=>[S.x,S.y]});
 /* 빈칸 채우기: '(이)라고'는 앞말의 받침에 맞춰요 */
@@ -215,12 +223,13 @@ function mkExp(C){ const E={k:C.k,n:C.n,d:C.d,sp:C.special,C}; EXP.push(E); let 
     const first=!ST.done[C.k]; ST.done[C.k]={ok:pick===C.ans?1:0,at:Date.now()}; const n=cnt(); let extra=''; if(n>=8&&!ST.title){ ST.title=1; extra='<div class="say"><span class="em">🏅</span><div>도장 8개를 모두 모았어요! 칭호 <b>자석 박사</b>를 받았어요.</div></div>'; } save(); SFX.stamp();
     send({exp:C.k,predict:pick===C.ans?1:0,wrong,sec:Math.round((Date.now()-t0)/1000)});
     B().innerHTML=`${stepBar(4)}<div class="note"><b>실험 노트</b><br>${sent(i=>`<b>${A[i]}</b>`)}<small>${C.note}</small></div><div class="stamp${C.special?' gold':''}"><b>${C.special?'🔍':'🧲'}</b>참 잘했어요<span>${C.n}</span></div>
-    <div class="c"><b>${first?'새 도장을 찍었어요!':'다시 해 봐도 멋져요!'} 도장 ${n}/8${C.special?' + 황금 도장':''}</b></div>${extra}${first&&n===4&&!C.special?'<div class="say"><span class="em">🔓</span><div>특별 실험 <b>극 탐정</b>이 열렸어요!</div></div>':''}<div class="nav">${MAG.roomOpen()?`<a class="gh" href="room/#${C.k}">영상으로 다시 보기</a>`:''}<button class="go" data-xb>다른 실험 보기</button></div>`; scrollTo(0,0); }
+    <div class="c"><b>${first?'새 도장을 찍었어요!':'다시 해 봐도 멋져요!'} 도장 ${n}/8${C.special?' + 황금 도장':''}</b></div>${extra}${first&&n===4&&!C.special?'<div class="say"><span class="em">🔓</span><div>특별 실험 <b>극 탐정</b>이 열렸어요!</div></div>':''}${ST.gm!==0&&GAME[C.k]?`<div class="say"><span class="em">⚡</span><div style="flex:1">배운 것으로 겨루는 30초 게임 <b>${GAME[C.k].n}</b>${first?'가 열렸어요!':'에 다시 도전해 봐요!'}</div><button class="gm" data-game="${C.k}">게임 하기</button></div>`:''}<div class="nav">${MAG.roomOpen()?`<a class="gh" href="room/#${C.k}">영상으로 다시 보기</a>`:''}<button class="go" data-xb>다른 실험 보기</button></div>`; scrollTo(0,0); }
   function click(e){ let b; const q=a=>b=e.target.closest(a);
     if(q('[data-xp]')){ pick=b.dataset.xp; SFX.pop(); s1(); }
     else if(q('[data-xn]')){ const n=+b.dataset.xn; SFX.pop(); if(n===2) fill=[null,null]; [,s1,s2,s3,s4][n](); }
     else if(q('[data-xc]')){ SFX.pop(); C.act(s,b.dataset.xc,got); paint(); }
     else if(q('[data-xf]')){ const[i,w]=b.dataset.xf.split(':'); fill[+i]=w; SFX.pop(); s4(); }
+    else if(q('[data-game]')){ SFX.pop(); GAME[C.k].open(); }
     else if(q('#xDone')) done(); else if(q('[data-xb]')) home(); }
   const api={start,click,get s(){return s;},get found(){return found;}}; RUN[C.k]=api; }
 const cnt=()=>EXP.filter(e=>!e.sp&&ST.done[e.k]).length;
@@ -238,7 +247,7 @@ function shelf(){ const o=MAG.roomOpen(), t=`<h2>과학자료실</h2><p>${o?'실
 function gate(m=''){ SIM.stop(); CUR=null; $('#lab').hidden=$('#home').hidden=true; $('#hero').hidden=$('#gate').hidden=false; $('#gateMsg').textContent=m; shelf(); hero(); }
 function leave(m){ write(KEY+'-now',{}); ST=load(''); $('#gid').value=''; gate(m); scrollTo(0,0); }
 /* 서버에 있는 기록으로 도장을 채워요. 다른 기기에서 한 실험도 이어져요. */
-function enter(j){ if(ST.id!==j.id) ST=load(j.id); sndT(); for(const k in j.done) if(RUN[k]) ST.done[k]=ST.done[k]||{ok:j.done[k].ok,at:0}; if(cnt()>=8) ST.title=1; write(KEY+'-now',{id:j.id}); save(); if(!CUR) home(); flush(); }
+function enter(j){ if(ST.id!==j.id) ST=load(j.id); sndT(); for(const k in j.done) if(RUN[k]) ST.done[k]=ST.done[k]||{ok:j.done[k].ok,at:0}; if(cnt()>=8) ST.title=1; ST.gm=j.game===0?0:1; write(KEY+'-now',{id:j.id}); save(); if(!CUR) home(); flush(); }
 $('#gateForm').onsubmit=async e=>{ e.preventDefault(); const id=$('#gid').value.trim(), b=$('#gateGo'); if(!id){ $('#gateMsg').textContent='아이디를 먼저 적어 주세요'; $('#gid').focus(); return; } b.disabled=true; b.textContent='확인하고 있어요'; $('#gateMsg').textContent='';
   try{ const j=await MAG.call({action:'login',id}); if(j.ok){ enter(j); scrollTo(0,0); } else { $('#gateMsg').textContent=WHY[j.code]||'잠시 뒤에 다시 눌러 주세요'; $('#gid').focus(); } }catch(_){ $('#gateMsg').textContent=WHY.net; } b.disabled=false; b.textContent='실험실 들어가기'; };
 async function boot(){ if(!ST.id) return gate(); home(); const me=ST; try{ const j=await MAG.call({action:'login',id:me.id}); if(ST!==me) return; if(j.ok) enter(j); else if(WHY[j.code]) leave(WHY[j.code]); }catch(e){ off=1; whoDraw(); } }
@@ -256,6 +265,7 @@ mkExp((()=>{ const O=[['nail','철 못',1,75,262],['marble','유리구슬',0,195
     if(k==='tie'){ g.strokeStyle='#D9C24A'; g.lineWidth=5; g.beginPath(); g.moveTo(-34,12); g.quadraticCurveTo(-10,-26,4,2); g.quadraticCurveTo(14,20,34,-12); g.stroke(); }
     if(k==='scis'){ g.fillStyle=STEEL; g.beginPath(); g.moveTo(-76,-9); g.lineTo(8,-5); g.lineTo(12,6); g.fill(); g.beginPath(); g.moveTo(-76,11); g.lineTo(8,7); g.lineTo(12,-4); g.fill(); g.strokeStyle='#F08A3C'; g.lineWidth=10; g.beginPath(); g.ellipse(48,-15,22,12,-.25,0,7); g.stroke(); g.beginPath(); g.ellipse(48,17,22,12,.25,0,7); g.stroke(); g.fillStyle='#F08A3C'; g.beginPath(); g.arc(14,1,10,0,7); g.fill(); g.fillStyle='#666'; g.beginPath(); g.arc(14,1,3,0,7); g.fill(); }
     g.restore(); };
+  PIC.thing=pic;
   const mk=()=>O.map(o=>({k:o[0],n:o[1],f:o[2],x0:o[3],y0:o[4],x:o[3],y:o[4],at:0}));
   const init=()=>({x:320,y:80,o:mk(),r:{},msg:'자석을 끌어서 물체에 가까이 대 보세요',hand:0,blade:0});
   return {k:'stick',n:'자석에 붙는 물체 찾기',d:'물체 9개에 자석을 대 봐요',
@@ -512,13 +522,66 @@ mkExp((()=>{ const RX=320,Y0=170; const newQ=S=>{ S.q=S.rd===2&&S.hist[0]===S.hi
   say:'눈에 보이지 않는 극도 <b>밀고 당기는 힘</b>을 단서로 알아낼 수 있단다. 보이는 것으로 보이지 않는 것을 알아내는 것, 그것이 <b>추리</b>이니라.',
   concl:{t:'막대자석의 N극을 가까이 했을 때 고리 자석이 밀려나면 그 면은 {0}이고, 끌려오면 그 면은 {1}이에요.',o:[['N극','S극'],['N극','S극']],a:['N극','S극'],h:['같은 극끼리는 어떻게 되었나요?','다른 극끼리는 어떻게 되었나요?']},note:'극 표시가 없는 자석도 다른 자석으로 극을 알아낼 수 있어요.'}; })());
 
+/* ===== 미니게임 틀: 방법 보기 → 셋 세기 → 30초 → 점수와 순위 ===== */
+const GT=30, kday=()=>Math.floor((Date.now()+9*36e5)/864e5), josa=(t,a,b)=>t+((t.charCodeAt(t.length-1)-44032)%28?a:b);
+/* 같은 날에는 모두에게 같은 순서가 나오게 하는 난수 */
+const dice=n=>()=>{ n=n+0x6D2B79F5|0; let t=Math.imul(n^n>>>15,1|n); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+function mkGame(G){ let s=null, P=null; const box=h=>{ $('#B').innerHTML=h; };
+  function open(){ SIM.stop(); CUR=api; P=null; $('#home').hidden=$('#hero').hidden=true; $('#lab').hidden=false; $('#T').textContent=`게임: ${G.n}`;
+    box(`<div class="q">${G.q}</div><ul class="how">${G.how.map(x=>`<li>${x}</li>`).join('')}</ul><div class="duo"><div><h3>이번 주 순위</h3><div id="gRank"></div></div></div><div class="nav"><button class="gh" data-xb>실험 고르기</button><button class="go" data-g="play">시작하기</button></div>`); scrollTo(0,0); rank(); }
+  function play(){ const me=P={left:GT,cd:3,on:0}; s=G.init(dice(kday()*31+G.seed)); let said='';
+    box(`<canvas class="cv tap" id="gCv" tabindex="0" aria-label="${G.keys}"></canvas><div class="live" id="gLive" aria-live="polite"></div><div class="nav"><button class="gh" data-g="open">그만하기</button></div>`);
+    const cv=$('#gCv'), up=()=>{ if(s.msg!==said){ said=s.msg; $('#gLive').textContent=said; } }; cv.focus({preventScroll:true}); s.msg='셋을 세면 시작해요';
+    cv.onpointerdown=e=>{ e.preventDefault(); const r=cv.getBoundingClientRect(); if(me.on===1) G.down(s,(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,me); }; cv.onkeydown=e=>{ if(me.on===1&&G.key&&G.key(s,e.key,me)) e.preventDefault(); };
+    SFX.pop(); SIM.run(cv,dt=>{ if(me.on===0){ const a=Math.ceil(me.cd); me.cd-=dt; if(me.cd<=0){ me.on=1; s.msg=G.start; SFX.find(); } else if(Math.ceil(me.cd)<a) SFX.pop(); return; } if(me.on===2) return;
+      G.step(s,dt,me); const a=Math.ceil(me.left); me.left-=dt; if(me.left<=5&&me.left>0&&Math.ceil(me.left)<a) tone(880,.06,.05); if(me.left<=0){ me.left=0; me.on=2; s.msg='끝!'; SFX.stamp(); setTimeout(()=>{ if(P===me&&CUR===api) end(); },1100); } },
+      g=>{ G.draw(g,s); g.fillStyle='#152a24'; g.fillRect(0,0,W,12); g.fillStyle=me.left<6?'#F2836B':'#FFE7A8'; g.fillRect(0,0,W*Math.min(1,me.left/GT),12); tx(g,`${s.score}점`,20,50,30,'#FFE7A8','left'); tx(g,`${Math.ceil(me.left)}초`,W-20,50,30,me.left<6?'#FFB3A1':'#E6F7EE','right');
+        if(me.on!==1){ g.fillStyle='rgba(21,42,36,.62)'; g.fillRect(0,0,W,H); tx(g,me.on?'끝!':String(Math.max(1,Math.ceil(me.cd))),W/2,H/2+40,120,'#FFE7A8'); } up(); }); scrollTo(0,0); }
+  function end(){ SIM.stop(); P=null; ST.best=ST.best||{}; const old=ST.best[G.k]||0, top=s.score>old; if(top) ST.best[G.k]=s.score; save(); send({action:'game',game:G.k,score:s.score,hit:s.hit,bad:s.bad,miss:s.miss});
+    box(`<div class="score"><b>${s.score}점</b>${top?(old?`내 최고 점수를 ${s.score-old}점 넘었어요!`:'첫 점수를 남겼어요!'):`내 최고 점수는 ${ST.best[G.k]||0}점이에요`}</div><div class="duo"><div><h3>이번 주 순위</h3><div id="gRank"></div></div><div><h3>돌아보기</h3>${G.review(s)}</div></div><div class="nav"><button class="gh" data-g="lab">실험 다시 보기</button><button class="go" data-g="play">한 번 더</button></div><div class="nav"><button class="gh" data-xb>실험 고르기</button></div>`); scrollTo(0,0); rank(); }
+  async function rank(){ const el=$('#gRank'), id=ST.id; el.innerHTML='<p>순위를 불러오고 있어요</p>'; let h='<p>인터넷이 연결되면 순위가 보여요.</p>';
+    try{ for(let i=0;i<40&&ST.q.length&&(busy||!off);i++) await new Promise(r=>setTimeout(r,300)); const j=await MAG.call({action:'rank',id,game:G.k}); if(j.ok){ const li=x=>`<li class="${x.id===id?'me':''}"><span>${x.at}등</span><span>${x.id}${x.id===id?' (나)':''}</span><span>${x.score}점</span></li>`; h=j.top.length?`<ol class="rk">${j.top.map(li).join('')}${j.me&&!j.top.some(x=>x.id===id)?'<li class="gap">⋮</li>'+li(j.me):''}</ol><p style="color:var(--mut);font-size:15px">월요일마다 새로 시작해요.</p>`:'<p>아직 이번 주 점수가 없어요. 첫 번째로 도전해 봐요!</p>'; } }catch(e){}
+    if(el.isConnected&&ST.id===id) el.innerHTML=h; }
+  function click(e){ const b=e.target.closest('[data-g],[data-xb]'); if(!b) return; SFX.pop(); if(b.dataset.g==='play') play(); else if(b.dataset.g==='open') open(); else if(b.dataset.g==='lab') RUN[G.k].start(); else home(); }
+  const api={n:G.n,open,click,get s(){return s;},get P(){return P;}}; GAME[G.k]=api; }
+
+/* ===== 게임 1. 철을 찾아라 ===== */
+mkGame((()=>{ /* 열쇠, 이름, 철인가, 까닭 */
+  const T=[['nail','못',1,'철로 만들었어요'],['bull','집게',1,'철로 만들었어요'],['clip','클립',1,'철로 만들었어요'],['tie','빵 끈',1,'속에 철사가 들어 있어요'],['bolt','나사못',1,'철로 만들었어요'],['tack','압정',1,'철로 만들었어요'],
+    ['marble','유리구슬',0,'유리라서 붙지 않아요'],['can','알루미늄 캔',0,'금속이지만 철이 아니에요'],['eras','지우개',0,'고무라서 붙지 않아요'],['chop','나무젓가락',0,'나무라서 붙지 않아요'],['coin','동전',0,'구리나 알루미늄으로 만들어서 붙지 않아요'],['cup','종이컵',0,'종이라서 붙지 않아요'],['leaf','나뭇잎',0,'철이 들어 있는 물체가 아니에요'],['block','블록',0,'플라스틱이라서 붙지 않아요']];
+  const LY=[158,268,378], TOP=[[284,96],[356,96]];
+  const more={ bolt(g){ g.rotate(.35); g.fillStyle='#8E98A6'; rr(g,-15,-30,30,13,4); g.fill(); g.fillStyle=STEEL; g.fillRect(-6,-17,12,40); g.beginPath(); g.moveTo(-6,23); g.lineTo(6,23); g.lineTo(0,34); g.fill(); g.strokeStyle='#7b8593'; g.lineWidth=2.5; for(let y=-11;y<22;y+=7){ g.beginPath(); g.moveTo(-8,y+3); g.lineTo(8,y-2); g.stroke(); } },
+    tack(g){ g.rotate(-.3); g.fillStyle=STEEL; g.beginPath(); g.moveTo(-3,-4); g.lineTo(3,-4); g.lineTo(0,30); g.fill(); g.fillStyle='#8E98A6'; g.beginPath(); g.ellipse(0,-8,24,9,0,0,7); g.fill(); g.fillStyle='#DCE3EA'; g.beginPath(); g.ellipse(0,-12,24,9,0,0,7); g.fill(); },
+    coin(g){ g.fillStyle='#A8763F'; g.beginPath(); g.arc(0,2,25,0,7); g.fill(); g.fillStyle='#D9A766'; g.beginPath(); g.arc(0,0,24,0,7); g.fill(); g.strokeStyle='#A8763F'; g.lineWidth=2.5; g.beginPath(); g.arc(0,0,18,0,7); g.stroke(); tx(g,'10',0,8,21,'#7d5426'); },
+    cup(g){ g.fillStyle='#F7F1E3'; g.beginPath(); g.moveTo(-21,-27); g.lineTo(21,-27); g.lineTo(15,28); g.lineTo(-15,28); g.fill(); g.fillStyle='#E8743B'; g.beginPath(); g.moveTo(-19,-8); g.lineTo(19,-8); g.lineTo(17,9); g.lineTo(-17,9); g.fill(); g.fillStyle='#D9CDB4'; g.beginPath(); g.ellipse(0,-27,21,6,0,0,7); g.fill(); },
+    leaf(g){ g.rotate(.5); g.fillStyle='#6FB36A'; g.beginPath(); g.moveTo(0,-32); g.quadraticCurveTo(28,-4,0,26); g.quadraticCurveTo(-28,-4,0,-32); g.fill(); g.strokeStyle='#3f7a45'; g.lineWidth=3; g.beginPath(); g.moveTo(0,-24); g.lineTo(0,34); g.stroke(); },
+    block(g){ g.fillStyle='#E9B93A'; for(const x of[-20,4]){ rr(g,x,-24,16,12,3); g.fill(); } g.fillStyle='#F2CB55'; rr(g,-28,-14,56,36,5); g.fill(); g.fillStyle='rgba(255,255,255,.3)'; g.fillRect(-24,-10,48,6); } };
+  const pic=(g,k,x,y,z=1)=>{ g.save(); g.translate(x,y); g.scale(z,z); if(more[k]){ g.lineCap='round'; more[k](g); } else PIC.thing(g,k,0,0); g.restore(); };
+  /* 나올 순서: 뒤로 갈수록 자주 나와요. 같은 종류가 세 번 넘게 이어지지 않고, 바로 앞의 넷과는 다른 물체가 나와요. */
+  const plan=R=>{ const L=[]; let t=.15, lane=1; while(t<GT){ lane=(lane+1+Math.floor(R()*2))%3; const p=L.slice(-4).map(o=>o.i), a=L.slice(-3).map(o=>T[o.i][2]); let fe=R()<.5?1:0; if(a.length===3&&a[0]===a[1]&&a[1]===a[2]) fe=1-a[0]; const C=T.map((x,i)=>i).filter(i=>T[i][2]===fe&&!p.includes(i)); L.push({t,i:C[Math.floor(R()*C.length)],l:lane}); t+=.82-.36*t/GT; } return L; };
+  function tap(S,o,me){ const[k,n,fe,why]=T[o.i]; if(fe){ o.st=1; o.p=S.hit%2; S.hit++; S.combo++; const v=S.combo>=5?2:1; S.score+=v; SFX.iron(.7); S.fx.push({x:o.x,y:o.y-30,t:0,m:'+'+v,c:'#FFE7A8'}); S.msg=S.combo>=5?`${S.combo}개를 연달아 맞혔어요! 한 개에 2점이에요`:`${josa(n,'은','는')} 붙어요. ${why}`; }
+    else { o.st=2; o.w=0; S.bad++; S.combo=0; S.miss.push(n); me.left=Math.max(0,me.left-2); SFX.no(); S.fx.push({x:o.x,y:o.y-30,t:0,m:'-2초',c:'#FFB3A1'}); S.msg=`${n}: ${why}`; } }
+  return {k:'stick',seed:1,n:'철을 찾아라',q:'지나가는 물체 가운데 <b>자석에 붙는 것만</b> 빨리 눌러요!',start:'자석에 붙는 물체를 눌러요!',
+    how:['맞히면 1점이에요. 5개를 연달아 맞히면 그때부터 한 개에 2점이에요.','붙지 않는 물체를 누르면 시간이 2초 줄어들어요.','붙는 물체를 놓치면 연달아 맞힌 수가 0이 돼요.','오늘은 모두에게 같은 순서로 나와요.'],keys:'철을 찾아라 게임 화면. 물체를 누르거나, 숫자 1, 2, 3을 눌러 그 줄에서 가장 앞선 물체를 골라요.',
+    init:R=>({plan:plan(R),n:0,t:0,o:[],fx:[],score:0,hit:0,bad:0,lost:0,combo:0,miss:[],msg:''}),
+    step(S,dt,me){ S.t+=dt; const v=125+95*S.t/GT; while(S.n<S.plan.length&&S.plan[S.n].t<=S.t){ const p=S.plan[S.n++], d=p.l===1?-1:1; S.o.push({i:p.i,l:p.l,d,x:d>0?-50:W+50,y:LY[p.l],st:0}); }
+      for(const o of S.o){ if(o.st===1){ const[a,b]=TOP[o.p]; o.x=ease(o.x,a,dt*12); o.y=ease(o.y,b,dt*12); o.a=(o.a||0)+dt; if(o.a>.55) o.del=1; continue; } o.x+=o.d*v*dt; if(o.st===2) o.w+=dt; if(o.d>0?o.x>W+50:o.x<-50){ o.del=1; if(!o.st&&T[o.i][2]){ S.lost++; if(S.combo>=5) S.msg=`${josa(T[o.i][1],'을','를')} 놓쳤어요. 다시 연달아 맞혀 봐요`; S.combo=0; } } }
+      S.o=S.o.filter(o=>!o.del); S.fx.forEach(f=>f.t+=dt); S.fx=S.fx.filter(f=>f.t<.7); },
+    down(S,x,y,me){ let b=null, bd=1e9; for(const o of S.o){ if(o.st) continue; const dx=Math.abs(o.x-x), dy=Math.abs(o.y+8-y); if(dx<54&&dy<54&&dx+dy<bd){ b=o; bd=dx+dy; } } if(b) tap(S,b,me); },
+    key(S,k,me){ const l=+k-1; if(!(l>=0&&l<3)) return false; const L=S.o.filter(o=>!o.st&&o.l===l&&o.x>20&&o.x<W-20); if(L.length) tap(S,L.reduce((a,o)=>o.x*o.d>a.x*a.d?o:a),me); return true; },
+    draw(g,S){ g.fillStyle='#28433a'; g.fillRect(0,0,W,H); LY.forEach((y,i)=>{ g.fillStyle=i%2?'#31544a':'#2d4c42'; g.fillRect(0,y-46,W,98); g.fillStyle='rgba(207,232,216,.14)'; const d=i===1?-1:1, o=(S.t*(125+47*S.t/GT)*d%64+64)%64; for(let x=o-64;x<W;x+=64){ g.beginPath(); g.moveTo(x,y-40); g.lineTo(x+d*12,y+3); g.lineTo(x,y+46); g.lineTo(x+d*5,y+46); g.lineTo(x+d*17,y+3); g.lineTo(x+d*5,y-40); g.fill(); } });
+      for(const o of S.o) if(o.st!==1){ const x=o.x+(o.st===2&&o.w<.4?Math.sin(o.w*60)*6:0); g.globalAlpha=o.st===2?.45:1; pic(g,T[o.i][0],x,o.y-8,1.08); tag(g,T[o.i][1],x,o.y+38,o.st===2?'#A9C4E8':'#FBF6EA','#2B2A33',21); g.globalAlpha=1; }
+      shoe(g,320,48,.8); for(const o of S.o) if(o.st===1) pic(g,T[o.i][0],o.x,o.y,.85); if(S.combo>=2) tag(g,`${S.combo}개 연달아`,140,40,S.combo>=5?'#FFE7A8':'#46685c',S.combo>=5?'#2B2A33':'#E6F7EE',17);
+      for(const f of S.fx){ g.globalAlpha=1-f.t/.7; tx(g,f.m,f.x,f.y-f.t*46,30,f.c); g.globalAlpha=1; } },
+    review(S){ const u=[...new Set(S.miss)]; return `<p>붙는 물체 <b>${S.hit}개</b>를 찾${S.lost?`고 ${S.lost}개를 놓쳤어요`:'았고 하나도 놓치지 않았어요'}.</p>`+(u.length?u.map(n=>`<p><b>${n}</b>: ${T.find(t=>t[1]===n)[3]}</p>`).join(''):'<p>잘못 누른 물체가 하나도 없어요!</p>'); } }; })());
+
 /* ===== 첫 화면 ===== */
 function home(){ if(!ST.id) return gate(); SIM.stop(); CUR=null; $('#lab').hidden=$('#gate').hidden=true; $('#home').hidden=$('#hero').hidden=false; const n=cnt(); shelf(); whoDraw(); $('#cnt').textContent=`도장 ${n}/8`; $('#dots').innerHTML=[...Array(8)].map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join(''); $('#ttl').textContent=ST.title?'칭호: 자석 박사':'8개를 모으면 자석 박사!';
-  $('#grid').innerHTML=EXP.map((e,i)=>{ const d=ST.done[e.k], lock=e.sp&&n<4; return `<button class="ex ${e.sp?'sp':''}" data-go="${e.k}" ${lock?'disabled':''}><canvas data-th="${i}" width="480" height="${e.sp?270:300}" aria-hidden="true"></canvas>${e.sp?'<div>':''}<b>${e.sp?'특별 실험: ':''}${e.n}</b><span>${lock?'도장 4개를 모으면 열려요':e.d}</span>${e.sp?'</div>':''}${d?'<i class="st">참잘</i>':''}</button>`; }).join('');
+  $('#grid').innerHTML=EXP.map((e,i)=>{ const gm=ST.gm!==0&&GAME[e.k]; const card=(()=>{ const d=ST.done[e.k], lock=e.sp&&n<4; return `<button class="ex ${e.sp?'sp':''}" data-go="${e.k}" ${lock?'disabled':''}><canvas data-th="${i}" width="480" height="${e.sp?270:300}" aria-hidden="true"></canvas>${e.sp?'<div>':''}<b>${e.sp?'특별 실험: ':''}${e.n}</b><span>${lock?'도장 4개를 모으면 열려요':e.d}</span>${e.sp?'</div>':''}${d?'<i class="st">참잘</i>':''}</button>`; })(); return gm?`<div class="cell">${card}<button class="gm" data-game="${e.k}" ${ST.done[e.k]?'':'disabled'}>${ST.done[e.k]?`게임: ${gm.n}${ST.best&&ST.best[e.k]?` (최고 ${ST.best[e.k]}점)`:''}`:'실험을 끝내면 게임이 열려요'}</button></div>`:card; }).join('');
   document.querySelectorAll('[data-th]').forEach(c=>{ const g=c.getContext('2d'); g.scale(.75,.75); EXP[+c.dataset.th].C.thumb(g); }); hero(); }
 function notes(){ SIM.stop(); $('#home').hidden=$('#hero').hidden=true; $('#lab').hidden=false; $('#T').textContent='내 실험 노트'; CUR={click:e=>{ if(e.target.closest('[data-xb]')) home(); }}; const L=EXP.filter(e=>ST.done[e.k]);
   $('#B').innerHTML=(L.length?L.map(e=>{ const c=e.C.concl; return `<div class="note"><b>${e.n}</b><br>${fillIn(c.t,i=>`<b>${c.a[i]}</b>`,c.a)}<small>${e.C.note}</small></div>`; }).join(''):'<div class="say">'+EYE+'<div>아직 노트가 비어 있구나. 실험을 하나 끝내면 알아낸 것이 여기에 적힌단다.</div></div>')+'<div class="nav"><button class="go" data-xb>실험 고르러 가기</button></div>'; scrollTo(0,0); }
-$('#grid').onclick=e=>{ const b=e.target.closest('[data-go]'); if(b){ SFX.pop(); RUN[b.dataset.go].start(); } };
+$('#grid').onclick=e=>{ const m=e.target.closest('[data-game]'); if(m){ SFX.pop(); GAME[m.dataset.game].open(); return; } const b=e.target.closest('[data-go]'); if(b){ SFX.pop(); RUN[b.dataset.go].start(); } };
 $('#lab').addEventListener('click',e=>CUR&&CUR.click(e)); $('#X').onclick=e=>{ e.stopPropagation(); home(); }; $('#noteBtn').onclick=notes;
 const sndT=()=>document.querySelectorAll('[data-snd]').forEach(b=>{ b.textContent=ST.snd?'소리 켜짐':'소리 꺼짐'; b.setAttribute('aria-pressed',!!ST.snd); });
 document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); ST.snd=ST.snd?0:1; save(); sndT(); if(ST.snd) SFX.pop(); else { HUM.off(); if(AC) OUT.gain.value=0; } }); sndT();
@@ -530,7 +593,7 @@ let HM=null; function hero(){ const c=$('#heroCv'), w=c.clientWidth, h=c.clientH
   bar(g,x,y,L,L*.24,0,-.25); }
 const hv=$('.hero'); hv.addEventListener('pointermove',e=>{ const r=hv.getBoundingClientRect(); HM=[e.clientX-r.left,e.clientY-r.top]; requestAnimationFrame(hero); }); addEventListener('resize',()=>{ HM=null; if(!$('#hero').hidden) hero(); });
 document.fonts&&document.fonts.ready.then(()=>{ if(!CUR) home(); }); boot();
-if(/[?&]dbg=1/.test(location.search)) window.__lab={RUN,EXP,get ST(){return ST;},home};
+if(/[?&]dbg=1/.test(location.search)) window.__lab={RUN,GAME,EXP,get ST(){return ST;},home};
 }
 </script>
 </body>
