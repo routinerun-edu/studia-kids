@@ -34,6 +34,7 @@ h1{font-size:clamp(36px,5.4vw,56px);color:var(--on)}
 .toc a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 13px;color:#fff;text-decoration:none;font-weight:700;font-size:16px;border-bottom:4px solid transparent}
 .toc a.on{color:var(--gold);border-color:var(--gold)}
 
+.uh{margin:44px 0 0;padding:14px 20px;border-radius:16px;background:var(--green);color:var(--gold);font-size:26px;scroll-margin-top:70px}.toc a.ut{color:var(--gold);font-family:"Jua",sans-serif;font-weight:400;font-size:18px;margin-left:10px}
 .exp{padding:48px 0 44px;border-bottom:2px dashed var(--line)}
 .exp h2{font-size:clamp(28px,4vw,38px);color:var(--green)}
 .ask{font-size:20px;margin:6px 0 18px}
@@ -93,7 +94,7 @@ footer .go{background:var(--green);color:#fff}
     <div class="intro">
       <div>
         <h1>4-1 과학이랑 친해지기</h1>
-        <p>1단원 ‘자석의 이용’에 나오는 실험을 1분 남짓한 영상으로 먼저 만나요. 영상을 보고 궁금한 것이 생기면 실험실에서 직접 해 봐요.</p>
+        <p>단원마다 나오는 실험을 1분 남짓한 영상으로 먼저 만나요. 영상을 보고 궁금한 것이 생기면 실험실에서 직접 해 봐요.</p>
         <p class="until" id="until"></p>
       </div>
       <video id="promo" controls playsinline preload="none" poster="video/promo.jpg" src="video/promo.mp4" aria-label="장영실의 자석 실험실 소개 영상"></video>
@@ -109,15 +110,17 @@ footer .go{background:var(--green);color:#fff}
     <div id="list"></div>
   </main>
   <section class="safe in">
-    <h2>진짜 자석을 만질 때 꼭 지켜요</h2>
+    <h2>집에서 실험할 때 꼭 지켜요</h2>
     <ul>
       <li>자석은 절대 입에 넣지 않아요. 삼켰다면 바로 어른에게 말하고 병원에 가요.</li>
       <li>힘이 센 자석 두 개 사이에 손가락이 끼지 않게 조심해요.</li>
       <li>스마트폰, 교통 카드, 나침반 가까이에 자석을 두지 않아요.</li>
       <li>철 못과 가위, 핀은 끝이 뾰족하니 어른과 함께 써요.</li>
+      <li>끓는 물과 뜨거운 김은 데일 수 있어요. 불을 쓰는 실험은 집에서 혼자 하지 않아요.</li>
+      <li>물을 가득 채운 유리병은 얼면 깨질 수 있으니 냉동실에 넣지 않아요.</li>
     </ul>
   </section>
-  <footer><div class="in"><p>이제 내 손으로 실험해 볼까요?</p><a class="go" href="../">자석 실험실 들어가기</a></div></footer>
+  <footer><div class="in"><p>이제 내 손으로 실험해 볼까요?</p><a class="go" href="../">과학실험실 들어가기</a></div></footer>
 </div>
 <script src="../site.js?v=1"></script>
 <script src="books.js?v=1"></script>
@@ -169,13 +172,62 @@ const LIST=[
  q:'자석의 N극을 댔더니 물체가 끌려왔어요. 그 물체는 꼭 자석일까요?',a:'꼭 그렇지는 않아요. 그냥 철이어도 끌려와요. 서로 밀어낼 때에만 둘 다 자석이라고 자신 있게 말할 수 있어요.',
  home:'극 표시가 없는 냉장고 자석에 극을 아는 자석을 대 봐요. 밀어내는 면을 찾아 스티커로 표시해요.'}
 ];
+/* 2단원 물의 상태 변화 */
+const LIST2=[
+{k:'wform',n:'그릇을 바꿔 봐',ask:'얼음, 물, 수증기를 다른 그릇에 담으면 모양이 어떻게 될까요?',
+ know:'얼음은 고체라서 그릇이 바뀌어도 모양과 부피가 그대로예요. 물은 액체라서 모양은 그릇을 따라 변하지만 부피는 그대로예요. 수증기는 기체라서 담긴 그릇을 가득 채워요.',
+ words:[['고체, 액체, 기체','물질의 세 가지 상태예요. 얼음은 고체, 물은 액체, 수증기는 기체예요.'],['부피','물체가 차지하는 크기예요.']],
+ q:'모래도 그릇에 따라 모양이 변해요. 그럼 모래는 액체일까요?',a:'아니에요. 모래 한 알 한 알은 그릇이 바뀌어도 모양이 그대로인 고체예요. 작은 알갱이가 많이 모여 있어서 흘러내리는 것처럼 보여요.',
+ home:'컵에 담긴 물을 넓은 그릇과 긴 컵에 차례로 옮겨 담아 봐요. 물의 높이가 어떻게 달라지는지 그림으로 그려요.'},
+{k:'wmelt',n:'얼음의 변신',ask:'얼음을 아주 오래 두면 접시에 무엇이 남을까요?',
+ know:'얼음이 녹으면 물이 되고, 물은 수증기가 되어 공기 중으로 흩어져요. 물이 없어진 것이 아니라 상태가 변한 거예요.',
+ words:[['물의 상태 변화','얼음, 물, 수증기가 서로 다른 상태로 변하는 것이에요.'],['수증기','물이 기체로 변한 것이에요. 눈에 보이지 않아요.']],
+ q:'마당에 쌓인 눈이 녹은 뒤 땅까지 말랐어요. 눈은 어디로 갔을까요?',a:'눈이 녹아 물이 되고, 일부는 땅에 스며들고 일부는 수증기가 되어 공기 중으로 흩어졌어요.',
+ home:'접시에 얼음 한 개를 올려 두고 한 시간마다 모습을 그려 봐요. 접시가 다 마르는 데 얼마나 걸리는지 적어요.'},
+{k:'wfreeze',n:'물이 얼면 키가 클까',ask:'물이 얼면 높이와 무게는 어떻게 될까요?',
+ know:'물이 얼면 부피가 늘어나요. 그래서 시험관 속 높이가 처음보다 높아져요. 하지만 무게는 변하지 않아요.',
+ words:[['얼다','물이 차가워져 얼음으로 변하는 것이에요.'],['전자저울','무게를 숫자로 보여 주는 저울이에요.']],
+ q:'추운 겨울에 수도 계량기를 헌 옷으로 감싸는 까닭은 무엇일까요?',a:'계량기 속의 물이 얼면 부피가 늘어나 계량기가 터질 수 있어요. 옷으로 감싸면 덜 차가워져서 물이 잘 얼지 않아요.',
+ home:'어른과 함께 페트병에 물을 반쯤 넣고 높이를 표시한 뒤 냉동실에 하룻밤 두어요. 언 높이를 다시 표시해 견주어 봐요. 유리병은 쓰지 않아요.'},
+{k:'wthaw',n:'얼음과자의 빈자리',ask:'꽁꽁 언 얼음과자가 녹으면 어떻게 될까요?',
+ know:'얼음이 녹으면 부피가 줄어들어요. 그래서 가득 차 있던 튜브 위쪽에 빈자리가 생겨요. 무게는 녹기 전과 똑같아요.',
+ words:[['녹다','얼음이 따뜻해져 물로 변하는 것이에요.']],
+ q:'물을 얼렸다가 다시 녹이면 높이는 처음보다 높을까요, 낮을까요?',a:'처음과 같아요. 얼 때 늘어난 만큼 녹을 때 줄어들기 때문이에요.',
+ home:'튜브 얼음과자를 뜯지 않고 접시에 두었다가, 녹기 전과 녹은 뒤에 가득 찬 높이를 견주어 봐요.'},
+{k:'wdry',n:'사라지는 물 그림',ask:'물로 그린 그림은 어디로 갔을까요?',
+ know:'물이 표면에서 수증기로 변해 공기 중으로 날아가는 것을 증발이라고 해요. 햇볕이 잘 들고 바람이 불면 더 빨리 증발해요. 지퍼 백 속의 물은 날아가지 못해요.',
+ words:[['증발','물이 표면에서 수증기로 변해 공기 중으로 날아가는 것이에요.'],['표면','물체의 가장 바깥쪽 면이에요.']],
+ q:'머리를 말릴 때 드라이어를 쓰면 왜 빨리 마를까요?',a:'따뜻한 바람이 불어서 머리카락의 물이 더 빨리 증발하기 때문이에요.',
+ home:'붓에 물을 묻혀 마당이나 화장실 벽에 글자를 써요. 부채질한 글자와 그대로 둔 글자 가운데 어느 것이 먼저 사라지는지 봐요.'},
+{k:'wboil',n:'보글보글 관찰대',ask:'물이 끓을 때 나오는 하얀 김은 무엇일까요?',
+ know:'물이 끓으면 표면뿐 아니라 물속에서도 물이 수증기로 변해 큰 기포가 올라와요. 주둥이 바로 앞은 눈에 보이지 않는 수증기이고, 하얀 김은 수증기가 식어서 생긴 작은 물방울이에요.',
+ words:[['끓음','물의 표면과 물속에서 물이 수증기로 변하는 것이에요.'],['기포','액체 속에 생긴 동그란 기체 방울이에요.']],
+ q:'추운 날 입에서 나오는 하얀 입김도 수증기일까요?',a:'하얗게 보이는 것은 작은 물방울이에요. 입에서 나온 수증기가 찬 공기를 만나 물방울로 변해서 눈에 보여요.',
+ home:'어른이 국을 끓일 때 멀리 떨어져서 살펴봐요. 끓기 전의 작은 기포와 끓을 때의 큰 기포를 그림으로 그려요. 뜨거운 냄비와 김에는 손대지 않아요.'},
+{k:'wdew',n:'차가운 컵의 비밀',ask:'컵 겉면의 물방울은 어디에서 왔을까요?',
+ know:'공기 중의 수증기가 차가운 컵에 닿으면 물로 변해요. 이것을 응결이라고 해요. 휴지로 닦아도 주스 색이 묻지 않으니 주스가 새어 나온 것이 아니에요.',
+ words:[['응결','기체인 수증기가 액체인 물로 변하는 것이에요.'],['겉면','물체의 바깥쪽 면이에요.']],
+ q:'안경을 쓴 사람이 추운 밖에서 따뜻한 방으로 들어오면 왜 안경이 뿌옇게 될까요?',a:'방 안 공기 속의 수증기가 차가운 안경알에 닿아 작은 물방울로 변하기 때문이에요.',
+ home:'컵 두 개에 물을 담고 하나에만 얼음을 넣어요. 10분 뒤 겉면을 휴지로 닦아 어느 쪽이 젖는지 견주어 봐요.'},
+{k:'wuse',n:'생활 속 물의 변신',ask:'우리는 물의 상태 변화를 어디에 쓸까요?',
+ know:'인공 눈 기계와 얼음과자 틀, 얼음 조각은 물이 얼음으로 변하는 것을 이용해요. 스팀다리미와 찜기, 가열식 가습기는 물이 수증기로 변하는 것을 이용해요.',
+ words:[['스팀','뜨거운 수증기를 뜻하는 말이에요.'],['인공','자연이 아니라 사람이 만든 것이에요.']],
+ q:'이글루 안에서 물을 뿌리거나 불을 피우면 벽이 더 단단해지는 까닭은 무엇일까요?',a:'벽의 눈이 조금 녹았다가 다시 얼면서 눈 사이의 틈을 메우기 때문이에요.',
+ home:'부엌과 거실에서 물을 얼음이나 수증기로 바꾸어 쓰는 물건을 찾아 두 줄로 나누어 적어요. 뜨거운 물건은 만지지 않아요.'},
+{k:'wcone',n:'사막에서 물 구하기',ask:'바닷물로 마실 물을 만들 수 있을까요?',
+ know:'바닷물이 햇볕에 증발하면 소금은 그릇에 남고 물만 수증기가 돼요. 수증기가 뚜껑 안쪽에 닿아 응결하면 짜지 않은 물이 모여요.',
+ words:[['워터콘','햇볕으로 바닷물이나 더러운 물에서 깨끗한 물을 얻는 고깔 모양 장치예요.']],
+ q:'물을 다 모은 뒤 검은 그릇에 남은 하얀 가루는 무엇일까요?',a:'소금이에요. 물은 수증기로 날아갔지만 소금은 수증기가 되지 않아 그릇에 남았어요.',
+ home:'어른과 함께 소금물을 접시에 얇게 붓고 햇볕이 잘 드는 창가에 두어요. 물이 다 마르면 무엇이 남는지 살펴봐요.'}
+];
+const SETS=[{id:'u1',n:'1단원 자석의 이용',L:LIST,go:'../#lab'},{id:'u2',n:'2단원 물의 상태 변화',L:LIST2,go:'../water/#lab'}];
 const $=id=>document.getElementById(id);
 if(!MAG.roomOpen()){ $('shut').hidden=false; $('shutMsg').textContent=`${MAG.roomDay()}까지 열었던 곳이에요. 실험은 과학실험실에서 계속할 수 있어요.`; }
 else{
   $('open').hidden=false; $('until').textContent=`과학자료실은 ${MAG.roomDay()}까지 열려 있어요.`;
   $('bookList').innerHTML=BOOKS.map(b=>`<li><img src="book/${b.f}.jpg" width="264" height="374" alt=""><div><small>${b.unit}</small><h3>${b.name}</h3><p>${b.about}</p><small>${b.size}</small></div><a class="go" href="book/${b.f}.pdf" download="${b.unit} ${b.name} 어휘노트.pdf" aria-label="${b.name} 어휘노트 내려받기">내려받기</a></li>`).join('');
-  $('toc').innerHTML='<a href="#books">어휘노트</a>'+LIST.map(e=>`<a href="#${e.k}">${e.n}</a>`).join('');
-  $('list').innerHTML=LIST.map(e=>`<section class="exp" id="${e.k}">
+  $('toc').innerHTML='<a href="#books">어휘노트</a>'+SETS.map(s=>`<a class="ut" href="#${s.id}">${s.n}</a>`+s.L.map(e=>`<a href="#${e.k}">${e.n}</a>`).join('')).join('');
+  $('list').innerHTML=SETS.map(s=>`<h2 class="uh" id="${s.id}">${s.n}</h2>`+s.L.map(e=>`<section class="exp" id="${e.k}">
   <h2>${e.n}</h2><p class="ask">${e.ask}</p>
   <div class="two">
     <video controls playsinline preload="none" poster="video/${e.k}.jpg" src="video/${e.k}.mp4" aria-label="${e.n} 실험 영상"></video>
@@ -186,12 +238,12 @@ else{
     <div><h3>생각해 보기</h3><details><summary>${e.q}</summary><p>${e.a}</p></details></div>
     <div><h3>집에서 해 보기</h3><p>${e.home}</p></div>
   </div>
-  <a class="go" href="../#lab">실험실에서 직접 해 보기</a>
-</section>`).join('');
+  <a class="go" href="${s.go}">실험실에서 직접 해 보기</a>
+</section>`).join('')).join('');
   /* 한 번에 영상 하나만 소리 나게 */
   const vs=[...document.querySelectorAll('video')]; vs.forEach(v=>v.addEventListener('play',()=>vs.forEach(o=>o!==v&&o.pause())));
   /* 지금 보고 있는 실험을 위쪽 줄에 표시 */
-  const links=[...$('toc').children], secs=['books',...LIST.map(e=>e.k)].map($); let cur=-1;
+  const links=[...$('toc').children], secs=['books',...SETS.flatMap(s=>[s.id,...s.L.map(e=>e.k)])].map($); let cur=-1;
   const mark=()=>{ let i=-1; secs.forEach((s,j)=>{ if(s.getBoundingClientRect().top<innerHeight*.4) i=j; }); if(i===cur) return; cur=i; links.forEach((a,j)=>{ a.classList.toggle('on',j===i); j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'); }); if(i>=0){ const a=links[i]; $('toc').scrollTo({left:a.offsetLeft-$('toc').clientWidth/2+a.offsetWidth/2}); } };
   addEventListener('scroll',mark,{passive:true}); mark();
   if(location.hash){ const t=$(decodeURIComponent(location.hash.slice(1))); if(t) { const go=()=>t.scrollIntoView({behavior:'instant'}); requestAnimationFrame(go); document.fonts&&document.fonts.ready.then(go); } }
