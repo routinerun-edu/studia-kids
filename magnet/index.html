@@ -43,9 +43,11 @@ h1,h2{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;line-height:1.1
 .ex.sp{grid-column:1/-1;flex-direction:row;align-items:center;padding:0;background:var(--gold)}
 .ex.sp canvas{width:34%;max-width:250px;aspect-ratio:16/9}.ex.sp div{padding:12px 6px;display:flex;flex-direction:column}
 .st{position:absolute;right:8px;top:8px;width:46px;height:46px;border-radius:50%;border:3px solid var(--red);background:#FFFBF2ee;color:var(--red);font:700 15px/38px "Gowun Batang",serif;text-align:center;transform:rotate(-14deg)}
-.cell{display:flex;flex-direction:column;gap:8px}.cell .ex{flex:1}
+.cell{display:flex;flex-direction:column;gap:8px}.cell .ex{flex:1}.cell.wide{grid-column:1/-1}
 .gm{min-height:52px;border:0;border-radius:14px;padding:6px 12px;background:var(--gold);color:var(--ink);font-weight:700;line-height:1.3}.gm:disabled{background:#35574b;color:#CFE8D8;cursor:default}.gm:hover:not(:disabled){box-shadow:0 0 0 3px #fff8}
-.cv.tap{cursor:pointer;width:min(100%,max(300px,calc((100vh - 270px)*1.4545)));margin:auto}.how{margin:0;padding-left:1.2em}.how li{margin:4px 0}
+.cv.tap{cursor:pointer;width:min(100%,max(300px,calc((100vh - 330px)*1.4545)));margin:0 auto}.cv.tap.low{width:min(100%,max(300px,calc((100vh - 420px)*1.4545)))}.how{margin:0;padding-left:1.2em}.how li{margin:4px 0}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;width:100%;max-width:760px;margin:0 auto}.vs span{padding:8px 14px;border-radius:14px;background:var(--green);color:var(--gold);font-weight:700;white-space:nowrap}.vs span:last-child{background:#5A4A86;color:#fff;text-align:right}.vs b{font:400 26px/1 "Jua",sans-serif}.vs em{font:400 28px/1 "Jua",sans-serif;min-width:62px;text-align:center}.vs em.hot{color:var(--red)}
+.pad{display:flex;gap:10px;width:100%;max-width:760px;margin:0 auto}.pad button{flex:1;min-height:64px;border:0;border-radius:16px;background:var(--navy);color:var(--gold);font:400 24px "Jua",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}.pad .n{background:#B8352E;color:#fff}.pad .s{background:#3157AF;color:#fff}
 .score{text-align:center}.score b{display:block;font:400 64px/1.1 "Jua",sans-serif;color:var(--green)}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;align-items:start}.duo>div{background:var(--card);border-radius:16px;padding:14px 16px}.duo h3{font:400 20px/1.3 "Jua",sans-serif;color:var(--green);margin:0 0 8px}.duo p{margin:4px 0}
 .rk{list-style:none;margin:0;padding:0}.rk li{display:flex;gap:10px;padding:7px 10px;border-radius:10px}.rk li span:nth-child(2){flex:1;overflow-wrap:anywhere}.rk .me{background:var(--mint);font-weight:700}.rk .gap{padding:0 10px;color:var(--mut)}
@@ -223,7 +225,7 @@ function mkExp(C){ const E={k:C.k,n:C.n,d:C.d,sp:C.special,C}; EXP.push(E); let 
     const first=!ST.done[C.k]; ST.done[C.k]={ok:pick===C.ans?1:0,at:Date.now()}; const n=cnt(); let extra=''; if(n>=8&&!ST.title){ ST.title=1; extra='<div class="say"><span class="em">🏅</span><div>도장 8개를 모두 모았어요! 칭호 <b>자석 박사</b>를 받았어요.</div></div>'; } save(); SFX.stamp();
     send({exp:C.k,predict:pick===C.ans?1:0,wrong,sec:Math.round((Date.now()-t0)/1000)});
     B().innerHTML=`${stepBar(4)}<div class="note"><b>실험 노트</b><br>${sent(i=>`<b>${A[i]}</b>`)}<small>${C.note}</small></div><div class="stamp${C.special?' gold':''}"><b>${C.special?'🔍':'🧲'}</b>참 잘했어요<span>${C.n}</span></div>
-    <div class="c"><b>${first?'새 도장을 찍었어요!':'다시 해 봐도 멋져요!'} 도장 ${n}/8${C.special?' + 황금 도장':''}</b></div>${extra}${first&&n===4&&!C.special?'<div class="say"><span class="em">🔓</span><div>특별 실험 <b>극 탐정</b>이 열렸어요!</div></div>':''}${ST.gm!==0&&GAME[C.k]?`<div class="say"><span class="em">⚡</span><div style="flex:1">배운 것으로 겨루는 30초 게임 <b>${GAME[C.k].n}</b>${first?'가 열렸어요!':'에 다시 도전해 봐요!'}</div><button class="gm" data-game="${C.k}">게임 하기</button></div>`:''}<div class="nav">${MAG.roomOpen()?`<a class="gh" href="room/#${C.k}">영상으로 다시 보기</a>`:''}<button class="go" data-xb>다른 실험 보기</button></div>`; scrollTo(0,0); }
+    <div class="c"><b>${first?'새 도장을 찍었어요!':'다시 해 봐도 멋져요!'} 도장 ${n}/8${C.special?' + 황금 도장':''}</b></div>${extra}${first&&n===4&&!C.special?'<div class="say"><span class="em">🔓</span><div>특별 실험 <b>극 탐정</b>이 열렸어요!</div></div>':''}${ST.gm!==0&&GAME[C.k]?`<div class="say"><span class="em">⚡</span><div style="flex:1">AI 로봇과 겨루는 30초 게임 <b>${GAME[C.k].n}</b>${first?'가 열렸어요!':'에 다시 도전해 봐요!'}</div><button class="gm" data-game="${C.k}">게임 하기</button></div>`:''}<div class="nav">${MAG.roomOpen()?`<a class="gh" href="room/#${C.k}">영상으로 다시 보기</a>`:''}<button class="go" data-xb>다른 실험 보기</button></div>`; scrollTo(0,0); }
   function click(e){ let b; const q=a=>b=e.target.closest(a);
     if(q('[data-xp]')){ pick=b.dataset.xp; SFX.pop(); s1(); }
     else if(q('[data-xn]')){ const n=+b.dataset.xn; SFX.pop(); if(n===2) fill=[null,null]; [,s1,s2,s3,s4][n](); }
@@ -439,6 +441,7 @@ mkExp((()=>{ const CX=215,CY=225;
 /* ========== 7. 자석이 된 머리핀 ========== */
 mkExp((()=>{ const PX0=180,PX1=460,PY=318, RND=[...Array(12)].map((_,i)=>((i*2.4+1)%6.28)-3.14); const CL=[[235,390,1.2],[320,394,-.9],[405,388,.5]];
   const pin=(g,x,y,a,m)=>{ g.save(); g.translate(x,y); g.rotate(a); g.strokeStyle='#4D5561'; g.lineWidth=7; g.lineCap='round'; g.beginPath(); g.moveTo(-138,-6); g.quadraticCurveTo(-80,-14,-20,-6); g.quadraticCurveTo(40,2,136,-5); g.stroke(); g.strokeStyle='#707A88'; g.lineWidth=6; g.beginPath(); g.moveTo(-138,-6); g.arc(-138,0,6,-PI/2,PI/2,true); g.lineTo(138,6); g.stroke(); if(m>.5){ g.globalAlpha=(m-.5)*2; g.fillStyle=RED; g.beginPath(); g.arc(-140,0,13,0,7); g.fill(); g.fillStyle=BLU; g.beginPath(); g.arc(138,0,13,0,7); g.fill(); tx(g,'N',-140,6,16,'#fff'); tx(g,'S',138,6,16,'#fff'); } g.restore(); };
+  PIC.pin=pin;
   return {k:'make',n:'자석이 된 머리핀',d:'문질러서 나침반을 만들어요',
   q:'철 머리핀을 막대자석으로 <b>한쪽 방향으로 여러 번</b> 문지르면 머리핀은 어떻게 될까요?',
   pred:[['a','잠깐 동안 자석처럼 철 클립을 끌어당긴다'],['b','아무것도 달라지지 않는다'],['c','자석에 더 이상 붙지 않게 된다']],ans:'a',
@@ -475,6 +478,7 @@ mkExp((()=>{ const PX0=180,PX1=460,PY=318, RND=[...Array(12)].map((_,i)=>((i*2.4
 mkExp((()=>{ const G=[['📎','자석 클립 통',0,'뚜껑의 자석에 철 클립이 붙어요'],['🧭','나침반',2,'바늘이 늘 북쪽과 남쪽을 가리켜요'],['📌','냉장고 자석',0,'철로 된 냉장고 문에 붙어요'],['🪟','자석 창문 닦이',1,'유리 안팎의 자석이 서로 끌어당겨요'],['🔩','자석 팔목 밴드',0,'철 나사와 못이 붙어 있어요'],['🥾','나침반 달린 등산 컵',2,'산에서 방향을 찾을 수 있어요']], BX=['철이 붙는 성질','극끼리 밀고 당기는 성질','방향을 가리키는 성질'];
   const canPic=(g,x,y,f)=>{ g.fillStyle=f?'#8F99A6':'#EDF1F3'; rr(g,x-13,y-20,26,40,5); g.fill(); g.fillStyle=f?'#C9702B':'#4FA7A0'; g.fillRect(x-13,y-11,26,22); tx(g,f?'철':'알',x,y+6,16,'#fff'); };
   const belt=(g,x0,x1,y,t,c)=>{ g.fillStyle=c; rr(g,x0,y,x1-x0,24,12); g.fill(); g.fillStyle='#CBD4DB'; for(let x=x0+14;x<x1-6;x+=32){ g.save(); g.translate(x,y+12); g.rotate(t*4); g.fillRect(-7,-2,14,4); g.fillRect(-2,-7,4,14); g.restore(); } };
+  PIC.can=canPic; PIC.belt=belt;
   return {k:'life',n:'생활 속 자석',d:'캔 분리 기계를 돌려 봐요',
   q:'철 캔과 알루미늄 캔이 섞여 있어요. <b>자석이 든 이동판</b>을 위에 달면 어떻게 될까요?',
   pred:[['a','철 캔만 위로 달라붙어 따로 나뉜다'],['b','두 캔 모두 위로 달라붙는다'],['c','알루미늄 캔만 위로 달라붙는다']],ans:'a',
@@ -526,24 +530,33 @@ mkExp((()=>{ const RX=320,Y0=170; const newQ=S=>{ S.q=S.rd===2&&S.hist[0]===S.hi
 const GT=30, kday=()=>Math.floor((Date.now()+9*36e5)/864e5), josa=(t,a,b)=>t+((t.charCodeAt(t.length-1)-44032)%28?a:b);
 /* 같은 날에는 모두에게 같은 순서가 나오게 하는 난수 */
 const dice=n=>()=>{ n=n+0x6D2B79F5|0; let t=Math.imul(n^n>>>15,1|n); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
-function mkGame(G){ let s=null, P=null; const box=h=>{ $('#B').innerHTML=h; };
-  function open(){ SIM.stop(); CUR=api; P=null; $('#home').hidden=$('#hero').hidden=true; $('#lab').hidden=false; $('#T').textContent=`게임: ${G.n}`;
-    box(`<div class="q">${G.q}</div><ul class="how">${G.how.map(x=>`<li>${x}</li>`).join('')}</ul><div class="duo"><div><h3>이번 주 순위</h3><div id="gRank"></div></div></div><div class="nav"><button class="gh" data-xb>실험 고르기</button><button class="go" data-g="play">시작하기</button></div>`); scrollTo(0,0); rank(); }
-  function play(){ const me=P={left:GT,cd:3,on:0}; s=G.init(dice(kday()*31+G.seed)); let said='';
-    box(`<canvas class="cv tap" id="gCv" tabindex="0" aria-label="${G.keys}"></canvas><div class="live" id="gLive" aria-live="polite"></div><div class="nav"><button class="gh" data-g="open">그만하기</button></div>`);
-    const cv=$('#gCv'), up=()=>{ if(s.msg!==said){ said=s.msg; $('#gLive').textContent=said; } }; cv.focus({preventScroll:true}); s.msg='셋을 세면 시작해요';
-    cv.onpointerdown=e=>{ e.preventDefault(); const r=cv.getBoundingClientRect(); if(me.on===1) G.down(s,(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,me); }; cv.onkeydown=e=>{ if(me.on===1&&G.key&&G.key(s,e.key,me)) e.preventDefault(); };
+/* 점수가 떠오르는 글자 */
+const fxStep=(S,dt)=>{ S.fx.forEach(f=>f.t+=dt); S.fx=S.fx.filter(f=>f.t<.7); }, fxDraw=(g,S)=>{ for(const f of S.fx){ g.globalAlpha=1-f.t/.7; tx(g,f.m,f.x,f.y-f.t*46,30,f.c); g.globalAlpha=1; } };
+/* AI 로봇: 평소 점수와 지금 빠르기에 맞춰 점수를 내요. 앞서면 조금 느려지고 뒤지면 조금 빨라져서 끝까지 비슷해요.
+   판마다 한두 점 앞서거나 뒤지려고 하고(lead), 두 번 내리 진 학생에게는 뒤지는 쪽, 두 번 내리 이긴 학생에게는 앞서는 쪽으로 해서 이기고 지는 일이 번갈아 나와요. */
+function rival(par,v){ const h=v.h||[], r=(v.r||[]).slice(-2), E=h.length?h.reduce((a,b)=>a+b,0)/h.length:par, lead=(r.length===2&&r[0]===r[1]&&r[0]?r[0]:Math.random()<.5?-1:1)*1.5; let a=0,t=0;
+  return {score:0,step(dt,my){ t+=dt; const q=Math.min(1,t/10), rate=E/GT*(1-q)+my/t*q, gap=Math.max(1.6,my*.12); a+=Math.max(.05,rate)*clamp(1-(this.score-my-lead)/gap*.6,.1,2.4)*dt*(.4+Math.random()*1.2); while(a>=1){ a--; this.score++; } }}; }
+function mkGame(G){ let s=null, P=null, ai=null; const box=h=>{ $('#B').innerHTML=h; }, vs=()=>{ ST.vs=ST.vs||{}; return ST.vs[G.k]=ST.vs[G.k]||{w:0,d:0,l:0,r:[],h:[]}; }, tally=v=>`AI 로봇과 지금까지 ${v.w}번 이기고 ${v.l}번 졌어요${v.d?` (비김 ${v.d}번)`:''}`;
+  function open(){ SIM.stop(); CUR=api; P=null; const v=vs(); $('#home').hidden=$('#hero').hidden=true; $('#lab').hidden=false; $('#T').textContent=`게임: ${G.n}`;
+    box(`<div class="q">${G.q}</div><ul class="how">${G.how.map(x=>`<li>${x}</li>`).join('')}</ul><div class="say"><span class="em">🤖</span><div><b>30초 동안 AI 로봇과 겨뤄요.</b> 로봇은 내 실력에 맞춰 힘을 내요.${v.w+v.l+v.d?`<br>${tally(v)}`:''}</div></div><div class="nav"><button class="gh" data-xb>실험 고르기</button><button class="go" data-g="play">시작하기</button></div><div class="duo"><div><h3>우리 반 순위</h3><div id="gRank"></div></div></div>`); scrollTo(0,0); rank(); }
+  function play(){ const me=P={left:GT,cd:3,on:0}; s=G.init(dice(kday()*31+G.seed)); ai=rival(G.par,vs()); let said='', shown='';
+    box(`<div class="vs"><span>나 <b id="gMe">0</b>점</span><em id="gT">${GT}초</em><span>AI 로봇 <b id="gAi">0</b>점</span></div><canvas class="cv tap${G.btns?' low':''}" id="gCv" tabindex="0" aria-label="${G.keys}"></canvas>${G.btns?`<div class="pad">${G.btns.map(b=>`<button data-b="${b[0]}" class="${b[2]||''}">${b[1]}</button>`).join('')}</div>`:''}<div class="live" id="gLive" aria-live="polite"></div><div class="nav"><button class="gh" data-g="open">그만하기</button></div>`);
+    const cv=$('#gCv'), xy=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]; }, up=()=>{ if(s.msg!==said){ said=s.msg; $('#gLive').textContent=said; } const n=`${s.score}/${ai.score}/${Math.ceil(me.left)}`; if(n!==shown){ shown=n; $('#gMe').textContent=s.score; $('#gAi').textContent=ai.score; $('#gT').textContent=Math.ceil(me.left)+'초'; $('#gT').className=me.left<6?'hot':''; } }; cv.focus({preventScroll:true}); s.msg='셋을 세면 시작해요';
+    cv.onpointerdown=e=>{ e.preventDefault(); if(me.on!==1) return; try{ cv.setPointerCapture(e.pointerId); }catch(_){} me.pid=e.pointerId; G.down(s,...xy(e),me); }; cv.onpointermove=e=>{ if(me.on===1&&G.move&&e.pointerId===me.pid) G.move(s,...xy(e),me); }; cv.onpointerup=cv.onpointercancel=e=>{ if(e.pointerId===me.pid){ me.pid=null; G.up&&G.up(s,me); } };
+    /* 버튼은 누르는 순간 바로 움직여요. 키보드로 누른 것은 click으로 와요. */
+    const pad=$('#B .pad'); if(pad){ const hit=e=>{ const b=e.target.closest('[data-b]'); if(b&&me.on===1) G.act(s,b.dataset.b,me); }; pad.onpointerdown=e=>{ e.preventDefault(); hit(e); }; pad.onclick=e=>{ if(e.detail===0) hit(e); }; }
+    cv.onkeydown=e=>{ if(me.on===1&&G.key&&G.key(s,e.key,me)) e.preventDefault(); };
     SFX.pop(); SIM.run(cv,dt=>{ if(me.on===0){ const a=Math.ceil(me.cd); me.cd-=dt; if(me.cd<=0){ me.on=1; s.msg=G.start; SFX.find(); } else if(Math.ceil(me.cd)<a) SFX.pop(); return; } if(me.on===2) return;
-      G.step(s,dt,me); const a=Math.ceil(me.left); me.left-=dt; if(me.left<=5&&me.left>0&&Math.ceil(me.left)<a) tone(880,.06,.05); if(me.left<=0){ me.left=0; me.on=2; s.msg='끝!'; SFX.stamp(); setTimeout(()=>{ if(P===me&&CUR===api) end(); },1100); } },
-      g=>{ G.draw(g,s); g.fillStyle='#152a24'; g.fillRect(0,0,W,12); g.fillStyle=me.left<6?'#F2836B':'#FFE7A8'; g.fillRect(0,0,W*Math.min(1,me.left/GT),12); tx(g,`${s.score}점`,20,50,30,'#FFE7A8','left'); tx(g,`${Math.ceil(me.left)}초`,W-20,50,30,me.left<6?'#FFB3A1':'#E6F7EE','right');
+      G.step(s,dt,me); ai.step(dt,s.score); const a=Math.ceil(me.left); me.left-=dt; if(me.left<=5&&me.left>0&&Math.ceil(me.left)<a) tone(880,.06,.05); if(me.left<=0){ me.left=0; me.on=2; s.msg='끝!'; SFX.stamp(); setTimeout(()=>{ if(P===me&&CUR===api) end(); },1100); } },
+      g=>{ G.draw(g,s); HUM.set(me.on===1&&G.hum?G.hum(s):[]); g.fillStyle='#152a24'; g.fillRect(0,0,W,12); g.fillStyle=me.left<6?'#F2836B':'#FFE7A8'; g.fillRect(0,0,W*Math.min(1,me.left/GT),12);
         if(me.on!==1){ g.fillStyle='rgba(21,42,36,.62)'; g.fillRect(0,0,W,H); tx(g,me.on?'끝!':String(Math.max(1,Math.ceil(me.cd))),W/2,H/2+40,120,'#FFE7A8'); } up(); }); scrollTo(0,0); }
-  function end(){ SIM.stop(); P=null; ST.best=ST.best||{}; const old=ST.best[G.k]||0, top=s.score>old; if(top) ST.best[G.k]=s.score; save(); send({action:'game',game:G.k,score:s.score,hit:s.hit,bad:s.bad,miss:s.miss});
-    box(`<div class="score"><b>${s.score}점</b>${top?(old?`내 최고 점수를 ${s.score-old}점 넘었어요!`:'첫 점수를 남겼어요!'):`내 최고 점수는 ${ST.best[G.k]||0}점이에요`}</div><div class="duo"><div><h3>이번 주 순위</h3><div id="gRank"></div></div><div><h3>돌아보기</h3>${G.review(s)}</div></div><div class="nav"><button class="gh" data-g="lab">실험 다시 보기</button><button class="go" data-g="play">한 번 더</button></div><div class="nav"><button class="gh" data-xb>실험 고르기</button></div>`); scrollTo(0,0); rank(); }
+  function end(){ SIM.stop(); P=null; ST.best=ST.best||{}; const old=ST.best[G.k]||0, top=s.score>old, d=Math.sign(s.score-ai.score), v=vs(); if(top) ST.best[G.k]=s.score; v[d>0?'w':d<0?'l':'d']++; v.r=[...v.r,d].slice(-2); v.h=[...v.h,s.score].slice(-3); save(); send({action:'game',game:G.k,score:s.score,hit:s.hit,bad:s.bad,miss:s.miss}); if(d>0) SFX.find();
+    box(`<div class="score"><h2>${d>0?'AI 로봇을 이겼어요!':d<0?'아쉽게 졌어요. 다시 겨뤄 봐요!':'AI 로봇과 비겼어요!'}</h2><b>${s.score} 대 ${ai.score}</b>${top?(old?`내 최고 점수를 ${s.score-old}점 넘었어요!`:'첫 점수를 남겼어요!'):`내 최고 점수는 ${ST.best[G.k]||0}점이에요`}<br>${tally(v)}</div><div class="nav"><button class="gh" data-g="lab">실험 다시 보기</button><button class="go" data-g="play">한 번 더</button></div><div class="duo"><div><h3>돌아보기</h3>${G.review(s)}</div><div><h3>우리 반 순위</h3><div id="gRank"></div></div></div><div class="nav"><button class="gh" data-xb>실험 고르기</button></div>`); scrollTo(0,0); rank(); }
   async function rank(){ const el=$('#gRank'), id=ST.id; el.innerHTML='<p>순위를 불러오고 있어요</p>'; let h='<p>인터넷이 연결되면 순위가 보여요.</p>';
-    try{ for(let i=0;i<40&&ST.q.length&&(busy||!off);i++) await new Promise(r=>setTimeout(r,300)); const j=await MAG.call({action:'rank',id,game:G.k}); if(j.ok){ const li=x=>`<li class="${x.id===id?'me':''}"><span>${x.at}등</span><span>${x.id}${x.id===id?' (나)':''}</span><span>${x.score}점</span></li>`; h=j.top.length?`<ol class="rk">${j.top.map(li).join('')}${j.me&&!j.top.some(x=>x.id===id)?'<li class="gap">⋮</li>'+li(j.me):''}</ol><p style="color:var(--mut);font-size:15px">월요일마다 새로 시작해요.</p>`:'<p>아직 이번 주 점수가 없어요. 첫 번째로 도전해 봐요!</p>'; } }catch(e){}
+    try{ for(let i=0;i<40&&ST.q.length&&(busy||!off);i++) await new Promise(r=>setTimeout(r,300)); const j=await MAG.call({action:'rank',id,game:G.k}); if(j.ok){ const li=x=>`<li class="${x.id===id?'me':''}"><span>${x.at}등</span><span>${x.id}${x.id===id?' (나)':''}</span><span>${x.score}점</span></li>`; h=j.top.length?`<ol class="rk">${j.top.map(li).join('')}${j.me&&!j.top.some(x=>x.id===id)?'<li class="gap">⋮</li>'+li(j.me):''}</ol><p style="color:var(--mut);font-size:15px">저마다 가장 높은 점수가 계속 남아요.</p>`:'<p>아직 점수가 없어요. 첫 번째로 도전해 봐요!</p>'; } }catch(e){}
     if(el.isConnected&&ST.id===id) el.innerHTML=h; }
   function click(e){ const b=e.target.closest('[data-g],[data-xb]'); if(!b) return; SFX.pop(); if(b.dataset.g==='play') play(); else if(b.dataset.g==='open') open(); else if(b.dataset.g==='lab') RUN[G.k].start(); else home(); }
-  const api={n:G.n,open,click,get s(){return s;},get P(){return P;}}; GAME[G.k]=api; }
+  const api={G,n:G.n,open,click,get s(){return s;},get P(){return P;},get ai(){return ai;}}; GAME[G.k]=api; }
 
 /* ===== 게임 1. 철을 찾아라 ===== */
 mkGame((()=>{ /* 열쇠, 이름, 철인가, 까닭 */
@@ -561,23 +574,156 @@ mkGame((()=>{ /* 열쇠, 이름, 철인가, 까닭 */
   const plan=R=>{ const L=[]; let t=.15, lane=1; while(t<GT){ lane=(lane+1+Math.floor(R()*2))%3; const p=L.slice(-4).map(o=>o.i), a=L.slice(-3).map(o=>T[o.i][2]); let fe=R()<.5?1:0; if(a.length===3&&a[0]===a[1]&&a[1]===a[2]) fe=1-a[0]; const C=T.map((x,i)=>i).filter(i=>T[i][2]===fe&&!p.includes(i)); L.push({t,i:C[Math.floor(R()*C.length)],l:lane}); t+=.82-.36*t/GT; } return L; };
   function tap(S,o,me){ const[k,n,fe,why]=T[o.i]; if(fe){ o.st=1; o.p=S.hit%2; S.hit++; S.combo++; const v=S.combo>=5?2:1; S.score+=v; SFX.iron(.7); S.fx.push({x:o.x,y:o.y-30,t:0,m:'+'+v,c:'#FFE7A8'}); S.msg=S.combo>=5?`${S.combo}개를 연달아 맞혔어요! 한 개에 2점이에요`:`${josa(n,'은','는')} 붙어요. ${why}`; }
     else { o.st=2; o.w=0; S.bad++; S.combo=0; S.miss.push(n); me.left=Math.max(0,me.left-2); SFX.no(); S.fx.push({x:o.x,y:o.y-30,t:0,m:'-2초',c:'#FFB3A1'}); S.msg=`${n}: ${why}`; } }
-  return {k:'stick',seed:1,n:'철을 찾아라',q:'지나가는 물체 가운데 <b>자석에 붙는 것만</b> 빨리 눌러요!',start:'자석에 붙는 물체를 눌러요!',
+  return {k:'stick',seed:1,par:24,n:'철을 찾아라',q:'지나가는 물체 가운데 <b>자석에 붙는 것만</b> 빨리 눌러요!',start:'자석에 붙는 물체를 눌러요!',
     how:['맞히면 1점이에요. 5개를 연달아 맞히면 그때부터 한 개에 2점이에요.','붙지 않는 물체를 누르면 시간이 2초 줄어들어요.','붙는 물체를 놓치면 연달아 맞힌 수가 0이 돼요.','오늘은 모두에게 같은 순서로 나와요.'],keys:'철을 찾아라 게임 화면. 물체를 누르거나, 숫자 1, 2, 3을 눌러 그 줄에서 가장 앞선 물체를 골라요.',
     init:R=>({plan:plan(R),n:0,t:0,o:[],fx:[],score:0,hit:0,bad:0,lost:0,combo:0,miss:[],msg:''}),
     step(S,dt,me){ S.t+=dt; const v=125+95*S.t/GT; while(S.n<S.plan.length&&S.plan[S.n].t<=S.t){ const p=S.plan[S.n++], d=p.l===1?-1:1; S.o.push({i:p.i,l:p.l,d,x:d>0?-50:W+50,y:LY[p.l],st:0}); }
       for(const o of S.o){ if(o.st===1){ const[a,b]=TOP[o.p]; o.x=ease(o.x,a,dt*12); o.y=ease(o.y,b,dt*12); o.a=(o.a||0)+dt; if(o.a>.55) o.del=1; continue; } o.x+=o.d*v*dt; if(o.st===2) o.w+=dt; if(o.d>0?o.x>W+50:o.x<-50){ o.del=1; if(!o.st&&T[o.i][2]){ S.lost++; if(S.combo>=5) S.msg=`${josa(T[o.i][1],'을','를')} 놓쳤어요. 다시 연달아 맞혀 봐요`; S.combo=0; } } }
-      S.o=S.o.filter(o=>!o.del); S.fx.forEach(f=>f.t+=dt); S.fx=S.fx.filter(f=>f.t<.7); },
+      S.o=S.o.filter(o=>!o.del); fxStep(S,dt); },
     down(S,x,y,me){ let b=null, bd=1e9; for(const o of S.o){ if(o.st) continue; const dx=Math.abs(o.x-x), dy=Math.abs(o.y+8-y); if(dx<54&&dy<54&&dx+dy<bd){ b=o; bd=dx+dy; } } if(b) tap(S,b,me); },
     key(S,k,me){ const l=+k-1; if(!(l>=0&&l<3)) return false; const L=S.o.filter(o=>!o.st&&o.l===l&&o.x>20&&o.x<W-20); if(L.length) tap(S,L.reduce((a,o)=>o.x*o.d>a.x*a.d?o:a),me); return true; },
     draw(g,S){ g.fillStyle='#28433a'; g.fillRect(0,0,W,H); LY.forEach((y,i)=>{ g.fillStyle=i%2?'#31544a':'#2d4c42'; g.fillRect(0,y-46,W,98); g.fillStyle='rgba(207,232,216,.14)'; const d=i===1?-1:1, o=(S.t*(125+47*S.t/GT)*d%64+64)%64; for(let x=o-64;x<W;x+=64){ g.beginPath(); g.moveTo(x,y-40); g.lineTo(x+d*12,y+3); g.lineTo(x,y+46); g.lineTo(x+d*5,y+46); g.lineTo(x+d*17,y+3); g.lineTo(x+d*5,y-40); g.fill(); } });
       for(const o of S.o) if(o.st!==1){ const x=o.x+(o.st===2&&o.w<.4?Math.sin(o.w*60)*6:0); g.globalAlpha=o.st===2?.45:1; pic(g,T[o.i][0],x,o.y-8,1.08); tag(g,T[o.i][1],x,o.y+38,o.st===2?'#A9C4E8':'#FBF6EA','#2B2A33',21); g.globalAlpha=1; }
-      shoe(g,320,48,.8); for(const o of S.o) if(o.st===1) pic(g,T[o.i][0],o.x,o.y,.85); if(S.combo>=2) tag(g,`${S.combo}개 연달아`,140,40,S.combo>=5?'#FFE7A8':'#46685c',S.combo>=5?'#2B2A33':'#E6F7EE',17);
-      for(const f of S.fx){ g.globalAlpha=1-f.t/.7; tx(g,f.m,f.x,f.y-f.t*46,30,f.c); g.globalAlpha=1; } },
+      shoe(g,320,48,.8); for(const o of S.o) if(o.st===1) pic(g,T[o.i][0],o.x,o.y,.85); if(S.combo>=2) tag(g,`${S.combo}개 연달아`,140,40,S.combo>=5?'#FFE7A8':'#46685c',S.combo>=5?'#2B2A33':'#E6F7EE',17); fxDraw(g,S); },
     review(S){ const u=[...new Set(S.miss)]; return `<p>붙는 물체 <b>${S.hit}개</b>를 찾${S.lost?`고 ${S.lost}개를 놓쳤어요`:'았고 하나도 놓치지 않았어요'}.</p>`+(u.length?u.map(n=>`<p><b>${n}</b>: ${T.find(t=>t[1]===n)[3]}</p>`).join(''):'<p>잘못 누른 물체가 하나도 없어요!</p>'); } }; })());
+
+/* ===== 게임 2. 클립 비행: 멀어지면 힘이 약해져서 떨어져요 ===== */
+mkGame((()=>{ const CX=200, FL=392, FAR=112, D=46;
+  const plan=R=>{ const L=[]; let t=.9, c=220; while(t<GT){ let n; do n=125+R()*200; while(Math.abs(n-c)<35||Math.abs(n-c)>150); c=n; L.push({t,c:n,h:66-14*t/GT}); t+=1.6-.45*t/GT; } return L; };
+  return {k:'gap',seed:2,par:13,n:'클립 비행',q:'자석을 위아래로 움직여 <b>클립을 띄운 채</b> 구멍을 지나가요!',start:'자석을 천천히 움직여 구멍을 지나가요!',
+    how:['화면을 누른 채 위아래로 끌어요. 클립이 자석을 따라와요.','구멍을 하나 지날 때마다 1점이에요.','자석을 너무 빨리 올리면 멀어져서 클립이 떨어져요. 자석을 내려 다시 띄워요.','벽에 부딪히면 시간이 2초 줄어들어요.'],keys:'클립 비행 게임 화면. 위아래로 끌거나 위아래 방향키로 자석을 움직여요.',
+    init:R=>({plan:plan(R),n:0,t:0,y:170,cy:216,held:1,v:0,o:[],fx:[],safe:0,score:0,hit:0,bad:0,drop:0,miss:[],msg:''}),
+    down(S,x,y){ S.dg=y-S.y; }, move(S,x,y){ if(S.dg!=null) S.y=clamp(y-S.dg,34,336); }, up(S){ S.dg=null; },
+    key(S,k){ const d={ArrowUp:-26,ArrowDown:26}[k]; if(!d) return false; S.y=clamp(S.y+d,34,336); return true; },
+    step(S,dt,me){ S.t+=dt; S.safe-=dt; const sp=185+65*S.t/GT; while(S.n<S.plan.length&&S.plan[S.n].t<=S.t) S.o.push({...S.plan[S.n++],x:W+30});
+      const gap=S.cy-S.y; if(S.held){ const up=430*Math.min(1,(74/Math.max(30,gap))**2), to=S.y+D; S.cy+=clamp(to-S.cy,-up*dt,520*dt); if(S.cy-S.y>FAR){ S.held=0; S.v=0; S.drop++; S.miss.push('너무 멀리 뗌'); S.msg='툭! 너무 멀어지니 힘이 약해져서 떨어졌어요. 자석을 내려 다시 띄워요'; } }
+      else { S.v+=1000*dt; const was=S.cy; S.cy=Math.min(FL-12,S.cy+S.v*dt); if(S.cy>=FL-12&&was<FL-12) SFX.drop(); if(S.cy-S.y<FAR-26){ S.held=1; SFX.pull(.12); S.msg='다시 떠올랐어요!'; } }
+      for(const o of S.o){ o.x-=sp*dt; if(!o.p&&Math.abs(o.x-CX)<26&&S.held&&S.safe<=0&&Math.abs(S.cy-o.c)>o.h-16){ o.p=2; S.safe=.8; S.bad++; S.miss.push('벽에 부딪힘'); me.left=Math.max(0,me.left-2); SFX.no(); S.fx.push({x:CX,y:S.cy-30,t:0,m:'-2초',c:'#FFB3A1'}); S.msg='쿵! 벽에 부딪혔어요. 구멍 높이를 미리 맞춰 봐요'; }
+        if(!o.p&&o.x<CX-26){ o.p=1; if(S.held){ S.score++; S.hit++; SFX.find(); S.fx.push({x:CX,y:S.cy-30,t:0,m:'+1',c:'#FFE7A8'}); S.msg='통과! 떨어져 있어도 자석이 클립을 당겨요'; } } }
+      S.o=S.o.filter(o=>o.x>-40); fxStep(S,dt); },
+    hum:S=>[S.held?1.1-(S.cy-S.y)/FAR*.8:0],
+    draw(g,S){ room(g,W,H,FL); for(const o of S.o){ const c=o.p===2?'#A9C4E8':o.p?'#6FAE8A':'#D9B27A'; for(const[a,b]of[[12,o.c-o.h],[o.c+o.h,FL]]){ g.fillStyle=c; g.fillRect(o.x-20,a,40,b-a); g.fillStyle='rgba(0,0,0,.18)'; g.fillRect(o.x+10,a,10,b-a); } g.fillStyle='#FFFBF2'; g.fillRect(o.x-25,o.c-o.h-10,50,10); g.fillRect(o.x-25,o.c+o.h,50,10); }
+      g.strokeStyle='#F3EAD6'; g.lineWidth=2.5; g.beginPath(); g.moveTo(CX,FL); g.quadraticCurveTo(CX+(S.held?14:70),(S.cy+FL)/2,CX,S.cy+16); g.stroke(); g.fillStyle='#5b3d24'; rr(g,CX-22,FL-6,44,14,6); g.fill();
+      const gap=S.cy-S.y; if(S.held){ const far=gap>84; for(let i=0;i<3;i++){ const u=(S.t*1.4+i/3)%1, y=S.cy-14-u*Math.max(0,gap-34); g.strokeStyle=far?`rgba(255,150,130,${Math.sin(u*PI)*.9})`:`rgba(255,231,168,${Math.sin(u*PI)*.8})`; g.lineWidth=3; g.beginPath(); g.moveTo(CX-14,y+5); g.quadraticCurveTo(CX,y-5,CX+14,y+5); g.stroke(); } if(far) tag(g,'멀어요!',CX-92,S.cy,'#F2836B','#2B2A33',22); }
+      bar(g,CX,S.y,130,36,1); g.globalAlpha=S.safe>0&&Math.sin(S.t*40)<0?.4:1; if(S.held) clip(g,CX,S.cy,0,STEEL,1.25); else clip(g,CX,S.cy,Math.min(1.5,S.v/300),STEEL,1.25); g.globalAlpha=1; fxDraw(g,S); },
+    review:S=>`<p>구멍 <b>${S.hit}개</b>를 지났고, 클립을 ${S.drop}번 떨어뜨렸어요.</p><p>${S.drop?'자석을 천천히 올리면 클립과 가까워서 떨어지지 않아요.':'한 번도 떨어뜨리지 않았어요!'} 자석은 떨어져 있어도 철을 당기지만, 멀어질수록 힘이 약해져요.</p>`}; })());
+
+/* ===== 게임 3. 클립 낚시: 양쪽 끝에 많이 붙어요 ===== */
+mkGame((()=>{ const CC=['#F2C14E','#EE6C5B','#7FC8A9','#8FB8F0','#E8E8E8'], WL=[150,320,490], TOP=374, LEN=72, FULL=3;
+  const ends=S=>[-1,1].map(s=>[S.x+s*Math.cos(S.a)*LEN,S.y+s*Math.sin(S.a)*LEN]);
+  const place=(S,c)=>{ if(c.w>=0){ c.x=WL[c.w]+(S.R()-.5)*30; c.y=404+S.R()*14; } else { const L=[[34,104],[196,274],[366,444],[536,606]][c.z]; c.x=L[0]+S.R()*(L[1]-L[0]); c.y=TOP-10; } c.r=S.R()*6; c.st=0; c.t=0; };
+  return {k:'pole',seed:3,par:26,n:'클립 낚시',q:'자석의 <b>양쪽 끝</b>으로 바닥에 있는 클립을 많이 건져요!',start:'클립을 붙여 물 밖으로 올려요!',
+    how:['화면을 누른 채 끌어 자석을 움직여요. 물 밖으로 올리면 붙은 클립 하나에 1점이에요.','클립은 자석의 극에만 붙어요. 한쪽 극에 3개까지 붙어요.','구멍 속 클립은 자석을 세워서 건져요.'],keys:'클립 낚시 게임 화면. 끌거나 방향키로 움직이고, 스페이스로 자석을 돌려요.',
+    btns:[['rot','자석 돌리기']], act(S){ S.up^=1; },
+    init(R){ const S={R,t:0,x:320,y:130,a:0,up:0,c:[],fx:[],score:0,hit:0,bad:0,trip:0,best:0,miss:[],msg:''}; for(let i=0;i<8;i++) S.c.push({w:-1,z:i%4,i}); for(let i=0;i<9;i++) S.c.push({w:i%3,z:0,i:i+8}); S.c.forEach(c=>place(S,c)); return S; },
+    down(S,x,y){ S.dg=[x-S.x,y-S.y]; }, move(S,x,y){ if(S.dg){ S.x=clamp(x-S.dg[0],40,600); S.y=clamp(y-S.dg[1],70,350); } }, up(S){ S.dg=null; },
+    key(S,k){ if(k===' '){ S.up^=1; return true; } const d={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-28],ArrowDown:[0,28]}[k]; if(!d) return false; S.x=clamp(S.x+d[0],40,600); S.y=clamp(S.y+d[1],70,350); return true; },
+    step(S,dt){ S.t+=dt; S.a=ease(S.a,S.up?PI/2:0,dt*14); const s=Math.sin(S.a), low=S.y+s*LEN; /* 세운 자석은 구멍에만 깊이 들어가요 */ const inW=WL.some(w=>Math.abs(S.x-w)<24); S.y=Math.min(S.y,s>.5?(inW?408:TOP-14)-s*LEN:TOP-26);
+      const E=ends(S), n=[0,0]; S.c.forEach(c=>{ if(c.st===1) n[c.e]++; });
+      for(const c of S.c){ if(c.st===2){ c.t-=dt; if(c.t<=0) place(S,c); continue; } if(c.st===1){ const p=E[c.e]; c.x=ease(c.x,p[0]+(c.j-1)*15,dt*22); c.y=ease(c.y,p[1]+24+(c.j%2)*10,dt*22); continue; }
+        const e=E.findIndex((p,i)=>n[i]<FULL&&hyp(p[0]-c.x,p[1]-c.y)<38); if(e>=0){ c.st=1; c.e=e; c.j=n[e]++; SFX.iron(.3); S.msg='자석의 극에 착 붙었어요! 물 밖으로 올려요'; } else if(!S.up&&Math.abs(c.x-S.x)<24&&c.y-S.y<34) S.msg='가운데에는 거의 붙지 않아요. 양쪽 끝을 대 봐요'; }
+      const got=S.c.filter(c=>c.st===1); if(got.length&&S.y-s*LEN<96&&S.y<150-s*10){ got.forEach(c=>{ c.st=2; c.t=.5+S.R()*.6; }); S.score+=got.length; S.hit+=got.length; S.trip++; S.best=Math.max(S.best,got.length); SFX.pile(); S.fx.push({x:S.x,y:110,t:0,m:'+'+got.length,c:'#2B2A33'}); S.msg=`클립 ${got.length}개를 건졌어요!`; } fxStep(S,dt); },
+    hum(S){ const E=ends(S), d=Math.min(...S.c.filter(c=>!c.st).map(c=>Math.min(...E.map(p=>hyp(p[0]-c.x,p[1]-c.y))))); return [(1-(d-38)/110)*.8]; },
+    draw(g,S){ g.fillStyle='#CFE6EE'; g.fillRect(0,0,W,100); g.fillStyle='#2E6F8E'; g.fillRect(0,100,W,H-100); g.strokeStyle='#8CC7DD'; g.lineWidth=5; g.beginPath(); for(let x=0;x<=W;x+=8) g.lineTo(x,100+Math.sin(x/28+S.t*2)*4); g.stroke(); tx(g,'여기까지 올려요',W-18,60,22,'#2C5568','right');
+      g.fillStyle='#C9A267'; g.fillRect(0,TOP,W,H-TOP); WL.forEach(w=>{ g.fillStyle='#1F4E66'; rr(g,w-36,TOP-4,72,60,10); g.fill(); g.fillStyle='#C9A267'; g.fillRect(w-36,H-10,72,10); });
+      S.c.filter(c=>!c.st).forEach(c=>clip(g,c.x,c.y,c.r,CC[c.i%5],1.05)); g.strokeStyle='#F3EAD6'; g.lineWidth=3; g.beginPath(); g.moveTo(S.x,0); g.lineTo(S.x,S.y); g.stroke(); S.c.filter(c=>c.st===1).forEach(c=>clip(g,c.x,c.y,(c.j-1)*.2,CC[c.i%5],1.05)); bar(g,S.x,S.y,LEN*2+16,38,0,S.a); fxDraw(g,S); },
+    review:S=>`<p>${S.trip}번에 걸쳐 클립 <b>${S.hit}개</b>를 건졌어요. 한 번에 가장 많이 건진 것은 ${S.best}개예요.</p><p>자석의 힘은 양쪽 끝, <b>극</b>에서 가장 세요. 눕혀서 두 극을 함께 쓰면 한 번에 6개까지 건질 수 있어요.</p>`}; })());
+
+/* ===== 게임 4. 밀어서 골인: 같은 극은 밀고 다른 극은 당겨요 ===== */
+mkGame((()=>{ const L=110, Y=236;
+  const next=S=>{ const R=S.R; S.pb=R()<.5?1:0; S.goal=S.g2===S.goal?-S.goal:(S.g2=S.goal,R()<.5?1:-1); S.px=400; S.win=0; S.x=Math.min(S.x,120); S.st=0; S.pl=0; };
+  return {k:'push',seed:4,par:9,n:'밀어서 골인',q:'내 자석의 극을 바꿔 가며 상대 자석을 <b>골대</b>에 넣어요!',start:'골대가 어느 쪽인지 보고 밀거나 당겨요!',
+    how:['왼쪽 자석이 내 자석이에요. 화면을 누른 채 좌우로 끌어요.','오른쪽 골대에는 같은 극으로 밀어 넣고, 왼쪽 골대에는 다른 극으로 당겨 넣어요.','극을 바꾸려면 뒤집기를 눌러요. 골인하면 1점이에요.','당기다가 서로 붙어 버리면 2초 동안 멈춰요.'],keys:'밀어서 골인 게임 화면. 끌거나 좌우 방향키로 움직이고, 스페이스로 내 자석을 뒤집어요.',
+    btns:[['flip','내 자석 뒤집기']], act(S){ if(S.st<=0) S.fl^=1; },
+    init(R){ const S={R,t:0,x:75,fl:1,goal:0,f:0,fx:[],score:0,hit:0,bad:0,ps:0,pu:0,miss:[],msg:''}; next(S); return S; },
+    down(S,x){ S.dg=x; }, move(S,x){ if(S.dg==null) return; if(S.st<=0) S.x=clamp(S.x+x-S.dg,60,480); S.dg=x; }, up(S){ S.dg=null; },
+    key(S,k){ if(k===' '){ if(S.st<=0) S.fl^=1; return true; } const d={ArrowLeft:-16,ArrowRight:16}[k]; if(!d) return false; if(S.st<=0) S.x=clamp(S.x+d,60,480); return true; },
+    step(S,dt){ S.t+=dt; fxStep(S,dt); S.f=0; if(S.win>0){ S.win-=dt; if(S.win<=0) next(S); return; } if(S.st>0){ S.st-=dt; if(S.st<=0){ S.x=75; S.px=400; S.pl=0; S.msg='다시 해 봐요. 당길 때는 뒤로 물러나면서 끌어와요'; } return; }
+      const same=S.fl===S.pb; if(same) S.x=Math.min(S.x,S.px-L-24); const gap=S.px-S.x-L; if(same){ S.pl=0; if(gap<150){ S.f=1; S.px=Math.min(552,S.px+(165-gap)*4.6*dt); } } else if(gap<135){ S.f=-1; if(!S.pl){ S.pl=1; SFX.pull(.2); } S.px-=(200-gap)*1.9*dt; if(S.px-S.x<=L){ S.px=S.x+L; S.st=2; S.bad++; S.miss.push('붙어 버림'); SFX.magnet(); S.msg='착! 다른 극끼리 붙어 버렸어요. 2초 동안 떼어 내요'; return; } } else S.pl=0;
+      if(S.goal>0?S.px>=532:S.px<=290){ S.win=.55; S.score++; S.hit++; S.goal>0?S.ps++:S.pu++; SFX.find(); S.fx.push({x:S.px,y:Y-60,t:0,m:'골인! +1',c:'#FFE7A8'}); S.msg=S.goal>0?'골인! 같은 극끼리 밀어내는 힘이에요':'골인! 다른 극끼리 끌어당기는 힘이에요'; } },
+    hum(S){ const g=S.px-S.x-L; return S.st>0?[0]:S.f>0?[0,(165-g)/110]:[0,0,0,S.fl===S.pb?0:1-(g-50)/200]; },
+    draw(g,S){ room(g,W,H,Y+32); g.fillStyle='#8a5c30'; g.fillRect(16,Y+26,W-32,10); const r=S.goal>0, x=r?476:236, w=r?148:110; g.fillStyle=S.win>0?'#FFE7A8':'rgba(255,231,168,.28)'; rr(g,x,Y-74,w,102,10); g.fill(); g.strokeStyle='#FFFBF2'; g.lineWidth=6; g.beginPath(); g.moveTo(x,Y+28); g.lineTo(x,Y-74); g.lineTo(x+w,Y-74); g.lineTo(x+w,Y+28); g.stroke(); tag(g,'골대',x+w/2,Y-98,'#FFE7A8','#2B2A33',24);
+      bar(g,S.x,Y,L,50,S.fl); g.globalAlpha=S.win>0?Math.min(1,S.win/.3):1; bar(g,S.px,Y,L,50,S.pb?0:1); g.globalAlpha=1; tag(g,'내 자석',S.x,Y+66,'#46685c','#E6F7EE',22); if(S.st>0) tx(g,`${Math.ceil(S.st)}초 멈춤`,(S.x+S.px)/2,Y-56,30,'#FFB3A1');
+      if(S.f>0&&!(S.win>0)){ arrow(g,S.px-22,Y+118,44); tx(g,'밀어내요',S.px,Y+164,24,'#fff'); } if(S.f<0&&!(S.win>0)){ arrow(g,S.px+22,Y+118,-44); tx(g,'끌어당겨요',S.px,Y+164,24,'#fff'); } fxDraw(g,S); },
+    review:S=>`<p>밀어서 <b>${S.ps}번</b>, 당겨서 <b>${S.pu}번</b> 골인했어요.${S.bad?` ${S.bad}번 붙어 버렸어요.`:''}</p><p>같은 극끼리는 서로 밀어내고, 다른 극끼리는 서로 끌어당겨요.</p>`}; })());
+
+/* ===== 게임 5. 바늘 맞추기: 빨간 바늘은 S극 쪽 ===== */
+mkGame((()=>{ const CX=320, CY=224, ON=.24;
+  const next=S=>{ S.T=wrap(S.T+(S.R()<.5?-1:1)*(1+S.R()*2)); const f=S.R()<.45?1-S.nf:S.nf; if(f!==S.nf){ S.nf=f; S.msg=`이번에는 안쪽이 ${f?'N극':'S극'}이에요!`; } S.q=0; };
+  return {k:'comp',seed:5,par:13,n:'바늘 맞추기',q:'자석을 나침반 둘레로 옮겨 <b>빨간 바늘</b>이 과녁을 가리키게 해요!',start:'빨간 바늘을 과녁에 맞춰요!',
+    how:['나침반 둘레를 누르거나 끌면 자석이 그곳으로 가요.','빨간 바늘이 노란 과녁에 잠깐 머물면 1점이에요.','안쪽 극이 바뀔 때가 있어요. 바늘이 S극과 N극 가운데 어느 쪽을 보는지 떠올려요.'],keys:'바늘 맞추기 게임 화면. 나침반 둘레를 누르거나 좌우 방향키로 자석을 돌려요.',
+    init(R){ const S={R,t:0,A:PI/2,to:PI/2,a:PI/2,T:PI/2,nf:0,q:0,fx:[],score:0,hit:0,bad:0,by:[0,0],miss:[],msg:''}; next(S); S.nf=0; S.msg=''; return S; },
+    down(S,x,y){ S.to=Math.atan2(y-CY,x-CX); }, move(S,x,y){ if(hyp(x-CX,y-CY)>30) S.to=Math.atan2(y-CY,x-CX); }, up(){},
+    key(S,k){ const d={ArrowLeft:-.2,ArrowRight:.2}[k]; if(!d) return false; S.to=wrap(S.to+d); return true; },
+    step(S,dt){ S.t+=dt; S.A=wrap(S.A+wrap(S.to-S.A)*Math.min(1,dt*18)); const T=S.nf?S.A+PI:S.A; S.a=wrap(S.a+wrap(T-S.a)*Math.min(1,dt*10)); fxStep(S,dt);
+      if(Math.abs(wrap(S.a-S.T))<ON){ S.q+=dt; if(S.q>.28){ S.score++; S.hit++; S.by[S.nf]++; SFX.find(); S.fx.push({x:CX+Math.cos(S.T)*70,y:CY+Math.sin(S.T)*60,t:0,m:'+1',c:'#B03A2E'}); S.msg=S.nf?'맞혔어요! 빨간 바늘은 N극에서 밀려나요':'맞혔어요! 빨간 바늘은 S극 쪽으로 끌려와요'; next(S); } } else S.q=0; },
+    hum:S=>[.35+Math.min(.5,Math.abs(wrap(S.to-S.A)))],
+    draw(g,S){ table(g,W,H); compass(g,CX,CY,84,S.a); g.lineCap='butt'; g.strokeStyle='#E8A33D'; g.lineWidth=16; g.beginPath(); g.arc(CX,CY,94,S.T-ON,S.T+ON); g.stroke(); g.strokeStyle='#FFE7A8'; g.lineWidth=8; g.beginPath(); g.arc(CX,CY,94,S.T-ON,S.T+ON); g.stroke(); const x=CX+Math.cos(S.T)*94,y=CY+Math.sin(S.T)*94; g.fillStyle='#FFE7A8'; g.beginPath(); g.arc(x,y,11,0,7); g.fill(); g.fillStyle='#D8433B'; g.beginPath(); g.arc(x,y,6,0,7); g.fill();
+      bar(g,CX+Math.cos(S.A)*158,CY+Math.sin(S.A)*158,92,42,S.nf?0:1,S.A); tag(g,`안쪽은 ${S.nf?'N극':'S극'}`,96,50,S.nf?RED:BLU,'#fff',24); fxDraw(g,S); },
+    review:S=>`<p>안쪽이 S극일 때 <b>${S.by[0]}번</b>, N극일 때 <b>${S.by[1]}번</b> 맞혔어요.</p><p>빨간 바늘은 N극이라서 자석의 S극 쪽을 가리키고, N극에서는 밀려나 반대쪽을 가리켜요.</p>`}; })());
+
+/* ===== 게임 6. 보물 나침반: N극은 북쪽 ===== */
+mkGame((()=>{ const CX=320, CY=226, DN=['북쪽','동쪽','남쪽','서쪽'], WHY=['N극이 가리키는 쪽이 북쪽이에요','북쪽을 보고 서면 오른쪽이 동쪽이에요','S극이 가리키는 쪽이 남쪽이에요','북쪽을 보고 서면 왼쪽이 서쪽이에요'];
+  const next=S=>{ const R=S.R, n=S.hit+S.bad; let q; do q=n<3?[0,2][Math.floor(R()*2)]:Math.floor(R()*4); while(n>=3&&q===S.q); S.q=q; let k; do k=n<6?Math.floor(R()*4)*2:Math.floor(R()*8); while(k===S.k); S.k=k; S.to=N0+k*PI/4; }, at=(S,i)=>S.th+i*PI/2, pos=(S,i)=>[CX+Math.cos(at(S,i))*166,CY+Math.sin(at(S,i))*160];
+  const pick=(S,i,me)=>{ const[x,y]=pos(S,i); if(i===S.q){ S.score++; S.hit++; SFX.find(); S.fx.push({x,y:y-26,t:0,m:'+1',c:'#FFE7A8'}); S.msg=`맞았어요! ${WHY[i]}`; } else { S.bad++; S.miss.push(DN[S.q]); me.left=Math.max(0,me.left-2); SFX.no(); S.fx.push({x,y:y-26,t:0,m:'-2초',c:'#FFB3A1'}); S.msg=`거기는 ${DN[i]}이에요. ${WHY[S.q]}`; } next(S); };
+  const chest=(g,x,y)=>{ g.fillStyle='rgba(0,0,0,.25)'; rr(g,x-31,y-20,66,50,8); g.fill(); g.fillStyle='#A9743F'; rr(g,x-33,y-24,66,50,8); g.fill(); g.fillStyle='#8A5A34'; g.fillRect(x-33,y-4,66,6); g.fillStyle='#F2C14E'; g.fillRect(x-24,y-24,7,50); g.fillRect(x+17,y-24,7,50); rr(g,x-8,y-9,16,17,4); g.fill(); };
+  return {k:'float',seed:6,par:13,n:'보물 나침반',q:'물에 띄운 자석이 멈췄어요. 자석을 보고 <b>말한 방향의 보물</b>을 빨리 찾아요!',start:'자석의 N극이 어디를 가리키는지 봐요!',
+    how:['화면에 나온 방향의 보물 상자를 눌러요. 맞히면 1점이에요.','자석의 N극이 가리키는 쪽이 북쪽이에요. 지도가 돌아가니 자석을 꼭 봐요.','틀리면 시간이 2초 줄어들어요.'],keys:'보물 나침반 게임 화면. 보물 상자를 누르거나 방향키로 골라요.',
+    init(R){ const S={R,t:0,th:N0,q:-1,k:-1,fx:[],score:0,hit:0,bad:0,miss:[],msg:''}; next(S); S.th=S.to; return S; },
+    down(S,x,y,me){ const D=[0,1,2,3].map(i=>{ const p=pos(S,i); return hyp(p[0]-x,p[1]-y); }), i=D.indexOf(Math.min(...D)); if(D[i]<62) pick(S,i,me); },
+    key(S,k,me){ const a={ArrowUp:N0,ArrowRight:0,ArrowDown:PI/2,ArrowLeft:PI}[k]; if(a==null) return false; const D=[0,1,2,3].map(i=>Math.abs(wrap(at(S,i)-a))); pick(S,D.indexOf(Math.min(...D)),me); return true; },
+    step(S,dt){ S.t+=dt; S.th=wrap(S.th+wrap(S.to-S.th)*Math.min(1,dt*13)); fxStep(S,dt); }, hum:()=>[.3],
+    draw(g,S){ g.fillStyle='#D9C08A'; g.fillRect(0,0,W,H); g.fillStyle='#E6D2A2'; rr(g,14,24,W-28,H-38,22); g.fill(); dish(g,CX,CY,108); g.save(); g.translate(CX,CY); g.rotate(S.th); g.fillStyle='#F3C98B'; g.beginPath(); g.ellipse(0,0,86,46,0,0,7); g.fill(); g.restore(); bar(g,CX,CY,140,40,1,S.th); for(let i=0;i<4;i++) chest(g,...pos(S,i)); tag(g,DN[S.q],92,70,'#1f3a32','#FFE7A8',38); tx(g,'보물을 찾아요',92,120,21,'#4A4238'); fxDraw(g,S); },
+    review(S){ const u=[...new Set(S.miss)]; return `<p>보물 <b>${S.hit}개</b>를 찾았어요.</p>`+(u.length?u.map(n=>`<p><b>${n}</b>: ${WHY[DN.indexOf(n)]}</p>`).join(''):'<p>한 번도 틀리지 않았어요!</p>'); }}; })());
+
+/* ===== 게임 7. 한쪽으로 쓱쓱: 한 방향으로 문질러야 자석이 돼요 ===== */
+mkGame((()=>{ const PY=262, A=180, B=460, FULL=6, HX=[-134,134,-118,118,-140,140], HY=[30,30,58,58,86,86], CC=['#F2C14E','#EE6C5B','#7FC8A9','#8FB8F0','#E8E8E8','#F2C14E'];
+  const rub=(S,x)=>{ const dx=x-S.x; S.x=x; S.on=S.dn&&x>A-14&&x<B+14; if(!S.on||S.fin>0) return; S.mv+=Math.abs(dx); if(dx>0){ S.back=0; S.dir=1; S.mg=Math.min(FULL,S.mg+dx/280*1.7); const n=Math.floor(S.mg+.001); if(n>S.pk){ S.score+=n-S.pk; S.hit+=n-S.pk; S.pk=n; SFX.iron(.35); S.fx.push({x:320+HX[n-1],y:PY+20,t:0,m:'+1',c:'#FFE7A8'}); S.msg='클립이 붙었어요! 끝까지 문지른 다음 손을 떼고 왼쪽에서 다시 해요'; } if(S.pk>=FULL){ S.fin=.55; S.pins++; SFX.pile(); S.msg='머리핀 하나를 자석으로 만들었어요! 새 머리핀이에요'; } }
+    else if(dx<0){ S.back-=dx; S.mg=Math.max(0,S.mg+dx/280*2.6); if(S.back>40&&S.dir>0){ S.dir=-1; S.bad++; S.miss.push('거꾸로 문지름'); SFX.no(); S.msg='앗, 거꾸로 문지르면 자석의 성질이 약해져요. 한쪽 방향으로만!'; } } };
+  return {k:'make',seed:7,par:22,n:'한쪽으로 쓱쓱',q:'머리핀을 <b>한쪽 방향으로만</b> 문질러 자석으로 만들어요!',start:'왼쪽 끝에서 오른쪽 끝으로 문질러요!',
+    how:['머리핀 왼쪽을 누른 채 오른쪽으로 쭉 밀고, 손을 떼요. 그리고 다시 왼쪽부터 해요.','머리핀에 클립이 하나 붙을 때마다 1점이에요. 6개가 붙으면 새 머리핀이 나와요.','손을 떼지 않고 거꾸로 문지르면 힘이 약해져서 클립이 떨어져요.'],keys:'한쪽으로 쓱쓱 게임 화면. 누른 채 오른쪽으로 밀거나, 오른쪽 방향키로 문지르고 왼쪽 방향키로 들어서 돌아와요.',
+    init:()=>({t:0,x:150,y:120,dn:0,on:0,mg:0,pk:0,mv:0,rb:0,back:0,dir:1,fin:0,pins:0,fx:[],score:0,hit:0,bad:0,miss:[],msg:''}),
+    down(S,x){ S.x=clamp(x,110,530); S.dn=1; S.dir=1; S.back=0; }, move(S,x){ if(S.dn) rub(S,clamp(x,110,530)); }, up(S){ S.dn=S.on=0; },
+    key(S,k){ if(k==='ArrowRight'){ S.dn=1; clearTimeout(S.kt); S.kt=setTimeout(()=>{ S.dn=S.on=0; },250); rub(S,Math.min(530,S.x+26)); return true; } if(k==='ArrowLeft'){ S.dn=S.on=0; S.x=Math.max(150,S.x-90); return true; } return false; },
+    step(S,dt){ S.t+=dt; S.y=ease(S.y,S.dn?PY-78:PY-150,dt*22); S.rb=ease(S.rb,Math.min(1,S.mv/(dt*900)),.3); S.mv=0; if(S.fin>0){ S.fin-=dt; if(S.fin<=0) S.mg=S.pk=0; } fxStep(S,dt); },
+    hum:S=>[S.mg/FULL*.6,0,S.on?S.rb:0],
+    draw(g,S){ room(g,W,H,PY+128); const n=S.fin>0?FULL:Math.floor(S.mg+.001), lift=S.fin>0?-26*Math.sin(Math.min(1,(.55-S.fin)/.4)*PI/2):0; for(let i=0;i<FULL;i++) if(i<n) clip(g,320+HX[i],PY+HY[i]+lift,(i%2?.12:-.12),CC[i],1.2); PIC.pin(g,320,PY+lift,0,S.fin>0?1:S.mg/FULL*.9);
+      if(!S.dn&&S.fin<=0){ arrow(g,210,PY-34,200,'rgba(255,231,168,.75)'); } bar(g,S.x,S.y,140,42,0,N0); g.fillStyle='rgba(0,0,0,.35)'; rr(g,170,404,300,24,12); g.fill(); g.fillStyle='#FFE7A8'; const k=S.fin>0?1:S.mg/FULL; if(k>.05){ rr(g,173,407,294*k,18,9); g.fill(); } tx(g,'자석의 세기',160,424,21,'#fff','right'); tag(g,`완성 ${S.pins}개`,560,50,'#46685c','#E6F7EE',22); fxDraw(g,S); },
+    review:S=>`<p>머리핀 <b>${S.pins}개</b>를 자석으로 만들고 클립 <b>${S.hit}개</b>를 붙였어요.</p><p>${S.bad?`${S.bad}번 거꾸로 문질렀어요. 끝까지 문지른 다음에는 손을 떼고 처음 자리로 돌아와요.`:'한 번도 거꾸로 문지르지 않았어요!'} 한쪽 방향으로 문질러야 자석의 성질을 띠어요.</p>`}; })());
+
+/* ===== 게임 8. 캔 분리 대작전: 철 캔만 자석에 붙어요 ===== */
+mkGame((()=>{ const plan=R=>{ const L=[]; let t=.1, a=[]; while(t<GT){ let f=R()<.55?1:0; if(a.length>1&&a[0]===a[1]) f=1-a[0]; a=[a.at(-1),f]; if(a[0]==null) a=[f]; L.push({t,f}); t+=1.3-.45*t/GT; } return L; };
+  const lose=(S,me,m,n,x,y)=>{ S.bad++; S.miss.push(n); me.left=Math.max(0,me.left-2); SFX.no(); S.fx.push({x,y,t:0,m:'-2초',c:'#FFB3A1'}); S.msg=m; }, sw=S=>{ S.mag^=1; SFX.clack(); if(!S.mag) S.o.forEach(c=>{ if(c.s===1||c.s===2){ c.s=3; c.v=0; } }); };
+  return {k:'life',seed:8,par:15,n:'캔 분리 대작전',q:'자석을 켜고 꺼서 <b>철 캔</b>을 철 캔 통에 넣어요!',start:'철 캔이 오면 자석을 켜요!',
+    how:['화면을 누르면 위쪽 자석이 켜지고, 다시 누르면 꺼져요.','철 캔이 자석 아래에 오면 켜서 붙이고, 철 캔 통 위에서 꺼서 떨어뜨려요.','알루미늄 캔은 자석에 붙지 않아서 저절로 알루미늄 통에 들어가요.','바르게 나누면 1점, 철 캔을 다른 곳에 떨어뜨리면 시간이 2초 줄어들어요.'],keys:'캔 분리 대작전 게임 화면. 화면을 누르거나 스페이스로 자석을 켜고 꺼요.',
+    init:R=>({plan:plan(R),n:0,t:0,mag:0,o:[],fe:0,al:0,fx:[],score:0,hit:0,bad:0,miss:[],msg:''}),
+    down(S){ sw(S); }, key(S,k){ if(k!==' '&&k!=='Enter') return false; sw(S); return true; },
+    step(S,dt,me){ S.t+=dt; const sp=115+45*S.t/GT; while(S.n<S.plan.length&&S.plan[S.n].t<=S.t) S.o.push({f:S.plan[S.n++].f,x:-16,y:242,s:0,v:0}); fxStep(S,dt);
+      for(const c of S.o){ if(c.s===0){ c.x+=sp*dt; if(S.mag&&c.f&&c.x>112){ c.s=1; } else if(c.x>262){ c.s=3; c.v=0; c.end=1; } } else if(c.s===1){ c.x+=70*dt; c.y-=460*dt; if(c.y<=158){ c.y=158; c.s=2; SFX.iron(1); } } else if(c.s===2){ c.x+=175*dt; if(c.x>560){ c.s=3; c.v=0; } }
+        else { c.v+=1000*dt; c.y+=c.v*dt; if(c.end) c.x+=60*dt; if(!c.end&&c.x<256&&c.y>=242){ c.y=242; c.s=0; } else if(c.y>372){ c.del=1; SFX.drop(.6); const ok=c.x<346?!c.f:c.x<494&&c.f; if(ok){ S.score++; S.hit++; c.f?S.fe++:S.al++; S.fx.push({x:c.x,y:340,t:0,m:'+1',c:'#FFE7A8'}); S.msg=c.f?'철 캔을 바르게 나눴어요!':'알루미늄 캔은 자석에 붙지 않아서 그대로 떨어졌어요'; } else if(c.x<346) lose(S,me,'철 캔이 알루미늄 통에 섞였어요. 철 캔이 올 때 자석을 켜 봐요','철 캔 섞임',c.x,340); else lose(S,me,'자석을 너무 늦게 껐어요. 철 캔 통 위에서 꺼요','너무 늦게 끔',Math.min(590,c.x),340); } } }
+      S.o=S.o.filter(c=>!c.del); },
+    hum:S=>[S.mag?.7:0],
+    draw(g,S){ room(g,W,H,418); g.fillStyle='#54626E'; g.fillRect(60,286,14,132); g.fillRect(566,40,12,378); PIC.belt(g,-10,262,262,S.t,'#3B4751'); PIC.belt(g,100,580,112,S.t,S.mag?'#C9403A':'#3B4751'); tag(g,S.mag?'자석 켜짐':'자석 꺼짐',330,76,S.mag?'#FFE7A8':'#46685c',S.mag?'#2B2A33':'#E6F7EE',28); if(S.mag){ g.fillStyle='rgba(255,231,168,.16)'; g.fillRect(112,136,150,106); }
+      const bin=(x,w,c,a,b)=>{ g.fillStyle=c; g.beginPath(); g.moveTo(x-w/2,350); g.lineTo(x+w/2,350); g.lineTo(x+w/2-9,432); g.lineTo(x-w/2+9,432); g.fill(); tx(g,a,x,384,21,'#fff'); tx(g,b,x,412,21,'#fff'); };
+      S.o.forEach(c=>{ g.save(); g.translate(c.x,c.y); g.scale(1.25,1.25); PIC.can(g,0,-3,c.f); g.restore(); }); bin(296,98,'#2E7F86','알루미늄',`${S.al}개`); bin(420,142,'#7A5AA8','철 캔',`${S.fe}개`); fxDraw(g,S); },
+    review(S){ const n=x=>S.miss.filter(m=>m===x).length, a=n('철 캔 섞임'), b=n('너무 늦게 끔'); return `<p>철 캔 <b>${S.fe}개</b>, 알루미늄 캔 <b>${S.al}개</b>를 바르게 나눴어요.</p>${a?`<p>철 캔 ${a}개가 알루미늄 통에 섞였어요. 철 캔이 자석 아래에 올 때 켜요.</p>`:''}${b?`<p>${b}번은 자석을 늦게 껐어요. 철 캔 통 위에서 꺼요.</p>`:''}<p>철 캔만 자석에 붙어서 두 캔을 나눌 수 있어요.</p>`; }}; })());
+
+/* ===== 게임 9. 탐정 대결: 숨은 극 밝히기 ===== */
+mkGame((()=>{ const RX=320, Y0=176, next=S=>{ S.q=S.R()<.5?1:0; S.top=S.R()<.5?1:0; S.ask=S.n++<4?1:S.R()<.5?1:0; S.y=400; S.ry=Y0; S.w=.12; S.tc=0; };
+  const say=(S,v,me)=>{ const a=S.ask?S.q:1-S.q, same=S.top===S.q, P=x=>x?'N극':'S극', why=`${P(S.top)}을 대니 ${same?'밀려났으니 아랫면은 같은':'끌려왔으니 아랫면은 다른'} 극, ${P(S.q)}이에요${S.ask?'':`. 윗면은 ${P(1-S.q)}이에요`}`; if(v===a){ S.score++; S.hit++; SFX.find(); S.fx.push({x:RX+130,y:S.ry,t:0,m:'+1',c:'#FFE7A8'}); S.msg='맞았어요! '+why; } else { S.bad++; S.miss.push(same?'밀어낼 때':'끌어당길 때'); me.left=Math.max(0,me.left-2); SFX.no(); S.fx.push({x:RX+130,y:S.ry,t:0,m:'-2초',c:'#FFB3A1'}); S.msg=why; } next(S); };
+  return {k:'spy',seed:9,par:13,n:'탐정 대결',q:'막대자석을 댔을 때 고리의 움직임을 보고 <b>숨은 극</b>을 빨리 밝혀요!',start:'물음표가 있는 면은 무슨 극일까요?',
+    how:['막대자석이 올라가면 고리가 밀려나거나 끌려와요.','물음표가 있는 면이 N극인지 S극인지 골라요. 맞히면 1점이에요.','다섯 번째 고리부터는 윗면을 묻기도 해요. 고리의 윗면과 아랫면은 서로 다른 극이에요.','틀리면 시간이 2초 줄어들어요.'],keys:'탐정 대결 게임 화면. 아래 버튼을 누르거나, 왼쪽 방향키로 N극, 오른쪽 방향키로 S극을 골라요.',
+    btns:[['1','N극','n'],['0','S극','s']], act(S,v,me){ say(S,+v,me); }, key(S,k,me){ const v={ArrowLeft:1,ArrowRight:0,n:1,s:0}[k]; if(v==null) return false; say(S,v,me); return true; },
+    init(R){ const S={R,t:0,n:0,fx:[],score:0,hit:0,bad:0,miss:[],msg:''}; next(S); return S; }, down(){},
+    step(S,dt){ S.t+=dt; fxStep(S,dt); S.w-=dt; if(S.w<=0) S.y=ease(S.y,300,dt*13); const tip=S.y-60, same=S.top===S.q; S.st=0; let T=Y0; if(tip-Y0<100){ S.st=same?1:-1; T=same?tip-124:tip-29; if(!same&&!S.tc&&Math.abs(S.ry-T)<5){ S.tc=1; SFX.magnet(); } } S.ry=ease(S.ry,T,dt*13); },
+    hum:S=>S.st>0?[0,.6]:[0],
+    draw(g,S){ room(g,W,H,424); g.fillStyle='#D9B27A'; g.fillRect(RX-6,30,12,226); g.fillStyle='#7d5a3a'; g.fillRect(RX-50,22,100,12); bar(g,RX,S.y,120,50,S.top?0:1,PI/2); for(const b of[0,1]){ const y=S.ry+(b?14:-14), on=S.ask===b; g.fillStyle=on?'#FFE7A8':'#4C9A6A'; rr(g,RX-88,y-13,176,27,8); g.fill(); tx(g,on?'?':b?'아랫면':'윗면',RX,y+9,on?26:19,on?'#2B2A33':'#CFE8D8'); }
+      if(S.st){ g.save(); g.translate(RX+120,S.ry); g.rotate(S.st>0?-PI/2:PI/2); arrow(g,-22,0,34); g.restore(); } tx(g,S.ask?'아랫면은 무슨 극?':'윗면은 무슨 극?',24,60,26,'#FFE7A8','left'); fxDraw(g,S); },
+    review(S){ const a=S.miss.includes('밀어낼 때'), b=S.miss.includes('끌어당길 때'); return `<p>고리 <b>${S.hit}개</b>의 극을 밝혔어요.</p>${a?'<p><b>밀어낼 때</b>: 마주 보는 두 면은 같은 극이에요.</p>':''}${b?'<p><b>끌어당길 때</b>: 마주 보는 두 면은 다른 극이에요.</p>':''}${a||b?'':'<p>한 번도 틀리지 않았어요!</p>'}`; }}; })());
 
 /* ===== 첫 화면 ===== */
 function home(){ if(!ST.id) return gate(); SIM.stop(); CUR=null; $('#lab').hidden=$('#gate').hidden=true; $('#home').hidden=$('#hero').hidden=false; const n=cnt(); shelf(); whoDraw(); $('#cnt').textContent=`도장 ${n}/8`; $('#dots').innerHTML=[...Array(8)].map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join(''); $('#ttl').textContent=ST.title?'칭호: 자석 박사':'8개를 모으면 자석 박사!';
-  $('#grid').innerHTML=EXP.map((e,i)=>{ const gm=ST.gm!==0&&GAME[e.k]; const card=(()=>{ const d=ST.done[e.k], lock=e.sp&&n<4; return `<button class="ex ${e.sp?'sp':''}" data-go="${e.k}" ${lock?'disabled':''}><canvas data-th="${i}" width="480" height="${e.sp?270:300}" aria-hidden="true"></canvas>${e.sp?'<div>':''}<b>${e.sp?'특별 실험: ':''}${e.n}</b><span>${lock?'도장 4개를 모으면 열려요':e.d}</span>${e.sp?'</div>':''}${d?'<i class="st">참잘</i>':''}</button>`; })(); return gm?`<div class="cell">${card}<button class="gm" data-game="${e.k}" ${ST.done[e.k]?'':'disabled'}>${ST.done[e.k]?`게임: ${gm.n}${ST.best&&ST.best[e.k]?` (최고 ${ST.best[e.k]}점)`:''}`:'실험을 끝내면 게임이 열려요'}</button></div>`:card; }).join('');
+  $('#grid').innerHTML=EXP.map((e,i)=>{ const gm=ST.gm!==0&&GAME[e.k]; const card=(()=>{ const d=ST.done[e.k], lock=e.sp&&n<4; return `<button class="ex ${e.sp?'sp':''}" data-go="${e.k}" ${lock?'disabled':''}><canvas data-th="${i}" width="480" height="${e.sp?270:300}" aria-hidden="true"></canvas>${e.sp?'<div>':''}<b>${e.sp?'특별 실험: ':''}${e.n}</b><span>${lock?'도장 4개를 모으면 열려요':e.d}</span>${e.sp?'</div>':''}${d?'<i class="st">참잘</i>':''}</button>`; })(); return gm?`<div class="cell${e.sp?' wide':''}">${card}<button class="gm" data-game="${e.k}" ${ST.done[e.k]?'':'disabled'}>${ST.done[e.k]?`게임: ${gm.n}${ST.best&&ST.best[e.k]?` (최고 ${ST.best[e.k]}점)`:''}`:'실험을 끝내면 게임이 열려요'}</button></div>`:card; }).join('');
   document.querySelectorAll('[data-th]').forEach(c=>{ const g=c.getContext('2d'); g.scale(.75,.75); EXP[+c.dataset.th].C.thumb(g); }); hero(); }
 function notes(){ SIM.stop(); $('#home').hidden=$('#hero').hidden=true; $('#lab').hidden=false; $('#T').textContent='내 실험 노트'; CUR={click:e=>{ if(e.target.closest('[data-xb]')) home(); }}; const L=EXP.filter(e=>ST.done[e.k]);
   $('#B').innerHTML=(L.length?L.map(e=>{ const c=e.C.concl; return `<div class="note"><b>${e.n}</b><br>${fillIn(c.t,i=>`<b>${c.a[i]}</b>`,c.a)}<small>${e.C.note}</small></div>`; }).join(''):'<div class="say">'+EYE+'<div>아직 노트가 비어 있구나. 실험을 하나 끝내면 알아낸 것이 여기에 적힌단다.</div></div>')+'<div class="nav"><button class="go" data-xb>실험 고르러 가기</button></div>'; scrollTo(0,0); }
@@ -593,7 +739,7 @@ let HM=null; function hero(){ const c=$('#heroCv'), w=c.clientWidth, h=c.clientH
   bar(g,x,y,L,L*.24,0,-.25); }
 const hv=$('.hero'); hv.addEventListener('pointermove',e=>{ const r=hv.getBoundingClientRect(); HM=[e.clientX-r.left,e.clientY-r.top]; requestAnimationFrame(hero); }); addEventListener('resize',()=>{ HM=null; if(!$('#hero').hidden) hero(); });
 document.fonts&&document.fonts.ready.then(()=>{ if(!CUR) home(); }); boot();
-if(/[?&]dbg=1/.test(location.search)) window.__lab={RUN,GAME,EXP,get ST(){return ST;},home};
+if(/[?&]dbg=1/.test(location.search)) window.__lab={rival,RUN,GAME,EXP,get ST(){return ST;},home};
 }
 </script>
 </body>

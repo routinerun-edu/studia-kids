@@ -13,8 +13,11 @@ const EXPS = {
   make: '자석이 된 머리핀', life: '생활 속 자석', spy: '극 탐정'
 };
 /* 미니게임. 열쇠는 그 게임을 여는 실험과 같아요. */
-const GAMES = { stick: '철을 찾아라' };
-const GAME_HEAD = ['시각', '아이디', '게임', '점수', '맞힌 수', '틀린 수', '틀린 물체'];
+const GAMES = {
+  stick: '철을 찾아라', gap: '클립 비행', pole: '클립 낚시', push: '밀어서 골인', comp: '바늘 맞추기',
+  float: '보물 나침반', make: '한쪽으로 쓱쓱', life: '캔 분리 대작전', spy: '탐정 대결'
+};
+const GAME_HEAD = ['시각', '아이디', '게임', '점수', '맞힌 수', '틀린 수', '틀린 것'];
 const LOG_HEAD = ['시각', '아이디', '실험', '예상', '정리하기에서 다시 생각한 횟수', '걸린 시간(초)'];
 const STU_HEAD = ['아이디', '이름 또는 메모', '사용', '만든 날', '마지막 접속'];
 const MAX_ROWS = 50000, MAX_STUDENTS = 500, PW_MIN = 6;
@@ -95,41 +98,36 @@ function game_(d) {
   if (rid) cache.put('g:' + rid, '1', 21600);
   return { ok: true };
 }
-/** 이번 주(월요일부터, 한국 시각) 순위: 아이디마다 가장 높은 점수. 상위 5명과 내 순위만 보내요. */
+/** 순위: 아이디마다 지금까지 가장 높은 점수. 상위 5명과 내 순위만 보내요. */
 function rank_(d) {
   const s = findStudent_(d.id);
   if (!s) return { ok: false, code: 'noid' };
   if (!s.on) return { ok: false, code: 'off' };
   if (!Object.prototype.hasOwnProperty.call(GAMES, d.game)) return { ok: false, code: 'bad' };
-  const from = week_(), on = {}, best = {};
+  const on = {}, best = {};
   students_().forEach(function (r) { if (r[2] !== '중지') on[id_(r[0])] = 1; });
   rows_('게임', GAME_HEAD).forEach(function (r) {
     const id = id_(r[1]);
-    if (r[2] === GAMES[d.game] && on[id] && ms_(r[0]) >= from) best[id] = Math.max(best[id] || 0, Number(r[3]) || 0);
+    if (r[2] === GAMES[d.game] && on[id]) best[id] = Math.max(best[id] || 0, Number(r[3]) || 0);
   });
   const all = Object.keys(best).map(function (id) { return { id: id, score: best[id] }; }).sort(function (a, b) { return b.score - a.score || (a.id < b.id ? -1 : 1); });
   all.forEach(function (x, i) { x.at = i && all[i - 1].score === x.score ? all[i - 1].at : i + 1; });
   return { ok: true, top: all.slice(0, 5), me: all.filter(function (x) { return x.id === s.id; })[0] || null };
 }
-function week_() {
-  const H = 9 * 36e5, t = Date.now() + H, day = Math.floor(t / 864e5), dow = (day + 3) % 7; /* 1970년 1월 1일은 목요일, 월요일이 0 */
-  return (day - dow) * 864e5 - H;
-}
 function adminGame_(d) {
   sheet_('설정', ['항목', '값']).getRange(3, 1, 1, 2).setValues([['미니게임', d.on ? '켜짐' : '꺼짐']]);
   return { ok: true };
 }
-/** 학생과 게임마다 한 줄: [아이디, 게임, 최고 점수, 이번 주 최고 점수, 한 횟수, {틀린 물체: 횟수}] */
+/** 학생과 게임마다 한 줄: [아이디, 게임, 최고 점수, 한 횟수, {틀린 것: 횟수}] */
 function gameSum_() {
-  const from = week_(), by = {}, key = {};
+  const by = {}, key = {};
   Object.keys(GAMES).forEach(function (k) { key[GAMES[k]] = k; });
   rows_('게임', GAME_HEAD).forEach(function (r) {
     const id = id_(r[1]), g = key[r[2]];
     if (!id || !g) return;
-    const o = by[id + '|' + g] = by[id + '|' + g] || [id, g, 0, 0, 0, {}], n = Number(r[3]) || 0;
-    o[2] = Math.max(o[2], n); o[4]++;
-    if (ms_(r[0]) >= from) o[3] = Math.max(o[3], n);
-    String(r[6]).split(', ').filter(String).forEach(function (x) { o[5][x] = (o[5][x] || 0) + 1; });
+    const o = by[id + '|' + g] = by[id + '|' + g] || [id, g, 0, 0, {}], n = Number(r[3]) || 0;
+    o[2] = Math.max(o[2], n); o[3]++;
+    String(r[6]).split(', ').filter(String).forEach(function (x) { o[4][x] = (o[4][x] || 0) + 1; });
   });
   return Object.keys(by).map(function (k) { return by[k]; });
 }
