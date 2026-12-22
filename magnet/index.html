@@ -135,17 +135,19 @@ const iron=(n,k=1,v=1)=>{ const p=(1.25-.35*k)*(.95+Math.random()*.1); tick(n,38
 const magnet=n=>{ [[0,1],[.03,.4],[.052,.18]].forEach(([d,v])=>{ tick(n+d,2100,.7,.03,.75*v); ping(n+d,1240,.06,.13*v); ping(n+d,2080,.045,.09*v); ping(n+d,3350,.03,.05*v); ping(n+d,210,.09,.34*v,'triangle',85); }); };
 const tone=(f,t=.1,v=.08,ty='sine',w=0)=>play(n=>ping(n+w,f,t,v,ty));
 const SFX={pop:()=>tone(620,.08),clack:()=>{tone(1500,.04,.07,'square');tone(300,.07,.1,'triangle');},find:()=>{tone(660,.12);tone(990,.2,.08,'sine',.1);},no:()=>tone(200,.16,.08,'triangle'),stamp:()=>{tone(120,.2,.2,'triangle');[523,659,784].forEach((f,i)=>tone(f,.3,.07,'sine',.15+i*.1));},
-  iron:k=>play(n=>iron(n,k)), magnet:()=>play(magnet), pile:()=>play(n=>{ for(let i=0;i<9;i++) iron(n+i*.026+Math.random()*.02,.25+Math.random()*.3,.75-i*.055); }),
+  iron:k=>play(n=>iron(n,k)), magnet:()=>play(magnet),
+  /* 끌려가는 소리: 스윽 하고 점점 높아져요. 곧이어 magnet이 착 */
+  pull:(t=.24)=>play(n=>{ const b=AC.createBufferSource(), p=AC.createBiquadFilter(), g=AC.createGain(); b.buffer=NOISE; p.type='bandpass'; p.Q.value=2.2; p.frequency.setValueAtTime(420,n); p.frequency.exponentialRampToValueAtTime(2600,n+t); g.gain.setValueAtTime(.02,n); g.gain.exponentialRampToValueAtTime(.42,n+t*.9); g.gain.linearRampToValueAtTime(0,n+t+.03); b.connect(p).connect(g).connect(OUT); b.start(n,Math.random()*.6,t+.05); const o=AC.createOscillator(), h=AC.createGain(); o.type='triangle'; o.frequency.setValueAtTime(170,n); o.frequency.exponentialRampToValueAtTime(620,n+t); h.gain.setValueAtTime(.03,n); h.gain.exponentialRampToValueAtTime(.2,n+t*.9); h.gain.linearRampToValueAtTime(0,n+t+.02); o.connect(h).connect(OUT); o.start(n); o.stop(n+t+.03); }), pile:()=>play(n=>{ for(let i=0;i<9;i++) iron(n+i*.026+Math.random()*.02,.25+Math.random()*.3,.75-i*.055); }),
   drop:(v=1)=>play(n=>{ [[0,1],[.075,.45],[.12,.2]].forEach(([d,k])=>{ tick(n+d,2900,1.5,.02,.22*k*v); ping(n+d,3100+d*2000,.05,.05*k*v); ping(n+d,240,.05,.16*k*v,'triangle',140); }); })};
-/* 계속 나는 소리: 자기장(약한 윙윙), 밀어내는 힘(웅), 문지르기(슥슥). 0에서 1 사이 세기로 조절하고, 가만히 두면 작아져요. */
-const HUM={n:null,a:0,l:[0,0,0],
+/* 계속 나는 소리: 자기장(약한 윙윙), 밀어내는 힘(웅), 문지르기(슥슥), 당기는 힘(가까울수록 높아지는 우웅). 0에서 1 사이 세기로 조절하고, 가만히 두면 작아져요. */
+const HUM={n:null,a:0,l:[0,0,0,0],
   make(){ const lfo=(hz,d,g)=>{ const o=AC.createOscillator(), k=AC.createGain(); o.frequency.value=hz; k.gain.value=d; o.connect(k).connect(g.gain); o.start(); }, ch=(L,cut,hz,d)=>{ const lp=AC.createBiquadFilter(), am=AC.createGain(), g=AC.createGain(); lp.frequency.value=cut; am.gain.value=1-d; g.gain.value=0; lfo(hz,d,am); const os=L.map(([ty,f,v])=>{ const o=AC.createOscillator(), k=AC.createGain(); o.type=ty; o.frequency.value=f; k.gain.value=v; o.connect(k).connect(lp); o.start(); return o; }); lp.connect(am).connect(g).connect(OUT); return {g,os,f:L.map(x=>x[1])}; };
     const b=AC.createBufferSource(), p=AC.createBiquadFilter(), g=AC.createGain(); b.buffer=NOISE; b.loop=true; p.type='bandpass'; p.frequency.value=2400; p.Q.value=.9; g.gain.value=0; b.connect(p).connect(g).connect(OUT); b.start();
-    this.n=[ch([['sine',196,.6],['sine',199.4,.6],['triangle',392,.22]],900,2.6,.42),ch([['sawtooth',92,.5],['sawtooth',93.6,.5],['triangle',184,.5]],460,7,.22),{g}]; },
-  set(v){ if(!ST.snd||!AC||AC.state!=='running') return; v=(v||[]).map(x=>clamp(x||0,0,1)); while(v.length<3) v.push(0); if(!this.n){ if(!v.some(x=>x>.01)) return; this.make(); }
-    const d=Math.abs(v[0]-this.l[0])+Math.abs(v[1]-this.l[1]); this.l=v; this.a=clamp(this.a*.992+d*6,.25,1); const T=AC.currentTime, n=this.n, go=(p,x,t)=>p.setTargetAtTime(x,T,t);
-    go(n[0].g.gain,v[0]**1.5*.05*this.a,.08); go(n[1].g.gain,v[1]**1.3*.3*this.a,.05); go(n[2].g.gain,v[2]*.09,.03); [0,1].forEach(i=>n[i].os.forEach((o,j)=>go(o.frequency,n[i].f[j]*(1+v[i]*(i?.35:.12)),.08))); },
-  off(){ this.a=0; this.l=[0,0,0]; if(this.n) this.n.forEach(x=>x.g.gain.setTargetAtTime(0,AC.currentTime,.03)); } };
+    this.n=[ch([['sine',196,.6],['sine',199.4,.6],['triangle',392,.22]],900,2.6,.42),ch([['sawtooth',104,.5],['sawtooth',106.4,.5],['triangle',208,.7],['triangle',312,.35]],820,6.5,.34),{g},ch([['triangle',165,.6],['triangle',166.8,.6],['sine',330,.4]],1100,11,.25)]; },
+  set(v){ if(!ST.snd||!AC||AC.state!=='running') return; v=(v||[]).map(x=>clamp(x||0,0,1)); while(v.length<4) v.push(0); if(!this.n){ if(!v.some(x=>x>.01)) return; this.make(); }
+    const d=Math.abs(v[0]-this.l[0])+Math.abs(v[1]-this.l[1])+Math.abs(v[3]-this.l[3]); this.l=v; this.a=clamp(this.a*.992+d*6,.25,1); const T=AC.currentTime, n=this.n, go=(p,x,t)=>p.setTargetAtTime(x,T,t);
+    go(n[0].g.gain,v[0]**1.5*.05*this.a,.08); go(n[1].g.gain,v[1]**.8*.34*Math.max(.45,this.a),.05); go(n[3].g.gain,v[3]**1.4*.2*this.a,.05); go(n[2].g.gain,v[2]*.09,.03); [0,1,3].forEach(i=>n[i].os.forEach((o,j)=>go(o.frequency,n[i].f[j]*(1+v[i]*[.12,.4,0,1.1][i]),.08))); },
+  off(){ this.a=0; this.l=[0,0,0,0]; if(this.n) this.n.forEach(x=>x.g.gain.setTargetAtTime(0,AC.currentTime,.03)); } };
 document.addEventListener('visibilitychange',()=>document.hidden&&HUM.off());
 
 /* ===== 그림 도우미 ===== */
@@ -270,7 +272,7 @@ mkExp((()=>{ const O=[['nail','철 못',1,75,262],['marble','유리구슬',0,195
       const i=near(o.x,o.y,o.f?52:44); if(i<0) continue;
       if(o.f){ o.at=i+1; SFX.iron({nail:.8,bull:.9,clip:.3,tie:.15}[o.k]); S.msg=`${o.n}: 자석에 붙어요. 철로 되어 있어요`; if(!S.r[o.k]) S.r[o.k]=1; } else if(!S.r[o.k]){ S.r[o.k]=2; SFX.no(); S.msg=`${o.n}: 자석에 붙지 않아요`; if(o.k==='can') S.msg+='. 금속인데도요!'; }
       const v=Object.values(S.r); if(v.filter(z=>z===1).length>=3) got('iron'); if(v.filter(z=>z===2).length>=3) got('non'); if(S.r.can) got('can'); } },
-  /* 소리 세기 [자기장, 밀어내는 힘, 문지르기] */
+  /* 소리 세기 [자기장, 밀어내는 힘, 문지르기, 당기는 힘] */
   hum(S){ const d=Math.min(...S.o.filter(o=>!o.at).map(o=>Math.min(hyp(S.x-36-o.x,S.y+54-o.y),hyp(S.x+36-o.x,S.y+54-o.y)))); return [1-(d-45)/110]; },
   live:S=>S.msg,
   draw(g,S){ table(g,W,H); const lab=o=>{ const r=S.r[o.k]; if(o.k==='scis'){ tag(g,S.blade?'날 붙음':'날',o.x0-52,o.y0+48,S.blade?'#FFE7A8':'#46685c',S.blade?'#2B2A33':'#E6F7EE'); tag(g,S.hand?'손잡이 안 붙음':'손잡이',o.x0+58,o.y0+48,S.hand?'#A9C4E8':'#46685c',S.hand?'#2B2A33':'#E6F7EE'); return; } tag(g,o.n,o.x0,o.y0+48,r===1?'#FFE7A8':r===2?'#A9C4E8':'#46685c',r?'#2B2A33':'#E6F7EE'); };
@@ -296,7 +298,7 @@ mkExp((()=>{ const TX=330,TOP=235,FL=388,R=96,PY=196; const NM={'':'','paper':'�
       if(S.pl==='iron'){ S.held=0; S.why='iron'; S.v=0; got('iron'); }
       else if(gap>R){ S.held=0; S.why='far'; S.v=0; got('fall'); }
       else if(gap>18){ S.ft+=dt; if(S.ft>.5) got('float'); if(S.pl){ S.pt+=dt; if(S.pt>.7){ S.seen[S.pl]=1; if(S.seen.paper&&S.seen.plas) got('thru'); } } } else S.ft=0; }
-    else { S.v+=900*dt; S.cy=Math.min(FL,S.cy+S.v*dt); if(S.cy>=FL){ if(S.v>60) SFX.drop(); S.v=0; } if(!S.pl&&S.cy-my<R-8&&S.cy>my-20){ S.held=1; S.why=''; S.ft=0; S.tc=gap<=18; SFX.iron(.35); } } },
+    else { S.v+=900*dt; S.cy=Math.min(FL,S.cy+S.v*dt); if(S.cy>=FL){ if(S.v>60) SFX.drop(); S.v=0; } if(!S.pl&&S.cy-my<R-8&&S.cy>my-20){ S.held=1; S.why=''; S.ft=0; S.tc=gap<=18; SFX.pull(.1); setTimeout(SFX.iron,90,.45); } } },
   hum(S){ const gap=TOP-S.y-20; return [S.held?(gap>18?1.05-gap/R*.75:.15):S.pl?0:1-(S.cy-S.y-20-R)/90]; },
   live:S=>{ const gap=TOP-S.y-20; if(!S.held) return S.why==='iron'?'철판을 끼우니 툭! 자석의 힘이 철판에 막혀 클립까지 닿지 못해요. 판을 비우고 자석을 내려 다시 붙여요':'툭! 너무 멀어지니 떨어졌어요. '+(S.pl?'판을 비우고 ':'')+'자석을 바닥까지 내려 다시 붙여요';
     if(S.pl) return `${NM[S.pl]}을 끼워도 클립이 그대로 떠 있어요!`.replace('종이을','종이를'); return gap>18?`${(gap/20).toFixed(0)}cm 떨어졌는데도 클립이 공중에 떠 있어요!`:'클립이 자석에 붙어 있어요. 자석을 천천히 위로 올려 보세요'; },
@@ -349,15 +351,15 @@ mkExp((()=>{ const L=150,RH=28;
   help:'왼쪽 자석을 끌어서 오른쪽 자석에 가까이 가요. 뒤집기로 극을 바꿔 봐요.',
   init:()=>({m:'bar',x:120,y:230,rx:470,fl:1,fr:0,f:0,st:0,t:{},ring:[1,1,0,0,1],ry:[0,0,0,0,0],hi:0,lo:0,pr:[],fa:[],pu:0}),
   ctrl:S=>row(btn('m:bar','막대자석',S.m==='bar'),btn('m:ring','고리 자석 탑',S.m==='ring'))+(S.m==='bar'?row(btn('fl','왼쪽 뒤집기'),btn('fr','오른쪽 뒤집기')):`<div class="lbl">뒤집을 고리 (그림을 눌러도 돼요)</div>`+row(...[0,1,2,3,4].map(i=>`<button data-xc="r:${i}" style="flex-basis:44px">${i+1}층</button>`))),
-  act(S,v){ if(v.startsWith('m:')) S.m=v.slice(2); else if(v.startsWith('r:')) S.ring[+v.slice(2)]^=1; else { S[v]^=1; S.st=0; S.t={}; } },
+  act(S,v){ if(v.startsWith('m:')) S.m=v.slice(2); else if(v.startsWith('r:')) S.ring[+v.slice(2)]^=1; else { S[v]^=1; S.st=S.pl=0; S.t={}; } },
   down(S,x,y){ if(S.m==='ring'){ const i=S.ry.findIndex(r=>Math.abs(y-r)<RH/2+4); if(i>=0&&Math.abs(x-320)<110){ S.ring[i]^=1; SFX.pop(); } } else S.dg=x-S.x; },
   move(S,x){ if(S.m==='bar'&&S.dg!=null) S.x=clamp(x-S.dg,85,S.st?405:Math.min(480,S.rx-L-(S.same?34:0))); },
   up(S){ S.dg=null; }, pos:S=>[S.x,S.y],
-  step(S,dt,got){ if(S.m==='ring'){ let y=366; let gaps=0; for(let i=0;i<5;i++){ let same=false; if(i){ same=S.ring[i]!==S.ring[i-1]; if(same) gaps++; y-=RH+(same?32:1); } S.ry[i]=S.ry[i]?ease(S.ry[i],y,dt*9):y; if(i){ /* 고리 사이: 떠오르면 웅, 내려앉으면 착 */ const p=S.pr[i]; if(p!=null&&p!==same&&same) S.pu=1; if(p&&!same) S.fa[i]=1; S.pr[i]=same; if(S.fa[i]&&!same&&S.ry[i-1]-S.ry[i]<RH+5){ S.fa[i]=0; SFX.magnet(); } if(same) S.fa[i]=0; } } S.pu=Math.max(0,S.pu-dt*.9); S.gaps=gaps; if(gaps===4&&Math.abs(S.ry[4]-y)<4) S.hi=1; if(gaps===0&&Math.abs(S.ry[4]-y)<4) S.lo=1; if(S.hi&&S.lo) got('tower'); return; }
+  step(S,dt,got){ if(S.m==='ring'){ let y=366; let gaps=0; for(let i=0;i<5;i++){ let same=false; if(i){ same=S.ring[i]!==S.ring[i-1]; if(same) gaps++; y-=RH+(same?32:1); } S.ry[i]=S.ry[i]?ease(S.ry[i],y,dt*9):y; if(i){ /* 고리 사이: 떠오르면 웅, 내려앉으면 착 */ const p=S.pr[i]; if(p!=null&&p!==same&&same) S.pu=1; if(p&&!same){ S.fa[i]=1; SFX.pull(.2); } S.pr[i]=same; if(S.fa[i]&&!same&&S.ry[i-1]-S.ry[i]<RH+5){ S.fa[i]=0; SFX.magnet(); } if(same) S.fa[i]=0; } } S.pu=Math.max(0,S.pu-dt*.9); S.gaps=gaps; if(gaps===4&&Math.abs(S.ry[4]-y)<4) S.hi=1; if(gaps===0&&Math.abs(S.ry[4]-y)<4) S.lo=1; if(S.hi&&S.lo) got('tower'); return; }
     /* 왼쪽 자석의 오른쪽 극 / 오른쪽 자석의 왼쪽 극 (1=N) */ S.a=S.fl; S.b=S.fr?0:1; S.same=S.a===S.b; let gap=S.rx-S.x-L; S.f=0;
     if(S.same){ if(gap<150){ S.f=1; S.rx=Math.min(555,S.rx+(160-gap)*5*dt); S.t.r=(S.t.r||0)+dt; if(S.t.r>.35) got(S.a?'nn':'ss'); if(S.rx>=555&&S.x>555-L-34) S.x=555-L-34; } }
-    else if(S.st){ S.rx=S.x+L; S.f=-1; } else if(gap<130){ S.f=-1; S.rx-=(200-gap)*4*dt; if(S.rx<=S.x+L){ S.rx=S.x+L; S.st=1; SFX.magnet(); got('ns'); } } },
-  hum(S){ if(S.m==='ring') return [0,S.pu]; const gap=S.rx-S.x-L; return S.st?[0]:S.same?[(1-(gap-150)/150)*.5*(gap>150),(160-gap)/105]:[1-(gap-40)/260]; },
+    else if(S.st){ S.rx=S.x+L; S.f=-1; } else if(gap<130){ if(!S.pl){ S.pl=1; SFX.pull(Math.max(.1,Math.log(200/(200-gap))/4+.02)); } S.f=-1; S.rx-=(200-gap)*4*dt; if(S.rx<=S.x+L){ S.rx=S.x+L; S.st=1; SFX.magnet(); got('ns'); } } },
+  hum(S){ if(S.m==='ring') return [0,S.pu]; const gap=S.rx-S.x-L; return S.st?[0]:S.same?[(1-(gap-150)/150)*.5*(gap>150),(160-gap)/105]:[0,0,0,1-(gap-60)/260]; },
   live:S=>{ if(S.m==='ring') return S.gaps===4?'같은 극끼리 마주 보니 고리가 모두 떠서 탑이 높아졌어요!':S.gaps===0?'다른 극끼리 마주 보니 딱 붙어서 탑이 낮아졌어요!':'고리를 뒤집어 가장 높은 탑과 가장 낮은 탑을 만들어 보세요'; const p=`${S.a?'N':'S'}극과 ${S.b?'N':'S'}극`; return S.f>0?`${p}: 슝! 서로 밀어내요`:S.f<0?`${p}: ${S.st?'착! ':''}서로 끌어당겨요`:`지금 마주 보는 극은 ${p}이에요. 가까이 가져가 보세요`; },
   draw(g,S){ if(S.m==='ring'){ room(g,W,H,388); g.fillStyle='#8A5A34'; rr(g,220,380,200,20,8); g.fill(); g.fillStyle='#D9B27A'; g.fillRect(313,60,14,322);
       S.ry.forEach((y,i)=>{ const up=S.ring[i]; for(const[dy,c]of[[RH/4,up?BLU:RED],[-RH/4,up?RED:BLU]]){ g.fillStyle=c; rr(g,240,y+dy-RH/4,160,RH/2,5); g.fill(); } tx(g,up?'N':'S',258,y-1,14,'#fff'); tx(g,up?'S':'N',258,y+13,14,'#fff'); tx(g,`${i+1}층`,436,y+7,18,'#E6F7EE','left'); if(i&&S.ring[i]!==S.ring[i-1]) tx(g,'밀어냄',190,y+RH/2+22,18,'#FFE7A8'); }); return; }
@@ -499,8 +501,8 @@ mkExp((()=>{ const RX=320,Y0=170; const newQ=S=>{ S.q=S.rd===2&&S.hist[0]===S.hi
   ctrl:S=>row(btn('flip','막대자석 뒤집기'))+(S.win?'':`<div class="lbl">고리 자석의 아랫면은?</div>`+row(btn('a:1','N극',0,!Object.keys(S.ty).length),btn('a:0','S극',0,!Object.keys(S.ty).length))),
   act(S,v,got){ if(v==='flip'){ S.top^=1; S.y=375; S.msg=''; return; } if(S.win) return; if(+v.slice(2)===S.q){ S.rd++; got('r'+S.rd); S.msg=S.rd<3?`정답! 고리 자석 ${S.rd}개의 비밀을 풀었어요. 다음 고리예요`:'사건 해결! 세 고리의 극을 모두 밝혔어요'; if(S.rd<3) newQ(S); else S.win=1; } else { SFX.no(); S.msg='단서를 다시 봐요. 밀어내면 같은 극, 끌어당기면 다른 극이에요'; } },
   ...dragXY(RX,RX,250,375,S=>{ if(S.y<340) S.msg=''; }),
-  step(S,dt){ const tip=S.y-60, d=tip-Y0, same=S.top===S.q; S.st=0; let T=Y0; if(d<85){ S.st=same?1:-1; T=same?tip-108:tip-17; S.ty[S.top]=1; } S.ry=ease(S.ry,T,dt*(S.st<0?14:7)); if(S.st<0){ if(!S.tc&&Math.abs(S.ry-T)<4){ S.tc=1; SFX.magnet(); } } else S.tc=0; },
-  hum(S){ const d=S.y-60-Y0; return S.st>0?[0,1-(d-20)/90]:S.st<0?[S.tc?0:.8]:[(1-(d-85)/110)*.7]; },
+  step(S,dt){ const tip=S.y-60, d=tip-Y0, same=S.top===S.q; const was=S.st; S.st=0; let T=Y0; if(d<85){ S.st=same?1:-1; if(!same&&was>=0) SFX.pull(.2); T=same?tip-108:tip-17; S.ty[S.top]=1; } S.ry=ease(S.ry,T,dt*(S.st<0?14:7)); if(S.st<0){ if(!S.tc&&Math.abs(S.ry-T)<4){ S.tc=1; SFX.magnet(); } } else S.tc=0; },
+  hum(S){ const d=S.y-60-Y0; return S.st>0?[0,1-(d-20)/90]:S.st<0?[S.tc?.15:.5]:S.top===S.q?[(1-(d-85)/110)*.7]:[0,0,0,(1-(d-85)/110)*.8]; },
   live:S=>S.msg||(S.st>0?`막대자석의 ${S.top?'N':'S'}극을 대니 고리가 위로 밀려나요!`:S.st<0?`막대자석의 ${S.top?'N':'S'}극을 대니 고리가 끌려 내려와요!`:'막대자석을 위로 올려 고리에 가까이 대 보세요'),
   draw(g,S){ room(g,W,H,424); g.fillStyle='#D9B27A'; g.fillRect(RX-6,30,12,210); g.fillStyle='#7d5a3a'; g.fillRect(RX-50,22,100,12); bar(g,RX,S.y,120,46,S.top?0:1,PI/2); ring(g,RX,S.ry,S.win?'#C9A45C':undefined);
     if(S.st){ g.save(); g.translate(440,S.ry); g.rotate(S.st>0?-PI/2:PI/2); arrow(g,-20,0,34); g.restore(); tx(g,S.st>0?'밀어냄':'끌어당김',470,S.ry+8,22,'#FFE7A8','left'); } for(let i=0;i<3;i++){ g.fillStyle=i<S.rd?'#FFE7A8':'#46685c'; g.beginPath(); g.arc(50+i*40,50,14,0,7); g.fill(); if(i<S.rd) tx(g,'✓',50+i*40,57,18,'#2B2A33'); } },
