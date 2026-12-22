@@ -3,7 +3,7 @@
  * 기록 시트의 [확장 프로그램] > [Apps Script]에 있고, 웹 앱으로 배포해서 써요.
  * 고친 뒤에는 [배포] > [배포 관리] > 연필 > [새 버전]으로 배포해야 주소가 그대로예요.
  *
- * 시트: '학생'(선생님이 정한 아이디) · '기록'(실험을 끝낼 때마다 한 줄) · '게임'(미니게임을 할 때마다 한 줄) · '한눈에'(수식) · '설정'(관리자 비밀번호, 미니게임 켜고 끄기)
+ * 시트: '학생'(선생님이 정한 아이디) · '기록'(실험을 끝낼 때마다 한 줄) · '게임'(미니게임을 할 때마다 한 줄) · '문제'(단원 문제를 풀 때마다 한 줄) · '한눈에'(수식) · '설정'(관리자 비밀번호, 미니게임 켜고 끄기)
  * 관리자 비밀번호는 선생님이 '설정' 시트 B2 칸에 직접 적어요. 코드에는 적지 않아요.
  * @OnlyCurrentDoc
  */
@@ -18,6 +18,9 @@ const GAMES = {
   float: '보물 나침반', make: '한쪽으로 쓱쓱', life: '캔 분리 대작전', spy: '탐정 대결'
 };
 const GAME_HEAD = ['시각', '아이디', '게임', '점수', '맞힌 수', '틀린 수', '틀린 것'];
+/* 단원 문제 묶음: [이름, 문제 수]. 문제는 quiz.js에 있어요. */
+const QUIZ = { a: ['자석에 붙는 물체와 힘', 6], b: ['자석의 극과 밀고 당기기', 6], c: ['나침반과 자석의 방향', 6], d: ['자석 만들기와 생활 속 자석', 6] };
+const QUIZ_HEAD = ['시각', '아이디', '묶음', '한 번에 맞힌 수', '문제 수', '틀린 문제', '걸린 시간(초)'];
 const LOG_HEAD = ['시각', '아이디', '실험', '예상', '정리하기에서 다시 생각한 횟수', '걸린 시간(초)'];
 const STU_HEAD = ['아이디', '이름 또는 메모', '사용', '만든 날', '마지막 접속'];
 const MAX_ROWS = 50000, MAX_STUDENTS = 500, PW_MIN = 6;
@@ -34,6 +37,7 @@ function doPost(e) {
     if (d.action === 'login') return out_(login_(d));
     if (d.action === 'record') return out_(locked_(function () { return record_(d); }));
     if (d.action === 'game') return out_(locked_(function () { return game_(d); }));
+    if (d.action === 'quiz') return out_(locked_(function () { return quiz_(d); }));
     if (d.action === 'rank') return out_(rank_(d));
     if (d.action === 'adminLogin') return out_(locked_(function () { return adminLogin_(d); }));
     if (/^admin(Data|Add|Set|Del|Out|Game)$/.test(d.action)) {
@@ -59,7 +63,9 @@ function login_(d) {
     const k = keys.find(function (x) { return EXPS[x] === r[2]; });
     if (k) done[k] = { ok: r[3] === '맞음' ? 1 : 0 };
   });
-  return { ok: true, id: s.id, done: done, game: gameOn_() };
+  const quiz = {};
+  quizSum_().forEach(function (q) { if (q[0] === s.id) quiz[q[1]] = q[2]; });
+  return { ok: true, id: s.id, done: done, game: gameOn_(), quiz: quiz };
 }
 
 /** code가 'bad', 'noid', 'off'이면 학생 화면이 그 기록을 다시 보내지 않아요. 나머지 실패는 나중에 다시 보내요. */
@@ -132,6 +138,38 @@ function gameSum_() {
   return Object.keys(by).map(function (k) { return by[k]; });
 }
 
+/* ===== 단원 문제 ===== */
+function quiz_(d) {
+  const s = findStudent_(d.id);
+  if (!s) return { ok: false, code: 'noid' };
+  if (!s.on) return { ok: false, code: 'off' };
+  if (!Object.prototype.hasOwnProperty.call(QUIZ, d.set)) return { ok: false, code: 'bad' };
+  const rid = String(d.rid || '').replace(/[^a-z0-9]/g, '').slice(0, 24), cache = CacheService.getScriptCache(), z = QUIZ[d.set];
+  if (rid && cache.get('q:' + rid)) return { ok: true };
+  const sh = sheet_('문제', QUIZ_HEAD), row = sh.getLastRow() + 1;
+  if (row > MAX_ROWS) return { ok: false, code: 'full' };
+  if (row > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 200);
+  const miss = (Array.isArray(d.miss) ? d.miss : []).map(Number).filter(function (n, i, a) { return n >= 1 && n <= z[1] && n % 1 === 0 && a.indexOf(n) === i; });
+  sh.getRange(row, 2).setNumberFormat('@');
+  sh.getRange(row, 6).setNumberFormat('@');
+  sh.getRange(row, 1, 1, 7).setValues([[when_(d.at), s.id, z[0], num_(d.right, z[1]), z[1], miss.join(', '), num_(d.sec, 86400)]]);
+  if (rid) cache.put('q:' + rid, '1', 21600);
+  return { ok: true };
+}
+/** 학생과 묶음마다 한 줄: [아이디, 묶음, 가장 많이 맞힌 수, 푼 횟수, {문제 번호: 틀린 횟수}] */
+function quizSum_() {
+  const by = {}, key = {};
+  Object.keys(QUIZ).forEach(function (k) { key[QUIZ[k][0]] = k; });
+  rows_('문제', QUIZ_HEAD).forEach(function (r) {
+    const id = id_(r[1]), q = key[r[2]];
+    if (!id || !q) return;
+    const o = by[id + '|' + q] = by[id + '|' + q] || [id, q, 0, 0, {}];
+    o[2] = Math.max(o[2], Number(r[3]) || 0); o[3]++;
+    String(r[5]).split(', ').filter(String).forEach(function (x) { o[4][x] = (o[4][x] || 0) + 1; });
+  });
+  return Object.keys(by).map(function (k) { return by[k]; });
+}
+
 /* ===== 관리자 ===== */
 function adminLogin_(d) {
   const cache = CacheService.getScriptCache(), pw = String(sheet_('설정', ['항목', '값']).getRange(2, 2).getDisplayValue()).trim();
@@ -151,7 +189,7 @@ function adminData_() {
   keys.forEach(function (k) { byName[EXPS[k]] = k; });
   return {
     ok: true,
-    gameOn: gameOn_(), games: gameSum_(),
+    gameOn: gameOn_(), games: gameSum_(), quiz: quizSum_(),
     sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl(),
     students: students_().map(function (r) { return { id: id_(r[0]), name: String(r[1]), on: r[2] !== '중지' ? 1 : 0, made: ms_(r[3]), last: ms_(r[4]) }; }).filter(function (s) { return s.id; }),
     log: logRows_().filter(function (r) { return byName[r[2]]; }).map(function (r) { return [ms_(r[0]), id_(r[1]), byName[r[2]], r[3] === '맞음' ? 1 : 0, Number(r[4]) || 0, Number(r[5]) || 0]; })
