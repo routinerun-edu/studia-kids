@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>장영실의 자석 실험실</title>
+<meta name="claude:search" content="초등 4학년 1학기 과학 '자석의 이용' 단원을 직접 해 보는 가상 실험 게임. 자석을 끌어서 철 물체를 붙이고, 나침반을 돌리고, 머리핀을 자석으로 만들며 예상하기, 해 보기, 결과 보기, 정리하기 순서로 실험 노트 도장을 모아요. 짙은 초록 실험실과 크림색 노트 화면이에요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--board:#1f3a32;--deep:#152a24;--green:#2F5A4E;--mint:#CFE8D8;--paper:#F6EFE0;--card:#FFFBF2;--line:#D9CBB0;--ink:#2B2A33;--mut:#665B49;--gold:#FFE7A8;--red:#C0392B;--navy:#2C3140}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--board);color:var(--ink);font:17px/1.6 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid #E8A33D;outline-offset:2px}
+h1,h2{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;margin:0}
+[hidden]{display:none!important}
+
+.hero{position:relative;height:clamp(270px,38vw,380px);background:var(--deep);overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.hero .in{position:relative;max-width:1080px;height:100%;margin:auto;padding:24px 20px 46px;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+.hero h1{font-size:clamp(34px,6vw,54px);color:var(--gold);text-shadow:0 0 14px var(--deep),0 0 14px var(--deep),0 0 6px var(--deep)}
+.hero p{margin:8px 0 0 -10px;width:fit-content;padding:2px 10px;border-radius:12px;background:#152a24d9;color:#EAF6EF;font-weight:700;text-shadow:0 0 8px var(--deep),0 0 8px var(--deep),0 0 4px var(--deep)}
+.hero .tip{font-size:15px}
+.wrap{max-width:1080px;margin:auto;padding:0 20px 40px}
+.say{display:flex;gap:12px;align-items:center;background:#E9F3EC;border-radius:16px;padding:12px 16px}
+.say svg{flex:none;width:58px;height:66px}
+.say .em{font-size:28px;line-height:1;flex:none}
+.home .say{margin-top:-34px;position:relative;box-shadow:0 8px 24px #0004}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;color:#EAF6EF;margin:20px 0 12px}
+.bar .n{font:400 24px "Jua",sans-serif;color:var(--gold)}
+.dots{display:flex;gap:6px}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid #6f9686}.dots i.on{background:var(--red);border-color:#ff9d8f}
+.bar .sp{flex:1}
+.mini{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #6f9686;background:none;color:#EAF6EF}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ex{position:relative;text-align:left;background:var(--card);border:0;border-radius:18px;padding:0 0 14px;overflow:hidden;display:flex;flex-direction:column}
+.ex canvas{width:100%;aspect-ratio:16/10;display:block;background:var(--green)}
+.ex b{font:400 20px/1.2 "Jua",sans-serif;padding:12px 14px 2px}
+.ex span{font-size:15px;color:var(--mut);padding:0 14px;line-height:1.4}
+.ex:hover:not(:disabled){box-shadow:0 0 0 4px var(--gold)}
+.ex:disabled{cursor:default}.ex:disabled canvas{opacity:.35}
+.ex.sp{grid-column:1/-1;flex-direction:row;align-items:center;padding:0;background:var(--gold)}
+.ex.sp canvas{width:34%;max-width:250px;aspect-ratio:16/9}.ex.sp div{padding:12px 6px;display:flex;flex-direction:column}
+.st{position:absolute;right:8px;top:8px;width:46px;height:46px;border-radius:50%;border:3px solid var(--red);background:#FFFBF2ee;color:var(--red);font:700 15px/38px "Gowun Batang",serif;text-align:center;transform:rotate(-14deg)}
+.foot{color:#B9D3C6;font-size:14px;margin-top:22px}
+
+.lab{max-width:1120px;margin:auto;padding:14px 16px 28px}
+.sheet{background:var(--paper);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 14px 40px #0006}
+.top{display:flex;align-items:center;gap:12px}.top h2{flex:1;font-size:clamp(22px,3.4vw,30px)}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid #C9B793;background:none;font-size:20px;line-height:1}
+.steps{display:flex;gap:6px}.steps span{flex:1;text-align:center;padding:6px 2px;border-radius:999px;background:#EDE3CF;color:#6d5f48;font-weight:700;font-size:15px;white-space:nowrap}
+.steps .on{background:var(--green);color:var(--gold)}.steps .ok{background:var(--mint);color:var(--green)}
+.play{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+.cv{width:100%;aspect-ratio:640/440;border-radius:16px;display:block;background:#23332d;touch-action:none;cursor:grab}
+.cv:active{cursor:grabbing}
+.live{background:var(--navy);color:var(--gold);border-radius:12px;padding:10px 14px;font-weight:700;min-height:48px;margin-top:8px}
+.side{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 96px;min-height:48px;padding:4px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:16px;line-height:1.25}
+.row button.on{background:var(--green);color:var(--gold);border-color:var(--green)}.row button:disabled{opacity:.45;cursor:default}
+.ctl{display:flex;flex-direction:column;gap:8px}
+.find{list-style:none;margin:0;padding:0;display:grid;gap:6px}.find li{padding:8px 12px;border-radius:12px;background:#EDE3CF;color:#5f523d;font-weight:700;font-size:15px;line-height:1.35}
+.find li.ok{background:var(--green);color:var(--gold)}
+.lbl{font-weight:700;font-size:15px;color:var(--mut)}
+.nav{display:flex;gap:10px}.nav button{min-height:52px;border-radius:14px;font-weight:700;padding:4px 12px}
+.go{flex:2;background:var(--navy);color:var(--gold);border:0;font-size:18px}.go:disabled{opacity:.4;cursor:default}
+.gh{flex:1;background:none;border:2px solid #C9B793;color:#4A4238}
+.q{font-size:20px;font-weight:700;line-height:1.5}
+.opt{display:block;width:100%;text-align:left;min-height:56px;margin:0 0 10px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.opt.sel{border-color:var(--green);background:#E3F2E8;box-shadow:inset 0 0 0 1px var(--green)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.res div{background:var(--card);border-radius:14px;padding:12px 14px;line-height:1.5}.res div>b:first-child{display:block;font:400 19px/1.3 "Jua",sans-serif;color:var(--green)}.res .no{opacity:.65}
+.bl{display:inline-block;min-width:80px;padding:0 10px;margin:0 2px;border-bottom:3px solid var(--green);text-align:center;color:var(--green);font-weight:700}
+.sen{font-size:20px;line-height:2}
+.note{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:12px 16px}
+.note small{display:block;font-size:15px;color:var(--mut)}
+.stamp{margin:4px auto;width:158px;height:158px;border-radius:50%;border:6px double var(--red);color:var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 19px/1.3 "Gowun Batang",serif;transform:rotate(-12deg);animation:st .5s cubic-bezier(.2,1.6,.4,1)}
+.stamp b{font-size:40px;line-height:1.1}.stamp span{font-size:13px;max-width:110px}
+.stamp.gold{border-color:#A87A1C;color:#8a620f;background:radial-gradient(#FFF4CC,transparent 70%)}
+@keyframes st{from{transform:scale(2.4) rotate(-30deg);opacity:0}}
+.c{text-align:center}
+.nick{display:flex;gap:8px;align-items:center}.nick input{width:150px;min-height:44px;border-radius:12px;border:2px solid #6f9686;background:var(--card);padding:0 12px;font-size:16px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.lab{padding:0}.sheet{border-radius:0;padding:12px 12px 24px;min-height:100vh;box-shadow:none}.steps{gap:4px}.steps span{font-size:13px}.grid{gap:10px}.wrap{padding:0 12px 32px}.ex b{font-size:18px;padding:10px 10px 2px}.ex span{font-size:14px;padding:0 10px}.q{font-size:18px}.sen{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.stamp{animation:none}}
+</style>
+</head>
+<body>
+<main id="home" class="home">
+  <header class="hero"><canvas id="heroCv" aria-hidden="true"></canvas><div class="in"><div><h1>장영실의 자석 실험실</h1><p>4학년 1학기 과학, 자석의 이용</p></div><p class="tip">자석을 움직이면 철 가루가 따라 움직여요</p></div></header>
+  <div class="wrap">
+    <div class="say"><svg viewBox="0 0 58 66" aria-hidden="true"><path d="M8 66c0-20 8-28 21-28s21 8 21 28z" fill="#2F7A5C"/><path d="M29 39l-8 10 8 6 8-6z" fill="#FFFBF2"/><path d="M0 14l14-3v7L0 20zM58 14l-14-3v7l14 2z" fill="#2B2A33"/><circle cx="29" cy="27" r="15" fill="#F6D7B8"/><path d="M13 23C13 8 20 3 29 3s16 5 16 20c-9-4-23-4-32 0z" fill="#2B2A33"/><circle cx="23" cy="28" r="2" fill="#2B2A33"/><circle cx="35" cy="28" r="2" fill="#2B2A33"/><path d="M22 35q7-4 14 0M29 37v8" stroke="#2B2A33" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="19" cy="33" r="2.6" fill="#EFA08E"/><circle cx="39" cy="33" r="2.6" fill="#EFA08E"/></svg>
+    <div><b>장영실 선생님</b><br>먼저 <b>어떻게 될지 예상</b>하고, <b>손으로 직접 움직여 보며</b> 확인하는 것이 과학이니라. 실험을 끝내면 노트에 도장을 찍어 주마.</div></div>
+    <div class="bar"><span class="n" id="cnt"></span><span class="dots" id="dots"></span><span id="ttl"></span><span class="sp"></span>
+      <label class="nick" id="nickBox" hidden>별명 <input id="nick" maxlength="12" autocomplete="off" placeholder="예: 달빛토끼"></label>
+      <button class="mini" id="noteBtn">실험 노트 보기</button><button class="mini" id="snd" aria-pressed="true">소리 켜짐</button></div>
+    <div class="grid" id="grid"></div>
+    <p class="foot">화면 속 실험은 이해를 돕기 위해 힘의 크기와 거리를 알맞게 바꾼 것이에요. 진짜 자석으로 할 때는 카드, 휴대 전화, 시계 가까이에 대지 않아요.</p>
+  </div>
+</main>
+<main id="lab" class="lab" hidden><div class="sheet"><div class="top"><h2 id="T"></h2><button class="x" id="X" aria-label="실험 목록으로">✕</button></div><div id="B" style="display:contents"></div></div></main>
+<script>
+/* 앱스크립트로 학생 기록을 모으려면, 배포한 웹 앱 주소를 아래 따옴표 안에 넣어요. 비워 두면 기록은 이 기기에만 남아요. */
+const API_URL='';
+</script>
+<script>
+{
+/* ===== 저장 · 소리 ===== */
+const $=s=>document.querySelector(s), KEY='magnetlab-4-1';
+let ST={done:{},title:0,nick:'',snd:1}; try{ Object.assign(ST,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(ST)); }catch(e){} };
+let AC=null; const tone=(f,t=.1,v=.08,ty='sine',w=0)=>{ if(!ST.snd) return; try{ AC=AC||new (window.AudioContext||webkitAudioContext)(); const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+w; o.type=ty; o.frequency.value=f; g.gain.setValueAtTime(v,n); g.gain.exponentialRampToValueAtTime(.0001,n+t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n+t); }catch(e){} };
+const SFX={pop:()=>tone(620,.08),clack:()=>{tone(1500,.04,.07,'square');tone(300,.07,.1,'triangle');},find:()=>{tone(660,.12);tone(990,.2,.08,'sine',.1);},no:()=>tone(200,.16,.08,'triangle'),stamp:()=>{tone(120,.2,.2,'triangle');[523,659,784].forEach((f,i)=>tone(f,.3,.07,'sine',.15+i*.1));}};
+
+/* ===== 그림 도우미 ===== */
+const PI=Math.PI, N0=-PI/2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ease=(a,b,k)=>a+(b-a)*Math.min(1,k), wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), hyp=Math.hypot;
+const RED='#D8433B', BLU='#3A67C9', STEEL='#C9D2DB';
+function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function tx(g,t,x,y,px=20,c='#E6F7EE',al='center'){ g.font=`700 ${px}px "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif`; g.fillStyle=c; g.textAlign=al; g.fillText(t,x,y); }
+function tag(g,t,x,y,bgc='#FFE7A8',c='#2B2A33',px=18){ g.font=`700 ${px}px "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif`; const w=g.measureText(t).width+18; g.fillStyle=bgc; rr(g,x-w/2,y-px*.95,w,px*1.5,px*.75); g.fill(); tx(g,t,x,y+px*.16,px,c); }
+function room(g,W,H,top=330){ g.fillStyle='#28433a'; g.fillRect(0,0,W,top); g.fillStyle='#A9743F'; g.fillRect(0,top,W,H-top); g.fillStyle='#C58C50'; g.fillRect(0,top,W,8); }
+function table(g,W,H){ g.fillStyle='#28433a'; g.fillRect(0,0,W,H); g.fillStyle='#2f4e44'; rr(g,12,12,W-24,H-24,18); g.fill(); }
+/* 막대자석: 기본은 왼쪽 N · 오른쪽 S */
+function bar(g,x,y,w,h,flip=0,ang=0){ g.save(); g.translate(x,y); g.rotate(ang); const a=flip?BLU:RED,b=flip?RED:BLU; g.fillStyle='rgba(0,0,0,.25)'; rr(g,-w/2+3,-h/2+5,w,h,4); g.fill();
+  g.fillStyle=a; g.fillRect(-w/2,-h/2,w/2,h); g.fillStyle=b; g.fillRect(0,-h/2,w/2,h); g.fillStyle='rgba(255,255,255,.22)'; g.fillRect(-w/2,-h/2,w,h*.2);
+  const p=Math.min(24,h*.72); for(const[s,t]of[[-1,flip?'S':'N'],[1,flip?'N':'S']]){ g.save(); g.translate(s*(w/2-p*.8),0); if(Math.abs(wrap(ang))>PI/2+.01) g.rotate(PI); tx(g,t,0,p*.35,p,'#fff'); g.restore(); } g.restore(); }
+function shoe(g,x,y,k=1){ g.save(); g.translate(x,y); g.scale(k,k); g.lineWidth=28; g.strokeStyle=RED; g.beginPath(); g.arc(0,0,36,PI,PI*1.5); g.stroke(); g.strokeStyle=BLU; g.beginPath(); g.arc(0,0,36,PI*1.5,PI*2); g.stroke(); g.fillStyle=RED; g.fillRect(-50,-1,28,54); g.fillStyle=BLU; g.fillRect(22,-1,28,54); tx(g,'N',-36,42,22,'#fff'); tx(g,'S',36,42,22,'#fff'); g.restore(); }
+function clip(g,x,y,a=0,c=STEEL,k=1){ g.save(); g.translate(x,y); g.rotate(a); g.scale(k,k); g.strokeStyle=c; g.lineWidth=3.2; g.lineCap='round'; g.beginPath(); g.moveTo(-5,-8); g.lineTo(-5,12); g.arc(0,12,5,PI,0,true); g.lineTo(5,-13); g.arc(-1.5,-13,6.5,0,PI,true); g.lineTo(-8,14); g.arc(0,14,8.5,PI,0,true); g.lineTo(8.5,-6); g.stroke(); g.restore(); }
+function needle(g,x,y,r,a){ g.save(); g.translate(x,y); g.rotate(a); g.fillStyle='#E23B32'; g.beginPath(); g.moveTo(r,0); g.lineTo(0,-r*.2); g.lineTo(0,r*.2); g.fill(); g.fillStyle='#35507E'; g.beginPath(); g.moveTo(-r,0); g.lineTo(0,-r*.2); g.lineTo(0,r*.2); g.fill(); g.fillStyle='#F2D27A'; g.beginPath(); g.arc(0,0,r*.1,0,7); g.fill(); g.restore(); }
+function compass(g,x,y,r,a,lab){ g.fillStyle='#8FA9BC'; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.fillStyle='#FBFDFC'; g.beginPath(); g.arc(x,y,r*.86,0,7); g.fill(); if(lab){ [['북',0,-1],['동',1,0],['남',0,1],['서',-1,0]].forEach(([t,u,v])=>tx(g,t,x+u*r*.68,y+v*r*.68+6,17,'#56646f')); } needle(g,x,y,r*(lab?.52:.74),a); }
+function dish(g,x,y,r){ g.fillStyle='#DCEAF2'; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.fillStyle='#7FC1E3'; g.beginPath(); g.arc(x,y,r*.92,0,7); g.fill(); g.strokeStyle='rgba(255,255,255,.4)'; g.lineWidth=2; g.beginPath(); g.arc(x,y,r*.82,0,7); g.stroke(); }
+function arrow(g,x,y,dx,c='#FFE7A8'){ g.strokeStyle=g.fillStyle=c; g.lineWidth=7; g.beginPath(); g.moveTo(x,y); g.lineTo(x+dx,y); g.stroke(); const s=Math.sign(dx); g.beginPath(); g.moveTo(x+dx+s*16,y); g.lineTo(x+dx,y-13); g.lineTo(x+dx,y+13); g.fill(); }
+/* 자기장: 극들의 힘 + 지구(위쪽=북쪽). 나침반 빨간 바늘(N극)이 향하는 방향 */
+function field(x,y,P,E=1){ let u=0,v=-E; for(const[px,py,q]of P){ const dx=x-px,dy=y-py,d=Math.max(12,hyp(dx,dy)); u+=q*42000*dx/d**3; v+=q*42000*dy/d**3; } return Math.atan2(v,u); }
+const poles=(x,y,w,flip,a=0)=>[[x-Math.cos(a)*w*.46,y-Math.sin(a)*w*.46,flip?-1:1],[x+Math.cos(a)*w*.46,y+Math.sin(a)*w*.46,flip?1:-1]];
+
+/* ===== 실험 엔진 (달빛도서관 실험 공방의 4단계 틀 + 손으로 끌기) ===== */
+const W=640,H=440; const EXP=[], RUN={}; let CUR=null, API=null;
+const btn=(v,t,on,dis)=>`<button data-xc="${v}" class="${on?'on':''}" aria-pressed="${!!on}" ${dis?'disabled':''}>${t}</button>`;
+const row=(...b)=>`<div class="row">${b.join('')}</div>`;
+const STEPS=['예상하기','해 보기','결과 보기','정리하기'];
+const stepBar=i=>`<div class="steps">${STEPS.map((t,j)=>`<span class="${j===i?'on':j<i?'ok':''}">${j<i?'✓ ':''}${t}</span>`).join('')}</div>`;
+const SIM={raf:0,stop(){ cancelAnimationFrame(this.raf); this.raf=0; },
+  run(cv,step,draw){ this.stop(); const g=cv.getContext('2d'), k=Math.max(1.5,Math.min(3,(devicePixelRatio||1)*cv.clientWidth/W)); cv.width=W*k; cv.height=H*k; g.setTransform(k,0,0,k,0,0); let last=performance.now();
+    const loop=now=>{ let dt=clamp((now-last)/1000,0,.5); last=now; while(dt>0){ const h=Math.min(.03,dt); step(h); dt-=h; } g.clearRect(0,0,W,H); draw(g); this.raf=requestAnimationFrame(loop); }; this.raf=requestAnimationFrame(loop); } };
+/* 자석 끌기 도우미: 아무 데나 눌러도 자석이 손을 따라와요 */
+const dragXY=(x0,x1,y0,y1,after)=>({down(S,x,y){ S.dg=[x-S.x,y-S.y]; },move(S,x,y,got){ if(!S.dg) return; const ox=S.x,oy=S.y; S.x=clamp(x-S.dg[0],x0,x1); S.y=clamp(y-S.dg[1],y0,y1); after&&after(S,ox,oy,got); },up(S){ S.dg=null; },pos:S=>[S.x,S.y]});
+/* 빈칸 채우기: '(이)라고'는 앞말의 받침에 맞춰요 */
+const fillIn=(t,f,v)=>t.replace(/\{(\d)\}(\(이\))?/g,(m,i,j)=>f(+i)+(j?(v[i]?((v[i].charCodeAt(v[i].length-1)-44032)%28?'이':''):'(이)'):''));
+const EYE='<svg viewBox="0 0 58 66" aria-hidden="true">'+$('.say svg').innerHTML+'</svg>';
+
+function mkExp(C){ const E={k:C.k,n:C.n,d:C.d,sp:C.special,C}; EXP.push(E); let pick=null,s=null,found={},fill=[null,null],ctrlS='',liveS='',t0=0,wrong=0;
+  const B=()=>$('#B');
+  function start(){ CUR=api; pick=null; found={}; fill=[null,null]; wrong=0; t0=Date.now(); s=C.init(); $('#home').hidden=true; $('#lab').hidden=false; $('#T').textContent=C.n; s1(); scrollTo(0,0); }
+  function s1(){ SIM.stop(); B().innerHTML=`${stepBar(0)}<div class="q">${C.q}</div><div>${C.pred.map(([k,t])=>`<button class="opt ${pick===k?'sel':''}" data-xp="${k}" aria-pressed="${pick===k}">${t}</button>`).join('')}</div>
+    <div class="nav"><button class="gh" data-xb>실험 고르기</button><button class="go" data-xn="2" ${pick?'':'disabled'}>예상 정했어요</button></div>`; }
+  function s2(){ ctrlS=liveS=''; B().innerHTML=`${stepBar(1)}<div class="play"><div><canvas class="cv" id="xCv" tabindex="0" aria-label="${C.n} 실험 화면. 끌거나 방향키로 움직여요."></canvas><div class="live" id="xLive" aria-live="polite"></div></div>
+    <div class="side"><div class="lbl">${C.help}</div><div class="ctl" id="xCtrl"></div><div class="lbl" id="xNeed"></div><ul class="find" id="xFind"></ul>
+    <div class="nav"><button class="gh" data-xn="1">예상 다시</button><button class="go" data-xn="3" id="xNext" disabled>결과 보기</button></div></div></div>`;
+    const cv=$('#xCv'), xy=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]; };
+    cv.onpointerdown=e=>{ try{cv.setPointerCapture(e.pointerId);}catch(_){} C.down&&C.down(s,...xy(e),got); paint(); };
+    cv.onpointermove=e=>{ if(e.buttons||e.pointerType==='touch') C.move&&C.move(s,...xy(e),got); };
+    cv.onpointerup=cv.onpointercancel=()=>{ C.up&&C.up(s,got); paint(); };
+    cv.onkeydown=e=>{ const d={ArrowLeft:[-14,0],ArrowRight:[14,0],ArrowUp:[0,-14],ArrowDown:[0,14]}[e.key]; if(!d||!C.pos) return; e.preventDefault(); const[x,y]=C.pos(s); C.down(s,x,y,got); C.move(s,x+d[0],y+d[1],got); C.up(s,got); paint(); };
+    paint(); SIM.run(cv,dt=>C.step(s,dt,got),g=>{ C.draw(g,s); const l=C.live(s); if(l!==liveS){ liveS=l; $('#xLive').textContent=l; paint(); } }); }
+  function paint(){ const c=$('#xCtrl'); if(!c) return; const h=C.ctrl(s); if(h!==ctrlS){ const f=document.activeElement&&document.activeElement.dataset.xc; ctrlS=h; c.innerHTML=h; if(f){ const b=c.querySelector(`[data-xc="${f}"]`); b&&b.focus(); } }
+    const n=C.find.filter(([k])=>found[k]).length; $('#xFind').innerHTML=C.find.map(([k,t])=>`<li class="${found[k]?'ok':''}">${found[k]?'✓ ':''}${t}</li>`).join(''); $('#xNeed').textContent=n>=C.need?'다 찾았어요! 결과를 보러 가요':`찾아낼 것 ${n}/${C.need}`; $('#xNext').disabled=n<C.need; }
+  function got(k){ if(found[k]) return; found[k]=1; SFX.find(); paint(); }
+  function s3(){ SIM.stop(); const ok=pick===C.ans; B().innerHTML=`${stepBar(2)}<div class="say"><span class="em">${ok?'🎯':'👍'}</span><div>${ok?'<b>예상이 딱 맞았어요!</b> 정말 과학자 같아요.':'<b>예상과 달랐지만 괜찮아요.</b> 직접 확인하고 생각을 고치는 것이 진짜 과학이에요.'}<br>내 예상: ${C.pred.find(p=>p[0]===pick)[1]}</div></div>
+    <div class="res">${C.rows.map(r=>`<div class="${found[r[1]]?'':'no'}"><b>${r[0]}</b>${found[r[1]]?r[2]:'이번에는 보지 못했어요. 다시 실험에서 찾아봐요.'}</div>`).join('')}</div>
+    <div class="say">${EYE}<div>${C.say}</div></div><div class="nav"><button class="gh" data-xn="2">다시 실험</button><button class="go" data-xn="4">정리하러 가기</button></div>`; scrollTo(0,0); }
+  const sent=(f,v=fill)=>fillIn(C.concl.t,f,v);
+  function s4(m=''){ B().innerHTML=`${stepBar(3)}<div class="q">빈칸을 채워 결론을 완성해요</div><div class="sen">${sent(i=>`<span class="bl">${fill[i]||'?'}</span>`)}</div>
+    ${C.concl.o.map((o,i)=>`<div><div class="lbl">${i+1}번째 빈칸</div>${row(...o.map(w=>`<button data-xf="${i}:${w}" class="${fill[i]===w?'on':''}" aria-pressed="${fill[i]===w}">${w}</button>`))}</div>`).join('')}${m}
+    <div class="nav"><button class="gh" data-xn="3">결과 다시</button><button class="go" id="xDone" ${fill[0]&&fill[1]?'':'disabled'}>실험 노트에 적기</button></div>`; }
+  function done(){ const A=C.concl.a, i=fill[0]!==A[0]?0:fill[1]!==A[1]?1:-1; if(i>=0){ wrong++; SFX.no(); return s4(`<div class="say"><span class="em">💡</span><div>${i+1}번째 빈칸을 다시 생각해 볼까요? ${C.concl.h[i]}</div></div>`); }
+    const first=!ST.done[C.k]; ST.done[C.k]={ok:pick===C.ans?1:0,at:Date.now()}; const n=cnt(); let extra=''; if(n>=8&&!ST.title){ ST.title=1; extra='<div class="say"><span class="em">🏅</span><div>도장 8개를 모두 모았어요! 칭호 <b>자석 박사</b>를 받았어요.</div></div>'; } save(); SFX.stamp();
+    send({nick:ST.nick,exp:C.k,name:C.n,predict:pick===C.ans?1:0,wrong,sec:Math.round((Date.now()-t0)/1000)});
+    B().innerHTML=`${stepBar(4)}<div class="note"><b>실험 노트</b><br>${sent(i=>`<b>${A[i]}</b>`)}<small>${C.note}</small></div><div class="stamp${C.special?' gold':''}"><b>${C.special?'🔍':'🧲'}</b>참 잘했어요<span>${C.n}</span></div>
+    <div class="c"><b>${first?'새 도장을 찍었어요!':'다시 해 봐도 멋져요!'} 도장 ${n}/8${C.special?' + 황금 도장':''}</b></div>${extra}${first&&n===4&&!C.special?'<div class="say"><span class="em">🔓</span><div>특별 실험 <b>극 탐정</b>이 열렸어요!</div></div>':''}<div class="nav"><button class="go" data-xb>다른 실험 보기</button></div>`; scrollTo(0,0); }
+  function click(e){ let b; const q=a=>b=e.target.closest(a);
+    if(q('[data-xp]')){ pick=b.dataset.xp; SFX.pop(); s1(); }
+    else if(q('[data-xn]')){ const n=+b.dataset.xn; SFX.pop(); if(n===2) fill=[null,null]; [,s1,s2,s3,s4][n](); }
+    else if(q('[data-xc]')){ SFX.pop(); C.act(s,b.dataset.xc,got); paint(); }
+    else if(q('[data-xf]')){ const[i,w]=b.dataset.xf.split(':'); fill[+i]=w; SFX.pop(); s4(); }
+    else if(q('#xDone')) done(); else if(q('[data-xb]')) home(); }
+  const api={start,click,get s(){return s;},get found(){return found;}}; RUN[C.k]=api; }
+const cnt=()=>EXP.filter(e=>!e.sp&&ST.done[e.k]).length;
+function send(o){ if(!API_URL) return; try{ fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{}); }catch(e){} }
+
+/* ========== 1. 자석에 붙는 물체 ========== */
+mkExp((()=>{ const O=[['nail','철 못',1,75,262],['marble','유리구슬',0,195,262],['bull','철 집게',1,315,262],['can','알루미늄 캔',0,440,258],['eras','지우개',0,560,262],['clip','철 클립',1,75,368],['chop','나무젓가락',0,205,368],['scis','가위',2,370,366],['tie','빵 끈',1,555,368]];
+  const pic=(g,k,x,y)=>{ g.save(); g.translate(x,y); g.lineCap='round';
+    if(k==='nail'){ g.rotate(.5); g.fillStyle=STEEL; g.fillRect(-3,-22,7,42); g.fillRect(-11,-27,23,7); g.beginPath(); g.moveTo(-3,20); g.lineTo(4,20); g.lineTo(.5,31); g.fill(); }
+    if(k==='marble'){ g.fillStyle='#A7DDE8'; g.beginPath(); g.arc(0,2,20,0,7); g.fill(); g.strokeStyle='#E8743B'; g.lineWidth=6; g.beginPath(); g.moveTo(-10,10); g.quadraticCurveTo(-2,-8,12,-6); g.stroke(); g.fillStyle='#fff'; g.beginPath(); g.arc(-7,-7,4,0,7); g.fill(); }
+    if(k==='bull'){ g.strokeStyle=STEEL; g.lineWidth=4; g.beginPath(); g.ellipse(-9,-14,8,13,0,0,7); g.stroke(); g.beginPath(); g.ellipse(9,-14,8,13,0,0,7); g.stroke(); g.fillStyle='#8E98A6'; g.beginPath(); g.moveTo(-14,-4); g.lineTo(14,-4); g.lineTo(27,22); g.lineTo(-27,22); g.fill(); g.fillStyle='#6d7684'; g.fillRect(-28,18,56,7); }
+    if(k==='can'){ g.fillStyle='#E9EDF0'; rr(g,-19,-31,38,60,6); g.fill(); g.fillStyle='#4FA7A0'; g.fillRect(-19,-18,38,34); tx(g,'음료',0,6,15,'#fff'); }
+    if(k==='eras'){ g.rotate(-.15); g.fillStyle='#F5F5F0'; rr(g,-30,-14,60,30,6); g.fill(); g.fillStyle='#5C86C4'; g.fillRect(-8,-14,38,30); }
+    if(k==='clip') clip(g,0,0,.9,STEEL,1.35);
+    if(k==='chop'){ g.strokeStyle='#E3B778'; g.lineWidth=6; g.beginPath(); g.moveTo(-42,10); g.lineTo(42,-14); g.moveTo(-42,20); g.lineTo(42,2); g.stroke(); }
+    if(k==='tie'){ g.strokeStyle='#D9C24A'; g.lineWidth=5; g.beginPath(); g.moveTo(-34,12); g.quadraticCurveTo(-10,-26,4,2); g.quadraticCurveTo(14,20,34,-12); g.stroke(); }
+    if(k==='scis'){ g.fillStyle=STEEL; g.beginPath(); g.moveTo(-76,-9); g.lineTo(8,-5); g.lineTo(12,6); g.fill(); g.beginPath(); g.moveTo(-76,11); g.lineTo(8,7); g.lineTo(12,-4); g.fill(); g.strokeStyle='#F08A3C'; g.lineWidth=10; g.beginPath(); g.ellipse(48,-15,22,12,-.25,0,7); g.stroke(); g.beginPath(); g.ellipse(48,17,22,12,.25,0,7); g.stroke(); g.fillStyle='#F08A3C'; g.beginPath(); g.arc(14,1,10,0,7); g.fill(); g.fillStyle='#666'; g.beginPath(); g.arc(14,1,3,0,7); g.fill(); }
+    g.restore(); };
+  const mk=()=>O.map(o=>({k:o[0],n:o[1],f:o[2],x0:o[3],y0:o[4],x:o[3],y:o[4],at:0}));
+  const init=()=>({x:320,y:80,o:mk(),r:{},msg:'자석을 끌어서 물체에 가까이 대 보세요',hand:0,blade:0});
+  return {k:'stick',n:'자석에 붙는 물체 찾기',d:'물체 9개에 자석을 대 봐요',
+  q:'여러 가지 물체에 자석을 가까이 대 보려고 해요. <b>자석에 붙는 것</b>은 무엇일까요?',
+  pred:[['a','철로 만든 물체만 붙는다'],['b','금속으로 만든 물체는 모두 붙는다'],['c','단단한 물체는 모두 붙는다']],ans:'a',
+  help:'말굽자석을 끌어서 물체 가까이 가져가요. 가위는 날과 손잡이에 따로 대 봐요.',init,
+  ctrl:()=>row(btn('re','붙은 물체 떼어 놓기')), act(S){ S.o.forEach(o=>{ o.at=0; o.x=o.x0; o.y=o.y0; }); S.x=320; S.y=80; S.msg='물체를 제자리에 놓았어요. 다시 대 보세요'; },
+  ...dragXY(60,580,60,330),
+  step(S,dt,got){ const P=[[S.x-36,S.y+54],[S.x+36,S.y+54]]; const cntAt=[0,0];
+    for(const o of S.o){ if(o.at){ const i=o.at-1, j=cntAt[i]++; const tx0=P[i][0]+(o.k==='scis'?62:0)+(i?1:-1)*(j*20), ty=P[i][1]+20+(j%3)*10; o.x=ease(o.x,tx0,dt*16); o.y=ease(o.y,ty,dt*16); continue; }
+      const near=(x,y,r)=>P.findIndex(p=>hyp(p[0]-x,p[1]-y)<r);
+      if(o.f===2){ let i=near(o.x-60,o.y,42); if(i>=0){ o.at=i+1; S.blade=1; SFX.clack(); S.msg='가위의 날은 철이라서 착 붙었어요!'; } else if(near(o.x+52,o.y,40)>=0&&!S.hand){ S.hand=1; SFX.no(); S.msg='가위 손잡이는 플라스틱이라 붙지 않아요'; }
+        if(S.hand&&S.blade) got('scis'); continue; }
+      const i=near(o.x,o.y,o.f?52:44); if(i<0) continue;
+      if(o.f){ o.at=i+1; SFX.clack(); S.msg=`${o.n}: 자석에 붙어요. 철로 되어 있어요`; if(!S.r[o.k]) S.r[o.k]=1; } else if(!S.r[o.k]){ S.r[o.k]=2; SFX.no(); S.msg=`${o.n}: 자석에 붙지 않아요`; if(o.k==='can') S.msg+='. 금속인데도요!'; }
+      const v=Object.values(S.r); if(v.filter(z=>z===1).length>=3) got('iron'); if(v.filter(z=>z===2).length>=3) got('non'); if(S.r.can) got('can'); } },
+  live:S=>S.msg,
+  draw(g,S){ table(g,W,H); const lab=o=>{ const r=S.r[o.k]; if(o.k==='scis'){ tag(g,S.blade?'날 붙음':'날',o.x0-52,o.y0+48,S.blade?'#FFE7A8':'#46685c',S.blade?'#2B2A33':'#E6F7EE'); tag(g,S.hand?'손잡이 안 붙음':'손잡이',o.x0+58,o.y0+48,S.hand?'#A9C4E8':'#46685c',S.hand?'#2B2A33':'#E6F7EE'); return; } tag(g,o.n,o.x0,o.y0+48,r===1?'#FFE7A8':r===2?'#A9C4E8':'#46685c',r?'#2B2A33':'#E6F7EE'); };
+    S.o.forEach(lab); S.o.filter(o=>!o.at).forEach(o=>pic(g,o.k,o.x,o.y)); shoe(g,S.x,S.y); S.o.filter(o=>o.at).forEach(o=>pic(g,o.k,o.x,o.y)); tag(g,'노랑 = 붙음',90,34,'#FFE7A8'); tag(g,'파랑 = 안 붙음',550,34,'#A9C4E8'); },
+  thumb(g){ g.translate(0,-60); shoe(g,320,210,2.2); pic(g,'nail',240,390); pic(g,'clip',400,380); },
+  find:[['iron','철로 된 물체 3개 붙이기'],['non','붙지 않는 물체 3개 찾기'],['can','금속인 알루미늄 캔에 대 보기'],['scis','가위의 날과 손잡이 비교하기']],need:4,
+  rows:[['철 못, 철 클립, 철 집게, 빵 끈','iron','<b>철</b>이 들어 있는 물체는 자석에 붙었어요.'],['유리, 고무, 나무','non','철이 아닌 물체는 자석에 붙지 않았어요.'],['알루미늄 캔','can','금속이지만 철이 아니어서 붙지 않았어요.'],['가위','scis','철로 된 <b>날</b>만 붙고 플라스틱 손잡이는 붙지 않았어요.']],
+  say:'자석은 <b>철</b>을 끌어당긴단다. 금속이라고 모두 붙는 것이 아니니라. 여러 재료로 만든 물체는 <b>철로 된 부분만</b> 붙느니라.',
+  concl:{t:'자석에 붙는 물체는 {0}로 만들어졌어요. 알루미늄 캔은 금속이지만 자석에 {1}.',o:[['철','유리','나무'],['붙어요','붙지 않아요']],a:['철','붙지 않아요'],h:['못, 클립, 집게는 모두 무엇으로 만들었나요?','캔에 자석을 댔을 때를 떠올려 봐요.']},note:'가위처럼 여러 물질로 된 물체는 철로 된 부분만 자석에 붙어요.'}; })());
+
+/* ========== 2. 떨어져 있어도 당기는 힘 ========== */
+mkExp((()=>{ const TX=330,TOP=235,FL=388,R=96,PY=196; const NM={'':'','paper':'색종이','plas':'얇은 플라스틱판','iron':'철판'};
+  return {k:'gap',n:'공중에 뜬 클립',d:'자석을 멀리, 사이에 종이도 끼워 봐요',
+  q:'실에 묶은 철 클립이 자석에 붙어 있어요. 자석을 <b>조금만</b> 떼면 클립은 어떻게 될까요?',
+  pred:[['a','클립이 공중에 떠 있다'],['b','바로 바닥으로 떨어진다'],['c','자석 반대쪽으로 밀려난다']],ans:'a',
+  help:'막대자석을 위아래로 끌어요. 클립이 떠 있을 때 사이에 판도 끼워 봐요.',
+  init:()=>({x:280,y:196,held:1,cy:TOP,v:0,pl:'',t:0,ft:0,pt:0,seen:{},why:'',tt:0}),
+  ctrl:S=>`<div class="lbl">자석과 클립 사이에</div>`+row(btn('p:','비우기',!S.pl),btn('p:paper','색종이',S.pl==='paper'),btn('p:plas','얇은 플라스틱판',S.pl==='plas'),btn('p:iron','철판',S.pl==='iron')),
+  act(S,v){ S.pl=v.slice(2); S.pt=0; if(S.pl) S.y=Math.min(S.y,PY-32); },
+  ...dragXY(280,280,50,340,S=>{ if(S.pl) S.y=Math.min(S.y,PY-32); }),
+  step(S,dt,got){ S.t+=dt; const my=S.y+20, gap=TOP-my;
+    if(S.held){ const ty=Math.max(TOP,my+2); S.cy=ease(S.cy,ty,dt*20);
+      if(S.pl==='iron'){ S.held=0; S.why='iron'; S.v=0; SFX.no(); got('iron'); }
+      else if(gap>R){ S.held=0; S.why='far'; S.v=0; SFX.no(); got('fall'); }
+      else if(gap>18){ S.ft+=dt; if(S.ft>.5) got('float'); if(S.pl){ S.pt+=dt; if(S.pt>.7){ S.seen[S.pl]=1; if(S.seen.paper&&S.seen.plas) got('thru'); } } } else S.ft=0; }
+    else { S.v+=900*dt; S.cy=Math.min(FL,S.cy+S.v*dt); if(S.cy>=FL) S.v=0; if(!S.pl&&S.cy-my<R-8&&S.cy>my-20){ S.held=1; S.why=''; S.ft=0; SFX.clack(); } } },
+  live:S=>{ const gap=TOP-S.y-20; if(!S.held) return S.why==='iron'?'철판을 끼우니 툭! 자석의 힘이 철판에 막혀 클립까지 닿지 못해요. 판을 비우고 자석을 내려 다시 붙여요':'툭! 너무 멀어지니 떨어졌어요. '+(S.pl?'판을 비우고 ':'')+'자석을 바닥까지 내려 다시 붙여요';
+    if(S.pl) return `${NM[S.pl]}을 끼워도 클립이 그대로 떠 있어요!`.replace('종이을','종이를'); return gap>18?`${(gap/20).toFixed(0)}cm 떨어졌는데도 클립이 공중에 떠 있어요!`:'클립이 자석에 붙어 있어요. 자석을 천천히 위로 올려 보세요'; },
+  draw(g,S){ room(g,W,H,398); const my=S.y+20;
+    g.fillStyle='#7d5a3a'; g.fillRect(70,40,16,358); g.fillRect(40,388,80,12); g.fillStyle='#9a744e'; g.fillRect(70,S.y-9,90,18);
+    if(S.held&&TOP-my>18){ for(let i=0;i<4;i++){ const u=((S.t*.8+i/4)%1); g.strokeStyle=`rgba(255,231,168,${Math.sin(u*PI)*.8})`; g.lineWidth=3; g.beginPath(); const y=S.cy-10-u*(S.cy-10-my); g.moveTo(TX-15,y+6); g.quadraticCurveTo(TX,y-4,TX+15,y+6); g.stroke(); } }
+    if(S.pl){ g.fillStyle={paper:'#F28C5A',plas:'rgba(200,235,250,.65)',iron:'#8994A1'}[S.pl]; g.beginPath(); g.moveTo(240,PY+6); g.lineTo(470,PY+6); g.lineTo(500,PY-10); g.lineTo(270,PY-10); g.fill(); g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(240,PY+6,230,S.pl==='iron'?8:3); tag(g,NM[S.pl],560,PY+2); }
+    bar(g,250,S.y,200,40,1); /* 오른쪽 끝(N극) 아래에 클립 */
+    const c1=S.held?0:60; g.strokeStyle='#F3EAD6'; g.lineWidth=2; g.beginPath(); g.moveTo(TX,398); if(S.cy>=FL-4) g.quadraticCurveTo(TX+110,392,TX+20,FL+4); else g.quadraticCurveTo(TX+c1,(S.cy+398)/2,TX,S.cy+20); g.stroke();
+    if(S.cy>=FL-4) clip(g,TX,FL,PI/2,STEEL,1.2); else clip(g,TX,S.cy+4,0,STEEL,1.2);
+    g.fillStyle='#5b3d24'; g.fillRect(TX-12,396,24,8); const gap=Math.max(0,TOP-my); if(S.held&&gap>18&&!S.pl){ g.strokeStyle='#FFE7A8'; g.lineWidth=2; g.beginPath(); g.moveTo(400,my); g.lineTo(400,TOP-12); g.stroke(); tx(g,`${(gap/20).toFixed(0)}cm`,412,(my+TOP)/2,22,'#FFE7A8','left'); } },
+  thumb(g){ bar(g,250,130,260,54,1); clip(g,352,250,0,STEEL,2.2); g.strokeStyle='#F3EAD6'; g.lineWidth=4; g.beginPath(); g.moveTo(352,285); g.lineTo(420,400); g.stroke(); },
+  find:[['float','떨어진 채로 클립 띄우기'],['fall','클립이 떨어지는 거리 찾기'],['thru','색종이와 플라스틱판 모두 끼워 보기'],['iron','보너스: 철판 끼워 보기']],need:3,
+  rows:[['조금 뗐을 때','float','클립이 <b>공중에 떠</b> 있었어요. 떨어져 있어도 힘이 작용해요.'],['많이 뗐을 때','fall','자석의 힘이 닿지 못해 클립이 <b>떨어졌어요</b>.'],['종이와 플라스틱판','thru','사이에 있어도 클립은 <b>그대로 떠</b> 있었어요.'],['철판','iron','자석에 붙는 철판이 힘을 가로막아 클립이 떨어졌어요.']],
+  say:'자석과 철로 된 물체는 <b>조금 떨어져 있어도</b> 서로 끌어당긴단다. 그 힘은 종이, 얇은 플라스틱, 유리를 <b>통과</b>하지만, 멀어질수록 약해지느니라.',
+  concl:{t:'자석과 철로 된 물체는 조금 떨어져 있어도 서로 {0}. 이 힘은 얇은 종이나 플라스틱판이 사이에 있어도 {1}.',o:[['끌어당겨요','밀어내요'],['작용해요','사라져요']],a:['끌어당겨요','작용해요'],h:['클립이 자석 쪽으로 떠 있던 까닭은 무엇일까요?','색종이를 끼웠을 때 클립이 떨어졌나요?']},note:'자석이 철을 끌어당기는 힘과 자석끼리 주고받는 힘을 자기력이라고 해요.'}; })());
+
+/* ========== 3. 자석의 극 ========== */
+mkExp((()=>{ const CC=['#F2C14E','#EE6C5B','#7FC8A9','#8FB8F0','#E8E8E8']; const PILE=[...Array(70)].map((_,i)=>[110+(i*61)%420,362+(i*37)%26,(i*1.7)%6.3,CC[i%5]]);
+  const hang=(x,n,seed)=>[...Array(n)].map((_,i)=>[x+((i%3)-1)*15,20+Math.floor(i/3)*30,((i*7+seed)%5-2)*.16,CC[(i+seed)%5]]);
+  const M={bar:{n:'막대자석',c:[...hang(-128,6,1),...hang(0,1,2),...hang(128,6,3)],t:[[-128,'6개'],[0,'1개'],[128,'6개']]},shoe:{n:'말굽자석',c:[...hang(-65,6,0),...hang(65,6,2)],t:[[-65,'6개'],[65,'6개']]},cut:{n:'반으로 자른 자석',c:[...hang(-160,4,1),...hang(-60,4,3),...hang(60,4,0),...hang(160,4,2)],t:[[-160,'4개'],[-60,'4개'],[60,'4개'],[160,'4개']]}};
+  return {k:'pole',n:'자석의 극 찾기',d:'클립 상자에 자석을 넣었다 들어 봐요',
+  q:'막대자석을 철 클립이 가득한 상자에 넣었다가 들어 올리면, 클립은 <b>어디에 많이</b> 붙을까요?',
+  pred:[['a','양쪽 끝부분'],['b','가운데 부분'],['c','자석 전체에 골고루']],ans:'a',
+  help:'자석을 클립 상자까지 끌어 내렸다가 천천히 들어 올려요. 자석을 바꿔서도 해 봐요.',
+  init:()=>({x:320,y:110,m:'bar',on:0,k:0}),
+  ctrl:S=>row(...Object.entries(M).map(([k,m])=>btn('m:'+k,m.n,S.m===k))),
+  act(S,v){ S.m=v.slice(2); S.on=0; S.k=0; S.y=110; S.x=320; },
+  ...dragXY(220,420,80,325),
+  step(S,dt,got){ const b=S.y+(S.m==='shoe'?86:20); if(b>330&&!S.on){ S.on=1; SFX.clack(); } S.k=ease(S.k,S.on,dt*12); if(S.m==='shoe') S.y=Math.min(S.y,262); if(S.on&&S.y<165) got(S.m); },
+  live:S=>!S.on?(S.m==='cut'?'가운데를 잘랐더니 두 조각 모두 N극과 S극이 있어요. 클립 상자에 넣어 보세요':'자석을 아래 클립 상자까지 내려 보세요'):S.y>=165?'클립이 붙었어요! 이제 위로 들어 올려 보세요':{bar:'클립이 양쪽 끝에 많이 붙었어요. 가운데에는 거의 없어요',shoe:'말굽자석도 양쪽 끝, 두 군데에 많이 붙었어요',cut:'자른 조각마다 양쪽 끝에 붙었어요. 자석의 극은 언제나 두 개예요!'}[S.m],
+  draw(g,S){ room(g,W,H,400); g.fillStyle='#8A5A34'; g.fillRect(80,338,480,72); g.fillStyle='#5d3b20'; g.fillRect(92,342,456,62);
+    const m=M[S.m]; g.save(); g.beginPath(); g.rect(92,320,456,80); g.clip(); PILE.forEach(p=>clip(g,p[0],p[1],p[2],p[3])); g.restore();
+    const ty=S.m==='shoe'?S.y+84:S.y+18; if(S.k>.05) m.c.forEach(c=>clip(g,S.x+c[0],ty+c[1]*S.k,c[2],c[3]));
+    if(S.m==='bar') bar(g,S.x,S.y,300,44); else if(S.m==='shoe') shoe(g,S.x,S.y,1.8*.9); else { bar(g,S.x-110,S.y,140,44); bar(g,S.x+110,S.y,140,44); g.setLineDash([6,6]); g.strokeStyle='#FFE7A8'; g.lineWidth=2; g.beginPath(); g.moveTo(S.x,S.y-40); g.lineTo(S.x,S.y+40); g.stroke(); g.setLineDash([]); }
+    if(S.on&&S.y<165) m.t.forEach(t=>tag(g,t[1],S.x+t[0]*(S.m==='shoe'?1.7:1),S.m==='shoe'?S.y+60:S.y-36));
+    g.fillStyle='#A9743F'; g.fillRect(80,400,480,14); },
+  thumb(g){ hang(-150,6,1).concat(hang(150,6,3)).forEach(c=>clip(g,320+c[0],210+c[1]*1.2,c[2],c[3],1.4)); bar(g,320,160,370,64); },
+  find:[['bar','막대자석으로 들어 올리기'],['shoe','말굽자석으로 들어 올리기'],['cut','반으로 자른 자석으로 들어 올리기']],need:3,
+  rows:[['막대자석','bar','클립이 <b>양쪽 끝</b>에 많이 붙고 가운데에는 거의 붙지 않았어요.'],['말굽자석','shoe','모양이 달라도 <b>양쪽 끝 두 군데</b>에 많이 붙었어요.'],['반으로 자른 자석','cut','조각마다 <b>N극과 S극</b>이 다시 생겼어요.']],
+  say:'철로 된 물체가 많이 붙는 부분을 <b>자석의 극</b>이라 한단다. 자석은 모양이 달라도, 아무리 작게 나누어도 극은 <b>항상 두 개</b>, N극과 S극이니라.',
+  concl:{t:'자석에서 철로 된 물체가 많이 붙는 부분을 자석의 {0}(이)라고 해요. 자석의 극은 항상 {1}개예요.',o:[['극','면','힘'],['1','2','4']],a:['극','2'],h:['N과 S로 나타내는 부분의 이름이에요.','막대자석, 말굽자석, 자른 자석 모두 몇 군데였나요?']},note:'자석의 극은 N극과 S극으로 나타내요.'}; })());
+
+/* ========== 4. 밀고 당기기 ========== */
+mkExp((()=>{ const L=150,RH=28;
+  return {k:'push',n:'밀고 당기는 자석',d:'극을 마주 대고, 고리 자석 탑도 쌓아요',
+  q:'두 막대자석의 <b>N극과 N극</b>을 마주 보게 가까이 가져가면 어떻게 될까요?',
+  pred:[['a','서로 밀어낸다'],['b','서로 끌어당겨 붙는다'],['c','아무 일도 일어나지 않는다']],ans:'a',
+  help:'왼쪽 자석을 끌어서 오른쪽 자석에 가까이 가요. 뒤집기로 극을 바꿔 봐요.',
+  init:()=>({m:'bar',x:120,y:230,rx:470,fl:1,fr:0,f:0,st:0,t:{},ring:[1,1,0,0,1],ry:[0,0,0,0,0],hi:0,lo:0}),
+  ctrl:S=>row(btn('m:bar','막대자석',S.m==='bar'),btn('m:ring','고리 자석 탑',S.m==='ring'))+(S.m==='bar'?row(btn('fl','왼쪽 뒤집기'),btn('fr','오른쪽 뒤집기')):`<div class="lbl">뒤집을 고리 (그림을 눌러도 돼요)</div>`+row(...[0,1,2,3,4].map(i=>`<button data-xc="r:${i}" style="flex-basis:44px">${i+1}층</button>`))),
+  act(S,v){ if(v.startsWith('m:')) S.m=v.slice(2); else if(v.startsWith('r:')) S.ring[+v.slice(2)]^=1; else { S[v]^=1; S.st=0; S.t={}; } },
+  down(S,x,y){ if(S.m==='ring'){ const i=S.ry.findIndex(r=>Math.abs(y-r)<RH/2+4); if(i>=0&&Math.abs(x-320)<110){ S.ring[i]^=1; SFX.pop(); } } else S.dg=x-S.x; },
+  move(S,x){ if(S.m==='bar'&&S.dg!=null) S.x=clamp(x-S.dg,85,S.st?405:Math.min(480,S.rx-L-(S.same?34:0))); },
+  up(S){ S.dg=null; }, pos:S=>[S.x,S.y],
+  step(S,dt,got){ if(S.m==='ring'){ let y=366; let gaps=0; for(let i=0;i<5;i++){ if(i){ const same=S.ring[i]!==S.ring[i-1]; if(same) gaps++; y-=RH+(same?32:1); } S.ry[i]=S.ry[i]?ease(S.ry[i],y,dt*9):y; } S.gaps=gaps; if(gaps===4&&Math.abs(S.ry[4]-y)<4) S.hi=1; if(gaps===0&&Math.abs(S.ry[4]-y)<4) S.lo=1; if(S.hi&&S.lo) got('tower'); return; }
+    /* 왼쪽 자석의 오른쪽 극 / 오른쪽 자석의 왼쪽 극 (1=N) */ S.a=S.fl; S.b=S.fr?0:1; S.same=S.a===S.b; let gap=S.rx-S.x-L; S.f=0;
+    if(S.same){ if(gap<150){ S.f=1; S.rx=Math.min(555,S.rx+(160-gap)*5*dt); S.t.r=(S.t.r||0)+dt; if(S.t.r>.35) got(S.a?'nn':'ss'); if(S.rx>=555&&S.x>555-L-34) S.x=555-L-34; } }
+    else if(S.st){ S.rx=S.x+L; S.f=-1; } else if(gap<130){ S.f=-1; S.rx-=(200-gap)*4*dt; if(S.rx<=S.x+L){ S.rx=S.x+L; S.st=1; SFX.clack(); got('ns'); } } },
+  live:S=>{ if(S.m==='ring') return S.gaps===4?'같은 극끼리 마주 보니 고리가 모두 떠서 탑이 높아졌어요!':S.gaps===0?'다른 극끼리 마주 보니 딱 붙어서 탑이 낮아졌어요!':'고리를 뒤집어 가장 높은 탑과 가장 낮은 탑을 만들어 보세요'; const p=`${S.a?'N':'S'}극과 ${S.b?'N':'S'}극`; return S.f>0?`${p}: 슝! 서로 밀어내요`:S.f<0?`${p}: ${S.st?'착! ':''}서로 끌어당겨요`:`지금 마주 보는 극은 ${p}이에요. 가까이 가져가 보세요`; },
+  draw(g,S){ if(S.m==='ring'){ room(g,W,H,388); g.fillStyle='#8A5A34'; rr(g,220,380,200,20,8); g.fill(); g.fillStyle='#D9B27A'; g.fillRect(313,60,14,322);
+      S.ry.forEach((y,i)=>{ const up=S.ring[i]; for(const[dy,c]of[[RH/4,up?BLU:RED],[-RH/4,up?RED:BLU]]){ g.fillStyle=c; rr(g,240,y+dy-RH/4,160,RH/2,5); g.fill(); } tx(g,up?'N':'S',258,y-1,14,'#fff'); tx(g,up?'S':'N',258,y+13,14,'#fff'); tx(g,`${i+1}층`,436,y+7,18,'#E6F7EE','left'); if(i&&S.ring[i]!==S.ring[i-1]) tx(g,'밀어냄',190,y+RH/2+22,18,'#FFE7A8'); }); return; }
+    room(g,W,H,262); g.fillStyle='#8a5c30'; g.fillRect(30,256,580,10); bar(g,S.x,S.y,L,50,S.fl); bar(g,S.rx,S.y,L,50,S.fr); tag(g,'끌어서 움직여요',S.x,S.y-48,'#46685c','#E6F7EE');
+    const mid=(S.x+S.rx)/2; if(S.f>0){ arrow(g,S.x+20,320,-60); arrow(g,S.rx-20,320,60); tx(g,'밀어내요',mid,372,28,'#fff'); } if(S.f<0){ arrow(g,S.x-60,320,60); arrow(g,S.rx+60,320,-60); tx(g,'끌어당겨요',mid,372,28,'#fff'); } },
+  thumb(g){ bar(g,160,170,200,64,1); bar(g,480,170,200,64,0); arrow(g,230,270,-90); arrow(g,410,270,90); },
+  find:[['nn','N극과 N극 마주 대기'],['ss','S극과 S극 마주 대기'],['ns','N극과 S극 마주 대기'],['tower','고리 자석으로 가장 높은 탑과 낮은 탑 만들기']],need:4,
+  rows:[['N극과 N극','nn','서로 <b>밀어냈어요</b>.'],['S극과 S극','ss','이것도 같은 극이라 서로 <b>밀어냈어요</b>.'],['N극과 S극','ns','서로 <b>끌어당겨</b> 착 붙었어요.'],['고리 자석 탑','tower','같은 극끼리 마주 보면 높은 탑, 다른 극끼리 마주 보면 낮은 탑이 됐어요.']],
+  say:'자석의 <b>같은 극끼리는 밀어내고, 다른 극끼리는 끌어당긴단다</b>. 고리 자석이 공중에 뜬 것도 같은 극끼리 밀어냈기 때문이니라.',
+  concl:{t:'자석의 같은 극끼리는 서로 {0}, 다른 극끼리는 서로 {1}.',o:[['밀어내고','끌어당기고'],['밀어내요','끌어당겨요']],a:['밀어내고','끌어당겨요'],h:['N극과 N극을 마주 댔을 때를 떠올려 봐요.','N극과 S극은 착 붙었지요?']},note:'고리 자석을 같은 극끼리 마주 보게 쌓으면 탑이 높아져요.'}; })());
+
+/* ========== 5. 나침반과 자석 ========== */
+mkExp((()=>{ const CX=320,CY=220,L=170, RG=[...Array(8)].map((_,i)=>[CX+Math.cos(i*PI/4)*205,CY+Math.sin(i*PI/4)*160]);
+  const out=(S)=>{ const nx=clamp(CX,S.x-L/2,S.x+L/2), dx=nx-CX, dy=S.y-CY, d=hyp(dx,dy); if(d<92){ if(d<1) S.y=CY+92; else { S.x+=dx/d*(92-d); S.y+=dy/d*(92-d); } } };
+  return {k:'comp',n:'나침반을 움직여라',d:'바늘이 자석을 만나면 어디를 볼까요',
+  q:'나침반 가까이에 막대자석의 <b>S극</b>을 가져가면 바늘의 <b>빨간색 부분</b>은 어떻게 움직일까요?',
+  pred:[['a','S극 쪽을 가리킨다'],['b','S극에서 멀어진다'],['c','계속 북쪽만 가리킨다']],ans:'a',
+  help:'자석을 끌어 나침반 둘레를 돌아 봐요. 자석을 뒤집고, 치우고도 해 봐요.',
+  init:()=>({m:'one',x:110,y:370,fl:0,off:0,a:N0,as:RG.map(()=>N0),ang:0,near:0,ht:0,rt:0,mv:0}),
+  ctrl:S=>row(btn('m:one','나침반 1개',S.m==='one'),btn('m:ring','나침반 8개',S.m==='ring'))+row(btn('fl','자석 뒤집기'),S.m==='one'?btn('off',S.off?'자석 다시 놓기':'자석 치우기',S.off):''),
+  act(S,v){ if(v.startsWith('m:')){ S.m=v.slice(2); S.rt=0; } else if(v==='fl') S.fl^=1; else { S.off^=1; S.ht=0; } },
+  down(S,x,y){ if(S.m==='ring') S.dg=[Math.atan2(y-CY,x-CX)-S.ang]; else S.dg=[x-S.x,y-S.y]; },
+  move(S,x,y){ if(!S.dg) return; if(S.m==='ring'){ S.ang=Math.atan2(y-CY,x-CX)-S.dg[0]; S.mv=1; } else { S.x=clamp(x-S.dg[0],90,550); S.y=clamp(y-S.dg[1],35,405); out(S); } },
+  up(S){ S.dg=null; }, pos:S=>S.m==='ring'?[CX+80*Math.cos(S.ang),CY+80*Math.sin(S.ang)]:[S.x,S.y],
+  step(S,dt,got){ const turn=(a,b)=>wrap(a+wrap(b-a)*Math.min(1,dt*7));
+    if(S.m==='ring'){ const P=poles(CX,CY,L,S.fl,S.ang); RG.forEach((c,i)=>S.as[i]=turn(S.as[i],field(c[0],c[1],P,.3))); S.rt+=dt; if(S.rt>1.2&&S.mv) got('ring'); return; }
+    const P=S.off?[]:poles(S.x,S.y,L,S.fl), T=field(CX,CY,P); S.a=turn(S.a,T); const ok=Math.abs(wrap(T-S.a))<.15; S.who='';
+    if(!S.off){ const n=P.find(p=>p[2]>0), s=P.find(p=>p[2]<0), dn=hyp(n[0]-CX,n[1]-CY), ds=hyp(s[0]-CX,s[1]-CY), toS=Math.atan2(s[1]-CY,s[0]-CX), toN=Math.atan2(n[1]-CY,n[0]-CX);
+      if(ds<dn-40&&ds<170&&Math.abs(wrap(T-toS))<.5){ S.who='S'; } else if(dn<ds-40&&dn<170&&Math.abs(wrap(T-toN-PI))<.5){ S.who='N'; } if(S.who){ S.near=1; if(ok){ S.ht+=dt; if(S.ht>.4) got(S.who==='S'?'toS':'toN'); } } else S.ht=0; }
+    else if(S.near&&ok){ S.ht+=dt; if(S.ht>.3) got('back'); } },
+  live:S=>S.m==='ring'?'빨간 바늘은 모두 S극 쪽을, 반대쪽 파란 바늘은 N극 쪽을 향해요. 자석을 돌려 보세요':S.off?'자석을 치우니 빨간 바늘이 다시 북쪽을 가리켜요':S.who==='S'?'빨간 바늘이 S극 쪽으로 끌려와요!':S.who==='N'?'빨간 바늘이 N극에서 밀려나고, 파란 쪽이 끌려와요!':'자석의 한쪽 끝을 나침반에 가까이 가져가 보세요',
+  draw(g,S){ table(g,W,H); if(S.m==='ring'){ RG.forEach((c,i)=>compass(g,c[0],c[1],42,S.as[i])); bar(g,CX,CY,L,46,S.fl,S.ang); return; } compass(g,CX,CY,72,S.a,1); if(!S.off) bar(g,S.x,S.y,L,42,S.fl); tx(g,'북쪽 ↑',585,48,20,'#CFE8D8'); },
+  thumb(g){ compass(g,190,190,115,0); bar(g,470,190,240,64,1); },
+  find:[['toS','빨간 바늘을 S극으로 끌어오기'],['toN','빨간 바늘을 N극으로 밀어내기'],['back','자석을 치웠을 때 바늘 보기'],['ring','나침반 8개 가운데에서 자석 돌리기']],need:4,
+  rows:[['S극을 가까이','toS','빨간 바늘이 <b>S극을 가리켰어요</b>.'],['N극을 가까이','toN','빨간 바늘이 <b>N극에서 밀려났어요</b>.'],['자석을 치우면','back','바늘이 다시 <b>북쪽</b>을 가리켰어요.'],['나침반 8개','ring','빨간 바늘은 S극 쪽, 반대쪽은 N극 쪽을 향했어요.']],
+  say:'나침반 바늘도 작은 <b>자석</b>이란다. 빨간색 부분이 <b>N극</b>이라서 S극에는 끌리고 N극에서는 밀려나는 것이니라. 그러니 나침반을 쓸 때는 둘레의 자석이나 철을 치워야 하느니라.',
+  concl:{t:'나침반 바늘의 빨간색 부분은 막대자석의 {0} 쪽을 가리켜요. 나침반 바늘도 {1}이기 때문이에요.',o:[['N극','S극'],['자석','나무','유리']],a:['S극','자석'],h:['빨간 바늘이 끌려간 극은 어디였나요?','극끼리 밀고 당기는 것은 무엇의 성질일까요?']},note:'나침반 바늘의 빨간색 부분은 N극, 반대쪽은 S극이에요.'}; })());
+
+/* ========== 6. 물에 띄운 자석 ========== */
+const DIR=a=>{ const d=wrap(a-N0)*180/PI; return ['북쪽','북동쪽','동쪽','남동쪽','남쪽','남서쪽','서쪽','북서쪽'][Math.round((d+360)/45)%8]; };
+function spin(S,dt,mag){ if(S.dg) return false; const k=mag?16:0; S.w+=(-k*Math.sin(S.th-N0)-1.7*S.w)*dt; S.th=wrap(S.th+S.w*dt); if(mag&&Math.abs(S.w)<.05&&Math.abs(wrap(S.th-N0))>2.8) S.w=.5; const still=Math.abs(S.w)<.05&&(!mag||Math.abs(wrap(S.th-N0))<.06); S.q=still?S.q+dt:0; return S.q>.35; }
+const spinDrag=(CX,CY)=>({down(S,x,y){ S.dg={o:Math.atan2(y-CY,x-CX)-S.th,t:performance.now()}; },move(S,x,y){ if(!S.dg) return; const n=wrap(Math.atan2(y-CY,x-CX)-S.dg.o), t=performance.now(), d=wrap(n-S.th); S.w=clamp(ease(S.w,d/Math.max(.008,(t-S.dg.t)/1000),.4),-7,7); S.dg.t=t; S.th=n; S.sp=1; S.q=0; },up(S){ if(S.dg&&S.sp&&S.onUp) S.onUp(S); S.dg=null; }});
+mkExp((()=>{ const CX=215,CY=225;
+  const boat=(g,x,y,a,m)=>{ g.save(); g.translate(x,y); g.rotate(a); g.fillStyle='#F3C98B'; g.beginPath(); for(let i=0;i<=40;i++){ const t=i/40*2*PI, r=94+(i%2?5:0); g.lineTo(Math.cos(t)*r,Math.sin(t)*r); } g.fill(); g.restore(); if(m) bar(g,x,y,150,40,1,a); else { g.save(); g.translate(x,y); g.rotate(a); g.fillStyle='#98A3AF'; g.fillRect(-75,-13,150,26); g.fillStyle='#C6CFD8'; g.fillRect(-75,-13,150,7); g.fillStyle='#F2C14E'; g.beginPath(); g.arc(58,0,9,0,7); g.fill(); g.restore(); } };
+  return {k:'float',n:'물에 띄운 자석',d:'빙글 돌려도 늘 같은 곳을 볼까요',
+  q:'접시에 막대자석을 올려 물에 띄웠어요. 접시를 돌렸다가 가만히 두면 자석의 <b>N극</b>은 어디를 가리킬까요?',
+  pred:[['a','늘 북쪽을 가리킨다'],['b','돌릴 때마다 다른 곳을 가리킨다'],['c','늘 남쪽을 가리킨다']],ans:'a',
+  help:'접시를 손으로 빙글 돌렸다가 놓고 멈출 때까지 기다려요. 쇠막대와도 비교해요.',
+  init:()=>({m:'mag',th:.4,w:0,q:0,sp:0,log:{mag:[],iron:[]},et:0,onUp:S=>{ if(S.m==='iron') S.w+=(Math.random()<.5?-1:1)*(1.5+Math.random()*3); }}),
+  ctrl:S=>row(btn('m:mag','막대자석',S.m==='mag'),btn('m:iron','쇠막대',S.m==='iron'),btn('m:earth','지구 살펴보기',S.m==='earth'))+(S.m==='earth'?'':row(btn('go','접시 빙글 돌리기'))),
+  act(S,v){ if(v==='go'){ S.w=(Math.random()<.5?-1:1)*(5+Math.random()*4); S.th+=Math.random()*2; S.sp=1; S.q=0; } else { S.m=v.slice(2); S.sp=0; S.q=0; S.w=0; S.et=0; if(S.m!=='earth') S.th=S.m==='mag'?.4:1.1; } },
+  ...spinDrag(CX,CY), pos:S=>[CX+80*Math.cos(S.th),CY+80*Math.sin(S.th)],
+  step(S,dt,got){ if(S.m==='earth'){ S.et+=dt; if(S.et>1.5) got('earth'); return; } if(spin(S,dt,S.m==='mag')&&S.sp){ if(S.m==='iron'&&S.log.iron.at(-1)===DIR(S.th)){ S.w=2.5; S.q=0; return; } S.sp=0; const l=S.log[S.m]; l.push(DIR(S.th)); if(l.length>3) l.shift(); S[S.m+'N']=(S[S.m+'N']||0)+1; SFX.pop(); if(S.magN>=2) got('mag'); if(S.ironN>=2) got('iron'); } },
+  live:S=>S.m==='earth'?'지구는 커다란 자석이에요. 북쪽이 S극이라서 자석의 N극이 북쪽으로 끌려가요':S.dg?'빙글빙글! 손을 놓으면 어떻게 될까요?':S.sp?'물 위에서 흔들리며 돌고 있어요. 멈출 때까지 기다려요':S.log[S.m].length?(S.m==='mag'?'멈췄어요! 자석의 N극이 북쪽을 가리켜요':`멈췄어요! 쇠막대의 노란 점은 ${S.log.iron.at(-1)}을 가리켜요`):'접시를 끌어서 빙글 돌려 보세요',
+  draw(g,S){ table(g,W,H); if(S.m==='earth'){ const x=320,y=222; g.strokeStyle='rgba(207,232,216,.5)'; g.lineWidth=2.5; for(const s of[-1,1]) for(const k of[70,125,185]){ g.beginPath(); g.ellipse(x+s*k*.72,y,k*.72,60+k*.72,0,0,7); g.stroke(); }
+      g.fillStyle='#3F7FB8'; g.beginPath(); g.arc(x,y,100,0,7); g.fill(); g.fillStyle='#6FAE72'; for(const e of[[-38,-34,40,24,.4],[30,14,34,42,-.3],[-30,52,24,18,0]]){ g.beginPath(); g.ellipse(x+e[0],y+e[1],e[2],e[3],e[4],0,7); g.fill(); } bar(g,x,y,140,38,0,N0); /* 위(북쪽)=S */
+      const P=[[x,y-64,-1],[x,y+64,1]]; for(const[a,b]of[[100,120],[540,120],[100,320],[540,320]]) compass(g,a,b,38,field(a,b,P,0)); tag(g,'북쪽',x,34); tag(g,'남쪽',x,418); return; }
+    dish(g,CX,CY,180); boat(g,CX,CY,S.th,S.m==='mag'); g.fillStyle='rgba(0,0,0,.22)'; rr(g,424,34,196,372,16); g.fill(); compass(g,522,120,62,N0,1); tx(g,'멈춘 방향',522,222,20,'#CFE8D8'); const l=S.log[S.m]; if(!l.length) tx(g,'아직 없어요',522,260,18,'#9fbfb0'); l.forEach((t,i)=>tag(g,t,522,262+i*42,'#FFE7A8','#2B2A33',22)); },
+  thumb(g){ dish(g,320,190,170); boat(g,320,190,N0+.35,1); },
+  find:[['mag','자석을 두 번 돌리고 멈춘 방향 보기'],['iron','쇠막대를 두 번 돌리고 비교하기'],['earth','지구가 어떤 자석인지 살펴보기']],need:3,
+  rows:[['막대자석','mag','몇 번을 돌려도 N극은 <b>북쪽</b>, S극은 남쪽을 가리켰어요.'],['쇠막대','iron','자석이 아니어서 <b>돌릴 때마다</b> 멈춘 방향이 달랐어요.'],['지구','earth','지구는 북쪽이 S극, 남쪽이 N극인 커다란 자석과 같아요.']],
+  say:'자유롭게 움직이는 자석은 늘 <b>N극이 북쪽, S극이 남쪽</b>을 가리킨단다. 지구가 커다란 자석이기 때문이지. 이 성질로 만든 것이 바로 <b>나침반</b>이니라.',
+  concl:{t:'자유롭게 움직이는 자석의 N극은 항상 {0}을 가리켜요. 이 성질을 이용해 만든 도구는 {1}이에요.',o:[['북쪽','남쪽','동쪽'],['나침반','온도계','저울']],a:['북쪽','나침반'],h:['접시가 멈췄을 때 N극이 향한 쪽은?','방향을 찾을 때 쓰는 도구예요.']},note:'지구의 북쪽은 자석의 S극, 남쪽은 N극과 같아요.'}; })());
+
+/* ========== 7. 자석이 된 머리핀 ========== */
+mkExp((()=>{ const PX0=180,PX1=460,PY=318, RND=[...Array(12)].map((_,i)=>((i*2.4+1)%6.28)-3.14); const CL=[[235,390,1.2],[320,394,-.9],[405,388,.5]];
+  const pin=(g,x,y,a,m)=>{ g.save(); g.translate(x,y); g.rotate(a); g.strokeStyle='#4D5561'; g.lineWidth=7; g.lineCap='round'; g.beginPath(); g.moveTo(-138,-6); g.quadraticCurveTo(-80,-14,-20,-6); g.quadraticCurveTo(40,2,136,-5); g.stroke(); g.strokeStyle='#707A88'; g.lineWidth=6; g.beginPath(); g.moveTo(-138,-6); g.arc(-138,0,6,-PI/2,PI/2,true); g.lineTo(138,6); g.stroke(); if(m>.5){ g.globalAlpha=(m-.5)*2; g.fillStyle=RED; g.beginPath(); g.arc(-140,0,13,0,7); g.fill(); g.fillStyle=BLU; g.beginPath(); g.arc(138,0,13,0,7); g.fill(); tx(g,'N',-140,6,16,'#fff'); tx(g,'S',138,6,16,'#fff'); } g.restore(); };
+  return {k:'make',n:'자석이 된 머리핀',d:'문질러서 나침반을 만들어요',
+  q:'철 머리핀을 막대자석으로 <b>한쪽 방향으로 여러 번</b> 문지르면 머리핀은 어떻게 될까요?',
+  pred:[['a','잠깐 동안 자석처럼 철 클립을 끌어당긴다'],['b','아무것도 달라지지 않는다'],['c','자석에 더 이상 붙지 않게 된다']],ans:'a',
+  help:'먼저 클립에 대 보고, 자석으로 문지른 다음, 다시 대 보고 물에도 띄워 봐요.',
+  init:()=>({m:'test',mg:0,x:320,y:120,px:320,py:200,c:0,low:0,tt:0,peak:0,lost:0,th:.8,w:0,q:0,sp:0,ct:0}),
+  ctrl:S=>row(btn('m:test','클립에 대 보기',S.m==='test'),btn('m:rub','자석으로 문지르기',S.m==='rub'),btn('m:float','물에 띄우기',S.m==='float')),
+  act(S,v){ S.m=v.slice(2); S.c=0; S.tt=0; S.px=320; S.py=200; S.x=150; S.y=110; if(S.m==='float'){ S.th=2.2; S.w=2; S.sp=1; S.q=0; S.end=0; } },
+  down(S,x,y){ if(S.m==='float') return spinDrag(260,220).down(S,x,y); S.dg=S.m==='test'?[x-S.px,y-S.py]:[x-S.x,y-S.y]; },
+  move(S,x,y,got){ if(!S.dg) return; if(S.m==='float'){ S.end=0; return spinDrag(260,220).move(S,x,y); }
+    if(S.m==='test'){ S.px=clamp(x-S.dg[0],190,450); S.py=clamp(y-S.dg[1],80,366); return; }
+    const ox=S.x; S.x=clamp(x-S.dg[0],80,560); S.y=clamp(y-S.dg[1],70,PY-78); const on=S.y>PY-94&&S.x>PX0-10&&S.x<PX1+10, dx=S.x-ox; S.ct=on; if(!on) return;
+    if(dx>0) S.mg=Math.min(1,S.mg+dx/280*.21); else if(dx<0){ S.mg=Math.max(0,S.mg+dx/280*.21); } S.dir=dx>0?1:dx<0?-1:S.dir; S.peak=Math.max(S.peak,S.mg); if(S.peak-S.mg>.12){ got('weak'); } if(dx>0&&S.mg>.98) S.peak=S.mg; },
+  up(S){ S.dg=null; S.ct=0; }, pos:S=>S.m==='float'?[260+80*Math.cos(S.th),220+80*Math.sin(S.th)]:S.m==='test'?[S.px,S.py]:[S.x,S.y],
+  step(S,dt,got){ if(S.m==='test'){ if(S.py>350){ S.tt+=dt; if(S.mg<.5&&S.tt>.25&&!S.low){ S.low=1; SFX.no(); if(S.mg<.15) got('before'); } if(S.mg<.5&&S.tt>.25) S.no=1; if(S.mg>=.5&&!S.c){ S.c=1; SFX.clack(); } } else { S.tt=0; } if(S.c&&S.py<270) got('after'); }
+    if(S.m==='float'&&!S.end&&spin(S,dt,S.mg>=.5)){ S.end=1; S.sp=0; if(S.mg>=.5){ SFX.pop(); got('float'); } } },
+  live:S=>S.m==='test'?(S.c?(S.py<270?'머리핀에 철 클립이 붙었어요! 머리핀이 자석처럼 되었어요':'클립이 붙었어요! 들어 올려 보세요'):S.py>350?'클립이 꿈쩍도 하지 않아요. 자석으로 문지르고 다시 대 볼까요?':'머리핀을 끌어 아래 클립에 대 보세요'):
+    S.m==='rub'?(S.ct&&S.dir<0?'앗, 왔다 갔다 문지르면 자석의 성질이 약해져요. 한쪽 방향으로만!':S.mg>=.95?'머리핀 속 작은 자석들이 나란해졌어요! 이제 클립에 대 보세요':S.mg>.02?'좋아요! 끝까지 문지른 다음 자석을 들어서 왼쪽으로 돌아와요':'자석의 N극을 머리핀 왼쪽 끝에 대고 오른쪽으로 쭉 문질러요'):
+    !S.end?'나뭇잎이 물 위에서 돌고 있어요. 멈출 때까지 기다려요':S.mg>=.5?'머리핀의 N극이 북쪽을 가리켜요. 나만의 나침반 완성!':'아무 방향으로나 멈췄어요. 아직 자석이 아니에요',
+  draw(g,S){ if(S.m==='float'){ table(g,W,H); dish(g,260,220,185); g.save(); g.translate(260,220); g.rotate(S.th); g.fillStyle='#6FA35A'; g.beginPath(); g.moveTo(-150,0); g.quadraticCurveTo(0,-95,150,0); g.quadraticCurveTo(0,95,-150,0); g.fill(); g.strokeStyle='#578746'; g.lineWidth=3; g.beginPath(); g.moveTo(-150,0); g.lineTo(150,0); g.stroke(); g.restore(); g.save(); g.translate(260,220); g.scale(.85,.85); pin(g,0,0,S.th+PI,S.mg); g.restore(); compass(g,540,130,64,N0,1); tx(g,'진짜 나침반',540,230,20); return; }
+    room(g,W,H,S.m==='rub'?PY+12:400);
+    if(S.m==='test'){ CL.forEach((c,i)=>{ if(S.c) clip(g,S.px+[-128,-108,118][i],S.py+[26,56,28][i],[.1,-.2,.15][i],['#F2C14E','#EE6C5B','#8FB8F0'][i],1.25); else clip(g,c[0],c[1],c[2],['#F2C14E','#EE6C5B','#8FB8F0'][i],1.25); }); pin(g,S.px,S.py,0,S.mg); if(S.py<150) tag(g,'머리핀을 끌어요',S.px,S.py+44,'#46685c','#E6F7EE'); }
+    else { pin(g,320,PY,0,S.mg); if(S.mg<.9){ g.setLineDash([8,8]); arrow(g,230,PY+50,170,'#FFE7A8'); g.setLineDash([]); } g.fillStyle='rgba(0,0,0,.25)'; rr(g,400,24,220,150,16); g.fill(); tx(g,'머리핀 속 작은 자석들',510,52,18,'#CFE8D8'); RND.forEach((a,i)=>needle(g,434+(i%4)*50,82+Math.floor(i/4)*32,17,PI+a*(1-S.mg)));
+      bar(g,S.x,S.y,140,40,0,N0); /* 세로: 아래쪽이 N */
+    }
+    if(S.m==='rub'){ g.fillStyle='rgba(0,0,0,.25)'; rr(g,150,404,340,22,11); g.fill(); g.fillStyle='#FFE7A8'; if(S.mg>.03){ rr(g,153,407,Math.max(16,334*S.mg),16,8); g.fill(); } tx(g,'자석의 세기',88,422,18,'#fff'); } },
+  thumb(g){ pin(g,320,300,0,1); g.save(); g.translate(330,0); bar(g,0,170,190,56,0,N0); g.restore(); },
+  find:[['before','문지르기 전 머리핀을 클립에 대 보기'],['after','문지른 머리핀으로 클립 들어 올리기'],['float','물에 띄워 북쪽 찾기'],['weak','보너스: 거꾸로 문질러 보기']],need:3,
+  rows:[['문지르기 전','before','머리핀에 클립이 붙지 <b>않았어요</b>.'],['문지른 뒤','after','머리핀이 클립을 <b>끌어당겼어요</b>.'],['물에 띄우면','float','머리핀의 한쪽 끝이 <b>북쪽</b>을 가리켰어요.'],['거꾸로 문지르면','weak','자석의 성질이 <b>약해졌어요</b>.']],
+  say:'철로 된 물체를 자석에 오래 붙여 두거나 <b>한쪽 방향으로 문지르면</b> 잠시 자석의 성질을 띤단다. 이를 <b>자화</b>라 하느니라. 자화된 물체로 나침반도 만들 수 있지.',
+  concl:{t:'철로 된 물체를 자석으로 문지르면 일시적으로 {0}의 성질을 띠어요. 이것을 {1}(이)라고 해요.',o:[['자석','유리','고무'],['자화','증발','응결']],a:['자석','자화'],h:['머리핀이 클립을 끌어당겼지요? 무엇처럼 되었을까요?','자석이 된다는 뜻의 낱말이에요.']},note:'자화된 물체는 시간이 지나면 다시 자석의 성질을 잃어요.'}; })());
+
+/* ========== 8. 생활 속 자석 ========== */
+mkExp((()=>{ const G=[['📎','자석 클립 통',0,'뚜껑의 자석에 철 클립이 붙어요'],['🧭','나침반',2,'바늘이 늘 북쪽과 남쪽을 가리켜요'],['📌','냉장고 자석',0,'철로 된 냉장고 문에 붙어요'],['🪟','자석 창문 닦이',1,'유리 안팎의 자석이 서로 끌어당겨요'],['🔩','자석 팔목 밴드',0,'철 나사와 못이 붙어 있어요'],['🥾','나침반 달린 등산 컵',2,'산에서 방향을 찾을 수 있어요']], BX=['철이 붙는 성질','극끼리 밀고 당기는 성질','방향을 가리키는 성질'];
+  const canPic=(g,x,y,f)=>{ g.fillStyle=f?'#8F99A6':'#EDF1F3'; rr(g,x-13,y-20,26,40,5); g.fill(); g.fillStyle=f?'#C9702B':'#4FA7A0'; g.fillRect(x-13,y-11,26,22); tx(g,f?'철':'알',x,y+6,16,'#fff'); };
+  const belt=(g,x0,x1,y,t,c)=>{ g.fillStyle=c; rr(g,x0,y,x1-x0,24,12); g.fill(); g.fillStyle='#CBD4DB'; for(let x=x0+14;x<x1-6;x+=32){ g.save(); g.translate(x,y+12); g.rotate(t*4); g.fillRect(-7,-2,14,4); g.fillRect(-2,-7,4,14); g.restore(); } };
+  return {k:'life',n:'생활 속 자석',d:'캔 분리 기계를 돌려 봐요',
+  q:'철 캔과 알루미늄 캔이 섞여 있어요. <b>자석이 든 이동판</b>을 위에 달면 어떻게 될까요?',
+  pred:[['a','철 캔만 위로 달라붙어 따로 나뉜다'],['b','두 캔 모두 위로 달라붙는다'],['c','알루미늄 캔만 위로 달라붙는다']],ans:'a',
+  help:'기계에서 자석을 넣고 빼 봐요. 그다음 생활용품이 이용한 자석의 성질도 찾아요.',
+  init:()=>({m:'mac',mag:0,run:0,t:0,sp:0,n:0,cans:[],near:[0,0],far:0,i:0,x:320,y:130,msg:'',ok:0}),
+  ctrl:S=>row(btn('m:mac','캔 분리 기계',S.m==='mac'),btn('m:use','생활용품 나누기',S.m==='use'))+(S.m==='mac'?row(btn('run',S.run?'기계 멈추기':'기계 돌리기',S.run),btn('mag',S.mag?'위 이동판 자석 빼기':'위 이동판에 자석 넣기',S.mag)):(S.i<6?row(...BX.map((b,i)=>btn('b:'+i,b))):row(btn('again','처음부터 다시')))),
+  act(S,v,got){ if(v.startsWith('m:')) S.m=v.slice(2); else if(v==='run') S.run^=1; else if(v==='mag'){ S.mag^=1; S.near=[0,0]; S.far=0; S.cans=[]; S.sp=9; S.run=1; } else if(v==='again'){ S.i=0; S.msg=''; } else this.put(S,+v.slice(2),got); },
+  put(S,b,got){ const it=G[S.i]; if(!it) return; if(b===it[2]){ SFX.clack(); S.msg=`맞아요! ${it[1]}: ${it[3]}`; S.i++; if(S.i>=6) got('use'); } else { SFX.no(); S.msg=`음, 다시 생각해 봐요. ${it[1]}: ${it[3]}`; } S.x=320; S.y=130; },
+  down(S,x,y){ if(S.m==='use'&&S.i<6) S.dg=[x-S.x,y-S.y]; }, move(S,x,y){ if(S.dg){ S.x=clamp(x-S.dg[0],60,580); S.y=clamp(y-S.dg[1],70,370); } }, up(S,got){ if(S.dg&&S.y>235) this.put(S,clamp(Math.floor(S.x/213.4),0,2),got); else { S.x=320; S.y=130; } S.dg=null; },
+  step(S,dt,got){ if(S.m!=='mac'||!S.run) return; S.t+=dt; S.sp+=dt; if(S.sp>.95){ S.sp=0; S.cans.push({f:S.n++%2?0:1,x:60,y:232,s:0,v:0}); }
+    for(const c of S.cans){ if(c.s===0){ c.x+=95*dt; if(S.mag&&c.f&&c.x>205) c.s=1; else if(c.x>322){ c.s=3; c.to=0; } } else if(c.s===1){ c.x+=60*dt; c.y-=260*dt; if(c.y<=166){ c.y=166; c.s=2; SFX.clack(); } } else if(c.s===2){ c.x+=110*dt; if(c.x>522){ c.s=3; c.to=1; } } else { c.v+=900*dt; c.y+=c.v*dt; c.x+=(c.to?14:30)*dt; if(c.y>370){ c.del=1; if(c.to) S.far++; else S.near[c.f]++; } } }
+    S.cans=S.cans.filter(c=>!c.del); if(S.mag&&S.far>=3) got('sort'); if(!S.mag&&S.near[1]>=2&&S.near[0]>=1) got('mix'); },
+  live:S=>S.m==='use'?(S.msg||(S.i<6?'물건을 끌어서 알맞은 성질 상자에 넣어 보세요':'')):!S.run?'기계를 돌려 보세요. 자석을 넣기 전과 넣은 뒤를 비교해요':S.mag?'철 캔은 위 이동판에 붙어 먼 통으로, 알루미늄 캔은 가까운 통으로 떨어져요':'자석이 없으니 두 캔이 한 통에 섞여 떨어져요',
+  draw(g,S){ if(S.m==='use'){ table(g,W,H); BX.forEach((b,i)=>{ const x=24+i*202, hot=S.dg&&S.y>235&&Math.floor(S.x/213.4)===i; g.fillStyle=hot?'#FFE7A8':'#C58C50'; rr(g,x,272,188,140,14); g.fill(); g.fillStyle='#5d3b20'; rr(g,x+12,284,164,18,8); g.fill(); const w=[['철이','붙는 성질'],['극끼리 밀고','당기는 성질'],['방향을','가리키는 성질']][i]; tx(g,w[0],x+94,350,23,'#2B2A33'); tx(g,w[1],x+94,382,23,'#2B2A33'); });
+      tx(g,`${Math.min(6,S.i)}/6`,590,52,24,'#FFE7A8'); if(S.i<6){ g.fillStyle='#FFFBF2'; rr(g,S.x-120,S.y-62,240,124,18); g.fill(); g.font='46px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign='center'; g.fillStyle='#000'; g.fillText(G[S.i][0],S.x,S.y+4); tx(g,G[S.i][1],S.x,S.y+44,23,'#2B2A33'); } else tx(g,'모두 알맞게 나누었어요!',320,140,30,'#FFE7A8'); return; }
+    room(g,W,H,418); g.fillStyle='#54626E'; g.fillRect(120,276,14,142); g.fillRect(420,150,12,268); belt(g,30,320,252,S.t,'#3B4751'); belt(g,190,520,122,S.t,S.mag?'#A33A34':'#3B4751'); if(S.mag){ tag(g,'자석 있음',355,104); } else tag(g,'자석 없음',355,104,'#46685c','#E6F7EE');
+    S.cans.forEach(c=>canPic(g,c.x,c.y,c.f)); const bin=(x,c,l)=>{ g.fillStyle=c; g.beginPath(); g.moveTo(x-58,350); g.lineTo(x+58,350); g.lineTo(x+48,430); g.lineTo(x-48,430); g.fill(); l.forEach((t,i)=>tx(g,t,x,382+i*26,20,'#fff')); };
+    bin(352,'#2E7F86',S.near[1]?[`철 ${S.near[1]}`,`알루미늄 ${S.near[0]}`]:[`알루미늄`,`${S.near[0]}개`]); bin(536,'#7A5AA8',['철 캔',`${S.far}개`]); if(!S.run&&!S.cans.length){ [0,1,0,1].forEach((f,i)=>canPic(g,60+i*36,232,f)); } },
+  thumb(g){ belt(g,120,560,110,.3,'#A33A34'); belt(g,60,360,300,.3,'#3B4751'); g.save(); g.scale(1.5,1.5); canPic(g,190,110,1); canPic(g,290,110,1); canPic(g,90,178,0); canPic(g,160,178,0); g.restore(); },
+  find:[['mix','자석 없이 기계 돌려 보기'],['sort','자석으로 철 캔 3개 골라내기'],['use','생활용품 6개를 성질대로 나누기']],need:3,
+  rows:[['자석이 없을 때','mix','철 캔과 알루미늄 캔이 <b>섞여</b> 떨어졌어요.'],['자석이 있을 때','sort','<b>철 캔만</b> 이동판에 붙어 따로 나뉘었어요.'],['생활용품','use','철이 붙는 성질, 극끼리 밀고 당기는 성질, 방향을 가리키는 성질을 이용해요.']],
+  say:'자석의 성질을 알면 생활이 편리해진단다. 클립 통은 <b>철이 붙는 성질</b>, 창문 닦이는 <b>극끼리 끌어당기는 성질</b>, 나침반은 <b>방향을 가리키는 성질</b>을 쓴 것이니라.',
+  concl:{t:'캔 분리 기계의 자석에는 {0} 캔만 붙어요. 나침반은 자석이 일정한 {1}을 가리키는 성질을 이용한 도구예요.',o:[['철','알루미늄'],['방향','색깔','무게']],a:['철','방향'],h:['위 이동판에 붙어 간 캔은 무엇이었나요?','나침반으로 무엇을 찾나요?']},note:'자석을 이용한 생활용품은 우리 생활을 편리하게 해요.'}; })());
+
+/* ========== 특별: 극 탐정 ========== */
+mkExp((()=>{ const RX=320,Y0=170; const newQ=S=>{ S.q=S.rd===2&&S.hist[0]===S.hist[1]?1-S.hist[0]:Math.random()<.5?1:0; S.hist.push(S.q); S.ty={}; S.ry=Y0; S.y=375; };
+  const ring=(g,x,y,c='#4C9A6A')=>{ g.fillStyle=c; rr(g,x-75,y-15,150,30,10); g.fill(); g.fillStyle='rgba(255,255,255,.25)'; rr(g,x-75,y-15,150,9,5); g.fill(); tx(g,'?',x,y+8,22,'#fff'); };
+  return {k:'spy',n:'극 탐정',d:'극 표시가 없는 고리 자석의 비밀을 밝혀요',special:1,
+  q:'극 표시가 없는 고리 자석이 있어요. 어느 면이 N극인지 <b>어떻게</b> 알 수 있을까요?',
+  pred:[['a','막대자석의 극을 가까이 대고 밀어내는지 끌어당기는지 본다'],['b','철 클립을 붙여 본다'],['c','고리 자석의 무게를 재어 본다']],ans:'a',
+  help:'막대자석을 위로 끌어 고리에 가까이 대 봐요. 뒤집어 다른 극도 대 본 다음 답을 골라요.',
+  init:()=>{ const S={x:RX,y:375,top:1,rd:0,hist:[],msg:'',ty:{},ry:Y0,win:0}; newQ(S); return S; },
+  ctrl:S=>row(btn('flip','막대자석 뒤집기'))+(S.win?'':`<div class="lbl">고리 자석의 아랫면은?</div>`+row(btn('a:1','N극',0,!Object.keys(S.ty).length),btn('a:0','S극',0,!Object.keys(S.ty).length))),
+  act(S,v,got){ if(v==='flip'){ S.top^=1; S.y=375; S.msg=''; return; } if(S.win) return; if(+v.slice(2)===S.q){ S.rd++; got('r'+S.rd); S.msg=S.rd<3?`정답! 고리 자석 ${S.rd}개의 비밀을 풀었어요. 다음 고리예요`:'사건 해결! 세 고리의 극을 모두 밝혔어요'; if(S.rd<3) newQ(S); else S.win=1; } else { SFX.no(); S.msg='단서를 다시 봐요. 밀어내면 같은 극, 끌어당기면 다른 극이에요'; } },
+  ...dragXY(RX,RX,250,375,S=>{ if(S.y<340) S.msg=''; }),
+  step(S,dt){ const tip=S.y-60, d=tip-Y0, same=S.top===S.q; S.st=0; let T=Y0; if(d<85){ S.st=same?1:-1; T=same?tip-108:tip-17; S.ty[S.top]=1; } S.ry=ease(S.ry,T,dt*(S.st<0?14:7)); },
+  live:S=>S.msg||(S.st>0?`막대자석의 ${S.top?'N':'S'}극을 대니 고리가 위로 밀려나요!`:S.st<0?`막대자석의 ${S.top?'N':'S'}극을 대니 고리가 끌려 내려와요!`:'막대자석을 위로 올려 고리에 가까이 대 보세요'),
+  draw(g,S){ room(g,W,H,424); g.fillStyle='#D9B27A'; g.fillRect(RX-6,30,12,210); g.fillStyle='#7d5a3a'; g.fillRect(RX-50,22,100,12); bar(g,RX,S.y,120,46,S.top?0:1,PI/2); ring(g,RX,S.ry,S.win?'#C9A45C':undefined);
+    if(S.st){ g.save(); g.translate(440,S.ry); g.rotate(S.st>0?-PI/2:PI/2); arrow(g,-20,0,34); g.restore(); tx(g,S.st>0?'밀어냄':'끌어당김',470,S.ry+8,22,'#FFE7A8','left'); } for(let i=0;i<3;i++){ g.fillStyle=i<S.rd?'#FFE7A8':'#46685c'; g.beginPath(); g.arc(50+i*40,50,14,0,7); g.fill(); if(i<S.rd) tx(g,'✓',50+i*40,57,18,'#2B2A33'); } },
+  thumb(g){ g.fillStyle='#D9B27A'; g.fillRect(312,30,16,200); g.save(); g.translate(320,130); g.scale(1.7,1.7); ring(g,0,0); g.restore(); bar(g,320,330,190,70,0,PI/2); },
+  find:[['r1','첫 번째 고리의 극 밝히기'],['r2','두 번째 고리의 극 밝히기'],['r3','세 번째 고리의 극 밝히기']],need:3,
+  rows:[['밀어내면','r1','막대자석을 댄 극과 고리의 아랫면이 <b>같은 극</b>이에요.'],['끌어당기면','r2','막대자석을 댄 극과 고리의 아랫면이 <b>다른 극</b>이에요.'],['두 극을 모두 대 보면','r3','답이 맞는지 한 번 더 확인할 수 있어요.']],
+  say:'눈에 보이지 않는 극도 <b>밀고 당기는 힘</b>을 단서로 알아낼 수 있단다. 보이는 것으로 보이지 않는 것을 알아내는 것, 그것이 <b>추리</b>이니라.',
+  concl:{t:'막대자석의 N극을 가까이 했을 때 고리 자석이 밀려나면 그 면은 {0}이고, 끌려오면 그 면은 {1}이에요.',o:[['N극','S극'],['N극','S극']],a:['N극','S극'],h:['같은 극끼리는 어떻게 되었나요?','다른 극끼리는 어떻게 되었나요?']},note:'극 표시가 없는 자석도 다른 자석으로 극을 알아낼 수 있어요.'}; })());
+
+/* ===== 첫 화면 ===== */
+function home(){ SIM.stop(); CUR=null; $('#lab').hidden=true; $('#home').hidden=false; const n=cnt(); $('#cnt').textContent=`도장 ${n}/8`; $('#dots').innerHTML=[...Array(8)].map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join(''); $('#ttl').textContent=ST.title?'칭호: 자석 박사':'8개를 모으면 자석 박사!';
+  $('#grid').innerHTML=EXP.map((e,i)=>{ const d=ST.done[e.k], lock=e.sp&&n<4; return `<button class="ex ${e.sp?'sp':''}" data-go="${e.k}" ${lock?'disabled':''}><canvas data-th="${i}" width="480" height="${e.sp?270:300}" aria-hidden="true"></canvas>${e.sp?'<div>':''}<b>${e.sp?'특별 실험: ':''}${e.n}</b><span>${lock?'도장 4개를 모으면 열려요':e.d}</span>${e.sp?'</div>':''}${d?'<i class="st">참잘</i>':''}</button>`; }).join('');
+  document.querySelectorAll('[data-th]').forEach(c=>{ const g=c.getContext('2d'); g.scale(.75,.75); EXP[+c.dataset.th].C.thumb(g); }); hero(); }
+function notes(){ SIM.stop(); $('#home').hidden=true; $('#lab').hidden=false; $('#T').textContent='내 실험 노트'; CUR={click:e=>{ if(e.target.closest('[data-xb]')) home(); }}; const L=EXP.filter(e=>ST.done[e.k]);
+  $('#B').innerHTML=(L.length?L.map(e=>{ const c=e.C.concl; return `<div class="note"><b>${e.n}</b><br>${fillIn(c.t,i=>`<b>${c.a[i]}</b>`,c.a)}<small>${e.C.note}</small></div>`; }).join(''):'<div class="say">'+EYE+'<div>아직 노트가 비어 있구나. 실험을 하나 끝내면 알아낸 것이 여기에 적힌단다.</div></div>')+'<div class="nav"><button class="go" data-xb>실험 고르러 가기</button></div>'; scrollTo(0,0); }
+$('#grid').onclick=e=>{ const b=e.target.closest('[data-go]'); if(b){ SFX.pop(); RUN[b.dataset.go].start(); } };
+$('#lab').addEventListener('click',e=>CUR&&CUR.click(e)); $('#X').onclick=e=>{ e.stopPropagation(); home(); }; $('#noteBtn').onclick=notes;
+const sndT=()=>{ $('#snd').textContent=ST.snd?'소리 켜짐':'소리 꺼짐'; $('#snd').setAttribute('aria-pressed',!!ST.snd); }; $('#snd').onclick=()=>{ ST.snd=ST.snd?0:1; save(); sndT(); SFX.pop(); }; sndT();
+if(API_URL){ $('#nickBox').hidden=false; $('#nick').value=ST.nick; $('#nick').oninput=e=>{ ST.nick=e.target.value.trim(); save(); }; }
+/* 철 가루 그림: 자석을 옮기면 가루가 자기장 방향으로 늘어서요 */
+let HM=null; function hero(){ const c=$('#heroCv'), w=c.clientWidth, h=c.clientHeight; if(!w) return; const k=Math.min(2,devicePixelRatio||1); c.width=w*k; c.height=h*k; const g=c.getContext('2d'); g.scale(k,k); const L=Math.min(260,w*.42); const m=HM||[w*(w<700?.62:.68),h*.55]; const x=clamp(m[0],L/2,w-L/2), y=clamp(m[1],30,h-50), P=poles(x,y,L,0,-.25); g.lineCap='round';
+  const st=w<700?13:15; for(let i=0,yy=6;yy<h;yy+=st,i++) for(let xx=(i%2)*st/2;xx<w;xx+=st){ const jx=xx+Math.sin(xx*7+yy)*3, jy=yy+Math.cos(xx+yy*5)*3; let a=0,b=0; for(const p of P){ const dx=jx-p[0],dy=jy-p[1],d=Math.max(14,hyp(dx,dy)); a+=p[2]*dx/d**3; b+=p[2]*dy/d**3; } const s=clamp(hyp(a,b)*9000,.12,1), t=Math.atan2(b,a), l=3+s*6; g.strokeStyle=`rgba(214,232,222,${.16+s*.74})`; g.lineWidth=1+s*1.6; g.beginPath(); g.moveTo(jx-Math.cos(t)*l,jy-Math.sin(t)*l); g.lineTo(jx+Math.cos(t)*l,jy+Math.sin(t)*l); g.stroke(); }
+  bar(g,x,y,L,L*.24,0,-.25); }
+const hv=$('.hero'); hv.addEventListener('pointermove',e=>{ const r=hv.getBoundingClientRect(); HM=[e.clientX-r.left,e.clientY-r.top]; requestAnimationFrame(hero); }); addEventListener('resize',()=>{ HM=null; if(!$('#home').hidden) hero(); });
+document.fonts&&document.fonts.ready.then(()=>{ if(!CUR) home(); }); home();
+if(/[?&]dbg=1/.test(location.search)) window.__lab={RUN,EXP,ST,home};
+}
+</script>
+</body>
+</html>
