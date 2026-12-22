@@ -120,6 +120,7 @@ footer .go{background:var(--green);color:#fff}
   <footer><div class="in"><p>이제 내 손으로 실험해 볼까요?</p><a class="go" href="../">자석 실험실 들어가기</a></div></footer>
 </div>
 <script src="../site.js?v=1"></script>
+<script src="books.js?v=1"></script>
 <script>
 const LIST=[
 {k:'stick',n:'자석에 붙는 물체 찾기',ask:'자석에 붙는 물체는 무엇일까요?',
@@ -167,11 +168,6 @@ const LIST=[
  words:[['추리','알고 있는 단서로 모르는 것을 알아내는 것이에요.']],
  q:'자석의 N극을 댔더니 물체가 끌려왔어요. 그 물체는 꼭 자석일까요?',a:'꼭 그렇지는 않아요. 그냥 철이어도 끌려와요. 서로 밀어낼 때에만 둘 다 자석이라고 자신 있게 말할 수 있어요.',
  home:'극 표시가 없는 냉장고 자석에 극을 아는 자석을 대 봐요. 밀어내는 면을 찾아 스티커로 표시해요.'}
-];
-/* 어휘노트: 새 단원은 PDF와 첫 장 그림(book/이름.pdf, .jpg)을 넣고 여기에 한 줄 더해요. 정답 장은 빼고 올려요. */
-const BOOKS=[
-{f:'4-1-1',unit:'4학년 1학기 1단원',name:'자석의 이용',about:'새로 만나는 낱말 35개와 3학년 때 배운 낱말 12개',size:'PDF, 11쪽, 0.9MB'},
-{f:'4-1-2',unit:'4학년 1학기 2단원',name:'물의 상태 변화',about:'새로 만나는 낱말 46개와 3학년 때 배운 낱말 12개',size:'PDF, 11쪽, 1.1MB'}
 ];
 const $=id=>document.getElementById(id);
 if(!MAG.roomOpen()){ $('shut').hidden=false; $('shutMsg').textContent=`${MAG.roomDay()}까지 열었던 곳이에요. 실험은 과학실험실에서 계속할 수 있어요.`; }
