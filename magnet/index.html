@@ -276,7 +276,7 @@ function whoDraw(){ const t=!ST.id?'':`${ST.id}의 실험실. `+(!ST.q.length?'�
 
 /* ===== 들어가기 · 나가기: 선생님이 정해 준 아이디로만 들어와요 ===== */
 const WHY={noid:'없는 아이디예요. 선생님이 알려 준 아이디인지 확인해 주세요',off:'지금은 쓸 수 없는 아이디예요. 선생님께 말씀드려 주세요',net:'인터넷 연결을 확인하고 다시 눌러 주세요'};
-function shelf(){ const o=MAG.roomOpen(), t=`<h2>과학자료실</h2><p>${o?'1단원 실험 영상을 보고 어휘노트도 내려받아요. 아이디 없이 볼 수 있어요.':'지금은 닫혀 있어요.'}</p><span class="when">${MAG.roomDay()}까지 ${o?'열려요':'열었어요'}</span>`; $('#shelf').innerHTML=o?`<a class="shelf" href="room/">${t}</a>`:`<div class="shelf shut">${t}</div>`; $('#roomBtn').hidden=!o; }
+function shelf(){ const o=MAG.roomOpen(), t=`<h2>과학자료실</h2><p>${o?'실험 영상을 보고 어휘노트도 내려받아요. 아이디 없이 볼 수 있어요.':'지금은 닫혀 있어요.'}</p><span class="when">${MAG.roomDay()}까지 ${o?'열려요':'열었어요'}</span>`; $('#shelf').innerHTML=o?`<a class="shelf" href="room/">${t}</a>`:`<div class="shelf shut">${t}</div>`; $('#roomBtn').hidden=!o; }
 function gate(m=''){ SIM.stop(); CUR=null; view('gate'); $('#gateMsg').textContent=m; $('#plan').innerHTML=UNITS.map((u,i)=>`<li>${u.art}<div><b>${i+1}단원 ${u.n}</b><span>${of(i).map(x=>`${md(x[0])} ${x[2]}`).join('<br>')}</span></div></li>`).join(''); shelf(); }
 function leave(m){ write(KEY+'-now',{}); ST=load(''); $('#gid').value=''; gate(m); scrollTo(0,0); }
 /* 서버에 있는 기록으로 도장을 채워요. 다른 기기에서 한 실험도 이어져요. */
