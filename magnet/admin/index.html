@@ -8,15 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--board:#1f3a32;--green:#2F5A4E;--paper:#F4F1E8;--card:#FFFDF8;--line:#D9D2C0;--ink:#2B2A33;--mut:#625B4E;--gold:#FFE7A8;--red:#B23A2E}
+:root{color-scheme:light;--board:#FFD95A;--on:#2B2F55;--edge:#7A6420;--green:#3B4A9A;--paper:#FFF8E6;--card:#FFFDF6;--line:#EBD9A0;--ink:#2B2A33;--mut:#5D5747;--gold:#FFE7A8;--red:#B23A2E}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
 button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #E8A33D;outline-offset:2px}
 h1,h2{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;line-height:1.2;margin:0}
-header{background:var(--board);color:#EAF6EF}header .in{max-width:1180px;margin:auto;padding:16px 20px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-header h1{font-size:26px;color:var(--gold);margin-right:auto}
-header a,header button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #6f9686;background:none;color:#EAF6EF;text-decoration:none}
+header{background:var(--board);color:var(--on)}header .in{max-width:1180px;margin:auto;padding:16px 20px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+header h1{font-size:26px;color:var(--on);margin-right:auto}
+header a,header button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--edge);background:none;color:var(--on);text-decoration:none}
 main{max-width:1180px;margin:auto;padding:20px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}.box h2{font-size:22px;color:var(--green);margin-bottom:8px}
 .login{max-width:440px;margin:40px auto}
@@ -34,7 +34,7 @@ tbody th{font-size:16px;color:var(--ink);text-align:left;position:sticky;left:0;
 .c{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;border-radius:8px;background:#DCEFE2;color:#1E4A3B;font-weight:700}.c.x{background:#FFE9B8;color:#5d4508}.c.no{background:none;color:#8d8676}
 .off th,.off td{opacity:.55}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.two .box{margin:0}.two{margin-bottom:18px}
-.nm{width:132px;min-height:44px;padding:4px 10px;border-radius:10px}.nm.ok{border-color:var(--green);background:#EDF7F0}.nm.bad{border-color:var(--red);background:#FFF4F1}
+.nm{width:132px;min-height:44px;padding:4px 10px;border-radius:10px}.nm.ok{border-color:var(--green);background:#EEF2FF}.nm.bad{border-color:var(--red);background:#FFF4F1}
 .care{list-style:none;margin:0;padding:0}.care li{display:grid;grid-template-columns:minmax(76px,auto) 132px 1fr;gap:4px 12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 @media(max-width:480px){.care li{grid-template-columns:1fr 150px}.care li span{grid-column:1/-1}.nm{width:100%}td .nm{width:120px}}
 .help{margin:0;padding-left:20px}.help li{margin:4px 0}
