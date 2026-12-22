@@ -4,6 +4,7 @@
  * 고친 뒤에는 [배포] > [배포 관리] > 연필 > [새 버전]으로 배포해야 주소가 그대로예요.
  *
  * 시트: '학생'(선생님이 정한 아이디) · '기록'(실험을 끝낼 때마다 한 줄) · '게임'(미니게임을 할 때마다 한 줄) · '문제'(단원 문제를 풀 때마다 한 줄) · '한눈에'(수식) · '설정'(관리자 비밀번호, 미니게임 켜고 끄기)
+ * '설정' B4 칸은 정답 있는 어휘노트를 푸는 열쇠예요. 지우거나 바꾸지 않아요.
  * 관리자 비밀번호는 선생님이 '설정' 시트 B2 칸에 직접 적어요. 코드에는 적지 않아요.
  * @OnlyCurrentDoc
  */
@@ -46,9 +47,10 @@ function doPost(e) {
     if (d.action === 'quiz') return out_(locked_(function () { return quiz_(d); }));
     if (d.action === 'rank') return out_(rank_(d));
     if (d.action === 'adminLogin') return out_(locked_(function () { return adminLogin_(d); }));
-    if (/^admin(Data|Add|Set|Del|Out|Game)$/.test(d.action)) {
+    if (/^admin(Data|Add|Set|Del|Out|Game|Book)$/.test(d.action)) {
       if (!d.token || !CacheService.getScriptCache().get('adm:' + d.token)) return out_({ ok: false, code: 'auth' });
       if (d.action === 'adminData') return out_(adminData_());
+      if (d.action === 'adminBook') return out_(adminBook_());
       return out_(locked_(function () { return { adminAdd: adminAdd_, adminSet: adminSet_, adminDel: adminDel_, adminOut: adminOut_, adminGame: adminGame_ }[d.action](d); }));
     }
     return out_({ ok: false, code: 'bad' });
@@ -187,6 +189,11 @@ function adminLogin_(d) {
   const token = Utilities.getUuid();
   cache.put('adm:' + token, '1', 21600);
   return { ok: true, token: token };
+}
+/** 정답 있는 어휘노트를 푸는 열쇠. '설정' 시트 B4 칸에 있어요. 바꾸면 이미 잠근 파일이 열리지 않아요. */
+function adminBook_() {
+  const key = String(sheet_('설정', ['항목', '값']).getRange(4, 2).getDisplayValue()).trim();
+  return /^[0-9a-f]{64}$/.test(key) ? { ok: true, key: key } : { ok: false, code: 'nokey' };
 }
 function adminOut_(d) { CacheService.getScriptCache().remove('adm:' + d.token); return { ok: true }; }
 
