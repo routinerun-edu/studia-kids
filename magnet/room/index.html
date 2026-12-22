@@ -85,15 +85,15 @@ footer .go{background:var(--gold);color:var(--ink)}
 <div id="shut" class="shut" hidden>
   <h1>과학자료실은 문을 닫았어요</h1>
   <p id="shutMsg"></p>
-  <a class="go" href="../">자석 실험실로 가기</a>
+  <a class="go" href="../">과학실험실로 가기</a>
 </div>
 <div id="open" hidden>
   <header><div class="in">
-    <a class="back" href="../">자석 실험실로 돌아가기</a>
+    <a class="back" href="../">과학실험실로 돌아가기</a>
     <div class="intro">
       <div>
         <h1>4-1 과학이랑 친해지기</h1>
-        <p>4학년 1학기 과학 ‘자석의 이용’에 나오는 실험을 1분 남짓한 영상으로 먼저 만나요. 영상을 보고 궁금한 것이 생기면 실험실에서 직접 해 봐요.</p>
+        <p>1단원 ‘자석의 이용’에 나오는 실험을 1분 남짓한 영상으로 먼저 만나요. 영상을 보고 궁금한 것이 생기면 실험실에서 직접 해 봐요.</p>
         <p class="until" id="until"></p>
       </div>
       <video id="promo" controls playsinline preload="none" poster="video/promo.jpg" src="video/promo.mp4" aria-label="장영실의 자석 실험실 소개 영상"></video>
@@ -173,7 +173,7 @@ const BOOKS=[
 {f:'4-1-1',unit:'4학년 1학기 1단원',name:'자석의 이용',about:'새로 만나는 낱말 35개와 3학년 때 배운 낱말 12개',size:'PDF, 11쪽, 0.9MB'}
 ];
 const $=id=>document.getElementById(id);
-if(!MAG.roomOpen()){ $('shut').hidden=false; $('shutMsg').textContent=`${MAG.roomDay()}까지 열었던 곳이에요. 실험은 자석 실험실에서 계속할 수 있어요.`; }
+if(!MAG.roomOpen()){ $('shut').hidden=false; $('shutMsg').textContent=`${MAG.roomDay()}까지 열었던 곳이에요. 실험은 과학실험실에서 계속할 수 있어요.`; }
 else{
   $('open').hidden=false; $('until').textContent=`과학자료실은 ${MAG.roomDay()}까지 열려 있어요.`;
   $('bookList').innerHTML=BOOKS.map(b=>`<li><img src="book/${b.f}.jpg" width="264" height="374" alt=""><div><small>${b.unit}</small><h3>${b.name}</h3><p>${b.about}</p><small>${b.size}</small></div><a class="go" href="book/${b.f}.pdf" download="${b.unit} ${b.name} 어휘노트.pdf" aria-label="${b.name} 어휘노트 내려받기">내려받기</a></li>`).join('');
@@ -189,7 +189,7 @@ else{
     <div><h3>생각해 보기</h3><details><summary>${e.q}</summary><p>${e.a}</p></details></div>
     <div><h3>집에서 해 보기</h3><p>${e.home}</p></div>
   </div>
-  <a class="go" href="../">실험실에서 직접 해 보기</a>
+  <a class="go" href="../#lab">실험실에서 직접 해 보기</a>
 </section>`).join('');
   /* 한 번에 영상 하나만 소리 나게 */
   const vs=[...document.querySelectorAll('video')]; vs.forEach(v=>v.addEventListener('play',()=>vs.forEach(o=>o!==v&&o.pause())));
