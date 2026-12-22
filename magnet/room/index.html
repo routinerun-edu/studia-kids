@@ -49,6 +49,15 @@ details p{padding:0 18px 15px}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:14px;background:var(--navy);color:var(--gold);font-weight:700;text-decoration:none}
 .exp .go{margin-top:20px}
 
+.books{padding:44px 0 40px;border-bottom:2px dashed var(--line)}
+.books h2{font-size:clamp(28px,4vw,38px);color:var(--green)}
+.books>p{margin:6px 0 20px}
+.books ul{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.books li{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:24px;align-items:center}
+.books img{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:8px}
+.books h3{font-size:24px}
+.books small{font-size:16px;color:var(--mut)}
+
 .safe{padding:48px 0}
 .safe h2{font-size:30px;color:var(--green);margin-bottom:12px}
 .safe ul{margin:0;padding-left:1.2em}.safe li{margin:0 0 8px}
@@ -66,6 +75,9 @@ footer .go{background:var(--gold);color:var(--ink)}
  header{padding:10px 0 30px}
  .exp{padding:36px 0}
  .exp .go{width:100%}
+ .books{padding:32px 0}
+ .books li{grid-template-columns:92px minmax(0,1fr);gap:16px}
+ .books .go{grid-column:1/-1}
 }
 </style>
 </head>
@@ -88,7 +100,14 @@ footer .go{background:var(--gold);color:var(--ink)}
     </div>
   </div></header>
   <nav class="toc" aria-label="실험 고르기"><div class="in" id="toc"></div></nav>
-  <main class="in" id="list"></main>
+  <main class="in">
+    <section class="books" id="books">
+      <h2>어휘노트 내려받기</h2>
+      <p>단원을 배우기 전에 낱말을 먼저 만나는 노트예요. 내려받아 종이에 뽑아 써요. 빈칸 문제는 수업에서 선생님과 함께 채워요.</p>
+      <ul id="bookList"></ul>
+    </section>
+    <div id="list"></div>
+  </main>
   <section class="safe in">
     <h2>진짜 자석을 만질 때 꼭 지켜요</h2>
     <ul>
@@ -149,11 +168,16 @@ const LIST=[
  q:'자석의 N극을 댔더니 물체가 끌려왔어요. 그 물체는 꼭 자석일까요?',a:'꼭 그렇지는 않아요. 그냥 철이어도 끌려와요. 서로 밀어낼 때에만 둘 다 자석이라고 자신 있게 말할 수 있어요.',
  home:'극 표시가 없는 냉장고 자석에 극을 아는 자석을 대 봐요. 밀어내는 면을 찾아 스티커로 표시해요.'}
 ];
+/* 어휘노트: 새 단원은 PDF와 첫 장 그림(book/이름.pdf, .jpg)을 넣고 여기에 한 줄 더해요. 정답 장은 빼고 올려요. */
+const BOOKS=[
+{f:'4-1-1',unit:'4학년 1학기 1단원',name:'자석의 이용',about:'새로 만나는 낱말 35개와 3학년 때 배운 낱말 12개',size:'PDF, 11쪽, 0.9MB'}
+];
 const $=id=>document.getElementById(id);
 if(!MAG.roomOpen()){ $('shut').hidden=false; $('shutMsg').textContent=`${MAG.roomDay()}까지 열었던 곳이에요. 실험은 자석 실험실에서 계속할 수 있어요.`; }
 else{
   $('open').hidden=false; $('until').textContent=`과학자료실은 ${MAG.roomDay()}까지 열려 있어요.`;
-  $('toc').innerHTML=LIST.map(e=>`<a href="#${e.k}">${e.n}</a>`).join('');
+  $('bookList').innerHTML=BOOKS.map(b=>`<li><img src="book/${b.f}.jpg" width="264" height="374" alt=""><div><small>${b.unit}</small><h3>${b.name}</h3><p>${b.about}</p><small>${b.size}</small></div><a class="go" href="book/${b.f}.pdf" download="${b.unit} ${b.name} 어휘노트.pdf" aria-label="${b.name} 어휘노트 내려받기">내려받기</a></li>`).join('');
+  $('toc').innerHTML='<a href="#books">어휘노트</a>'+LIST.map(e=>`<a href="#${e.k}">${e.n}</a>`).join('');
   $('list').innerHTML=LIST.map(e=>`<section class="exp" id="${e.k}">
   <h2>${e.n}</h2><p class="ask">${e.ask}</p>
   <div class="two">
@@ -170,7 +194,7 @@ else{
   /* 한 번에 영상 하나만 소리 나게 */
   const vs=[...document.querySelectorAll('video')]; vs.forEach(v=>v.addEventListener('play',()=>vs.forEach(o=>o!==v&&o.pause())));
   /* 지금 보고 있는 실험을 위쪽 줄에 표시 */
-  const links=[...$('toc').children], secs=LIST.map(e=>$(e.k)); let cur=-1;
+  const links=[...$('toc').children], secs=['books',...LIST.map(e=>e.k)].map($); let cur=-1;
   const mark=()=>{ let i=-1; secs.forEach((s,j)=>{ if(s.getBoundingClientRect().top<innerHeight*.4) i=j; }); if(i===cur) return; cur=i; links.forEach((a,j)=>{ a.classList.toggle('on',j===i); j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'); }); if(i>=0){ const a=links[i]; $('toc').scrollTo({left:a.offsetLeft-$('toc').clientWidth/2+a.offsetWidth/2}); } };
   addEventListener('scroll',mark,{passive:true}); mark();
   if(location.hash){ const t=$(decodeURIComponent(location.hash.slice(1))); if(t) { const go=()=>t.scrollIntoView({behavior:'instant'}); requestAnimationFrame(go); document.fonts&&document.fonts.ready.then(go); } }
