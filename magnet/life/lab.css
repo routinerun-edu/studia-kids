@@ -42,7 +42,7 @@ h1,h2{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;line-height:1.1
 @media(max-width:380px){.tiles{grid-template-columns:minmax(0,1fr)}}
 .wrap{max-width:1080px;margin:auto;padding:0 20px 40px}
 .say{display:flex;gap:12px;align-items:center;background:var(--note);border-radius:16px;padding:12px 16px}
-.say svg{flex:none;width:58px;height:66px}
+.say svg{flex:none;width:72px;height:82px}
 .say .em{font-size:28px;line-height:1;flex:none}
 .home .say{margin-top:-34px;position:relative;box-shadow:0 6px 18px #7a642044}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;color:var(--on);margin:20px 0 12px}

@@ -27,5 +27,5 @@ let RP=[], hr=0; function hero(){ const c=$('#heroCv'), w=c.clientWidth, h=c.cli
   for(const[px,py,t0]of RP) for(let i=0;i<7;i++){ const u=(now-t0)/1.5; if(u>1) continue; const s=(rnd(i+px)-.5)*150, y=py-170*u+260*u*u; g.globalAlpha=1-u; disc(g,px+s*u,y,8-i*.7,i%2?LAVA:LAVAL); } g.globalAlpha=1;
   RP=RP.filter(p=>now-p[2]<1.5); if(RP.length&&!$('#hero').hidden&&!hr) hr=requestAnimationFrame(()=>{ hr=0; hero(); }); }
 const hv=$('.hero'), spark=e=>{ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; const r=hv.getBoundingClientRect(), l=RP.at(-1), x=e.clientX-r.left, y=e.clientY-r.top; if(l&&hyp(l[0]-x,l[1]-y)<46) return; RP.push([x,y,performance.now()/1000]); RP=RP.slice(-8); hero(); }; hv.addEventListener('pointermove',spark); hv.addEventListener('pointerdown',spark); addEventListener('resize',()=>{ if(!$('#hero').hidden) hero(); });
-document.fonts&&document.fonts.ready.then(()=>{ if(!CUR&&ST.id) route(); }); boot();
+document.fonts&&document.fonts.ready.then(()=>{ if(!CUR&&ST.id) route(); }); PEOPLE.then(()=>{ if(!CUR&&ST.id) route(); }); boot();
 if(/[?&]dbg=1/.test(location.search)) window.__lab={rival,RUN,GAME,EXP,get ST(){return ST;},home};

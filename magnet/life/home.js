@@ -27,5 +27,5 @@ let RP=[], hr=0; const HP=[0,1,2].map(i=>({x:-1,y:0,a:i*2+.4})); function hero()
   HP.forEach((p,i)=>{ if(p.x<0){ p.x=cx+(i-1)*118*z; p.y=cy+[-18,40,-52][i]*z; } if(l){ const tx0=l[0]+(i-1)*62*z, ty=l[1]+[0,34,-34][i]*z, d=hyp(tx0-p.x,ty-p.y); if(d>4){ p.a=Math.atan2(ty-p.y,tx0-p.x); p.x+=(tx0-p.x)*.05; p.y+=(ty-p.y)*.05; } } para(g,p.x,p.y,z*(1.15-i*.14),p.a,now); });
   RP=RP.filter(p=>now-p[2]<2.6); if(RP.length&&!$('#hero').hidden&&!hr) hr=requestAnimationFrame(()=>{ hr=0; hero(); }); }
 const hv=$('.hero'), spark=e=>{ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; const r=hv.getBoundingClientRect(), l=RP.at(-1), x=e.clientX-r.left, y=e.clientY-r.top; if(l&&hyp(l[0]-x,l[1]-y)<46) return; RP.push([x,y,performance.now()/1000]); RP=RP.slice(-8); hero(); }; hv.addEventListener('pointermove',spark); hv.addEventListener('pointerdown',spark); addEventListener('resize',()=>{ if(!$('#hero').hidden) hero(); });
-document.fonts&&document.fonts.ready.then(()=>{ if(!CUR&&ST.id) route(); }); boot();
+document.fonts&&document.fonts.ready.then(()=>{ if(!CUR&&ST.id) route(); }); PEOPLE.then(()=>{ if(!CUR&&ST.id) route(); }); boot();
 if(/[?&]dbg=1/.test(location.search)) window.__lab={rival,RUN,GAME,EXP,get ST(){return ST;},home};
