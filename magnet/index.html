@@ -434,13 +434,13 @@ mkExp((()=>{ const CX=320,CY=220,L=170, RG=[...Array(8)].map((_,i)=>[CX+Math.cos
       if(ds<dn-40&&ds<170&&Math.abs(wrap(T-toS))<.5){ S.who='S'; } else if(dn<ds-40&&dn<170&&Math.abs(wrap(T-toN-PI))<.5){ S.who='N'; } if(S.who){ S.near=1; if(ok){ S.ht+=dt; if(S.ht>.4) got(S.who==='S'?'toS':'toN'); } } else S.ht=0; }
     else if(S.near&&ok){ S.ht+=dt; if(S.ht>.3) got('back'); } },
   hum(S){ if(S.m==='ring') return [.75+.2*Math.sin(S.ang)]; if(S.off) return [0]; const d=hyp(clamp(CX,S.x-L/2,S.x+L/2)-CX,S.y-CY); return [1-(d-92)/150]; },
-  live:S=>S.m==='ring'?'빨간 바늘은 모두 S극 쪽을, 반대쪽 파란 바늘은 N극 쪽을 향해요. 자석을 돌려 보세요':S.off?'자석을 치우니 빨간 바늘이 다시 북쪽을 가리켜요':S.who==='S'?'빨간 바늘이 S극 쪽으로 끌려와요!':S.who==='N'?'빨간 바늘이 N극에서 밀려나고, 파란 쪽이 끌려와요!':'자석의 한쪽 끝을 나침반에 가까이 가져가 보세요',
+  live:S=>S.m==='ring'?'S극 옆에서는 바늘의 빨간 쪽이 S극을 향하고, N극 옆에서는 빨간 쪽이 밀려나요. 자석을 돌려 보세요':S.off?'자석을 치우니 바늘의 빨간 쪽이 다시 북쪽을 가리켜요':S.who==='S'?'바늘의 빨간 쪽이 S극 쪽으로 끌려와요!':S.who==='N'?'바늘의 빨간 쪽이 N극에서 밀려나고, 파란 쪽이 끌려와요!':'자석의 한쪽 끝을 나침반에 가까이 가져가 보세요',
   draw(g,S){ table(g,W,H); if(S.m==='ring'){ RG.forEach((c,i)=>compass(g,c[0],c[1],42,S.as[i])); bar(g,CX,CY,L,46,S.fl,S.ang); return; } compass(g,CX,CY,72,S.a,1); if(!S.off) bar(g,S.x,S.y,L,42,S.fl); tx(g,'북쪽 ↑',585,48,20,'#CFE8D8'); },
   thumb(g){ compass(g,190,190,115,0); bar(g,470,190,240,64,1); },
-  find:[['toS','빨간 바늘을 S극으로 끌어오기'],['toN','빨간 바늘을 N극으로 밀어내기'],['back','자석을 치웠을 때 바늘 보기'],['ring','나침반 8개 가운데에서 자석 돌리기']],need:4,
-  rows:[['S극을 가까이','toS','빨간 바늘이 <b>S극을 가리켰어요</b>.'],['N극을 가까이','toN','빨간 바늘이 <b>N극에서 밀려났어요</b>.'],['자석을 치우면','back','바늘이 다시 <b>북쪽</b>을 가리켰어요.'],['나침반 8개','ring','빨간 바늘은 S극 쪽, 반대쪽은 N극 쪽을 향했어요.']],
+  find:[['toS','바늘의 빨간 쪽을 S극으로 끌어오기'],['toN','바늘의 빨간 쪽을 N극으로 밀어내기'],['back','자석을 치웠을 때 바늘 보기'],['ring','나침반 8개 가운데에서 자석 돌리기']],need:4,
+  rows:[['S극을 가까이','toS','바늘의 빨간 쪽이 <b>S극을 가리켰어요</b>.'],['N극을 가까이','toN','바늘의 빨간 쪽이 <b>N극에서 밀려났어요</b>.'],['자석을 치우면','back','바늘이 다시 <b>북쪽</b>을 가리켰어요.'],['나침반 8개','ring','S극 옆에서는 빨간 쪽이, N극 옆에서는 파란 쪽이 자석을 향했어요.']],
   say:'나침반 바늘도 작은 <b>자석</b>이란다. 빨간색 부분이 <b>N극</b>이라서 S극에는 끌리고 N극에서는 밀려나는 것이니라. 그러니 나침반을 쓸 때는 둘레의 자석이나 철을 치워야 하느니라.',
-  concl:{t:'나침반 바늘의 빨간색 부분은 막대자석의 {0} 쪽을 가리켜요. 나침반 바늘도 {1}이기 때문이에요.',o:[['N극','S극'],['자석','나무','유리']],a:['S극','자석'],h:['빨간 바늘이 끌려간 극은 어디였나요?','극끼리 밀고 당기는 것은 무엇의 성질일까요?']},note:'나침반 바늘의 빨간색 부분은 N극, 반대쪽은 S극이에요.'}; })());
+  concl:{t:'나침반 바늘의 빨간색 부분은 막대자석의 {0} 쪽을 가리켜요. 나침반 바늘도 {1}이기 때문이에요.',o:[['N극','S극'],['자석','나무','유리']],a:['S극','자석'],h:['바늘의 빨간 쪽이 끌려간 극은 어디였나요?','극끼리 밀고 당기는 것은 무엇의 성질일까요?']},note:'나침반 바늘의 빨간색 부분은 N극, 반대쪽은 S극이에요.'}; })());
 
 /* ========== 6. 물에 띄운 자석 ========== */
 const DIR=a=>{ const d=wrap(a-N0)*180/PI; return ['북쪽','북동쪽','동쪽','남동쪽','남쪽','남서쪽','서쪽','북서쪽'][Math.round((d+360)/45)%8]; };
@@ -680,20 +680,20 @@ mkGame((()=>{ const L=110, Y=236;
       if(S.f>0&&!(S.win>0)){ arrow(g,S.px-22,Y+118,44); tx(g,'밀어내요',S.px,Y+164,24,'#fff'); } if(S.f<0&&!(S.win>0)){ arrow(g,S.px+22,Y+118,-44); tx(g,'끌어당겨요',S.px,Y+164,24,'#fff'); } fxDraw(g,S); },
     review:S=>`<p>밀어서 <b>${S.ps}번</b>, 당겨서 <b>${S.pu}번</b> 골인했어요.${S.bad?` ${S.bad}번 붙어 버렸어요.`:''}</p><p>같은 극끼리는 서로 밀어내고, 다른 극끼리는 서로 끌어당겨요.</p>`}; })());
 
-/* ===== 게임 5. 바늘 맞추기: 빨간 바늘은 S극 쪽 ===== */
+/* ===== 게임 5. 바늘 맞추기: 바늘의 빨간 쪽은 S극 쪽 ===== */
 mkGame((()=>{ const CX=320, CY=224, ON=.24;
   const next=S=>{ S.T=wrap(S.T+(S.R()<.5?-1:1)*(1+S.R()*2)); const f=S.R()<.45?1-S.nf:S.nf; if(f!==S.nf){ S.nf=f; S.msg=`이번에는 안쪽이 ${f?'N극':'S극'}이에요!`; } S.q=0; };
-  return {k:'comp',seed:5,par:13,n:'바늘 맞추기',q:'자석을 나침반 둘레로 옮겨 <b>빨간 바늘</b>이 과녁을 가리키게 해요!',start:'빨간 바늘을 과녁에 맞춰요!',
-    how:['나침반 둘레를 누르거나 끌면 자석이 그곳으로 가요.','빨간 바늘이 노란 과녁에 잠깐 머물면 1점이에요.','안쪽 극이 바뀔 때가 있어요. 바늘이 S극과 N극 가운데 어느 쪽을 보는지 떠올려요.'],keys:'바늘 맞추기 게임 화면. 나침반 둘레를 누르거나 좌우 방향키로 자석을 돌려요.',
+  return {k:'comp',seed:5,par:13,n:'바늘 맞추기',q:'자석을 나침반 둘레로 옮겨 <b>바늘의 빨간 쪽</b>이 과녁을 가리키게 해요!',start:'바늘의 빨간 쪽을 과녁에 맞춰요!',
+    how:['나침반 둘레를 누르거나 끌면 자석이 그곳으로 가요.','바늘의 빨간 쪽이 노란 과녁에 잠깐 머물면 1점이에요.','안쪽 극이 바뀔 때가 있어요. 바늘이 S극과 N극 가운데 어느 쪽을 보는지 떠올려요.'],keys:'바늘 맞추기 게임 화면. 나침반 둘레를 누르거나 좌우 방향키로 자석을 돌려요.',
     init(R){ const S={R,t:0,A:PI/2,to:PI/2,a:PI/2,T:PI/2,nf:0,q:0,fx:[],score:0,hit:0,bad:0,by:[0,0],miss:[],msg:''}; next(S); S.nf=0; S.msg=''; return S; },
     down(S,x,y){ S.to=Math.atan2(y-CY,x-CX); }, move(S,x,y){ if(hyp(x-CX,y-CY)>30) S.to=Math.atan2(y-CY,x-CX); }, up(){},
     key(S,k){ const d={ArrowLeft:-.2,ArrowRight:.2}[k]; if(!d) return false; S.to=wrap(S.to+d); return true; },
     step(S,dt){ S.t+=dt; S.A=wrap(S.A+wrap(S.to-S.A)*Math.min(1,dt*18)); const T=S.nf?S.A+PI:S.A; S.a=wrap(S.a+wrap(T-S.a)*Math.min(1,dt*10)); fxStep(S,dt);
-      if(Math.abs(wrap(S.a-S.T))<ON){ S.q+=dt; if(S.q>.28){ S.score++; S.hit++; S.by[S.nf]++; SFX.find(); S.fx.push({x:CX+Math.cos(S.T)*70,y:CY+Math.sin(S.T)*60,t:0,m:'+1',c:'#B03A2E'}); S.msg=S.nf?'맞혔어요! 빨간 바늘은 N극에서 밀려나요':'맞혔어요! 빨간 바늘은 S극 쪽으로 끌려와요'; next(S); } } else S.q=0; },
+      if(Math.abs(wrap(S.a-S.T))<ON){ S.q+=dt; if(S.q>.28){ S.score++; S.hit++; S.by[S.nf]++; SFX.find(); S.fx.push({x:CX+Math.cos(S.T)*70,y:CY+Math.sin(S.T)*60,t:0,m:'+1',c:'#B03A2E'}); S.msg=S.nf?'맞혔어요! 바늘의 빨간 쪽은 N극에서 밀려나요':'맞혔어요! 바늘의 빨간 쪽은 S극 쪽으로 끌려와요'; next(S); } } else S.q=0; },
     hum:S=>[.35+Math.min(.5,Math.abs(wrap(S.to-S.A)))],
     draw(g,S){ table(g,W,H); compass(g,CX,CY,84,S.a); g.lineCap='butt'; g.strokeStyle='#E8A33D'; g.lineWidth=16; g.beginPath(); g.arc(CX,CY,94,S.T-ON,S.T+ON); g.stroke(); g.strokeStyle='#FFE7A8'; g.lineWidth=8; g.beginPath(); g.arc(CX,CY,94,S.T-ON,S.T+ON); g.stroke(); const x=CX+Math.cos(S.T)*94,y=CY+Math.sin(S.T)*94; g.fillStyle='#FFE7A8'; g.beginPath(); g.arc(x,y,11,0,7); g.fill(); g.fillStyle='#D8433B'; g.beginPath(); g.arc(x,y,6,0,7); g.fill();
       bar(g,CX+Math.cos(S.A)*158,CY+Math.sin(S.A)*158,92,42,S.nf?0:1,S.A); tag(g,`안쪽은 ${S.nf?'N극':'S극'}`,96,50,S.nf?RED:BLU,'#fff',24); fxDraw(g,S); },
-    review:S=>`<p>안쪽이 S극일 때 <b>${S.by[0]}번</b>, N극일 때 <b>${S.by[1]}번</b> 맞혔어요.</p><p>빨간 바늘은 N극이라서 자석의 S극 쪽을 가리키고, N극에서는 밀려나 반대쪽을 가리켜요.</p>`}; })());
+    review:S=>`<p>안쪽이 S극일 때 <b>${S.by[0]}번</b>, N극일 때 <b>${S.by[1]}번</b> 맞혔어요.</p><p>바늘의 빨간 쪽은 N극이라서 자석의 S극 쪽을 가리키고, N극에서는 밀려나 반대쪽을 가리켜요.</p>`}; })());
 
 /* ===== 게임 6. 보물 나침반: N극은 북쪽 ===== */
 mkGame((()=>{ const CX=320, CY=226, DN=['북쪽','동쪽','남쪽','서쪽'], WHY=['N극이 가리키는 쪽이 북쪽이에요','북쪽을 보고 서면 오른쪽이 동쪽이에요','S극이 가리키는 쪽이 남쪽이에요','북쪽을 보고 서면 왼쪽이 서쪽이에요'];

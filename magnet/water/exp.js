@@ -144,7 +144,7 @@ mkExp((()=>{ const FL=330, A={x:60,y:92,w:220,h:200}, B={x:360,y:92,w:220,h:200}
   ctrl:S=>row(btn('sun','햇볕 쬐기',S.sun,S.go),btn('wind','바람 불기',S.wind,S.go))+row(btn('go','시간 보내기',S.go,S.go),btn('heart','하트 그려 주기',0,S.go),btn('re','새로 그리기'))+row(GLB(S.gl)),
   act(S,a,got){ if(a==='sun'||a==='wind') S[a]^=1; if(a==='gl') S.gl^=1; if(a==='go') run(S,got); if(a==='heart'){ S.P=HEART.map(p=>[...p]); S.w=1; S.min=0; S.dr=0; SFX.wipe(); got('pic'); } if(a==='re'){ S.P=[]; S.nw=1; S.go=0; S.w=1; S.min=0; S.dr=0; S.msg='새 도화지예요. 물로 그려 보세요'; } },
   down(S,x,y){ if(S.go) return; if(S.w<1){ S.P=[]; S.w=1; S.dr=0; S.min=0; } S.dg=1; S.nw=1; paint(S,x,y); SFX.wipe(); }, move(S,x,y,got){ if(S.dg&&!S.go){ paint(S,x,y); S.bx=x; S.by=y; if(S.P.length>20) got('pic'); } }, up(S){ S.dg=null; },
-  step(S,dt,got){ S.t+=dt; if(!S.go) return; S.min+=dt*4.5; S.w=Math.max(0,1-S.min*spd(S)); S.dr=Math.min(1,S.dr+dt*.16); if(S.dr>.5) got('bag'); if(S.w<=0){ S.go=0; const m=Math.round(1/spd(S)), n=nm(S); S.log=[...S.log.filter(l=>l[0]!==n),[n,m]].slice(-4); got('dry'); got('bag'); if(new Set(S.log.map(l=>l[0])).size>1) got('fast'); S.msg=S.log.length>1?`${n}: ${m}분 만에 말랐어요. 다른 방법과 견주어 봐요`:`${n}: ${m}분 만에 말랐어요. 햇볕이나 바람을 바꿔 다시 해 봐요`; S.dr=1; } },
+  step(S,dt,got){ S.t+=dt; if(!S.go) return; S.min+=dt*4.5; S.w=Math.max(0,1-S.min*spd(S)); S.dr=Math.min(1,S.dr+dt*.16); if(S.dr>.5) got('bag'); if(S.w<=0){ S.go=0; const m=Math.round(1/spd(S)), n=nm(S); S.log=[...S.log.filter(l=>l[0]!==n),[n,m]].slice(-4); got('dry'); got('bag'); if(new Set(S.log.map(l=>l[0])).size>1) got('fast'); S.msg=S.log.length>1?`${n}: ${m}분 만에 말랐어요. 다른 방법과 비교해 봐요`:`${n}: ${m}분 만에 말랐어요. 햇볕이나 바람을 바꿔 다시 해 봐요`; S.dr=1; } },
   hum:S=>[0,S.wind&&S.go?.9:0], live:S=>S.msg,
   draw(g,S){ room(g,FL); if(S.sun){ g.fillStyle='#FFE7A81f'; g.beginPath(); g.moveTo(320,0); g.lineTo(0,FL); g.lineTo(W,FL); g.fill(); disc(g,320,34,24,'#FFD25E'); for(let i=0;i<8;i++) line(g,[[320+Math.cos(i*PI/4+S.t*.3)*32,34+Math.sin(i*PI/4+S.t*.3)*32],[320+Math.cos(i*PI/4+S.t*.3)*42,34+Math.sin(i*PI/4+S.t*.3)*42]],'#FFD25E',4); }
     for(const R of[A,B]){ box(g,R.x+5,R.y+7,R.w,R.h,4,'#00000033'); box(g,R.x,R.y,R.w,R.h,4,PAP); } pic(g,A,S,S.w); pic(g,B,S,1-S.dr*.12);
@@ -153,7 +153,7 @@ mkExp((()=>{ const FL=330, A={x:60,y:92,w:220,h:200}, B={x:360,y:92,w:220,h:200}
     if(S.gl&&S.go){ vap(g,S.t,A.x+20,A.x+A.w-20,10,A.y+A.h-30,18); gas(g,S.t,B.x,B.y,B.w,B.h,9); } if(S.dg&&S.bx){ line(g,[[S.bx+4,S.by-6],[S.bx+44,S.by-62]],'#C98B4A',8); disc(g,S.bx+2,S.by-3,8,'#3c2f63'); }
     tag(g,'그대로 둔 것',A.x+110,FL+34,'#EAD3B0'); tag(g,'지퍼 백에 넣은 것',B.x+110,FL+34,'#EAD3B0'); tag(g,`${Math.floor(S.min)}분`,320,190,S.go?'#FFE7A8':'#5865A8',S.go?INK:'#EEF2FF'); S.log.forEach((l,i)=>tx(g,`${l[0]} ${l[1]}분`,20+i*155,FL+88,18,'#FFF3D6','left')); if(!S.P.length) tx(g,'여기에 그려요',A.x+110,A.y+106,22,'#E4DEFA'); },
   thumb(g){ this.draw(g,{P:HEART,w:.45,dr:.8,t:0,min:0,log:[],sun:0}); },
-  find:[['pic','물로 그림 그리기'],['dry','그대로 둔 그림이 마르는 모습'],['bag','지퍼 백 안쪽에 맺힌 물방울'],['fast','두 가지 방법으로 말려 걸린 시간 견주기']],need:4,
+  find:[['pic','물로 그림 그리기'],['dry','그대로 둔 그림이 마르는 모습'],['bag','지퍼 백 안쪽에 맺힌 물방울'],['fast','두 가지 방법으로 말려 걸린 시간 비교하기']],need:4,
   rows:[['그대로 둔 그림','dry','물이 수증기가 되어 날아가 <b>그림이 사라졌어요</b>.'],['지퍼 백에 넣은 그림','bag','물이 날아가지 못해 그대로 있고, 안쪽에 <b>물방울</b>이 맺혔어요.'],['햇볕과 바람','fast','햇볕을 쬐거나 바람이 불면 <b>더 빨리</b> 말랐어요.']],
   say:'물이 <b>표면에서</b> 수증기로 변해 공기 중으로 날아가는 것을 <b>증발</b>이라 하느니라. 빨래가 마르고, 바닷물에서 소금을 얻는 것도 증발 덕분이란다.',
   concl:{t:'물이 {0}에서 수증기로 변해 공기 중으로 날아가는 현상을 {1}이라고 해요.',o:[['표면','바닥','가운데'],['증발','끓음','얼음']],a:['표면','증발'],h:['도화지 위의 물은 공기와 맞닿은 곳에서 날아갔어요.','젖은 빨래가 마를 때 일어나는 일이에요.']},note:'햇볕이 잘 들고 바람이 부는 곳에서는 물이 더 빨리 증발해요.'}; })());
@@ -171,7 +171,7 @@ mkExp((()=>{ const Y=300, L0=.72, SP=[396,Y-178];
   help:'물 높이를 표시하고 불을 켜요. 돋보기를 끌어서 물속과 주둥이 앞, 하얀 김을 살펴봐요.',
   init:()=>({x:500,y:260,T:20,a:0,b:0,lv:L0,fire:0,mk:0,t:0,msg:'먼저 물의 높이를 표시해 보세요',sp:''}), pos:S=>[S.x,S.y],
   ctrl:S=>row(btn('mark','물 높이 표시하기',S.mk,S.mk))+row(...['불 끄기','약한 불','센 불'].map((n,i)=>btn('f:'+i,n,S.fire===i)))+row(btn('re','물 다시 채우기')),
-  act(S,a,got){ if(a==='mark'){ S.mk=S.lv; S.msg='빨간 선으로 표시했어요. 이제 불을 켜요'; got('mark'); } else if(a==='re'){ Object.assign(S,{T:20,a:0,b:0,lv:L0,fire:0}); SFX.pour(.6); S.msg='찬물을 다시 채웠어요'; } else if(!S.mk){ SFX.no(); S.msg='불을 켜기 전에 물의 높이부터 표시해요'; } else { S.fire=+a[2]; S.msg=S.fire?'물이 점점 뜨거워져요':'불을 껐어요. 처음 높이와 견주어 봐요'; if(S.fire) SFX.hiss(); } },
+  act(S,a,got){ if(a==='mark'){ S.mk=S.lv; S.msg='빨간 선으로 표시했어요. 이제 불을 켜요'; got('mark'); } else if(a==='re'){ Object.assign(S,{T:20,a:0,b:0,lv:L0,fire:0}); SFX.pour(.6); S.msg='찬물을 다시 채웠어요'; } else if(!S.mk){ SFX.no(); S.msg='불을 켜기 전에 물의 높이부터 표시해요'; } else { S.fire=+a[2]; S.msg=S.fire?'물이 점점 뜨거워져요':'불을 껐어요. 처음 높이와 비교해 봐요'; if(S.fire) SFX.hiss(); } },
   down(S,x,y){ S.dg=hyp(x-S.x,y-S.y)<80?[x-S.x,y-S.y]:[0,0]; S.x=x-S.dg[0]; S.y=y-S.dg[1]; }, move(S,x,y){ if(S.dg){ S.x=clamp(x-S.dg[0],40,600); S.y=clamp(y-S.dg[1],40,380); } }, up(S){ S.dg=null; },
   step(S,dt,got){ S.t+=dt; const to=[20,100,100][S.fire], v=[3,7,15][S.fire]; S.T+=clamp(to-S.T,-v*dt,v*dt); S.a=ease(S.a,S.fire&&S.T>55&&S.T<99?1:0,dt*2); S.b=ease(S.b,S.fire&&S.T>=99?(S.fire===2?1:.5):0,dt*2.5); if(S.b>.2) S.lv-=S.b*dt*.022; if(S.lv<.2&&S.fire){ S.fire=0; S.lv=.2; S.msg='물이 많이 줄어서 불을 껐어요. 물이 다 없어질 때까지 끓이면 위험해요'; }
     if(S.lv<L0-.1){ got('low'); } const p=spot(S); S.sp=T[p]?p:''; if(p==='air') got('air'); if(p==='boil') got('boil'); if(p==='gap') S.g1=1; if(p==='mist') S.g2=1; if(S.g1&&S.g2) got('mist'); S.look=T[p]||''; },
@@ -181,7 +181,7 @@ mkExp((()=>{ const Y=300, L0=.72, SP=[396,Y-178];
     lens(g,S.x,S.y,58,()=>{ const{x,y}=S, p=S.sp; if(p==='boil'||p==='air'||p==='still'){ g.fillStyle=WAT; g.fillRect(x-60,y-60,120,120); if(p==='boil') bubbles(g,S.t,x-56,x+56,y-56,y+56,9,26,1.4); if(p==='air') bubbles(g,S.t,x-50,x+50,y-50,y+50,12,7,.5); } else if(p==='gap') vap(g,S.t*2,x-46,x+46,y-60,y+60,16); else if(p==='mist') for(let i=0;i<24;i++) dewy(g,x-54+rnd(i)*108,y-54+((rnd(i+7)*108-S.t*16*(1+rnd(i)))%108+108)%108,4+4*rnd(i+3)); else tx(g,'?',x,y+14,44,'#8F9BD0'); });
     const c={boil:'수증기 기포',air:'공기 기포',still:'물',gap:'수증기',mist:'작은 물방울'}[S.sp]; if(c) tag(g,c,clamp(S.x,80,560),S.y+82>420?S.y-72:S.y+82); },
   thumb(g){ room(g,370); g.save(); g.translate(20,20); mist(g,1.2,418,76,60,-70,16,1.5); kettle(g,1.2,340,.7,0,1); g.restore(); },
-  find:[['mark','끓기 전 물의 높이 표시하기'],['air','끓기 전 작은 기포 보기'],['boil','끓을 때 물속의 큰 기포 보기'],['mist','주둥이 바로 앞과 하얀 김을 견주어 보기'],['low','끓인 뒤 낮아진 물의 높이 보기']],need:5,
+  find:[['mark','끓기 전 물의 높이 표시하기'],['air','끓기 전 작은 기포 보기'],['boil','끓을 때 물속의 큰 기포 보기'],['mist','주둥이 바로 앞과 하얀 김을 비교해 보기'],['low','끓인 뒤 낮아진 물의 높이 보기']],need:5,
   rows:[['끓기 전 작은 기포','air','물에 녹아 있던 <b>공기</b>가 빠져나온 거예요.'],['끓을 때 큰 기포','boil','물속에서 물이 <b>수증기</b>로 변한 거예요.'],['주둥이 앞과 하얀 김','mist','바로 앞은 보이지 않는 <b>수증기</b>, 하얀 김은 작은 <b>물방울</b>이에요.'],['물의 높이','low','물이 수증기가 되어 날아가 <b>낮아졌어요</b>.']],
   say:'물의 표면뿐 아니라 <b>물속에서도</b> 물이 수증기로 변하는 것을 <b>끓음</b>이라 하느니라. 증발보다 물이 훨씬 빨리 줄어든단다. 하얀 김은 기체가 아니라 <b>액체인 물방울</b>이니 헷갈리지 말거라.',
   concl:{t:'물이 끓을 때는 표면뿐만 아니라 {0}에서도 물이 수증기로 변해요. 하얀 김은 수증기가 식어서 생긴 {1}이에요.',o:[['물속','불 속','뚜껑'],['연기','물방울','먼지']],a:['물속','물방울'],h:['큰 기포가 어디에서 생겼나요?','돋보기로 본 하얀 김은 무엇이었나요?']},note:'증발은 표면에서만 천천히, 끓음은 표면과 물속에서 빠르게 일어나요. 진짜 끓는 물과 김은 뜨거우니 가까이 가지 않아요.'}; })());
@@ -197,7 +197,7 @@ mkExp((()=>{ const FL=350, CX=[170,440], BY=FL-62, J='#F0933A', W0=[386.0,386.0]
   help:'왼쪽 컵에 얼음을 넣고 뚜껑을 닫아요. 기다렸다가 휴지를 끌어 두 컵의 겉면을 닦아 봐요.',
   init:()=>({ice:0,lid:0,d:0,t:0,x:305,y:396,wet:0,dry:0,min:0,gl:0,msg:'왼쪽 컵에 얼음을 넣어 보세요'}), pos:S=>[S.x,S.y],
   ctrl:S=>row(btn('ice','왼쪽 컵에 얼음 넣기',S.ice,S.ice),btn('lid','뚜껑 닫고 무게 재기',S.lid,!S.ice||S.lid))+row(GLB(S.gl),btn('new','새 휴지로 바꾸기')),
-  act(S,a,got){ if(a==='ice'){ S.ice=1; SFX.ice(); S.msg='얼음을 넣었어요. 뚜껑을 닫고 처음 무게를 재요'; } if(a==='lid'){ S.lid=1; SFX.pop(); S.msg='두 컵 모두 386.0 g이에요. 시간이 지나는 동안 지켜봐요'; } if(a==='gl') S.gl^=1; if(a==='new'){ S.wet=S.dry=0; S.x=305; S.y=396; S.msg='새 휴지예요. 컵의 겉면을 닦아 보세요'; } },
+  act(S,a,got){ if(a==='ice'){ S.ice=1; SFX.ice(); S.msg='얼음을 넣었어요. 뚜껑을 닫고 처음 무게를 재요'; } if(a==='lid'){ S.lid=1; SFX.pop(); S.msg='주스 양을 맞춰 두 컵 모두 386.0 g이에요. 시간이 지나는 동안 지켜봐요'; } if(a==='gl') S.gl^=1; if(a==='new'){ S.wet=S.dry=0; S.x=305; S.y=396; S.msg='새 휴지예요. 컵의 겉면을 닦아 보세요'; } },
   down(S,x,y){ if(hyp(x-S.x,y-S.y)<70) S.dg=[x-S.x,y-S.y]; },
   move(S,x,y,got){ if(!S.dg) return; S.x=clamp(x-S.dg[0],40,600); S.y=clamp(y-S.dg[1],60,400); if(!S.lid) return; const i=CX.findIndex(c=>Math.abs(c-S.x)<84); if(i<0||S.y<BY-170||S.y>BY+10) return; if(i===0&&S.d>.45){ S.wet=Math.min(1,S.wet+S.d); S.d=0; SFX.wipe(); S.msg='휴지가 젖었지만 주스 색이 묻지 않았어요. 주스가 새어 나온 것이 아니에요!'; got('tis'); } if(i===1&&!S.dry){ S.dry=1; SFX.wipe(); S.msg='얼음을 넣지 않은 컵은 닦아도 휴지가 젖지 않아요'; got('no'); } },
   up(S){ S.dg=null; },
@@ -207,7 +207,7 @@ mkExp((()=>{ const FL=350, CX=[170,440], BY=FL-62, J='#F0933A', W0=[386.0,386.0]
     if(S.gl) gas(g,S.t,20,20,600,240,34,(x,y)=>!CX.some(c=>Math.abs(x-c)<66&&y>BY-165)); tag(g,S.ice?'얼음 넣은 컵':'컵 1',CX[0],36,'#A9D6E8'); tag(g,'얼음 안 넣은 컵',CX[1],36,'#EAD3B0'); if(S.lid) tag(g,`${Math.floor(S.min)}분 지남`,305,92);
     g.save(); g.translate(S.x,S.y); g.rotate(-.06); box(g,-42,-26,84,54,6,'#00000033'); box(g,-44,-30,84,54,6,'#FFFDF6'); if(S.wet>0){ g.globalAlpha=S.wet*.9; g.fillStyle='#C3DCE8'; g.beginPath(); g.ellipse(-4,-4,30,18,.2,0,7); g.fill(); g.globalAlpha=1; } line(g,[[-30,-18],[22,-20]],'#E6E0D0',2); line(g,[[-28,14],[26,12]],'#E6E0D0',2); g.restore(); tx(g,S.wet?'젖은 휴지':'휴지',S.x,S.y+(S.y>380?-38:46),18,'#FFF3D6'); },
   thumb(g){ room(g,370); g.save(); g.translate(-190,-85); g.scale(1.45,1.45); cup(g,350,314,1,2,1); g.restore(); },
-  find:[['dew','얼음 넣은 컵에 물방울이 맺히는 모습'],['tis','얼음 넣은 컵을 휴지로 닦아 색 살펴보기'],['no','얼음을 넣지 않은 컵도 닦아 보기'],['kg','시간이 지난 뒤 컵의 무게 견주기']],need:4,
+  find:[['dew','얼음 넣은 컵에 물방울이 맺히는 모습'],['tis','얼음 넣은 컵을 휴지로 닦아 색 살펴보기'],['no','얼음을 넣지 않은 컵도 닦아 보기'],['kg','시간이 지난 뒤 컵의 무게 비교하기']],need:4,
   rows:[['얼음 넣은 컵','dew','겉면에 물방울이 맺히고 점점 커져 <b>흘러내렸어요</b>.'],['휴지로 닦기','tis','젖었지만 <b>주스 색이 아니었어요</b>.'],['얼음 안 넣은 컵','no','차갑지 않아서 물방울이 <b>맺히지 않았어요</b>.'],['컵의 무게','kg','공기 중의 수증기가 물이 되어 붙은 만큼 <b>무거워졌어요</b>.']],
   say:'기체인 수증기가 차가운 것에 닿아 액체인 물로 변하는 것을 <b>응결</b>이라 하느니라. 풀잎의 이슬도, 겨울 유리창 안쪽의 물방울도 모두 응결이란다.',
   concl:{t:'공기 중의 {0}가 차가운 컵에 닿아 물로 변하는 현상을 {1}이라고 해요.',o:[['수증기','주스','먼지'],['증발','응결','끓음']],a:['수증기','응결'],h:['공기 중에 있지만 눈에 보이지 않는 것이에요.','증발과 반대로 기체가 액체로 변해요.']},note:'물방울은 컵 속에서 새어 나온 것이 아니라 공기 중에서 온 거예요.'}; })());
