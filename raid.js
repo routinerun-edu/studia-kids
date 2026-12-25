@@ -37,7 +37,7 @@ window.mrCardHTML=function(o){o=o||{};const S=window.SKAPP&&SKAPP.S;if(!window.M
 window.mrBind=function(root){root.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{const k=b.dataset.mr;if(k==='bot')openBot();else if(k==='sw'||k==='sm')soloModal(k.slice(1));else if(k==='test')openLive(testInfo());else if(k==='live')openLive(MR.live(Date.now()));else if(k==='soon'){snd('warn');buzz([60,40,60]);toast2('🔒 아직 열리지 않았어요! '+b.dataset.md+'(토) '+MR.timeTxt()+'에 대기실이 열려요'+(+b.dataset.dd>0?' (D-'+b.dataset.dd+')':''));b.animate&&b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240})}else infoModal()})};
 function infoModal(){const N=MR.next(Date.now());if(!N)return;const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" style="max-width:380px"><h3>🌑 월말 보스 레이드</h3><p class="small">${N.day.slice(5).replace('-','/')}(토) ${MR.timeTxt()} 대기실 → ${MR.fightTxt().replace('밤 ','')} 전투 10분. 반 친구들과 같이 ${e_(N.boss.n)}을(를) 쓰러뜨려요.</p>
-  <ul class="small" style="padding-left:18px;margin:6px 0"><li>이번 달 공부 포인트가 <b>에너지(공격력)</b>가 돼요. 지금 내 에너지 ⚡${myEnergy(SK.dayKey()<N.day?SK.dayKey():N.day).en}</li><li>스킬 4개: ${MR.C.skills.map(s=>s.ic+' '+s.n).join(', ')}</li><li>보스가 반격해서 하트가 줄면 기절해요. 친구가 💖로 응원하면 일어나요</li><li>레이드는 점수·랭킹을 깎지 않아요</li></ul><button class="btn" type="button">알겠어요</button></div>`;
+  <ul class="small" style="padding-left:18px;margin:6px 0"><li>이번 달 공부 포인트가 <b>에너지(공격력)</b>가 돼요. 지금 내 에너지 ⚡${myEnergy(SK.dayKey()<N.day?SK.dayKey():N.day).en}</li><li>스킬 4개: ${MR.C.skills.map(s=>s.ic+' '+s.n).join(', ')}</li><li>보스가 반격해서 하트가 줄면 기절해요. 친구가 💖로 응원하면 일어나요</li><li>🌙 달빛도서관 꽃집에서 반 꽃 150송이를 모으면 <b>달빛 응원</b>으로 모두 공격 +5%</li><li>레이드는 점수·랭킹을 깎지 않아요</li></ul><button class="btn" type="button">알겠어요</button></div>`;
   (SKAPP.phone||document.body).appendChild(m);m.querySelector('button').onclick=()=>m.remove();m.onclick=ev=>{if(ev.target===m)m.remove()}}
 
 /* ---------- 화면 열기 ---------- */
@@ -107,7 +107,7 @@ function useSkill(i){if(!M||!M.v)return;frzDrain();const v=M.v,me=v.me,s=MR.C.sk
   if(me.en0<=0){toast2('이번 달 공부 에너지가 없어요. 오늘 공부 체크를 하면 바로 생겨요!');snd('error');return}
   if(Math.max(M.cd[s.k]||0,(me.cd||{})[s.k]||0)>t){snd('error');return}
   let r;if(M.kind==='bot'){r=MR.act(M.R,M.me,{k:s.k,t:sNow()},sNow());if(!r)return}
-  else{r=MR.dmgOf({ph:'battle',buff:v.buff,be:v.be},{id:M.me,uses:(me.uses||0)+M.pend,fav:me.fav,en0:me.en0},i,t);M.acts.push({k:s.k,t:Date.now()});M.pend++}
+  else{r=MR.dmgOf({ph:'battle',buff:v.buff,be:v.be,moon:v.moon},{id:M.me,uses:(me.uses||0)+M.pend,fav:me.fav,en0:me.en0},i,t);M.acts.push({k:s.k,t:Date.now()});M.pend++}
   M.cd[s.k]=t+s.cd;fxAtk(M.me,i,r.d,r.c,true);if(M.kind==='bot')botTick()}
 function useEmo(e){if(!M||!M.v)return;const t=sNow();if(t<M.emoT){return}M.emoT=t+MR.C.emoMs;let to='';
   if(e===5){const P=M.v.P||[];const s=M.sel&&P.find(p=>p.id===M.sel);const ko=P.filter(p=>p.ko&&p.id!==M.me);const low=P.filter(p=>p.id!==M.me&&!p.away).sort((a,b)=>a.h-b.h)[0];to=(s||ko[0]||low||{}).id||''}
@@ -146,6 +146,7 @@ function setBan(t,cls){const b=$m('#mrban');if(!b)return;b.textContent=t;b.class
 function toast2(t){try{SKAPP.toast(t)}catch(e){}}
 function apply(v){if(!M)return;const first=!M.v;const prevPh=M.v&&M.v.ph;M.v=v;
   if(first){$m('#mrbn').textContent=v.boss.n;$m('#mrtag').textContent=v.solo?(v.solo.kind==='m'?'👑 월간 보스':'⚔️ 주간 보스')+' · 혼자'+(M.solo&&M.solo.practice?' 연습':' 정식 도전')+(v.weak>=0?' · 약점 '+MR.C.skills[v.weak].ic:''):v.test?'🧪 테스트 · 보상 없음':'월말 보스 레이드';if(v.solo&&v.solo.big)$m('#mrb').classList.add('big');M.el.querySelectorAll('.mrclone').forEach(x=>{x.setAttribute('data-spr',v.boss.spr);x.setAttribute('data-sc','4')});const bs=$m('#mrbs');bs.setAttribute('data-spr',v.boss.spr);bs.setAttribute('data-sc','6');SK.hydrate(M.el)}
+  if(v.moon&&!v.solo&&!M.moonOn){M.moonOn=1;$m('#mrtag').textContent+=' · 🌙 달빛 응원 +5%';$m('#mra').classList.add('moon')}
   $m('#mrb').classList.toggle('sil',v.ph==='lobby');$m('#mra').classList.toggle('rage',!!v.rage);
   const pct=v.max?Math.max(0,v.hp/v.max*100):100;$m('#mrhpi').style.width=pct+'%';$m('#mrhpt').textContent=v.ph==='lobby'?'체력은 입장한 친구들 에너지로 정해져요':`HP ${v.hp.toLocaleString()} / ${v.max.toLocaleString()}`;
   /* 캐릭터 */
@@ -164,12 +165,13 @@ function apply(v){if(!M)return;const first=!M.v;const prevPh=M.v&&M.v.ph;M.v=v;
   const me=v.me;if(me){$m('#mrhearts').textContent=me.ko?'💤 기절 '+Math.ceil((me.ko-sNow())/1000)+'초':'❤️'.repeat(Math.max(0,me.h))+'🤍'.repeat(Math.max(0,MR.C.hearts-me.h))+(me.sh?' 🛡':'');
     $m('#mrpow').textContent='⚡'+me.en0+' (공격력 ×'+(Math.min(me.en0,MR.C.enCap)/100).toFixed(1)+')';$m('#mrdm').textContent='내 데미지 '+me.dm.toLocaleString();
     if(M.kind==='live'&&(me.uses||0)>=M.uses){M.pend=0;M.uses=me.uses}
-    MR.C.skills.forEach((s,i)=>{const el=$m('#mrsd'+i);if(el)el.textContent='-'+Math.max(1,Math.round(s.d*Math.min(me.en0,MR.C.enCap)/100*(MR.C.favSkill[me.fav]===i?MR.C.favX:1)*(v.weak===i?MR.C.solo.weakX:1)))+(v.weak===i?' 약점':MR.C.favSkill[me.fav]===i?' 주력':'')})}
+    MR.C.skills.forEach((s,i)=>{const el=$m('#mrsd'+i);if(el)el.textContent='-'+Math.max(1,Math.round(s.d*Math.min(me.en0,MR.C.enCap)/100*(MR.C.favSkill[me.fav]===i?MR.C.favX:1)*(v.weak===i?MR.C.solo.weakX:1)*(v.moon?MR.C.moonX:1)))+(v.weak===i?' 약점':MR.C.favSkill[me.fav]===i?' 주력':'')})}
   if(v.ph==='end'&&prevPh!=='end')setTimeout(()=>result(v),first?0:1200);
   if(v.ph==='battle'&&prevPh==='lobby'){setBan('전투 시작!','big');snd('confirm');setTimeout(()=>setBan(''),1600)}}
 function onFeed(f,quiet){const box=$m('#mrf');const near=box.scrollHeight-box.scrollTop-box.clientHeight<24;const d=document.createElement('div');d.className='mrl k-'+f.k+(f.w===M.me||f.x===M.me?' mine':'');d.textContent=MR.line(f);const nb=box.querySelector('.mrnew');box.insertBefore(d,nb);while(box.querySelectorAll('.mrl').length>40)box.querySelector('.mrl').remove();
   if(near||quiet){box.scrollTop=box.scrollHeight;M.unread=0}else{M.unread=(M.unread||0)+1;let b=nb;if(!b){b=document.createElement('button');b.type='button';b.className='mrnew';b.onclick=ev=>{ev.stopPropagation();box.scrollTop=box.scrollHeight};box.appendChild(b)}b.textContent='▼ 새 소식 '+M.unread}
   if(quiet)return;
+  if(f.k==='moon'){setBan('🌙 달빛 응원! 모두 공격 +5%','good');setTimeout(()=>setBan(''),2200)}
   if(f.k==='atk'&&f.w!==M.me)fxAtk(f.w,f.s,f.d,f.c,false);
   if(f.k==='hit'||f.k==='block')fxHit(f.w,f.h,f.k==='block');
   if(f.k==='say'){const s=$m('#mrsay');s.textContent=f.x;s.classList.add('on');clearTimeout(M.sayT);M.sayT=setTimeout(()=>s&&s.classList.remove('on'),3500)}

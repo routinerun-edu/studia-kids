@@ -283,8 +283,8 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
   </div>
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
-<div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div>산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.25-2217"></script>
+<div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
+<script src="../config.js?v=2026.12.25-2336"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -385,17 +385,17 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.25-2217';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.25-2336';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.25-2217"></script>
-<script src="world/w4-terrain.js?v=2026.12.25-2217"></script>
-<script src="world/w4-build.js?v=2026.12.25-2217"></script>
-<script src="world/w4-assets.js?v=2026.12.25-2217"></script>
-<script src="world/w4-stickers.js?v=2026.12.25-2217"></script>
-<script src="world/w4-scilab.js?v=2026.12.25-2217"></script>
-<script src="world/w4-snow.js?v=2026.12.25-2217"></script>
+<script src="world/w4-palette.js?v=2026.12.25-2336"></script>
+<script src="world/w4-terrain.js?v=2026.12.25-2336"></script>
+<script src="world/w4-build.js?v=2026.12.25-2336"></script>
+<script src="world/w4-assets.js?v=2026.12.25-2336"></script>
+<script src="world/w4-stickers.js?v=2026.12.25-2336"></script>
+<script src="world/w4-scilab.js?v=2026.12.25-2336"></script>
+<script src="world/w4-snow.js?v=2026.12.25-2336"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1749,6 +1749,10 @@ async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad');
   { const n=String(j.name||'').trim().slice(0,8), c=skCharName(); if(c&&n&&n!=='친구'&&n!==c){ try{ localStorage.setItem('lib3d-cn:'+SK_AUTH.id,n); }catch(x){} skNameLock(n); } } }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); } }
 function lbLost(){ flash('스터디아 로그인이 끝났어요. 스터디아에서 다시 로그인하면 꽃이 이어서 저장돼요'); }
+/* 꽃은 25분 넘게 공부했을 때만 (12-25 사용자: 시작하자마자 완료를 눌러도 꽃을 받던 문제). 25분·50분·자유 모두 실제로 공부한 시간으로 봐요 */
+const LB_MIN=25*60; function studySec(){ const g=TIMES[st.time][1]; return g?g-st.left:st.up; }
+/* 폰 화면이 꺼지면 타이머 숫자가 멈추므로, 꽃은 시작한 뒤 실제로 지난 시간으로도 인정해요 */
+function flowerSec(){ return Math.max(studySec(),Math.floor((Date.now()-(st.t0||Date.now()))/1000)); }
 function lbEarn(){ const d=today(), n=+LB.earn[d]||0; if(LINK&&n>=RULE.earnDay){ setTimeout(()=>flash(`오늘 받을 수 있는 꽃 ${RULE.earnDay}송이를 다 모았어요! 내일 또 만나요`),2600); return false; } LB.earn[d]=n+1; return true; }
 /* 키즈 학생: 궁극기 게이지(달빛 보상)는 밤 11시(23:00)까지만 인정해요. 23:00~새벽 5시는 공부 기록만 남아요 */
 const LB_END=23; function lbLate(){ const h=new Date().getHours(); return LINK&&(h>=LB_END||h<5); }
@@ -1779,7 +1783,7 @@ function shopDraw(){ const f=st.flowers, stg=eggStage(), cls=SA.classFl+SA.given
     ${cls>=CLASS_GOAL?'<div class="exp">🌙 달빛 응원 준비 완료! 레이드 날 자동으로 켜져요.</div>':''}<div class="row"><button class="go" data-sx="give" ${f<1||cls>=CLASS_GOAL?'disabled':''}>🌸 1송이 보태기</button><button class="ghost" data-sx="give5" ${f<5||cls>=CLASS_GOAL?'disabled':''}>🌸 5송이 보태기</button></div>`;
   if(shopTab==='link') body=LINK?`<div class="lesson" style="text-align:left">✅ <b>스터디아 왕국 키즈</b>와 연결됐어요 (${esc(st.name||'나')}).<br>이 도서관은 <b>2구역 '속삭이는 숲'</b>의 <b>달빛도서관</b>이에요. ⭐ 열람실 앞자리는 <b>별빛 마스터</b>(선생님) 자리예요.</div>
     <div style="font-size:14px;line-height:1.8"><b>스터디아로 가는 것</b><br>🍪 쿠키 ${SA.ck}개 → 펫 쿠키에 더해져요<br>🥚 달빛알 ${SA.eggDay}일 → 스터디아 알도 그만큼 더 자라요<br>⚡ 25분 집중 완주 ${SA.gaugeN}번 → 한 번에 궁극기 게이지 +20%<br>🌙 반 꽃 목표 ${cls>=CLASS_GOAL?'달성!':'모으는 중'}</div>
-    <div style="font-size:13px;color:var(--muted);margin-top:6px">꽃은 열람실 25분으로 하루 ${RULE.earnDay}송이 + 오늘의 건물 미션 ${RULE.bm}송이, 게이지는 하루 ${RULE.gDay}번까지 모여요. 꽃과 아이템은 게임 안에서만 쓰이고, 랭킹 점수와 보호자 리포트는 실제 공부 체크로만 정해져요.</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:6px">꽃은 열람실에서 25분을 채울 때마다 1송이씩 하루 ${RULE.earnDay}송이 + 오늘의 건물 미션 ${RULE.bm}송이, 게이지는 하루 ${RULE.gDay}번까지 모여요. 꽃과 아이템은 게임 안에서만 쓰이고, 랭킹 점수와 보호자 리포트는 실제 공부 체크로만 정해져요.</div>
     <div class="row"><a class="go" href="../" style="text-decoration:none;display:flex;align-items:center;justify-content:center">← 스터디아로 돌아가기</a></div>`
     :`<div class="lesson" style="text-align:left">지금은 <b>이 기기에만</b> 저장돼요. 도서관은 혼자서도 마음껏 쓸 수 있어요.<br><br>🏰 <b>스터디아 왕국 키즈</b>를 쓰는 친구는 스터디아에 로그인한 뒤 <b>🌙 달빛도서관 가기</b>로 들어오면, 쿠키·알·궁극기 게이지가 스터디아와 이어져요.</div>
     <div style="font-size:14px">⏱️ 25분 집중 완주 <b>${SA.gaugeN}</b>번</div>`;
@@ -3647,14 +3651,16 @@ $('#missions').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'
 $('#times').addEventListener('click',e=>{ const b=e.target.closest('[data-t]'); if(b){ st.time=+b.dataset.t; renderModal(); } });
 $('#cancel').onclick=()=>{ $('#modal').classList.remove('on'); };
 $('#start').onclick=()=>{
-  $('#modal').classList.remove('on'); st.studying=true; st.left=TIMES[st.time][1]; st.up=0;
+  $('#modal').classList.remove('on'); st.studying=true; st.left=TIMES[st.time][1]; st.up=0; st.t0=Date.now();
   setBubble(true);
   $('#tlabel').textContent=`${MIS[st.mis][0]} ${MIS[st.mis][1]} · ${TIMES[st.time][0]}`; tick(); $('#timer').classList.add('on');
 };
 $('#done').onclick=()=>{
-  SFX.stamp(); if(typeof jnStudy==='function') jnStudy(Math.round((TIMES[st.time][1]?TIMES[st.time][1]-st.left:st.up)/60));
+  SFX.stamp(); if(typeof jnStudy==='function') jnStudy(Math.round(studySec()/60));
   st.studying=false; $('#timer').classList.remove('on'); setBubble(false); st.stamps++; setTag(); pop(me.position.clone().setY(2.9),'🎉');
-  lbEarn(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof skqFocus==='function') skqFocus(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof xpAdd==='function'){ const n=xpFocusN(); if(n<4) xpAdd('focus'+n,20); } if(TIMES[st.time][1]>=25*60&&!st.left&&typeof evGift==='function') evGift('focus'); if(TIMES[st.time][1]===25*60&&!st.left&&lbGauge()){ setTimeout(()=>flash(LINK?'⏱️ 25분 집중 완주! 스터디아 궁극기 게이지 +20% · 공부 체크는 스터디아에서 직접 해 주세요':'⏱️ 25분 집중 완주!'),2400);  if(typeof bkSoloCheck==='function') bkSoloCheck(); } saveSA();
+  { const s=flowerSec(), ok=s>=LB_MIN, got=ok&&lbEarn(), left=Math.ceil((LB_MIN-s)/60);
+    $('#toastM').textContent=got?'산책로에 꽃이 한 송이 피었어요':ok?'오늘 받을 꽃은 다 모았어요':`꽃은 25분을 채우면 피어요 (${left}분 더!)`; }
+  if(TIMES[st.time][1]>=25*60&&!st.left&&typeof skqFocus==='function') skqFocus(); if(TIMES[st.time][1]>=25*60&&!st.left&&typeof xpAdd==='function'){ const n=xpFocusN(); if(n<4) xpAdd('focus'+n,20); } if(TIMES[st.time][1]>=25*60&&!st.left&&typeof evGift==='function') evGift('focus'); if(TIMES[st.time][1]===25*60&&!st.left&&lbGauge()){ setTimeout(()=>flash(LINK?'⏱️ 25분 집중 완주! 스터디아 궁극기 게이지 +20% · 공부 체크는 스터디아에서 직접 해 주세요':'⏱️ 25분 집중 완주!'),2400);  if(typeof bkSoloCheck==='function') bkSoloCheck(); } saveSA();
   $('#toast').classList.add('on'); setTimeout(()=>$('#toast').classList.remove('on'),2200);
 };
 function tick(){ const s=st.left?st.left:st.up, m=String(Math.floor(s/60)).padStart(2,'0'), ss=String(s%60).padStart(2,'0'); $('#clock').textContent=(st.left||!TIMES[st.time][1])?`${m}:${ss}${st.left?'':' 지남'}`:'끝!'; }

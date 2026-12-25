@@ -15,18 +15,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.25-2217"></script>
-<script src="game-data.js?v=2026.12.25-2217"></script>
-<script src="sound.js?v=2026.12.25-2217"></script>
-<script src="raid-engine.js?v=2026.12.25-2217"></script>
-<script src="raid.js?v=2026.12.25-2217"></script>
-<script src="village.js?v=2026.12.25-2217"></script>
-<script src="village-roles.js?v=2026.12.25-2217"></script>
-<script src="village-town.js?v=2026.12.25-2217"></script>
-<script src="village-field.js?v=2026.12.25-2217"></script>
-<script src="race-live.js?v=2026.12.25-2217"></script>
+<script src="config.js?v=2026.12.25-2336"></script>
+<script src="game-data.js?v=2026.12.25-2336"></script>
+<script src="sound.js?v=2026.12.25-2336"></script>
+<script src="raid-engine.js?v=2026.12.25-2336"></script>
+<script src="raid.js?v=2026.12.25-2336"></script>
+<script src="village.js?v=2026.12.25-2336"></script>
+<script src="village-roles.js?v=2026.12.25-2336"></script>
+<script src="village-town.js?v=2026.12.25-2336"></script>
+<script src="village-field.js?v=2026.12.25-2336"></script>
+<script src="race-live.js?v=2026.12.25-2336"></script>
 <script>
-window.RR_VERSION='2026.12.25-2217';
+window.RR_VERSION='2026.12.25-2336';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -538,7 +538,7 @@ details summary{cursor:pointer;padding:4px 0}
 .mrhp{position:relative;height:18px;border-radius:9px;background:rgba(0,0,0,.45);border:2px solid #000;overflow:hidden}.mrhp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#E2453C,#FF8A3D);transition:width .4s}
 .mrhp span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:14px;color:#fff;text-shadow:0 1px 2px #000}
 .mrarena{position:relative;flex:1 1 auto;min-height:250px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(120,90,200,.18) 60%,rgba(60,40,110,.55));border:2px solid rgba(255,255,255,.12);overflow:hidden}
-.mrarena.rage{box-shadow:inset 0 0 40px rgba(255,60,60,.55)}.mrarena.buff{box-shadow:inset 0 0 40px rgba(255,220,90,.6)}
+.mrarena.moon{border-color:rgba(190,175,255,.75)}.mrarena.rage{box-shadow:inset 0 0 40px rgba(255,60,60,.55)}.mrarena.buff{box-shadow:inset 0 0 40px rgba(255,220,90,.6)}
 .mrboss{position:absolute;left:50%;top:4%;transform:translateX(-50%);animation:skBob 2.4s ease-in-out infinite;z-index:5}.mrboss.sil span{filter:brightness(0);opacity:.75}
 .mrboss.hit span{animation:shake .35s}.mrsay{position:absolute;left:50%;top:100%;transform:translateX(-50%);background:#fff;color:#2B1D16;font-size:12px;padding:5px 9px;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}.mrsay.on{opacity:1}
 .mrc{position:absolute;transform:translate(-50%,-50%);transition:left 1.6s ease-in-out,top 1.6s ease-in-out;display:flex;flex-direction:column;align-items:center;cursor:pointer}

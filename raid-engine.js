@@ -17,6 +17,7 @@ var MR = (function () {
     hpK: 5000, enCap: 500, hearts: 5,
     hitMs: 15000, rageHitMs: 8000, hitN: 3, koMs: 20000, wake: 2,
     rageMs: 120000, rageX: 1.5, buffMs: 10000, buffX: 1.2, favX: 1.2, critX: 1.5,
+    moonX: 1.05,                /* 🌙 달빛 응원: 도서관 반 꽃 목표를 채우면 반 전체 공격 +5% (월말 레이드에만, 서버가 R.moon을 켜요) */
     emoMs: 3000, emoShow: 3500, cheerMs: 30000, seenMs: 15000,
     egg: 20, mvpEgg: 5, rankEgg: [10, 7, 5], notice: 7,   /* 데미지 1·2·3등 알 부화 점수, 슬라임왕·회피왕·막타·응원왕 각 mvpEgg */
     skills: [
@@ -127,6 +128,8 @@ var MR = (function () {
     return p;
   }
   function recharge(R, id, en) { var p = R.P[id]; if (p && en > p.en0) { feed(R, { k: 'charge', w: id, n: p.n, d: en - p.en0 }); p.en0 = en; } }
+  /* 🌙 달빛 응원 켜기 (서버가 반 꽃 목표를 확인하고 불러요, 한 판에 한 번) */
+  function moon(R) { if (R.moon || R.solo || R.ph === 'end') return; R.moon = 1; feed(R, { k: 'moon' }); }
   function enOf(p) { return Math.max(0, p.en0); }
   function pw(p) { return Math.min(p.en0, C.enCap) / 100; }
   function rms(R) { return R.rageMs || C.rageMs; }
@@ -215,6 +218,8 @@ var MR = (function () {
     if (t < R.buff) x *= C.buffX;
     if (rage(R, t)) x *= C.rageX;
     if (crit) x *= C.critX;
+    /* 달빛 응원은 작은 스킬(덧셈 펀치 4)에서 +5%가 반올림으로 사라지지 않게, 소수점을 쓴 횟수에 따라 돌아가며 올려요 (평균이 딱 +5%) */
+    if (R.moon) return { d: Math.floor(s.d * x * C.moonX + (p.uses * 0.618034 + 0.5) % 1), c: crit ? 1 : 0 };
     return { d: Math.round(s.d * x), c: crit ? 1 : 0 };
   }
   /* 한 사람의 행동. a = {k:'s1'~'s4'|'emo', e:이모티콘 번호, to:응원할 친구, t:시각}. 돌려주는 값: 결과 또는 null(못 함) */
@@ -251,7 +256,7 @@ var MR = (function () {
     if (R.v2 && a.k === 'slime') {
       if (!R.sl || p.ko > t) return null;
       p.sp = (p.sp || 0) + 1; if (p.sp > 80) return null;
-      var sd = Math.max(1, Math.round(pw(p) * (R.V || C.v2).slimeX * (a.g ? C.v2.goldX : 1)));
+      var sd = Math.max(1, Math.round(pw(p) * (R.V || C.v2).slimeX * (a.g ? C.v2.goldX : 1) * (R.moon ? C.moonX : 1)));
       p.dm += sd; R.hp -= sd;
       if (R.hp <= 0) { R.hp = 0; finish(R, true, t, id); }
       return { d: sd };
@@ -271,7 +276,7 @@ var MR = (function () {
   /* 화면에 보낼 모습 (since 뒤 소식만) */
   function view(R, id, since, now) {
     var me = R.P[id] || null;
-    return { id: R.id, test: R.test, ph: R.ph, solo: R.solo || null, weak: R.weak == null ? -1 : R.weak, rageMs: rms(R), t0: R.t0, lb: R.lb, be: R.be, close: R.close, now: now, boss: R.boss, hp: R.hp, max: R.max, buff: R.buff, buffBy: R.buffBy, rage: rage(R, now) ? 1 : 0, res: R.res, v2: R.v2 ? 1 : 0, pz: R.pz || 1, morph: R.morph || 0, fires: R.fires || [], sl: R.sl || null,
+    return { id: R.id, test: R.test, ph: R.ph, solo: R.solo || null, weak: R.weak == null ? -1 : R.weak, rageMs: rms(R), t0: R.t0, lb: R.lb, be: R.be, close: R.close, now: now, boss: R.boss, hp: R.hp, max: R.max, buff: R.buff, buffBy: R.buffBy, moon: R.moon ? 1 : 0, rage: rage(R, now) ? 1 : 0, res: R.res, v2: R.v2 ? 1 : 0, pz: R.pz || 1, morph: R.morph || 0, fires: R.fires || [], sl: R.sl || null,
       me: me ? { en: enOf(me), en0: me.en0, h: me.h, ko: me.ko > now ? me.ko : 0, sh: me.sh, cd: me.cd, dm: me.dm, uses: me.uses, fav: me.fav, emoT: me.emoT } : null,
       P: Object.keys(R.P).map(function (k) { var p = R.P[k]; return { id: p.id, n: p.n, c: p.c, a: p.a, j: p.j, h: p.h, ko: p.ko > now ? 1 : 0, sh: p.sh, dm: p.dm, emo: p.emo && p.emo.u > now ? p.emo.e : -1, away: !p.bot && now - p.seen > C.seenMs ? 1 : 0 }; }),
       F: R.F.filter(function (f) { return f.q > (since || 0); }).slice(-30), q: R.q };
@@ -289,6 +294,7 @@ var MR = (function () {
       case 'heal': return f.n + '이(가) ' + f.xn + '을(를) 응원했어요 ❤️+1';
       case 'join': return f.n + ' 입장!' + (f.d ? ' (보스 체력 +' + f.d + ')' : '');
       case 'charge': return f.n + '이(가) 지금 공부해서 에너지 +' + f.d + ' 충전!';
+      case 'moon': return '🌙 달빛 응원! 도서관에 모은 반 꽃 덕분에 모두 공격 +5%';
       case 'start': return '보스 등장! 체력 ' + f.d;
       case 'say': return '보스: "' + f.x + '"';
       case 'phase': return f.nm ? '🏰 ' + f.nm + ' 등장!' : '⚠️ 보스 ' + z(f.d) + '단계: ' + C.v2.names[f.d - 1] + '! ' + C.v2.lines[f.d - 1];
@@ -348,6 +354,6 @@ var MR = (function () {
   function reward(res, id) { if (!res) return 0; var g = res.win ? C.egg : Math.round(res.pct / 100 * C.egg);
     if (res.rank) res.rank.forEach(function (r, i) { if (r.id === id) g += C.rankEgg[i]; }); else if (res.top && res.top.id === id) g += C.mvpEgg;
     ['last', 'cheer', 'dodge', 'slime'].forEach(function (k) { if (res[k] && res[k].id === id) g += C.mvpEgg; }); return g; }
-  return { C: C, kst: kst, msOf: msOf, hourOf: hourOf, hm: hm, timeTxt: timeTxt, fightTxt: fightTxt, lastSat: lastSat, dayOf: dayOf, boss: boss, info: info, next: next, live: live, energy: energy, create: create, join: join, recharge: recharge, step: step, act: act, view: view, line: line, dmgOf: dmgOf, enOf: enOf, pw: pw, reward: reward, score: score, weekFrom: weekFrom, addDay: addDay, soloPeriod: soloPeriod, soloBoss: soloBoss, soloEnergy: soloEnergy, soloCreate: soloCreate, soloCap: soloCap, dgCreate: dgCreate };
+  return { C: C, moon: moon, kst: kst, msOf: msOf, hourOf: hourOf, hm: hm, timeTxt: timeTxt, fightTxt: fightTxt, lastSat: lastSat, dayOf: dayOf, boss: boss, info: info, next: next, live: live, energy: energy, create: create, join: join, recharge: recharge, step: step, act: act, view: view, line: line, dmgOf: dmgOf, enOf: enOf, pw: pw, reward: reward, score: score, weekFrom: weekFrom, addDay: addDay, soloPeriod: soloPeriod, soloBoss: soloBoss, soloEnergy: soloEnergy, soloCreate: soloCreate, soloCap: soloCap, dgCreate: dgCreate };
 })();
 if (typeof window !== 'undefined') window.MR = MR;
