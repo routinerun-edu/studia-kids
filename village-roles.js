@@ -1,6 +1,6 @@
 /* ===== 햇살 마을 건물 역할 (2026-12-13 시안, ?bld=1) =====
  * 🐾 펫 배틀 경기장: 내가 키운 파트너 펫 vs 반 친구 펫, 자동 대결 (하루 5판, 이기면 🍪2·져도 🍪1, 훈련 점수)
- * 🏰 망루 성: 꾸준 기사단 본부. 매달 마지막 토요일 밤 반 전체가 모이는 월말 레이드 장소
+ * 🏰 망루 성: 꾸준 기사단 본부. 매달 25일~말일 혼자 도전하는 월말 레이드 장소
  * 🌀 보스 문: 주간 보스 문(금~일 열림)·월간 보스 문(1일~레이드 전날) — 지도에 나타나는 던전 문
  * 📮 깃털 우체국: 별빛 마스터 편지 + 친구에게 쪽지(정해진 응원 문장·스티커만, 하루 3통, 서버 k28 kidNotes·kidNote, 선생님도 볼 수 있어요) */
 (function(){
@@ -127,13 +127,13 @@ function fight(me,rv){const a=A(),m=document.createElement('div');m.className='m
       setTimeout(step,420)},220)};
   setTimeout(step,700)}
 /* ---------- 🏰 망루 성 ---------- */
-V.castle=function(){const a=A(),t=a.TODAY();let nx='';try{const R=window.MR&&MR.next?MR.next(Date.now()):null;nx=R&&R.at?new Date(R.at).toLocaleString('ko-KR',{month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'}):''}catch(e){}
+V.castle=function(){const a=A(),t=a.TODAY();let nx='',R0=null;try{const R=R0=window.MR&&MR.next?MR.next(Date.now()):null;const f=d=>+d.slice(5,7)+'월 '+ +d.slice(8,10)+'일';nx=R?f(R.day)+' ~ '+f(R.end):''}catch(e){}
   const sh=document.createElement('div');sh.className='sheet vcastle';
   sh.innerHTML=`<div class="in"><div class="vcbg"><b>🏰 망루 성</b><button class="chip" id="x">나가기</button></div>
-   <p class="small"><b>꾸준 기사단의 본부</b>예요. 이따 대왕의 그늘 군단이 몰려오면, 망루의 큰 종이 울리고 반 친구 모두가 성벽에 모여요.</p>
-   <div class="vcbox"><div>⚔️ <b>월말 레이드</b> · 매달 마지막 토요일 밤 (1월부터 9시 30분)</div><div>🔔 다음 종: <b>${E(nx||'곧 알려 줄게요')}</b></div><div>🛡️ 반 친구 모두 함께 · 내가 이번 달 공부한 만큼 공격력</div></div>
+   <p class="small"><b>꾸준 기사단의 본부</b>예요. 이따 대왕의 그늘 군단이 몰려오면, 망루의 큰 종이 울리고 기사들이 한 명씩 성벽에 올라 보스와 겨뤄요.</p>
+   <div class="vcbox"><div>⚔️ <b>월말 레이드</b> · 매달 25일부터 말일까지 아무 때나</div><div>🔔 ${R0&&Date.now()>=R0.t0?'지금 열렸어요':'다음 종'}: <b>${E(nx||'곧 알려 줄게요')}</b></div><div>🛡️ 혼자 10분, 하루 2번 · 깨면 🥚 레어 펫 알 · 내가 이번 달 공부한 만큼 공격력</div></div>
    ${(()=>{const ev=typeof a.castleEvHTML==='function'?a.castleEvHTML():'';return ev?`<h4 style="margin:8px 0 4px">🎉 성에서 열린 이벤트</h4>${ev}`:''})()}
-   <p class="tiny muted">레이드 날이 아니면 성 안에서 지난 레이드 기록과 우리 반 기사단 명예의 전당(레이드 MVP)을 볼 수 있어요.</p>
+   <p class="tiny muted">25일에 종이 울리면 아래 버튼으로 들어가 [입장하기]를 눌러요.</p>
    <button class="btn" id="go">🏰 레이드 화면 보기</button></div>`;
   a.phone.appendChild(sh);if(a.hydrate)a.hydrate(sh);if(a.evBind)a.evBind(sh);sh.querySelector('#x').onclick=()=>sh.remove();sh.querySelector('#go').onclick=()=>{sh.remove();a.UI.tab='raid';a.render()}};
 /* ---------- 📮 깃털 우체국 ---------- */
