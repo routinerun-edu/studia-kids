@@ -284,7 +284,7 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.25-2336"></script>
+<script src="../config.js?v=2026.12.26-1136"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -385,17 +385,17 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.25-2336';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.26-1136';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.25-2336"></script>
-<script src="world/w4-terrain.js?v=2026.12.25-2336"></script>
-<script src="world/w4-build.js?v=2026.12.25-2336"></script>
-<script src="world/w4-assets.js?v=2026.12.25-2336"></script>
-<script src="world/w4-stickers.js?v=2026.12.25-2336"></script>
-<script src="world/w4-scilab.js?v=2026.12.25-2336"></script>
-<script src="world/w4-snow.js?v=2026.12.25-2336"></script>
+<script src="world/w4-palette.js?v=2026.12.26-1136"></script>
+<script src="world/w4-terrain.js?v=2026.12.26-1136"></script>
+<script src="world/w4-build.js?v=2026.12.26-1136"></script>
+<script src="world/w4-assets.js?v=2026.12.26-1136"></script>
+<script src="world/w4-stickers.js?v=2026.12.26-1136"></script>
+<script src="world/w4-scilab.js?v=2026.12.26-1136"></script>
+<script src="world/w4-snow.js?v=2026.12.26-1136"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1778,7 +1778,7 @@ function shopDraw(){ const f=st.flowers, stg=eggStage(), cls=SA.classFl+SA.given
     <div class="row"><button class="go" data-sx="egg" ${f<10||(stg===2&&!LINK)?'disabled':''}>🌸10 → 하루 자라기</button></div>`;
   if(shopTab==='pet') body= stg===0?`<div class="lesson">달빛알이 부화하면 펫이 마당에서 나를 따라다녀요. 먼저 🥚 달빛알을 키워 주세요!</div>`
     :`<div class="lesson">펫을 꽃으로 꾸며요. 한 번 산 장식은 언제든 다시 바꿔 낄 수 있어요.</div><div class="cats">${[['none','그대로',0],['flower','🌸 꽃핀',5],['ribbon','🎀 리본',5],['crown','👑 꽃왕관',8]].map(([k,t,c])=>`<button class="opt" data-pa="${k}" data-c="${c}" aria-pressed="${SA.petAcc===k}">${t}${c&&!LB.accOwn[k]?` · 🌸${c}`:''}</button>`).join('')}</div>`;
-  if(shopTab==='class') body=`<div class="lesson">반 친구들 꽃을 모아 목표 ${CLASS_GOAL}송이를 채우면, 월말 레이드 날 <b>🌙 달빛 응원</b>으로 반 전체 공격 +5%가 돼요. (게임 안 데미지에만 적용)</div>
+  if(shopTab==='class') body=`<div class="lesson">반 친구들 꽃을 모아 목표 ${CLASS_GOAL}송이를 채우면, 월말 레이드(매달 25일~말일)에서 <b>🌙 달빛 응원</b>으로 반 친구 모두 공격 +5%가 돼요. (게임 안 데미지에만 적용)</div>
     <div style="font-size:16px">우리 반 꽃 <b>${Math.min(cls,CLASS_GOAL)}</b> / ${CLASS_GOAL}</div>${bar(cls,CLASS_GOAL,'#F2B544')}
     ${cls>=CLASS_GOAL?'<div class="exp">🌙 달빛 응원 준비 완료! 레이드 날 자동으로 켜져요.</div>':''}<div class="row"><button class="go" data-sx="give" ${f<1||cls>=CLASS_GOAL?'disabled':''}>🌸 1송이 보태기</button><button class="ghost" data-sx="give5" ${f<5||cls>=CLASS_GOAL?'disabled':''}>🌸 5송이 보태기</button></div>`;
   if(shopTab==='link') body=LINK?`<div class="lesson" style="text-align:left">✅ <b>스터디아 왕국 키즈</b>와 연결됐어요 (${esc(st.name||'나')}).<br>이 도서관은 <b>2구역 '속삭이는 숲'</b>의 <b>달빛도서관</b>이에요. ⭐ 열람실 앞자리는 <b>별빛 마스터</b>(선생님) 자리예요.</div>
