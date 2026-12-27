@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.27-0426">
-<script src="../game-data.js?v=2026.12.27-0426"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.27-2048">
+<script src="../game-data.js?v=2026.12.27-2048"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-27',title:'⚫ 오목에서 33을 막았어요',
+  body:'<p>달빛도서관 오목에서 <b>33</b>(열린 3이 한꺼번에 두 줄 생기는 자리)은 이제 검은 돌도 흰 돌도 둘 수 없어요. 연습 친구도 똑같이 못 둬요. 알려 준 친구, 고마워요!</p><p>빨리 누르면 돌이 두 번 놓이던 것, 친구와 둘 때 가끔 둔 돌이 사라지던 것도 고쳤어요.</p>'},
 {type:'event',date:'2026-12-26',start:'2026-12-25',end:'2026-12-31',title:'🌑 월말 레이드, 이제 혼자 도전! 12/31까지 · 깨면 🥚 레어 펫 알',
   body:'<p>월말 레이드가 <b>혼자 하는 레이드</b>로 바뀌었어요. 밤 10시에 모이지 않아도 돼요! <b>매월 25일부터 말일까지</b> 아무 때나 들어가서 내 보스 <b>연말 눈보라 그림자 군주</b>와 싸워요.</p><ul><li>🥚 이번 달에 처음 깨면 <b>레어 펫 알 1개</b>! (한 달에 한 번, 히든 알을 다 모았으면 🍪 30개)</li><li>혼자 <b>10분</b>, <b>하루 2번</b> 도전. 가장 좋은 기록으로 상을 받아요</li><li>이번 달에 공부를 많이 했을수록 보스를 더 빨리 잡아요. 못 잡았으면 공부하고 다시 도전!</li><li>하트가 다 없어져도 20초 뒤에 다시 일어나요. ⏸ 시간 멈추기도 2번!</li><li>처치하면 알 부화 +20점과 칭호 [12월 그림자 사냥꾼], 못 잡아도 깎은 만큼 받아요. 기절 안 하고 처치 · 불 10번 피하기 · 슬라임 3마리는 +5점씩 더!</li></ul><p>월간 보스는 이제 매월 1일~24일에 열려요.</p>'},
 {type:'notice',date:'2026-12-25',title:'🌙 달빛 응원이 월말 레이드에서 켜져요 · 🌸 꽃은 25분 공부하면 1송이',
@@ -284,6 +286,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.27-0426"></script>
+<script src="site.js?v=2026.12.27-2048"></script>
 </body>
 </html>

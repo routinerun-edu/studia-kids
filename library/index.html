@@ -121,6 +121,7 @@ body.in .emo.on~#emoBtn{display:flex;align-items:center;justify-content:center;p
 #omBar .low{color:#C0392B;font-weight:700}
 #omNew.again{background:#E0A13A;color:#2B2A33;border-color:#E0A13A;font-weight:700}
 .board.wait{opacity:.55;pointer-events:none}
+.board button.no33::before{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:#D4283C;font-weight:900;font-size:20px;line-height:1;z-index:2;border:0;background:none;animation:none}
 .board button.last::before{content:"";position:absolute;inset:38%;border-radius:50%;background:#E8445A;z-index:1}
 /* 오목 배우기·왕초보 팁 (12-14 사용자): 직접 그린 '콩돌 선생' 말풍선, 반짝이는 점 = 추천 자리 */
 .board.mini{grid-template-columns:repeat(9,minmax(0,1fr));width:min(300px,100%)}
@@ -284,7 +285,7 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.27-0426"></script>
+<script src="../config.js?v=2026.12.27-2048"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -385,17 +386,17 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.27-0426';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.27-2048';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.27-0426"></script>
-<script src="world/w4-terrain.js?v=2026.12.27-0426"></script>
-<script src="world/w4-build.js?v=2026.12.27-0426"></script>
-<script src="world/w4-assets.js?v=2026.12.27-0426"></script>
-<script src="world/w4-stickers.js?v=2026.12.27-0426"></script>
-<script src="world/w4-scilab.js?v=2026.12.27-0426"></script>
-<script src="world/w4-snow.js?v=2026.12.27-0426"></script>
+<script src="world/w4-palette.js?v=2026.12.27-2048"></script>
+<script src="world/w4-terrain.js?v=2026.12.27-2048"></script>
+<script src="world/w4-build.js?v=2026.12.27-2048"></script>
+<script src="world/w4-assets.js?v=2026.12.27-2048"></script>
+<script src="world/w4-stickers.js?v=2026.12.27-2048"></script>
+<script src="world/w4-scilab.js?v=2026.12.27-2048"></script>
+<script src="world/w4-snow.js?v=2026.12.27-2048"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -935,7 +936,7 @@ function omBotClear(t){ t.seats.forEach((q,i)=>{ if(q&&q.c) omS.remove(q.c); if(
 function omBotSet(t,role){ omBotClear(t); t.role=role; if(role==='pair'){ omBotSit(t,0,omBotName(t.k,0)); omBotSit(t,1,omBotName(t.k,1)); omSimNew(t); } else if(role==='wait') omBotSit(t,1,omBotName(t.k,1)); omTag(t); }
 /* 둘이 두는 판: 진짜로 한 수씩 두다가 다섯 줄이 되면 🎉, 잠깐 쉬고 새 판 */
 function omSimNew(t){ t.stones.clear(); t.sim={b:Array(225).fill(0),p:1,n:0,next:performance.now()+1500+Math.random()*1500,end:0}; }
-function omSimPick(b,p){ const L=[]; for(let i=0;i<225;i++){ if(b[i]) continue; const x=i%15,y=Math.floor(i/15); let ok=false; for(let dy=-2;dy<=2&&!ok;dy++) for(let dx=-2;dx<=2;dx++){ const nx=x+dx,ny=y+dy; if(nx>=0&&ny>=0&&nx<15&&ny<15&&b[ny*15+nx]){ ok=true; break; } } if(ok) L.push(i); }
+function omSimPick(b,p){ const L=[]; for(let i=0;i<225;i++){ if(b[i]) continue; const x=i%15,y=Math.floor(i/15); let ok=false; if(is33(b,i,p)) continue; for(let dy=-2;dy<=2&&!ok;dy++) for(let dx=-2;dx<=2;dx++){ const nx=x+dx,ny=y+dy; if(nx>=0&&ny>=0&&nx<15&&ny<15&&b[ny*15+nx]){ ok=true; break; } } if(ok) L.push(i); }
   if(!L.length) return 112+Math.floor(Math.random()*3)-1; let best=L[0],bv=-1; for(const i of L){ const v=score(b,i,p)*1.05+score(b,i,3-p)*.8+Math.random()*60; if(v>bv){ bv=v; best=i; } } return best; }
 function omSimStep(t,now){ const S=t.sim; if(!S||now<S.next) return; if(S.end){ omSimNew(t); return; }
   const i=omSimPick(S.b,S.p); S.b[i]=S.p; S.n++; const cx=i%15, cy=Math.floor(i/15); const s2=add(new THREE.CylinderGeometry(.04,.04,.025,12),M(S.p===2?'#F6EFE0':'#1d1d24',{flatShading:false}),t.stones,t.x-.7+.05+cx*(1.3/14),.83,t.z-.7+.05+cy*(1.3/14)); s2.castShadow=false;
@@ -3578,18 +3579,20 @@ function bkSoloCheck(){ if(LINK) return; const S=bkState(), k='lib3d-bk-seen', w
 setInterval(bkChip,1000);
 /* ===== ⚫ 오목 정자 사람끼리 대전 (서버 k27 libOm*) — 스터디아로 들어온 친구끼리, 상 4개 = 동시에 4판 =====
    혼자 모드는 지금처럼 AI·연습 친구와 둬요. 앉으면 그 상의 판에 들어가고, 친구가 반대편에 앉으면 시작(먼저 앉은 사람이 검은 돌). */
-const OMP2={t:0,me:0,ver:0,timer:0,st:null,busy:false,list:null};
+const OMP2={want:0,seq:0,t:0,me:0,ver:0,timer:0,st:null,busy:false,list:null};
 function omPvpOn(){ return LINK&&!MP.off; }
 if(LINK){ OM_PVP=true; PL.omok.hint='기다리는 친구 맞은편에 앉으면 바로 대국 · 빈 상에 앉으면 친구를 기다려요 (먼저 앉은 사람이 검은 돌) · 오목은 하루 30분까지'; }
 async function omPvpList(){ if(!omPvpOn()||st.place!=='omok') return; try{ const j=await lbCall('libOmList'); OMP2.list=j.tables; omLayout(); }catch(e){} }
 setInterval(()=>{ if(LINK&&st.place==='omok'&&!OMP2.t&&!document.hidden) omPvpList(); },5000);
-async function omPvpJoin(tno,again){ if(again&&omLeft()<=0) return omOutMsg(); OM.bot=null; OM.pick=false; $('#omB').classList.remove('wait'); $('#omLv').classList.remove('pick'); OM.t0=0; OM.ws=0; OM.over=false; OMP2.t=tno; OMP2.ver=0; $('#omTip').hidden=true; $('#omLv').hidden=true; $('#omLv').style.display='none'; $('#omT').textContent=`${tno}번 상 · 친구와 대국`; $('#omMsg').textContent='자리를 잡는 중…'; ob=Array(N*N).fill(0); olast=-1; oover=true; drawOmok(); $('#omok').classList.add('on');
-  try{ omPvpShow(await lbCall('libOmJoin',{t:tno,again:again?1:0})); }catch(e){ $('#omMsg').textContent=e.message||'자리를 잡지 못했어요'; OMP2.t=0; return; }
+async function omPvpJoin(tno,again){ if(again&&omLeft()<=0) return omOutMsg(); const seq=++OMP2.seq; OMP2.want=tno; OMP2.st=null; OM.seq++; OM.think=false; OM.bot=null; OM.pick=false; $('#omB').classList.remove('wait'); $('#omLv').classList.remove('pick'); OM.t0=0; OM.ws=0; OM.over=false; OMP2.t=tno; OMP2.ver=0; $('#omTip').hidden=true; $('#omLv').hidden=true; $('#omLv').style.display='none'; $('#omT').textContent=`${tno}번 상 · 친구와 대국`; $('#omMsg').textContent='자리를 잡는 중…'; ob=Array(N*N).fill(0); olast=-1; oover=true; drawOmok(); $('#omok').classList.add('on');
+  try{ const j=await lbCall('libOmJoin',{t:tno,again:again?1:0}); if(seq!==OMP2.seq){ if(OMP2.t!==tno&&OMB.t!==tno) lbCall('libOmLeave',{t:tno}).catch(()=>{}); return; } omPvpShow(j); }catch(e){ if(seq!==OMP2.seq) return; $('#omMsg').textContent=e.message||'자리를 잡지 못했어요'; OMP2.t=0; return; }
   clearInterval(OMP2.timer); OMP2.timer=setInterval(omPvpPoll,1800); }
-async function omPvpPoll(){ if(!OMP2.t||OMP2.busy||document.hidden) return; OMP2.busy=true; try{ const j=await lbCall('libOmGet',{t:OMP2.t,ver:OMP2.ver}); if(!j.same) omPvpShow(j); }catch(e){} finally{ OMP2.busy=false; } }
-function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.me; ob=j.b.split('').map(Number); olast=j.last; const myT=j.turn===j.me;
+async function omPvpPoll(){ if(!OMP2.t||document.hidden||(OMP2.busy&&Date.now()-OMP2.busyAt<12000)) return; OMP2.busy=true; OMP2.busyAt=Date.now(); /* 응답이 12초 넘게 없으면 다시 물어봐요 */ const seq=OMP2.seq, ver=OMP2.ver; try{ const j=await lbCall('libOmGet',{t:OMP2.t,ver}); if(!j.same&&seq===OMP2.seq&&ver===OMP2.ver&&!OMP2.mv) omPvpShow(j); /* 그새 내가 뒀으면 늦게 온 옛 판은 버려요 */ }catch(e){} finally{ OMP2.busy=false; } }
+function omPvpShow(j){ if(!j.me&&!j.win){ /* 화면이 꺼져 있던 동안(40초) 자리가 비워졌어요 → 다시 앉기 */ omPvpJoin(OMP2.t); return; }
+  if(!j.me){ OMP2.st=j; OMP2.ver=j.ver; oover=true; OM.over=true; omBtn(); $('#omMsg').textContent='잠깐 자리를 비운 사이 판이 끝났어요. 아래 「한 판 더」를 누르면 다시 앉아요.'; return; }
+  const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.me; ob=j.b.split('').map(Number); olast=j.last; const myT=j.turn===j.me;
   oover=!!j.win||!j.ready||!myT; drawOmok(); const opp=j.n[2-j.me]||'친구', col=j.me===1?'검은 돌':'흰 돌';
-  if(j.mv>0&&!OM.t0) OM.t0=Date.now(); if(!j.mv) OM.t0=0; OM.over=!!j.win; if(j.win&&j.ws) OM.ws=j.ws; omBtn();
+  if(j.mv>0&&!OM.t0) OM.t0=Date.now(); if(!j.mv) OM.t0=0; if(!j.win) OM.ws=0; OM.over=!!j.win; if(j.win&&j.ws) OM.ws=j.ws; omBtn();
   if(j.win){ if(j.win===j.me){ $('#omMsg').textContent=`🎉 이겼어요! ${j.ws?omFmt(j.ws)+' 만에 이겼어요'+(j.wr?` · 오늘 친구 대국 ${j.wr}위${['','🥇','🥈','🥉'][j.wr]||''}`:'')+'. ':''}${opp}에게 고마워요 인사도 해 볼까요?`; if(!prev||!prev.win){ SFX.stamp(); rkAdd('omok',3,true); drawOmRank&&drawOmRank(); flash(`⚫ 친구와의 대국에서 이겼어요!${j.wr===1?' 오늘 친구 대국 1등! 👑':''}`); xpAdd('ompvp:'+today()+':'+j.ver,10); omRankLoad(true); } }
     else if(j.win===3) $('#omMsg').textContent=`${opp}가 자리를 떠났어요. 다른 친구를 기다리거나 새 판을 눌러요.`;
     else if(j.win===4) $('#omMsg').textContent='비겼어요! 아래 「한 판 더」를 눌러요.';
@@ -3597,10 +3600,10 @@ function omPvpShow(j){ const prev=OMP2.st; OMP2.st=j; OMP2.ver=j.ver; OMP2.me=j.
   if(!j.ready){ $('#omMsg').textContent=`나는 ${col}. 반대편 방석에 친구가 앉으면 시작해요 · 친구를 기다리는 중…`; return; }
   if(prev&&prev.mv!==j.mv) SFX.step();
   $('#omMsg').textContent=myT?`내 차례예요 (${col}) · 상대 ${opp}`:`${opp}가 생각 중… (나는 ${col})`; }
-async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
-  try{ omPvpShow(await lbCall('libOmMove',{t:OMP2.t,i})); }catch(e){ $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; if(j) setTimeout(()=>omPvpShow(j),1200); } }
-function omPvpLeave(){ if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
-if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={goPlace:p=>goPlace(p),mpApply:l=>mpApply(l),omOpen:o=>openOmok(o),omSetB:a=>{ob=a;drawOmok();},omLv:v=>{olv=v;},omTipNow:()=>omTipNow(),otGo:i=>{otOpen();otGo(i);},omOb:()=>ob,say:(n,o)=>botSay(n,o),mePos:()=>me.position,tips:()=>NPC_TIPS.map((t,i)=>npcTip()),npcs:()=>NPCS,bm:{today:()=>bmToday(),name:h=>bmName(h),check:(h,o)=>bmCheck(h,o),done:()=>bmDone(),q:()=>qOpen(),lf:h=>lfOpen(h),go:(p,i)=>goPlace(p,i),shop:()=>{ shopTab='ck'; shopDraw(); $('#info').classList.add('on'); },fl:()=>st.flowers},wgOpen:()=>wgOpen(),WG,wingCheck:q=>wingCheck(q),hmBuild:()=>hmBuild(),mw:t=>makeWings(t),R:()=>R,cam:()=>cam,PL:()=>PL,kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,yc:yardCollide,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,view,jf:(dt,T)=>joyFrame(dt,T)};
+async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; if(is33(ob,i,OMP2.me)) return om33Show(i); const seq=OMP2.seq; OMP2.mv=true; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
+  try{ const j=await lbCall('libOmMove',{t:OMP2.t,i}); OMP2.mv=false; if(seq===OMP2.seq) omPvpShow(j); }catch(e){ OMP2.mv=false; if(seq!==OMP2.seq) return; $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; OMP2.ver=-1; /* 서버 판을 새로 받아요 */ if(j) setTimeout(()=>{ if(seq===OMP2.seq&&OMP2.st===j){ omPvpShow(j); OMP2.ver=-1; } },1200); } }
+function omPvpLeave(){ OMP2.seq++; OMP2.want=0; OMP2.mv=false; if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
+if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={goPlace:p=>goPlace(p),mpApply:l=>mpApply(l),omOpen:o=>openOmok(o),omSetB:a=>{ob=a;drawOmok();},omLv:v=>{olv=v;},omTipNow:()=>omTipNow(),otGo:i=>{otOpen();otGo(i);},omOb:()=>ob,say:(n,o)=>botSay(n,o),mePos:()=>me.position,tips:()=>NPC_TIPS.map((t,i)=>npcTip()),npcs:()=>NPCS,bm:{today:()=>bmToday(),name:h=>bmName(h),check:(h,o)=>bmCheck(h,o),done:()=>bmDone(),q:()=>qOpen(),lf:h=>lfOpen(h),go:(p,i)=>goPlace(p,i),shop:()=>{ shopTab='ck'; shopDraw(); $('#info').classList.add('on'); },fl:()=>st.flowers},wgOpen:()=>wgOpen(),WG,wingCheck:q=>wingCheck(q),hmBuild:()=>hmBuild(),mw:t=>makeWings(t),R:()=>R,cam:()=>cam,PL:()=>PL,kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,yc:yardCollide,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,om33:(b,i,p)=>is33(b,i,p),view,jf:(dt,T)=>joyFrame(dt,T)};
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
@@ -3926,17 +3929,20 @@ function fishFrame(dt,T){
 
 /* ---------- 오목 ---------- */
 const N=15; let ob=[], oturn=0, olv=0, olast=-1, oover=false;
-const OM={opp:null,name:'달빛 부엉이',bot:null,pick:false,t0:0,ws:0,over:false,table:0};
+/* seq: 판이 바뀌면 올라가요 → 앞 판에서 '생각 중'이던 상대 돌이 새 판에 놓이지 않게. think: 상대가 두기 전엔 또 둘 수 없게 (12-27) */
+const OM={seq:0,think:false,opp:null,name:'달빛 부엉이',bot:null,pick:false,t0:0,ws:0,over:false,table:0};
 const OMLV=['초보','중수','고수','왕초보'];
 /* 앉으면 상대 실력부터 골라요 (12-13 사용자): 초보·중수·고수를 누르면 대국 시작, '한 판 더'는 같은 실력으로 */
-function openOmok(o={}){ if(typeof OMP2!=='undefined'&&OMP2.t) return omPvpJoin(OMP2.t); OM.opp=null; OM.bot=o.bot||'달빛 부엉이'; OM.name=OM.bot; OM.table=o.table||0;
+function openOmok(o={}){ if(typeof OMP2!=='undefined'&&OMP2.t) return omPvpJoin(OMP2.t); OMP2.want=0;
+  if(o.again&&OM.lvSet&&!OM.over&&OM.t0&&OM.table===(o.table||0)&&OM.bot===o.bot){ $('#omok').classList.add('on'); return; } /* 두던 판이 있으면 이어서 */
+  OM.opp=null; OM.bot=o.bot||'달빛 부엉이'; OM.name=OM.bot; OM.table=o.table||0;
   $('#omLv').hidden=false; $('#omLv').style.display=''; $('#omT').textContent=`${OM.table?OM.table+'번 상 · ':''}${OM.name}와 대국`;
-  if(o.again&&OM.lvSet){ newOmok(); } else { OM.pick=true; OM.lvSet=false; ob=Array(N*N).fill(0); olast=-1; oover=true; OM.t0=0; OM.ws=0; OM.over=false; drawOmok(); $('#omLv').classList.add('pick'); $('#omB').classList.add('wait');
+  if(o.again&&OM.lvSet){ newOmok(); } else { OM.pick=true; OM.lvSet=false; OM.seq++; OM.think=false; ob=Array(N*N).fill(0); olast=-1; oover=true; OM.t0=0; OM.ws=0; OM.over=false; drawOmok(); $('#omLv').classList.add('pick'); $('#omB').classList.add('wait');
     $('#omMsg').innerHTML=`<b>${OM.name}</b>가 맞은편에 앉았어요. 위에서 <b>상대 실력</b>을 골라 주세요: 왕초보 · 초보 · 중수 · 고수${otDone()?'':'<br>처음이라면 아래 <b>배우기</b>부터 해 봐요!'}`; omBtn(); $('#omTip').hidden=true; OMT.tip=null;
     if(!otDone()){ let seen=null; try{ seen=localStorage.getItem('lib3d-omtut-seen'); localStorage.setItem('lib3d-omtut-seen','1'); }catch(e){} if(!seen) setTimeout(otOpen,450); } }
   $('#omok').classList.add('on'); if(LINK&&typeof omPvpOn==='function'&&omPvpOn()&&OM.table) omBotJoin(OM.table,OM.bot); }
-function newOmok(){ if(omLeft()<=0) return omOutMsg(); OM.pick=false; OM.lvSet=true; $('#omLv').classList.remove('pick'); $('#omB').classList.remove('wait'); ob=Array(N*N).fill(0); oover=false; olast=-1; OM.t0=0; OM.ws=0; OM.over=false;
-  $('#omMsg').textContent=`상대: ${OM.name} (${OMLV[olv]}). 나는 검은 돌, 먼저 두세요! 다섯 개를 한 줄로 놓으면 이겨요.`; drawOmok(); omBtn(); omClockDraw(); OMT.pre=''; omTipNow(); }
+function newOmok(){ if(omLeft()<=0) return omOutMsg(); OM.pick=false; OM.lvSet=true; OM.seq++; OM.think=false; $('#omLv').classList.remove('pick'); $('#omB').classList.remove('wait'); ob=Array(N*N).fill(0); oover=false; olast=-1; OM.t0=0; OM.ws=0; OM.over=false;
+  $('#omMsg').textContent=`상대: ${OM.name} (${OMLV[olv]}). 나는 검은 돌, 먼저 두세요! 다섯 개를 한 줄로 놓으면 이겨요. (33 자리는 둘 다 못 둬요)`; drawOmok(); omBtn(); omClockDraw(); OMT.pre=''; omTipNow(); }
 function omBtn(){ const b=$('#omNew'), out=omLeft()<=0; const ended=OM.over||(OMP2&&OMP2.t?!!(OMP2.st&&OMP2.st.win):false);
   b.textContent=ended?(out?'⏳ 오늘은 여기까지':'🔁 한 판 더'):'새 판'; b.classList.toggle('again',ended&&!out); b.disabled=ended&&out; }
 /* 하루 30분 (12-13 사용자): 오목 창이 열려 있는 동안만 세요. 다 쓰면 두던 판은 끝까지 두고, 새 판·앉기는 내일. (기기마다 lib3d-omt) */
@@ -3951,8 +3957,8 @@ setInterval(()=>{ const on=$('#omok').classList.contains('on'); if(!on) return; 
   omClockDraw(); },1000);
 /* 스터디아로 들어온 경우: 기다리던 친구 맞은편에 앉으면 서버에도 '대국 중'으로 남겨서 다른 친구 화면에도 보여요 */
 const OMB={t:0,timer:0};
-async function omBotJoin(t,bot){ try{ const j=await lbCall('libOmJoin',{t,bot});
-    if(!j.bot&&j.ready){ /* 그새 진짜 친구가 먼저 앉았어요 → 친구와 대국 */ OMB.t=0; OMP2.t=t; OMP2.ver=0; $('#omLv').hidden=true; $('#omLv').style.display='none'; omPvpShow(j); clearInterval(OMP2.timer); OMP2.timer=setInterval(omPvpPoll,1800); return; }
+async function omBotJoin(t,bot){ const seat=st.seat2; try{ const j=await lbCall('libOmJoin',{t,bot}); if(st.seat2!==seat){ lbCall('libOmLeave',{t}).catch(()=>{}); return; } /* 답이 오기 전에 일어났어요 */
+    if(!j.bot&&j.ready){ /* 그새 진짜 친구가 먼저 앉았어요 → 친구와 대국 */ OMB.t=0; OMP2.t=t; OMP2.ver=0; OM.seq++; OM.think=false; OM.bot=null; OM.pick=false; OM.t0=0; OM.ws=0; $('#omB').classList.remove('wait'); $('#omLv').classList.remove('pick'); $('#omTip').hidden=true; OMT.tip=null; $('#omT').textContent=`${t}번 상 · 친구와 대국`; $('#omLv').hidden=true; $('#omLv').style.display='none'; omPvpShow(j); clearInterval(OMP2.timer); OMP2.timer=setInterval(omPvpPoll,1800); return; }
     OMB.t=t; clearInterval(OMB.timer); OMB.timer=setInterval(()=>{ if(OMB.t&&!document.hidden) lbCall('libOmGet',{t:OMB.t,ver:-1}).catch(()=>{}); },15000); }catch(e){} }
 function omBotLeave(){ if(!OMB.t) return; const t=OMB.t; OMB.t=0; clearInterval(OMB.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
 function drawOmok(){ $('#omB').innerHTML=ob.map((v,i)=>`<button data-c="${i}" class="${v===1?'b':v===2?'w':''}${i===olast?' last':''}" aria-label="${Math.floor(i/N)+1}줄 ${i%N+1}칸${v===1?' 검은 돌':v===2?' 흰 돌':''}"></button>`).join('');
@@ -3962,8 +3968,18 @@ function line(b,i,p,dx,dy){ const x=i%N,y=Math.floor(i/N); let c=1,open=0;
   for(const s of[1,-1]){ let k=1; while(true){ const nx=x+dx*k*s, ny=y+dy*k*s; if(nx<0||ny<0||nx>=N||ny>=N) break; const v=b[ny*N+nx]; if(v===p){ c++; k++; } else { if(v===0) open++; break; } } } return [c,open]; }
 function wins(b,i,p){ return DIRS.some(([dx,dy])=>line(b,i,p,dx,dy)[0]>=5); }
 function score(b,i,p){ let s=0; for(const [dx,dy] of DIRS){ const [c,o]=line(b,i,p,dx,dy); if(c>=5) s+=100000; else if(c===4) s+=o===2?20000:o===1?2500:0; else if(c===3) s+=o===2?2000:o===1?150:0; else if(c===2) s+=o===2?120:o===1?15:0; else s+=o; } return s; }
+/* 33 금지 (12-27 사용자): 한 수로 '열린 3'이 두 줄 이상 생기는 자리는 검은 돌·흰 돌 모두 못 둬요. 다섯 개가 되는 수는 괜찮아요.
+   열린 3 = 하나만 더 두면 양쪽 끝이 빈 4개가 되는 줄(한 칸 띈 3도 포함). 이미 4개인 줄은 3으로 세지 않아요(43은 둘 수 있어요). 서버 Code.gs libOm33_와 같은 규칙이에요. */
+function open3(b,i,p,dx,dy){ const x=i%N,y=Math.floor(i/N), at=k=>{ const nx=x+dx*k,ny=y+dy*k; return nx<0||ny<0||nx>=N||ny>=N?-1:k===0?p:b[ny*N+nx]; };
+  let three=false; for(let e=-4;e<=4;e++){ if(at(e)!==0) continue; const v=k=>k===e?p:at(k); let lo=0,hi=0; while(v(lo-1)===p) lo--; while(v(hi+1)===p) hi++;
+    if(e<lo||e>hi) continue; const n=hi-lo+1; if(n>=5) return false; if(n===4&&v(lo-1)===0&&v(hi+1)===0) three=true; } return three; }
+function is33(b,i,p){ return !wins(b,i,p)&&DIRS.filter(([dx,dy])=>open3(b,i,p,dx,dy)).length>=2; }
+function omStuck(b,p){ return !b.some((v,i)=>!v&&!is33(b,i,p)); }   /* 둘 자리가 없으면 비김 */
+const OM33='🚫 여기는 <b>33</b> 자리라 둘 수 없어요. 열린 3이 한꺼번에 두 줄 생기는 자리예요. 다른 곳에 둬 봐요!';
+let om33T=0; function om33Show(i){ const e=$(`#omB [data-c="${i}"]`); if(e){ document.querySelectorAll('#omB .no33').forEach(x=>x.classList.remove('no33')); e.classList.add('no33'); clearTimeout(om33T); om33T=setTimeout(()=>e.classList.remove('no33'),1600); } $('#omMsg').innerHTML=OM33; }
 function cands(b){ const r=[]; for(let i=0;i<N*N;i++){ if(b[i]) continue; const x=i%N,y=Math.floor(i/N); let ok=false; for(let dy=-2;dy<=2&&!ok;dy++) for(let dx=-2;dx<=2;dx++){ const nx=x+dx,ny=y+dy; if(nx>=0&&ny>=0&&nx<N&&ny<N&&b[ny*N+nx]){ ok=true; break; } } if(ok) r.push(i); } return r.length?r:[Math.floor(N*N/2)]; }
-function strongMove(){ const b=ob, cs=cands(b);
+function omLegal(b,p){ const a=cands(b).filter(i=>!is33(b,i,p)); if(a.length) return a; const r=[]; b.forEach((v,i)=>{ if(!v&&!is33(b,i,p)) r.push(i); }); return r; }
+function strongMove(){ const b=ob, cs=omLegal(b,2);
   for(const i of cs) if(wins(b,i,2)) return i;
   for(const i of cs) if(wins(b,i,1)) return i;
   const top=cs.map(i=>({i,v:score(b,i,2)*1.1+score(b,i,1)})).sort((a,c)=>c.v-a.v).slice(0,10);
@@ -3971,15 +3987,16 @@ function strongMove(){ const b=ob, cs=cands(b);
   for(const {i,v} of top){ b[i]=2; const pc=cands(b); let pm=0,my=0; for(const j of pc){ const a=score(b,j,1), m=score(b,j,2); if(a>pm) pm=a; if(m>my) my=m; } b[i]=0; const val=v+my*.5-pm*.9; if(val>bv){ bv=val; best=i; } }
   return best; }
 function aiMove(){ if(olv===2) return strongMove(); if(olv===3) return easyMove(); let best=-1,bs=-1; const near=i=>{ const x=i%N,y=Math.floor(i/N); for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ const nx=x+dx,ny=y+dy; if(nx>=0&&ny>=0&&nx<N&&ny<N&&ob[ny*N+nx]) return true; } return false; };
-  for(let i=0;i<N*N;i++){ if(ob[i]||!near(i)) continue; let v=score(ob,i,2)*1.05+score(ob,i,1)*(olv?1:.55)+Math.random()*(olv?5:400); if(v>bs){ bs=v; best=i; } }
-  if(best<0) best=Math.floor(N*N/2); return best; }
-$('#omB').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return; if(OMP2.t){ omPvpMove(+b.dataset.c); return; } if(oover||OM.pick) return; const i=+b.dataset.c; if(ob[i]) return;
+  for(let i=0;i<N*N;i++){ if(ob[i]||!near(i)||is33(ob,i,2)) continue; let v=score(ob,i,2)*1.05+score(ob,i,1)*(olv?1:.55)+Math.random()*(olv?5:400); if(v>bs){ bs=v; best=i; } }
+  if(best<0) best=omLegal(ob,2)[0]; return best; }
+$('#omB').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return; if(OMP2.t){ omPvpMove(+b.dataset.c); return; } if(oover||OM.pick||OM.think) return; const i=+b.dataset.c; if(ob[i]) return; if(is33(ob,i,1)) return om33Show(i);
   if(!OM.t0) OM.t0=Date.now(); ob[i]=1; olast=i; SFX.step(); if(wins(ob,i,1)){ oover=true; OM.over=true; OM.ws=Math.max(1,Math.round((Date.now()-OM.t0)/1000)); drawOmok(); omBtn(); omClockDraw(); $('#omMsg').textContent=`🎉 이겼어요! ${omFmt(OM.ws)} 만에 이겼어요.`; SFX.stamp(); omTipEnd(true); omokWin(OM.ws,ob.filter(v=>v===1).length); return; }
-  drawOmok(); omTipMe(i); $('#omMsg').textContent=`${OM.name}가 생각 중…`;
-  setTimeout(()=>{ const j=aiMove(); ob[j]=2; olast=j; SFX.step(); drawOmok(); if(wins(ob,j,2)){ oover=true; OM.over=true; omBtn(); $('#omMsg').textContent=`${OM.name}가 이겼어요. 아래 「한 판 더」로 다시 도전해요!`; omTipEnd(false); } else if(!ob.includes(0)){ oover=true; OM.over=true; omBtn(); $('#omMsg').textContent='비겼어요! 아래 「한 판 더」를 눌러요.'; } else { $('#omMsg').textContent='내 차례예요.'; omTipNow(); } },olv===3?900:450); });
+  drawOmok(); omTipMe(i); if(omStuck(ob,2)) return omDraw(); $('#omMsg').textContent=`${OM.name}가 생각 중…`; OM.think=true; const seq=OM.seq;
+  setTimeout(()=>{ if(seq!==OM.seq) return; OM.think=false; const j=aiMove(); ob[j]=2; olast=j; SFX.step(); drawOmok(); if(wins(ob,j,2)){ oover=true; OM.over=true; omBtn(); $('#omMsg').textContent=`${OM.name}가 이겼어요. 아래 「한 판 더」로 다시 도전해요!`; omTipEnd(false); } else if(omStuck(ob,1)) omDraw(); else { $('#omMsg').textContent='내 차례예요.'; omTipNow(); } },olv===3?900:450); });
+function omDraw(){ oover=true; OM.over=true; OMT.tip=null; $('#omTip').hidden=true; omBtn(); $('#omMsg').textContent='비겼어요! 아래 「한 판 더」를 눌러요.'; }
 document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ if(OM.t0&&!OM.over&&!OM.pick&&!confirmLv()) return; olv=+b.dataset.lv; newOmok(); });
 function confirmLv(){ /* 두는 중에 실력을 바꾸면 새 판이 돼요 */ flash('실력을 바꾸면 새 판으로 시작해요'); return true; }
-$('#omNew').onclick=()=>{ if(OMP2.t) omPvpJoin(OMP2.t,true); else if(OM.pick) flash('먼저 위에서 상대 실력을 골라 주세요'); else newOmok(); };
+$('#omNew').onclick=()=>{ if(OMP2.t||OMP2.want) omPvpJoin(OMP2.t||OMP2.want,true); else if(OM.pick) flash('먼저 위에서 상대 실력을 골라 주세요'); else newOmok(); };
 $('#omRk').onclick=()=>showOmRank();
 /* ===== 오목 배우기 + 왕초보 (12-14 사용자): '콩돌 선생'(직접 그린 바둑돌 얼굴)이 말풍선으로 한 단계씩, 왕초보 판에서는 한 수마다 팁 =====
    왕초보(olv 3)는 연습 판이라 오늘 랭킹·누적 승리 점수·흑백 돌 왕관에 들어가지 않아요. 배우기 다 함 = lib3d-omtut, 처음 한 번 자동으로 열기 = lib3d-omtut-seen */
@@ -4004,7 +4021,7 @@ function omFace(mood){ if(OMFACE[mood]) return OMFACE[mood]; const c=document.cr
 document.querySelector('#omTut .omFace').src=omFace('ok');
 
 /* --- 왕초보 AI: 바로 이길 수 있으면 두지만, 막기는 자주 놓치고 대충 가까운 곳에 둬요 --- */
-function easyMove(){ const b=ob, cs=cands(b); if(!b.some(v=>v)) return Math.floor(N*N/2);
+function easyMove(){ const b=ob, cs=omLegal(b,2); if(!b.some(v=>v)) return Math.floor(N*N/2);
   for(const i of cs) if(wins(b,i,2)) return i;
   if(Math.random()<.45) for(const i of cs) if(wins(b,i,1)) return i; /* 내 다섯 자리를 반쯤만 막아요 */
   let best=cs[0], bs=-1; for(const i of cs){ const v=Math.min(score(b,i,2),2500)*.25+Math.min(score(b,i,1),2500)*.12+Math.random()*700; /* 4·5 자리 점수는 잘라서, 큰 수를 늘 보지는 못하게 */ if(v>bs){ bs=v; best=i; } } return best; }
@@ -4012,7 +4029,7 @@ function easyMove(){ const b=ob, cs=cands(b); if(!b.some(v=>v)) return Math.floo
 /* --- 한 수마다 팁: 이기기 → 막기(4개) → 막기(열린 3개) → 내 4개 → 내 열린 3개 → 가운데 → 붙여 두기 --- */
 const OMT={tip:null,pre:''};
 function omLines(b,i,p){ return DIRS.map(([dx,dy])=>line(b,i,p,dx,dy)); }
-function omTipCalc(b){ const cs=cands(b), pick=(f,k)=>cs.filter(i=>!b[i]&&f(i)).sort((a,c)=>(score(b,c,1)+score(b,c,2))-(score(b,a,1)+score(b,a,2))).slice(0,k||2);
+function omTipCalc(b){ const cs=omLegal(b,1), pick=(f,k)=>cs.filter(i=>!b[i]&&f(i)).sort((a,c)=>(score(b,c,1)+score(b,c,2))-(score(b,a,1)+score(b,a,2))).slice(0,k||2);
   if(!b.some(v=>v)) return {k:'mid',m:'ok',c:[Math.floor(N*N/2)],t:'첫 돌은 <b>가운데</b>에 놓아 봐요. 사방으로 줄을 만들 길이 많아서 좋아요!'};
   let c=pick(i=>wins(b,i,1),1); if(c.length) return {k:'win',m:'wow',c,t:'잠깐! 반짝이는 곳에 두면 <b>다섯 개</b>가 돼요. 이길 수 있어요!'};
   c=pick(i=>wins(b,i,2)); if(c.length) return {k:'b4',m:'hm',c,red:1,t:'앗, 흰 돌이 <b>4개</b>예요! 지금 막지 않으면 다음 수에 져요. 반짝이는 곳을 꼭 막아요.'};
@@ -4043,7 +4060,7 @@ const OTS=[
  {t:'이번엔 <b>막기</b>야. 흰 돌 <b>3개</b>가 나란히 있고 양쪽 끝이 비었어. 그냥 두면 곧 4개, 5개가 돼! <b>한쪽 끝</b>을 막아 봐.',m:'hm',s:[[3,4,2],[4,4,2],[5,4,2],[4,3,1],[3,5,1]],c:[[2,4],[6,4]],ok:'좋아! 흰 돌 3개가 보이면 <b>끝</b>을 막는 거야.'},
  {t:'큰일! 흰 돌이 비스듬히 <b>4개</b>야. 지금 안 막으면 바로 져. 아직 비어 있는 끝을 찾아 막아!',m:'hm',s:[[2,6,2],[3,5,2],[4,4,2],[5,3,2],[1,7,1],[5,5,1],[3,3,1]],c:[[6,2]],ok:'휴, 막았다! 흰 돌 <b>4개</b>는 무엇보다 <b>먼저</b> 막아.'},
  {t:'이제 <b>공격</b>! 내 돌 3개가 세로로 있어. 하나 더 두면 <b>4개</b>가 돼서 흰 돌이 막느라 바빠져. 4개를 만들어 봐!',m:'wow',s:[[4,3,1],[4,4,1],[4,5,1],[3,4,2],[5,3,2]],c:[[4,2],[4,6]],ok:'멋져! 양쪽이 열린 4개는 한 번에 다 막을 수 없어서 <b>거의 이긴 거</b>야.'},
- {t:'정리해 볼까?<br>① 첫 수는 <b>가운데</b><br>② 흰 돌 <b>3개·4개</b>가 보이면 먼저 막기<br>③ 내 돌로 <b>4개</b> 만들기<br>이제 <b>왕초보</b> 판에서 내가 옆에서 한 수씩 알려 줄게!',m:'yay',s:[[4,4,1]],last:1}];
+ {t:'정리해 볼까?<br>① 첫 수는 <b>가운데</b><br>② 흰 돌 <b>3개·4개</b>가 보이면 먼저 막기<br>③ 내 돌로 <b>4개</b> 만들기<br>④ <b>33 금지</b>: 열린 3이 한꺼번에 두 줄 생기는 자리는 아무도 못 둬<br>이제 <b>왕초보</b> 판에서 내가 옆에서 한 수씩 알려 줄게!',m:'yay',s:[[4,4,1]],last:1}];
 const OTU={i:0,b:[],done:false,miss:0};
 function otDone(){ try{ return localStorage.getItem('lib3d-omtut')==='1'; }catch(e){ return false; } }
 function otDraw(){ const S=OTS[OTU.i]; $('#otB').innerHTML=OTU.b.map((v,i)=>{ const x=i%ON9,y=Math.floor(i/ON9), tg=!OTU.done&&S.c&&(S.show||OTU.miss)&&S.c.some(([a,b])=>a===x&&b===y)&&!v;
