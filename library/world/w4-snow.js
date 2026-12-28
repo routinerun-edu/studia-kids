@@ -418,6 +418,12 @@ $('#infoB').addEventListener('click',e=>{ const t=e.target;
    - 경기 중엔 1.2초마다 주고받고, 친구 보기(libPres)는 잠깐 멈춰요(window.__snMP).
    ========================================================= */
 const linked=()=>{ try{ return !!(link&&link()&&call); }catch(e){ return false; } };
+/* 12-28 파이어베이스 시험(?fb=1): 같은 모양의 답을 주는 SNFB(world/w4-snowfb.js)로 주고받아요. 안 되면 원래 서버(k42)로. */
+let FBON=!!(window.SNFB&&SNFB.on());
+function snCall(b){ if(!FBON) return call('libSnow',b);
+  try{ SNFB.setName((me.userData.look||{}).name||st.name); }catch(e){}
+  return SNFB.call(b).catch(e=>{ if(e.code==='fb_down'){ FBON=false; return call('libSnow',b); } throw e; }); }
+const SYNC_S=()=>FBON?.25:1.2, PAD_MS=()=>FBON?700:2000;
 function mpEmit(e){ if(G&&G.mp) G.mp.q.push(e); }
 function owns(p){ return !!(p.me||(G&&G.mp&&G.mp.host&&(p.ai||p.mon))); }
 const PADS={on:false,timer:0,busy:false,joined:false,host:false,j:null};
@@ -446,12 +452,12 @@ function newGameMP(R){ const seed=(R.seed||0)%FAIRY.length, off=R.now/1000-now()
   st.path=[]; st.arrive=null; Object.assign(view,{yaw:0,pitch:.86,dist:21}); PL.snow.tg=[1,1,1.2];
   hud.classList.add('on'); btns.classList.add('on'); $('#hint').textContent=HINT_PLAY; PL.snow.hint=HINT_PLAY; }
 const R0=(a,b)=>a+Math.random()*(b-a);
-async function mpSync(force){ const M=G&&G.mp; if(!M||M.busy) return; const t=now(); if(!force&&t-M.last<(M.err>2?3:1.2)) return; M.busy=true; M.last=t;
+async function mpSync(force){ const M=G&&G.mp; if(!M||M.busy) return; const t=now(); if(!force&&t-M.last<(M.err>2?3:SYNC_S())) return; M.busy=true; M.last=t;
   const P0=G.P[0], fz=p=>Math.max(0,Math.round((p.frz-t)*1000)), sh=p=>p.shield>t?Math.round((p.shield-t)*1000):0;
   const s={x:me.position.x,z:me.position.z,r:me.rotation.y,h:P0.hand,f:fz(P0),sh:sh(P0)};
   if(M.host){ s.ai=G.P.filter(p=>p.sl>=10).sort((a,b)=>a.sl-b.sl).map(p=>[p.g.position.x,p.g.position.z,p.g.rotation.y,fz(p),sh(p)]); s.mo=G.mons.map(m=>[m.id,m.k,m.g.position.x,m.g.position.z]); }
   const ev=M.q.splice(0);
-  try{ const j=await call('libSnow',{op:'sync',s,ev,ack:M.ack}); M.err=0; if(G&&G.mp===M) mpApply(j); }
+  try{ const j=await snCall({op:'sync',s,ev,ack:M.ack}); M.err=0; if(G&&G.mp===M) mpApply(j); }
   catch(e){ M.err++; if(G&&G.mp===M) M.q.unshift(...ev); }
   finally{ M.busy=false; } }
 function mpApply(j){ const M=G.mp, t=now(); if(j.st!=='play'||!j.in) return;
@@ -474,10 +480,10 @@ function mpEvent(e){ const M=G.mp, P0=G.P[0];
 
 /* 모이는 판 창 */
 function padOpen(){ if(G) return; PADS.on=true; PADS.j=null; info('👫 모이는 판 · 친구와 함께','<div id="snPad"><div class="lesson" style="font-size:15px">판에 서는 중…</div></div>'); SFX.pop();
-  padPoll(left()>=1?'join':'poll'); clearInterval(PADS.timer); PADS.timer=setInterval(()=>{ if(PADS.on&&!document.hidden) padPoll(PADS.joined||left()<1?'poll':'join'); },2000); }
-function padClose(leave){ if(!PADS.on) return; PADS.on=false; clearInterval(PADS.timer); if(leave&&PADS.joined) call('libSnow',{op:'leave'}).catch(()=>{}); PADS.joined=false; PADS.host=false; }
+  padPoll(left()>=1?'join':'poll'); clearInterval(PADS.timer); PADS.timer=setInterval(()=>{ if(PADS.on&&!document.hidden) padPoll(PADS.joined||left()<1?'poll':'join'); },PAD_MS()); }
+function padClose(leave){ if(!PADS.on) return; PADS.on=false; clearInterval(PADS.timer); if(leave&&PADS.joined) snCall({op:'leave'}).catch(()=>{}); PADS.joined=false; PADS.host=false; }
 async function padPoll(op,extra){ if(PADS.busy&&op!=='start') return; PADS.busy=true;
-  try{ const j=await call('libSnow',Object.assign({op,lk:look()},PADS.host?{mode:pick.mode,lv:pick.lv}:{},extra||{})); if(!PADS.on) return;
+  try{ const j=await snCall(Object.assign({op,lk:look()},PADS.host?{mode:pick.mode,lv:pick.lv}:{},extra||{})); if(!PADS.on) return;
     if(j.st==='play'){ if(j.in) return padGo(j); PADS.joined=false; PADS.j=j; return padRender(); }
     PADS.joined=!!j.in; PADS.host=!!j.host; PADS.j=j; padRender(); }
   catch(e){ if(PADS.on){ PADS.err=e.message||'연결이 잠깐 끊겼어요'; padRender(); } }
