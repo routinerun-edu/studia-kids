@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.28-2126">
-<script src="../game-data.js?v=2026.12.28-2126"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.28-2128">
+<script src="../game-data.js?v=2026.12.28-2128"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-28',title:'🐰 아기 달토끼가 이제 똑바로 따라와요',
+  body:'<p>친구들이 <b>🛠️ 오류 신고</b>로 알려 준 달빛도서관 문제를 고쳤어요. 알려 줘서 고마워요!</p><p>· 아기 달토끼·월광 토끼가 땅에 얼굴을 박거나 떨면서 돌던 것<br>· 마당 친구들이 가끔 뒤로 걷던 것<br>· 열람실 의자에 앉으면 여우 꼬리가 의자를 뚫던 것(이제 꼬리를 옆으로 감아요)<br>· 집중 랭킹판이 가끔 안 나오던 것<br>· 눈싸움 판이 없을 때는 "0판" 대신 <b>꽃 1송이로 3판 충전</b>이라고 알려 줘요</p>'},
 {type:'notice',date:'2026-12-28',title:'🎄 도서관에 오르골 캐롤이 흘러요',
   body:'<p>겨울 이벤트 기간(2월 14일까지) 도서관 배경음악이 <b>오르골 캐롤</b>로 바뀌었어요. 징글벨, 고요한 밤, 오 크리스마스 트리, 올드 랭 사인 등 <b>9곡</b>이 랜덤으로 나와요.</p><p>산책로와 눈꽃 골짜기에선 신나는 곡도, 🏡 나의 집에선 잔잔한 곡만 나와요. 끄고 싶으면 🌳 버튼을 눌러요.</p>'},
 {type:'notice',date:'2026-12-28',title:'♞ 체스와 장기가 생겼어요! 오목 정자는 이제 🌙 달빛 놀이터',
@@ -292,6 +294,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.28-2126"></script>
+<script src="site.js?v=2026.12.28-2128"></script>
 </body>
 </html>

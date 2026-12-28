@@ -29,6 +29,8 @@ const sLoad=()=>{ let s; try{ s=JSON.parse(localStorage.getItem(SK)||'{}'); }cat
 const sSave=s=>{ try{ localStorage.setItem(SK,JSON.stringify(s)); }catch(e){} };
 const bought=()=>{ const L=getLB(); let n=0; Object.values(L.sn||{}).forEach(v=>n+=Math.min(DAYMAX,+v||0)); return n*PER; };
 const left=()=>Math.max(0,bought()-sLoad().used);
+/* 충전 전 '0판 남음'이 헷갈린다는 학생 제보(12-28) → 0판이면 충전 방법을 알려 줘요 */
+const leftTxt=()=>{ const n=left(); return n?`남은 판 ${n}판`:boughtToday()>=DAYMAX?'오늘 판을 다 썼어요':`꽃 1송이로 ${PER}판 충전`; };
 const boughtToday=()=>Math.min(DAYMAX,+((getLB().sn||{})[today()])||0);
 function charge(){ const L=getLB(); if(boughtToday()>=DAYMAX) return flash(`꽃 충전은 하루 ${DAYMAX}번까지예요. 내일 또 만나요!`), false;
   if((st.flowers||0)<1) return flash('🌸 꽃이 모자라요. 열람실 25분 집중이나 오늘의 건물 미션으로 꽃을 모아 봐요'), false;
@@ -377,7 +379,7 @@ $('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-sng]')
 function openLobby(src){ if(G) return; if(snLeft()<=0) return snOut(); if(src==='pad'&&linked()) return padOpen(); const s=sLoad(), n=left(), bt=boughtToday();
   info(src==='pad'?'👫 모이는 판':'🤖 AI랑 바로 하기',`
   ${src==='pad'?`<div class="lesson" style="text-align:left;font-size:14px;margin:0 0 8px">친구들이 이 판 위에 함께 서면 같이 눈싸움을 해요 (최대 6명). <b>친구와 함께하기는 스터디아 왕국 통행증(로그인)으로 들어왔을 때 열려요.</b> 지금은 AI 눈요정들과 해요.</div>`:''}
-  <div class="snTk"><span>❄️ 남은 판</span><b>${n}판</b><button class="opt" id="snCharge" ${bt>=DAYMAX||(st.flowers||0)<1?'disabled':''} style="min-height:44px">🌸 꽃 1송이 → ${PER}판</button></div>
+  <div class="snTk"><span>❄️ ${n?'남은 판':leftTxt()}</span>${n?`<b>${n}판</b>`:''}<button class="opt" id="snCharge" ${bt>=DAYMAX||(st.flowers||0)<1?'disabled':''} style="min-height:44px">🌸 꽃 1송이 → ${PER}판</button></div>
   <div style="font-size:13px;color:var(--muted);margin:4px 2px 8px">⏰ 오늘 골짜기 시간 ${snMin()}분 남음 (하루 30분) · 내 꽃 ${st.flowers||0}송이 · 오늘 충전 ${bt}/${DAYMAX}번 · 남은 판은 이벤트 기간(2월 14일까지) 동안 그대로 있어요</div>
   <div class="snMode"><button data-snm="ffa" aria-pressed="${pick.mode==='ffa'}">🧍 개인전<small>나 + 눈요정 7마리, 모두가 상대</small></button><button data-snm="team" aria-pressed="${pick.mode==='team'}">🤝 팀전<small>달빛팀(나+눈요정 2) 대 별빛팀 눈요정 3</small></button></div>
   <div class="seg" style="display:flex;gap:8px;justify-content:center;margin:4px 0 10px"><button class="opt" data-snl="easy" aria-pressed="${pick.lv==='easy'}">🌱 쉬움</button><button class="opt" data-snl="normal" aria-pressed="${pick.lv==='normal'}">🔥 보통</button></div>
@@ -471,7 +473,7 @@ async function padPoll(op,extra){ if(PADS.busy&&op!=='start') return; PADS.busy=
   finally{ PADS.busy=false; } }
 function padGo(j){ if(snLeft()<=0){ padClose(true); infoClose(); return snOut(); } const s=sLoad(); s.used++; s.dn++; s.n++; s.mp=(s.mp||0)+1; sSave(s); padClose(false); infoClose(); newGameMP(j); }
 function padRender(){ const box=$('#snPad'); if(!box||!PADS.on) return; const j=PADS.j||{}, n=left(), bt=boughtToday(), err=PADS.err; PADS.err='';
-  const tk=`<div class="snTk"><span>❄️ 남은 판</span><b>${n}판</b><button class="opt" id="snCharge" ${bt>=DAYMAX||(st.flowers||0)<1?'disabled':''} style="min-height:44px">🌸 꽃 1송이 → ${PER}판</button></div>`;
+  const tk=`<div class="snTk"><span>❄️ ${n?'남은 판':leftTxt()}</span>${n?`<b>${n}판</b>`:''}<button class="opt" id="snCharge" ${bt>=DAYMAX||(st.flowers||0)<1?'disabled':''} style="min-height:44px">🌸 꽃 1송이 → ${PER}판</button></div>`;
   let h=`<div style="font-size:13px;color:var(--muted);margin:4px 2px 8px">⏰ 오늘 골짜기 시간 ${snMin()}분 남음 (하루 30분)</div>`;
   if(j.st==='play'){ const sec=Math.max(0,Math.ceil((j.end-j.now)/1000)); h=`<div class="lesson" style="font-size:15px">⛄ 지금 다른 친구들이 눈싸움 중이에요. 약 <b>${Math.floor(sec/60)}분 ${sec%60}초</b> 뒤에 판이 다시 열려요.</div>`; }
   else if(n<1&&!PADS.joined){ h+=`<div class="lesson" style="font-size:15px">남은 판이 있어야 판에 설 수 있어요. 꽃 1송이로 ${PER}판을 충전해요!</div>`; }
@@ -506,7 +508,7 @@ function result(g){ const P0=g.P[0], s=sLoad(); Object.keys(P0.stat).forEach(k=>
   const nth=s.dn, xk='snow:'+Math.min(nth,4); let xp=0; if(nth<=3&&typeof xpAdd==='function') xp=xpAdd(xk,15+(top?5:0),'❄️ 눈싸움')||0;
   info('❄️ 눈싸움 끝!',`${head}${win1?`<div class="snStk" style="background:#E6F4FF;border-color:#8FC6EE"><span>🪽</span><div><b>1등! 눈꽃 날개</b>를 달았어요<div style="font-size:13px;color:var(--muted);font-weight:400">이번 달 말까지 내 날개예요 · 🏡 나의 집 날개 옷장에서 바꿔 달 수 있어요</div></div></div>`:''}<div class="snStk"><span>${best[0]}</span><div>칭찬 스티커 <b>${best[1]}</b><div style="font-size:13px;color:var(--muted);font-weight:400">${best[2]}</div></div></div>
    <div style="font-size:14px;color:var(--muted)">🎯 맞힘 ${st0.hit} · 💨 피함 ${st0.dodge} · ❄️ 뭉침 ${st0.made}${st0.gold?` · ✨ 황금 ${st0.gold}`:''}${st0.mon?` · 👾 몬스터 ${st0.mon}`:''}${xp?` · 경험치 +${xp}`:nth>3?' · 오늘 눈싸움 경험치는 다 받았어요':''}</div>
-   <div class="row"><button class="ghost" id="snBye">로비로</button>${g.mp?`<button class="go" id="snPadGo">👫 모이는 판으로 (남은 ${left()}판)</button>`:`<button class="go" id="snAgain">🔁 한 판 더 (남은 ${left()}판)</button>`}</div>`);
+   <div class="row"><button class="ghost" id="snBye">로비로</button>${g.mp?`<button class="go" id="snPadGo">👫 모이는 판으로 (${leftTxt()})</button>`:`<button class="go" id="snAgain">🔁 한 판 더 (${leftTxt()})</button>`}</div>`);
   SFX.stamp&&SFX.stamp(); }
 
 /* =========================================================
@@ -581,7 +583,7 @@ const enterValley=()=>{ const s=sLoad(); s.sy=today(); sSave(s); if(snLeft()<=0)
 function doorStory(){ st.path=[]; st.arrive=null; const s=sLoad(), fl=st.flowers||0;
   scene({who:'달빛 숲속 도서관',ic:'🌙',txt:`산책로를 걷다 보니 언덕 서쪽에서 무언가 반짝여요.\n늘 졸졸 흐르던 <b>달빛 폭포</b>가 꽁꽁 얼어 있고, 그 앞에 보랏빛 <b>눈꽃 문</b>이 생겼어요.`,
     sign:`❄️ 눈꽃 골짜기 · 눈싸움 이벤트<br>12월 16일 ~ 2월 14일`,
-    ch:[[`눈꽃 문으로 들어간다 <small style="font-weight:400;color:#8A7A5C">· 꽃 주머니 🌸 ${fl}송이 · 남은 판 ${left()}판</small>`,enterValley],
+    ch:[[`눈꽃 문으로 들어간다 <small style="font-weight:400;color:#8A7A5C">· 꽃 주머니 🌸 ${fl}송이 · ${leftTxt()}</small>`,enterValley],
         ['그냥 지나간다',()=>{ const s=sLoad(); s.sy=today(); sSave(s); sayTip('❄️ 눈꽃 문은 2월 14일까지 열려 있어요',2200); }],
         ['얼어붙은 폭포를 먼저 구경한다',fallsStory]]}); }
 function fallsStory(){ scene({who:'얼어붙은 달빛 폭포',ic:'🧊',txt:`가까이 가 보니 물줄기가 그대로 얼어 <b>고드름 커튼</b>이 되었어요.\n얼음 속에서 작은 눈요정들이 키득키득 웃는 소리가 들려요.\n"올겨울엔 겨울잠 대신 <b>눈싸움 축제</b>를 열 거야! 들어올 사람~?"`,
@@ -603,7 +605,7 @@ const guide=(()=>{ const g=critter('#F3F7FF',{kind:'rabbit',face:'happy',acc:'no
   hitBox(sc,1.4,1.8,1.4,GUIDE.x,.9,GUIDE.z,()=>walkTo([[GUIDE.x+.9,GUIDE.z+.9]],()=>guideStory(false)),SNP).userData.lbl='💬 솜눈이와 이야기하기'; return g; })();
 const SOM={who:'안내 요정 솜눈이',ic:'❄️'};
 function guideStory(first){ if(G) return; const n=left();
-  scene({...SOM,txt:first?`"우와, 손님이다! 안녕? 나는 눈꽃 골짜기 안내 요정 <b>솜눈이</b>야.\n여기선 눈요정들이랑 3분 동안 눈싸움을 해. 맞아도 탈락은 없고 2초만 꽁꽁 얼어!"`:`"또 왔구나! 오늘은 뭐 할래?"\n<small style="color:#8A7A5C">남은 판 ${n}판 · 꽃 주머니 🌸 ${st.flowers||0}송이</small>`,
+  scene({...SOM,txt:first?`"우와, 손님이다! 안녕? 나는 눈꽃 골짜기 안내 요정 <b>솜눈이</b>야.\n여기선 눈요정들이랑 3분 동안 눈싸움을 해. 맞아도 탈락은 없고 2초만 꽁꽁 얼어!"`:`"또 왔구나! 오늘은 뭐 할래?"\n<small style="color:#8A7A5C">${leftTxt()} · 꽃 주머니 🌸 ${st.flowers||0}송이</small>`,
     ch:[['눈싸움 규칙을 듣는다',()=>rule(0)],['AI 눈요정들이랑 바로 한다',()=>openLobby('ai')],['친구랑 같이 하고 싶어',padStory]]}); }
 const RULES=[
   `"먼저 <b>❄️ 뭉치기</b>(F)로 눈덩이를 만들어. 3개까지 들 수 있어.\n가운데 <b>눈더미</b> 옆에서 뭉치면 훨씬 빨라!"`,

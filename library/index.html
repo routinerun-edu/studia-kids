@@ -299,7 +299,7 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.28-2126"></script>
+<script src="../config.js?v=2026.12.28-2128"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -400,19 +400,18 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.28-2126';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.28-2128';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.28-2126"></script>
-<script src="world/w4-terrain.js?v=2026.12.28-2126"></script>
-<script src="world/w4-build.js?v=2026.12.28-2126"></script>
-<script src="world/w4-assets.js?v=2026.12.28-2126"></script>
-<script src="world/w4-stickers.js?v=2026.12.28-2126"></script>
-<script src="world/w4-scilab.js?v=2026.12.28-2126"></script>
-<script src="world/w4-snow.js?v=2026.12.28-2126"></script>
-<script src="world/w4-board.js?v=2026.12.28-2126"></script>
-<script src="world/w4-carol.js?v=2026.12.28-2126"></script>
+<script src="world/w4-palette.js?v=2026.12.28-2128"></script>
+<script src="world/w4-terrain.js?v=2026.12.28-2128"></script>
+<script src="world/w4-build.js?v=2026.12.28-2128"></script>
+<script src="world/w4-assets.js?v=2026.12.28-2128"></script>
+<script src="world/w4-stickers.js?v=2026.12.28-2128"></script>
+<script src="world/w4-scilab.js?v=2026.12.28-2128"></script>
+<script src="world/w4-snow.js?v=2026.12.28-2128"></script>
+<script src="world/w4-board.js?v=2026.12.28-2128"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -466,16 +465,18 @@ const KINDS=[['rabbit','🐰 토끼'],['bear','🐻 곰'],['cat','🐱 고양이
 /* 친구 이름 → 종류 (이름은 12-13 사용자 요청으로 재밌게 바꿈) */
 const NK={'꼬리살랑':'fox','부엉박사':'owl','개굴선생':'frog','몽실콩떡':'bear','삐약대장':'chick','당근폭풍':'rabbit','냥냥펀치':'cat','꿀단지곰':'bear','말랑찹쌀':'rabbit','팝콘공주':'chick'};
 const nk=(name,look)=>Object.assign({},look||{},{kind:NK[name]||(look&&look.kind)||'rabbit'});
-function kindParts(g,e,kind){ const m=g.userData.m, P=(c)=>M(c,{flatShading:false});
+/* 의자에 앉으면 여우·고양이 꼬리를 옆으로 감아요(등받이를 뚫지 않게, 12-28 학생 제보) */
+function tailFold(c,on){ const t=c&&c.userData.tail; if(t){ t.rotation.y=on?-1.75:0; t.position.x=on?-.08:0; } }
+function kindParts(g,e,kind){ g.userData.tail=null; const m=g.userData.m, P=(c)=>M(c,{flatShading:false});
   if(kind==='rabbit') for(const s of[-1,1]) add(new THREE.SphereGeometry(.12,14,10),m,e,s*.2,.95,0).scale.set(1,2.1,.8);
   if(kind==='bear'){ for(const s of[-1,1]){ add(new THREE.SphereGeometry(.13,14,10),m,e,s*.29,.84,-.02).scale.z=.6; add(new THREE.SphereGeometry(.07,10,8),P('#F2B8A8'),e,s*.29,.85,.05).scale.z=.3; }
     add(new THREE.SphereGeometry(.13,14,10),P('#F8E9D6'),e,0,.39,.36).scale.set(1.25,.8,.6); add(new THREE.SphereGeometry(.045,10,8),DK,e,0,.44,.45); }
   if(kind==='cat'){ for(const s of[-1,1]){ const c=add(new THREE.ConeGeometry(.12,.25,4),m,e,s*.25,.9,0); c.rotation.z=-s*.28; c.rotation.y=Math.PI/4;
       for(const k of[-1,1]){ const w=add(B(.2,.012,.012),DK,e,s*.36,.47+k*.03,.36); w.rotation.z=s*k*.18; } }
-    const t=add(new THREE.CylinderGeometry(.045,.065,.62,8),m,e,0,.55,-.5); t.rotation.x=-.75; }
+    const tl=new THREE.Group(); e.add(tl); g.userData.tail=tl; const t=add(new THREE.CylinderGeometry(.045,.065,.62,8),m,tl,0,.55,-.5); t.rotation.x=-.75; }
   if(kind==='fox'){ for(const s of[-1,1]){ const c=add(new THREE.ConeGeometry(.13,.32,4),m,e,s*.22,.96,0); c.rotation.z=-s*.2; c.rotation.y=Math.PI/4; add(new THREE.ConeGeometry(.05,.1,4),DK,e,s*.25,1.1,0).rotation.z=-s*.2; }
     const sn=add(new THREE.ConeGeometry(.11,.2,8),P('#FFF4E6'),e,0,.45,.44); sn.rotation.x=Math.PI/2; add(new THREE.SphereGeometry(.035,8,6),DK,e,0,.45,.55);
-    add(new THREE.SphereGeometry(.2,14,10),m,e,0,.38,-.55).scale.set(.8,.8,1.7); add(new THREE.SphereGeometry(.12,12,8),P('#FFF4E6'),e,0,.42,-.85); }
+    const tl=new THREE.Group(); e.add(tl); g.userData.tail=tl; add(new THREE.SphereGeometry(.2,14,10),m,tl,0,.38,-.55).scale.set(.8,.8,1.7); add(new THREE.SphereGeometry(.12,12,8),P('#FFF4E6'),tl,0,.42,-.85); }
   if(kind==='chick'){ for(const [x,r] of[[-.05,.3],[0,0],[.05,-.3]]){ const c=add(new THREE.ConeGeometry(.035,.16,6),m,e,x,.95,.02); c.rotation.z=r; }
     const bk=add(new THREE.ConeGeometry(.07,.15,8),P('#F29A3A'),e,0,.47,.46); bk.rotation.x=Math.PI/2;
     for(const s of[-1,1]) add(new THREE.SphereGeometry(.15,12,8),m,e,s*.46,.45,-.02).scale.set(.35,1,.8); }
@@ -1757,7 +1758,8 @@ lbView();
 let lbT=0, lbBusy=false, lbSeq=0;
 function lbStore(){ try{ localStorage.setItem(SD_KEY,JSON.stringify({lib:LB,dirty:LBdirty,cls:LBcls})); }catch(e){} }
 function saveSA(){ lbStore(); lbView(); drawFlowers(); petSync(); if(LINK){ LBdirty=true; lbStore(); clearTimeout(lbT); lbT=setTimeout(lbPush,1500); } }
-async function lbCall(action,data){ const r=await fetch(SK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,token:SK_AUTH.token},data||{}))}); const j=await r.json(); if(!j.ok){ const e=new Error(j.error||'오류'); e.code=j.code; throw e; } return j; }
+async function lbCall(action,data){ const r=await fetch(SK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,token:SK_AUTH.token},data||{}))}); const j=await r.json(); if(!j.ok){ const e=new Error(j.error||'오류'); e.code=j.code; throw e; }
+  if(j.app&&j.time){ const e=new Error('답이 잘못 왔어요. 잠시 후 다시 해 주세요'); e.code='net'; throw e; } /* 12-28: 요청 대신 서버 첫 화면(doGet) 답이 오면 기록으로 쓰지 않아요 */ return j; }
 async function lbPush(){ if(!LINK||lbBusy) return; lbBusy=true; const seq=++lbSeq;
   try{ const j=await lbCall('libSave',{lib:LB}); LBcls=+j.cls||LBcls; if(seq===lbSeq){ LB=j.lib; LBdirty=false; } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbStore(); lbView(); drawFlowers(); petSync(); if($('#info').classList.contains('on')&&$('#infoT').textContent.includes('꽃집')) shopDraw(); }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); else if(e.code==='lib_short'){ LBdirty=false; lbPull(); } }
@@ -1851,8 +1853,16 @@ function petSync(){ const stg=eggStage(); if(stg===0){ if(pet){ yard.remove(pet)
   const old=pet; pet=critter(stg===2?'#FFF6D8':'#F6F3FF',look); pet.scale.setScalar(stg===2?.62:.5); pet.userData.key=key;
   if(old){ pet.position.copy(old.position); yard.remove(old); } else pet.position.set(me.position.x+1,0,me.position.z+1);
   const tg=label(stg===2?'🌕 월광 토끼':'🐰 아기 달토끼',{size:30}); tg.position.y=2.2; tg.scale.multiplyScalar(1/pet.scale.x*.6); pet.add(tg); yard.add(pet); }
+/* 12-28 학생 제보 '땅에 얼굴 박고, 떨리고, 돌아요': pet.lookAt이 높이 0을 봐서 언덕에서 고개를 숙이고, 0.15 거리에서 걷기/서기가 번갈아 바뀌었어요
+   → lookAt 없이 y만 부드럽게 돌리고, .7 넘게 떨어지면 출발·.12 안이면 멈춤, 너무 멀면(12) 바로 옆으로 */
+let petMv=false;
 function petFrame(dt,T){ if(!pet||st.place!=='yard') return; const sy=Math.sin(view.yaw), cy=Math.cos(view.yaw), tx=me.position.x+cy*1.3-sy*.2, tz=me.position.z-sy*1.3-cy*.2;
-  const dx=tx-pet.position.x, dz=tz-pet.position.z, d=Math.hypot(dx,dz); if(d>.15){ const sp=Math.min(d,(d>4?6:3.2)*dt); pet.position.x+=dx/d*sp; pet.position.z+=dz/d*sp; pet.rotation.y=Math.atan2(dx,dz); pet.position.y=HYP(pet.position.x,pet.position.z)+Math.abs(Math.sin(T*14))*.1; } else { pet.position.y=HYP(pet.position.x,pet.position.z); pet.lookAt(me.position.x,0,me.position.z); } }
+  let dx=tx-pet.position.x, dz=tz-pet.position.z, d=Math.hypot(dx,dz); if(d>12){ pet.position.x=tx; pet.position.z=tz; dx=dz=d=0; }
+  petMv=petMv?d>.12:d>.7; let want;
+  if(petMv){ const sp=Math.min(d,Math.min(6,1.2+d*2.4)*dt); pet.position.x+=dx/d*sp; pet.position.z+=dz/d*sp; want=Math.atan2(dx,dz); }
+  else want=Math.atan2(me.position.x-pet.position.x,me.position.z-pet.position.z);
+  let df=want-pet.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); pet.rotation.set(0,pet.rotation.y+df*Math.min(1,dt*8),0);
+  pet.position.y=HYP(pet.position.x,pet.position.z)+(petMv?Math.abs(Math.sin(T*9))*.08:0); }
 petSync(); drawFlowers();
 $('#flChip').onclick=()=>openShop();
 let MASTER=null;
@@ -1992,7 +2002,7 @@ function stkImg(k,px){ return W4STK.by[k]?`<img src="${W4STK.url(k)}" alt="" sty
    '오늘의 선물'(돌아가며 한 명)과 별개로, 정해진 일을 해내면 그 일을 맡은 친구가 선물을 줘요. 하루(출석은 3일)에 한 번.
    보상은 도서관 안에서만(경험치·씨앗·별빛 보석). 기록: lib3d-evgift, 방문 날짜 lib3d-visit */
 const EVG={
- focus:['부엉박사','star','부엉! 오늘 처음으로 25분을 끝까지 해냈구나. 집중한 너에게 주는 선물이야.','🌱 씨앗 2개',()=>gdSeed(2,'부엉박사의 집중 선물')],
+ focus:['부엉박사','star','부엉! 오늘의 첫 25분을 끝까지 해냈구나. 집중한 너에게 주는 선물이야.','🌱 씨앗 2개',()=>gdSeed(2,'부엉박사의 집중 선물')],
  quest:['삐약대장','crown','삐약! 오늘의 퀘스트 3개를 모두 끝냈다! 대장이 주는 특별 선물!','경험치 20',()=>xpAdd('evq:'+today(),20)],
  streak:['꼬리살랑','flower','3일 연속으로 와 줬네! 꾸준한 너에게 주는 출석 선물이야.','💎 별빛 보석 1개',()=>qGem(1,'꼬리살랑의 출석 선물')]};
 let EVS={}; try{ EVS=JSON.parse(localStorage.getItem('lib3d-evgift')||'{}'); }catch(e){}
@@ -2025,20 +2035,22 @@ function loveAdd(nm,at){ if(!nm) return; const t=today(), now=Date.now(), L=LOVE
       $('#infoB').innerHTML=`<div style="text-align:center">${stkImg('heart',76)}</div><div class="lesson">“${LOVE_L[L.p].replace('{이름}',st.name||'친구')}”</div><div class="exp" style="margin-top:8px">${nx?`다음 응원은 호감도 ${nx}에서 들을 수 있어요.`:'최고 단계예요. 이제 둘은 단짝!'}</div>`;
       $('#info').classList.add('on'); SFX.stamp&&SFX.stamp(); },900); }
   else flash(`${nm} 호감도 ${L.p}${nx?` · ${nx}이 되면 응원 한마디!`:''}`); }
-function npcTalk(n){ n.g.lookAt(me.position.x,n.g.position.y,me.position.z); n.last=clock.elapsedTime; botSay(n); setTimeout(()=>loveAdd(n.name,n.g.position.clone().setY(n.g.position.y+2.2)),1200);
+/* lookAt은 뒤쪽을 볼 때 x·z를 180°로 바꿔서 그 뒤로 거꾸로 걸어요 → y만 돌리기 (12-28) */
+function npcFace(g){ g.rotation.set(0,Math.atan2(me.position.x-g.position.x,me.position.z-g.position.z),0); }
+function npcTalk(n){ npcFace(n.g); n.last=clock.elapsedTime; botSay(n); setTimeout(()=>loveAdd(n.name,n.g.position.clone().setY(n.g.position.y+2.2)),1200);
   if(n===giftWho()&&GIFT.d!==today()){ try{ localStorage.setItem('lib3d-npcgift',today()); }catch(e){} giftDraw();
     setTimeout(()=>{ n.lines0=n.lines; n.lines=['오늘의 선물은 바로 너한테! 🎁 내일은 다른 친구가 줄 거야']; botSay(n,1); n.lines=n.lines0; SFX.stamp&&SFX.stamp(); pop(me.position.clone().setY(me.position.y+2.6),'🎁',yard);
       xpAdd('npcgift:'+today(),20); if(typeof gdSeed==='function') gdSeed(1,n.name+'의 선물'); flash(`🎁 ${n.name}에게 오늘의 선물을 받았어요! 경험치 +20 · 🌱 씨앗 +1`); },1600); } }
 function npcEmo(n){ if(n.lines){ npcTalk(n); return; } pop(n.g.position.clone().setY(n.g.position.y+2.4),st.emo,yard); n.last=clock.elapsedTime;
   setTimeout(()=>{ if(st.place==='yard') pop(n.g.position.clone().setY(n.g.position.y+2.4),EMOS[Math.floor(Math.random()*EMOS.length)],yard,true); },900);
-  n.g.lookAt(me.position.x,n.g.position.y,me.position.z); }
+  npcFace(n.g); }
 function npcTarget(g){ const north=g&&g.position.z<RIVZ(g.position.x); for(let k=0;k<30;k++){ const x=(Math.random()-.5)*56, z=north?-6-Math.random()*16:4+Math.random()*26; if(Math.hypot(x-13,z-12)>4 && Math.abs(z-RIVZ(x))>2.4 && !COLL.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+.6)) return [x,z]; } return north?[0,-7]:[0,6]; }
 function npcFrame(dt,T){ for(const n of NPCS){ const g=n.g;
     if(!n.bench){ if(!n.t){ n.wait-=dt; if(n.wait<=0) n.t=npcTarget(g); }
       else { const dx=n.t[0]-g.position.x, dz=n.t[1]-g.position.z, d=Math.hypot(dx,dz); if(d<.1){ n.t=null; n.tt=0; n.wait=2+Math.random()*5; g.position.y=HYP(g.position.x,g.position.z); }
         else { const sp=Math.min(d,1.3*dt); g.position.x+=dx/d*sp; g.position.z+=dz/d*sp; collOut(g.position); if(Math.hypot(dx,dz)>.5&&(n.tt=(n.tt||0)+dt)>25){ n.t=null; n.tt=0; n.wait=1; } g.rotation.y=Math.atan2(dx,dz); g.position.y=HYP(g.position.x,g.position.z)+Math.abs(Math.sin(T*9))*.08; } } }
     const md=Math.hypot(me.position.x-g.position.x,me.position.z-g.position.z);
-    if(md<4.5 && T-n.last>9){ n.last=T; if(!n.t) g.lookAt(me.position.x,g.position.y,me.position.z); if(n.lines) botSay(n,0,1); } /* 12-14 사용자: 지나가기만 해도 💡 팁 말풍선 */
+    if(md<4.5 && T-n.last>9){ n.last=T; if(!n.t) npcFace(g); if(n.lines) botSay(n,0,1); } /* 12-14 사용자: 지나가기만 해도 💡 팁 말풍선 */
     if(n.bub){ n.bub.position.set(g.position.x,g.position.y+2.2,g.position.z); n.bubT-=dt; if(n.bubT<=0){ yard.remove(n.bub); n.bub.material.map.dispose(); n.bub=null; } }
   } }
 addNpc('꼬리살랑','#F2A86B',{face:'smile',acc:'flower'},{x:-4,z:6,role:'다정함',lines:['{이름}, 오늘 표정이 반짝반짝해!','네가 와서 숲이 더 환해졌어 🌸','천천히 해도 괜찮아. 넌 잘하고 있어.','어제의 너보다 오늘의 네가 더 멋져!']});
@@ -3547,7 +3559,7 @@ function rrDraw(){ const {g,t}=rrB, D=RRK.d, F=s=>`700 ${s}px "Gowun Dodum",sans
   if(D){ const pct=Math.min(1,D.sum/D.goal); g.fillStyle='#4A3F55'; g.fillRect(60,404,520,24); g.fillStyle='#7FD6A8'; g.fillRect(60,404,520*pct,24); g.fillStyle='#F6EFE0'; g.font=F(24); g.fillText(`반 함께 목표 ${D.sum}/${D.goal}번`,320,462); }
   else { g.fillStyle='#CDBFA8'; g.font=F(24); g.fillText('판을 누르면 자세히 봐요',320,440); }
   t.needsUpdate=true; }
-async function rrLoad(force){ if(!LINK){ rrDraw(); return; } if(!force&&Date.now()-RRK.t<60000) return; RRK.t=Date.now(); try{ RRK.d=await lbCall('libRoomRank',{}); RRK.err=null; }catch(e){ RRK.err=e.code||'net'; } rrDraw(); }
+async function rrLoad(force){ if(!LINK){ rrDraw(); return; } if(!force&&Date.now()-RRK.t<60000) return; RRK.t=Date.now(); try{ let j=null; for(let k=0;k<2&&!(j&&Array.isArray(j.top)&&j.me);k++) j=await lbCall('libRoomRank',{}); if(!(j&&Array.isArray(j.top)&&j.me)) throw new Error('rank'); RRK.d=j; RRK.err=null; } /* 12-28: 순위가 빠진 답이면 한 번 더 */catch(e){ RRK.err=e.code||'net'; } rrDraw(); }
 async function rrOpen(){ await rrLoad(true); const D=RRK.d, me=D?D.me:{c:rrMyWeek(),p:null,r:0};
   const MC=['#F2C14E','#D9DEE6','#E3A06A'], row=(x,mine)=>`<div class="rk ${mine?'me':''}"><span><span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:${MC[x.r-1]||'#CFC6DA'};text-align:center;font-weight:700;line-height:24px;margin-right:6px">${x.r||'-'}</span>${esc(x.n)}</span><b>${x.c}번</b></div>`;
   let h=`<div style="font-size:13px;color:var(--muted);margin-bottom:6px">열람실에서 25분을 끝까지 한 횟수예요. 하루 4번까지만 세고, 월요일마다 새로 시작해요.</div>`;
@@ -4318,6 +4330,7 @@ let frLast=0; function frame(){
     if(d<.08){ st.path.shift(); if(!st.path.length){ marker.visible=false; me.position.y=BY(); const a=st.arrive; st.arrive=null; a&&a(); } }
     else { const s=Math.min(d,SENS.walk*dt); me.position.x+=dx/d*s; me.position.z+=dz/d*s; const want=Math.atan2(dx,dz); if(st.place==='yard'&&!down&&d>.6){ let dy=want+Math.PI-view.yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); /* 12-14 '감도 낮춰 줘': 조금 틀어진 건 그대로 두고(35°), 크게 돌 때도 1초에 최대 약 30°만 천천히 */ const ad=Math.abs(dy); if(ad>SENS.camDead){ const v=Math.min((ad-SENS.camDead)*SENS.camK, SENS.camMax)*dt; view.yaw+=Math.sign(dy)*Math.min(v,ad-SENS.camDead); } } /* 12-14 사용자: 눌러서 걸을 때 화면도 가는 쪽을 따라 앞을 봐요 */ let df=want-me.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); me.rotation.y+=df*Math.min(1,dt*10); me.position.y=BY()+Math.abs(Math.sin(T*12))*.12; st.stepT=(st.stepT||0)+dt; if(st.stepT>.3){ st.stepT=0; SFX.step(); } }
   }
+  if(st.place==='room'){ for(const s of seats) if(s.who&&s.who.c&&s.who.c!==me) tailFold(s.who.c,!s.who.walking); for(const id in MP.av) tailFold(MP.av[id].g,!!MP.av[id].s); } tailFold(me,st.place==='room'&&!!st.sitting);
   marker.scale.setScalar(1+Math.sin(T*5)*.12); wingFrame(T); mpFrame(dt,T); if(typeof g4Frame==='function') g4Frame(T);
   if(st.place==='yard'&&intro.on){ view.yaw+=dt*.08; }
   if(fs.mode&&fs.mode!=='idle'){ fishFrame(dt,T); }
