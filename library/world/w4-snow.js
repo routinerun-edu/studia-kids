@@ -86,15 +86,26 @@ BDOOR.snow=[FRONT.x,FRONT.z];
    2) 눈꽃 골짜기 장면
    ========================================================= */
 const sc=new THREE.Scene(); sc.background=new THREE.Color('#18283F'); sc.fog=new THREE.Fog('#22344F',36,84);
-sc.add(new THREE.HemisphereLight('#E4EEFF','#3A4A6A',.78));
+sc.add(new THREE.HemisphereLight('#E4EEFF','#3A4A6A',.64)); /* 12-28 사용자 '눈이 너무 하얘': 빛을 조금 줄여 눈의 그늘이 보이게 */
 { const dl=new THREE.DirectionalLight('#D6E4FF',.55); dl.position.set(7,16,9); dl.castShadow=true; Object.assign(dl.shadow.camera,{left:-27,right:27,top:27,bottom:-27}); dl.shadow.mapSize.set(2048,2048); sc.add(dl); }
 const SNP=[];
-const fl=add(new THREE.CylinderGeometry(31,31,.2,64),LM(SNOWC),sc,0,-.1,0); fl.castShadow=false;
+/* 눈 바닥: 동심원 고리로 나눠 꼭짓점마다 색을 줘요. 경기장 둘레·절벽 밑은 푸르스름한 그늘, 군데군데 얼룩. 물체 수는 그대로(메쉬 1개) */
+const fl=(()=>{ const g=new THREE.RingGeometry(.01,31,64,22), P=g.attributes.position, C=new Float32Array(P.count*3), base=new THREE.Color('#F1F5FB'), sh=new THREE.Color('#B9C9DE'), lit=new THREE.Color('#FFFFFF'), c=new THREE.Color();
+  for(let i=0;i<P.count;i++){ const x=P.getX(i), z=-P.getY(i), r=Math.hypot(x,z), ra=Math.hypot(x-0,z+3);
+    const n=.5+.25*Math.sin(x*.37+z*.21)+.18*Math.sin(x*.13-z*.41+1.7)+.12*Math.sin((x+z)*.9);   // 부드러운 얼룩
+    let k=Math.max(0,n-.55)*.9;                                   // 얼룩 그늘
+    k+=Math.max(0,(r-19)/9)*.55;                                  // 절벽 쪽으로 갈수록 그늘
+    k+=Math.exp(-Math.pow((ra-13)/1.1,2))*.28;                    // 경기장 둘레 눈 둔덕 그늘
+    c.copy(base).lerp(sh,Math.min(.85,k)); if(n<.32) c.lerp(lit,.5);
+    C[i*3]=c.r; C[i*3+1]=c.g; C[i*3+2]=c.b; }
+  g.setAttribute('color',new THREE.BufferAttribute(C,3));
+  const m=add(g,LM('#FFFFFF',{vertexColors:true}),sc,0,0,0); m.rotation.x=-Math.PI/2; m.castShadow=false; m.receiveShadow=true; return m; })();
 /* 눈 둔덕 */
 const R=(a,b)=>a+Math.random()*(b-a);
-for(let i=0;i<80;i++){ const a=R(0,6.28), r=R(3,23); const x=Math.cos(a)*r, z=Math.sin(a)*r; if(Math.hypot(x,z+3)<14.4||(z>13&&Math.abs(x)<9)) continue; const m=add(new THREE.DodecahedronGeometry(R(.4,1),0),LM(i%3?'#F4F8FD':'#E2ECF7'),sc,x,-.05,z); m.scale.y=.35; }
+const bumpM=[LM('#E9F0F8'),LM('#CCDAEA')], wallM=LM('#DCE6F2'), wallTopM=[LM('#D6E1EE'),LM('#F3F7FC')];   // 재질을 같이 써서 합쳐 그리기 쉽게
+for(let i=0;i<80;i++){ const a=R(0,6.28), r=R(3,23); const x=Math.cos(a)*r, z=Math.sin(a)*r; if(Math.hypot(x,z+3)<14.4||(z>13&&Math.abs(x)<9)) continue; const m=add(new THREE.DodecahedronGeometry(R(.4,1),0),bumpM[i%3?0:1],sc,x,-.05,z); m.scale.y=.35; }
 /* 골짜기 절벽(눈 덮인 바위) */
-const rkM=[LM('#8FA3B8'),LM('#7489A0'),LM('#9DB0C4')], capM=LM('#F6FAFF');
+const rkM=[LM('#8FA3B8'),LM('#7489A0'),LM('#9DB0C4')], capM=LM('#E8EFF8');
 for(let i=0;i<48;i++){ const a=i/48*Math.PI*2+R(-.04,.04), r=R(26.5,29.5); const x=Math.cos(a)*r, z=Math.sin(a)*r; const s=R(2.4,4.2), h=R(3,7);
   const m=add(new THREE.DodecahedronGeometry(1,0),rkM[i%3],sc,x,h/2-.6,z); m.scale.set(s,h/2,s); m.rotation.y=R(0,6);
   const c=add(new THREE.DodecahedronGeometry(1,0),capM,sc,x,h-.55,z); c.scale.set(s*.85,.45,s*.85); c.rotation.y=m.rotation.y; }
@@ -117,7 +128,7 @@ const SNF=(()=>{ const N=1000, P=new Float32Array(N*3); for(let i=0;i<N;i++){ P[
 /* ---- 경기장 ---- */
 const AC={x:0,z:-3,r:13};   // 눈싸움 마당 (둥근 경기장)
 { const ring=add(new THREE.RingGeometry(AC.r-.16,AC.r+.16,96),new THREE.MeshBasicMaterial({color:'#B5D8F0',transparent:true,opacity:.75,side:THREE.DoubleSide}),sc,AC.x,.02,AC.z); ring.rotation.x=-Math.PI/2; ring.castShadow=false;
-  for(let i=0;i<36;i++){ const a=i/36*Math.PI*2; if(Math.abs(Math.sin(a)-1)<.08) continue; const m=add(new THREE.DodecahedronGeometry(.3,0),LM('#F6FAFF'),sc,AC.x+Math.cos(a)*(AC.r+.45),.05,AC.z+Math.sin(a)*(AC.r+.45)); m.scale.y=.55; } }
+  for(let i=0;i<36;i++){ const a=i/36*Math.PI*2; if(Math.abs(Math.sin(a)-1)<.08) continue; const m=add(new THREE.DodecahedronGeometry(.3,0),bumpM[i%2],sc,AC.x+Math.cos(a)*(AC.r+.45),.05,AC.z+Math.sin(a)*(AC.r+.45)); m.scale.y=.55; } }
 /* 진지 깃발: 달빛팀(북쪽 위로 보면 앞) · 별빛팀 */
 const BASE=[{z:AC.z+12.2,c:'#B5A5D9',t:'🌙 달빛팀'},{z:AC.z-12.2,c:'#FFD28A',t:'⭐ 별빛팀'}];
 for(const b of BASE){ const bx=-3.6; add(new THREE.CylinderGeometry(.06,.06,2.6,6),LM('#6B5A4A'),sc,bx,1.3,b.z); const f=add(B(1.1,.66,.04),LM(b.c,{emissive:b.c,emissiveIntensity:.35}),sc,bx+.58,2.25,b.z); f.castShadow=false;
@@ -125,11 +136,11 @@ for(const b of BASE){ const bx=-3.6; add(new THREE.CylinderGeometry(.06,.06,2.6,
   for(let i=0;i<7;i++){ const a=Math.PI*(b.z>AC.z?.15:1.15)+i*.12; } }
 /* 눈벽 6개 (가운데 기준 위아래 대칭) */
 const WALLS=[[-6.3,AC.z+4.8,2.8,.8],[6.3,AC.z+4.8,2.8,.8],[0,AC.z+2.4,2.6,.8],[-6.3,AC.z-4.8,2.8,.8],[6.3,AC.z-4.8,2.8,.8],[0,AC.z-2.4,2.6,.8],[-10,AC.z,.8,2.8],[10,AC.z,.8,2.8]].map(([x,z,w,d])=>({x,z,w,d}));
-for(const w of WALLS){ const g=new THREE.Group(); g.position.set(w.x,0,w.z); sc.add(g); add(B(w.w,.7,w.d),LM('#F2F7FD'),g,0,.35,0); const L=Math.max(w.w,w.d), vx=w.w>=w.d; for(let i=0;i<4;i++){ const o=-L/2+.3+i*(L-.6)/3; const m=add(new THREE.SphereGeometry(.34,7,5),LM(i%2?'#FFFFFF':'#E6EEF8'),g,vx?o:0,.72,vx?0:o); m.scale.y=.6; } }
+for(const w of WALLS){ const g=new THREE.Group(); g.position.set(w.x,0,w.z); sc.add(g); add(B(w.w,.7,w.d),wallM,g,0,.35,0); const L=Math.max(w.w,w.d), vx=w.w>=w.d; for(let i=0;i<4;i++){ const o=-L/2+.3+i*(L-.6)/3; const m=add(new THREE.SphereGeometry(.34,7,5),wallTopM[i%2],g,vx?o:0,.72,vx?0:o); m.scale.y=.6; } }
 /* 가운데: 눈더미(뭉치기 빨라요) · 얼음 기둥(황금 눈덩이) */
 const PILES=[{x:-4.4,z:AC.z},{x:4.4,z:AC.z}];
 const PILE=PILES[0], PILLAR=PILES[1];
-{ const m=add(new THREE.SphereGeometry(1,10,7,0,6.28,0,1.5),LM('#FFFFFF'),sc,PILE.x,0,PILE.z); m.scale.set(1.15,.75,1.15); for(let i=0;i<5;i++) add(new THREE.SphereGeometry(.16,6,5),LM('#FFFFFF'),sc,PILE.x+R(-1,1),.12,PILE.z+R(-1,1));
+{ const m=add(new THREE.SphereGeometry(1,10,7,0,6.28,0,1.5),LM('#E6EDF6'),sc,PILE.x,0,PILE.z); m.scale.set(1.15,.75,1.15); for(let i=0;i<5;i++) add(new THREE.SphereGeometry(.16,6,5),LM('#FFFFFF'),sc,PILE.x+R(-1,1),.12,PILE.z+R(-1,1));
   const t=label('❄️ 눈더미 · 빨리 뭉쳐요',{size:26,bg:'#2B3E5C'}); t.position.set(PILE.x,1.5,PILE.z); sc.add(t); }
 const GOLD={};
 { const g=new THREE.Group(); g.position.set(PILLAR.x,0,PILLAR.z); sc.add(g); const im=LM('#CFEFFF',{emissive:'#7FC6EE',emissiveIntensity:.5,transparent:true,opacity:.9});
