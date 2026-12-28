@@ -3764,17 +3764,18 @@ function crPrep(c){ if(c.bars) return c.bars; let at=0; const N=c.m.map(([n,d])=
 function crShake(t,v){ const c=mu.ctx; if(!pk.nz){ const b=c.createBuffer(1,c.sampleRate*.12,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(c.sampleRate*.02)); pk.nz=b; pk.hp=c.createBiquadFilter(); pk.hp.type='highpass'; pk.hp.frequency.value=6500; pk.hp.connect(pk.out); }
   const s=c.createBufferSource(), g=c.createGain(); s.buffer=pk.nz; g.gain.value=v; s.connect(g); g.connect(pk.hp); s.start(t); }
 function crNext(){ if(!pk.on) return; const calm=st.place==='home', L=CAROLS.filter(c=>(!calm||c.mood==='calm')&&c.k!==CR.last), c=L[Math.floor(Math.random()*L.length)]||CAROLS[0];
-  CR.s=c; CR.last=c.k; CR.i=0; crPrep(c); $('#park').title='🎄 지금 나오는 캐롤: '+c.n; crBar(); }
-function crBar(){ if(!pk.on||!CR.s) return; const c=CR.s, B=c.bars[CR.i], b=c.b, t0=mu.ctx.currentTime+.06, [nm,root,pc]=B.ch;
+  CR.s=c; CR.last=c.k; CR.i=0; crPrep(c); CR.at=Math.max(CR.at||0,mu.ctx.currentTime+.12); $('#park').title='🎄 지금 나오는 캐롤: '+c.n; crBar(); }
+function crBar(){ if(!pk.on||!CR.s) return; const c=CR.s, B=c.bars[CR.i], b=c.b, now=mu.ctx.currentTime; if(CR.at<now+.03) CR.at=now+.06; /* 박자 맞춤: 타이머가 늦어도 소리는 오디오 시계(CR.at) 기준으로 딱딱 이어 붙여요 */
+  const t0=CR.at, [nm,root,pc]=B.ch, pick=!B.full&&CR.i===0;
   B.ns.forEach(([n,s,d])=>{ if(n) pkNote(n,t0+(s-B.t)*b,Math.max(.5,d*b*1.8),.055); });
-  pkNote(root,t0,B.len*b*.95,.06,'triangle'); if(B.full&&c.bar===4) pkNote(root+7,t0+2*b,b*2*.9,.035,'triangle');
-  for(let k=1;k<Math.round(B.len);k++){ const p=pc[k%3], n=60+((p-0+12)%12); pkNote(n<62?n+12:n,t0+k*b,b*1.4,.02,'triangle'); }
+  if(!pick) pkNote(root,t0,B.len*b*.95,.06,'triangle'); if(B.full&&c.bar===4) pkNote(root+7,t0+2*b,b*2*.9,.035,'triangle');
+  if(!pick) for(let k=1;k<Math.round(B.len);k++){ const p=pc[k%3], n=60+((p-0+12)%12); pkNote(n<62?n+12:n,t0+k*b,b*1.4,.02,'triangle'); }
   if(c.bells) for(let k=0;k<Math.round(B.len*2);k++) crShake(t0+k*b/2,k%2?.012:.022);
-  CR.i++; const ms=B.len*b*1000;
-  pk.tm.push(setTimeout(CR.i<c.bars.length?crBar:crNext, CR.i<c.bars.length?ms-20:ms+2200)); }
+  CR.i++; CR.at=t0+B.len*b; const more=CR.i<c.bars.length; if(!more) CR.at+=2.2;
+  pk.tm.push(setTimeout(more?crBar:crNext, Math.max(0,(CR.at-mu.ctx.currentTime-.35)*1000))); }
 function parkOn(){ if(pk.on||mu.on) return; if(!pkInit()) return; mu.ctx.resume(); const t=mu.ctx.currentTime; pk.out.gain.cancelScheduledValues(t); pk.out.gain.setValueAtTime(pk.out.gain.value,t); pk.out.gain.linearRampToValueAtTime(.55,t+2.5);
   pk.on=true; if(crOn()) crNext(); else { pkBar(); pkBugs(); } $('#park').setAttribute('aria-pressed','true'); }
-function parkOff(){ if(!pk.on) return; pk.on=false; pk.tm.forEach(clearTimeout); pk.tm=[]; const t=mu.ctx.currentTime; pk.out.gain.cancelScheduledValues(t); pk.out.gain.setValueAtTime(pk.out.gain.value,t); pk.out.gain.linearRampToValueAtTime(0,t+1); $('#park').setAttribute('aria-pressed','false'); }
+function parkOff(){ if(!pk.on) return; pk.on=false; pk.tm.forEach(clearTimeout); pk.tm=[]; CR.at=0; const t=mu.ctx.currentTime; pk.out.gain.cancelScheduledValues(t); pk.out.gain.setValueAtTime(pk.out.gain.value,t); pk.out.gain.linearRampToValueAtTime(0,t+1); $('#park').setAttribute('aria-pressed','false'); }
 function parkAuto(){ const here=st.place==='yard'||(crOn()&&(st.place==='snow'||st.place==='home')); if(pk.want && here && !mu.on && !intro.on){ if(pk.on&&crOn()&&st.place==='home'&&CR.s&&CR.s.mood!=='calm'){ parkOff(); setTimeout(parkAuto,1100); return; } parkOn(); } else parkOff(); }
 $('#park').onclick=()=>{ if(pk.on){ pk.want=false; parkOff(); } else { pk.want=true; if(mu.on){ musicOff(); $('#music').setAttribute('aria-pressed','false'); } parkOn(); } try{ localStorage.setItem('lib3d-park',pk.want?'on':'off'); }catch(e){} };
 /* ---------- 집중 음악 (브라우저에서 바로 만드는 잔잔한 피아노 + 빗소리) ---------- */
