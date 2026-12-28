@@ -412,6 +412,7 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
 <script src="world/w4-scilab.js?v=2026.12.28-2035"></script>
 <script src="world/w4-snow.js?v=2026.12.28-2035"></script>
 <script src="world/w4-board.js?v=2026.12.28-2035"></script>
+<script src="world/w4-carol.js?v=2026.12.28-2035"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -3750,10 +3751,31 @@ function pkBar(){ if(!pk.on) return; const c=mu.ctx, beat=.42, t0=c.currentTime+
 function pkBugs(){ if(!pk.on) return; const c=mu.ctx, t=c.currentTime+.02, f=4200+Math.random()*900, n=3+Math.floor(Math.random()*4);
   for(let i=0;i<n;i++){ const o=c.createOscillator(),g=c.createGain(); o.type='sine'; o.frequency.value=f; const ti=t+i*.07; g.gain.setValueAtTime(0,ti); g.gain.linearRampToValueAtTime(.012,ti+.01); g.gain.linearRampToValueAtTime(0,ti+.045); o.connect(g); g.connect(pk.out); o.start(ti); o.stop(ti+.06); }
   pk.tm.push(setTimeout(pkBugs,900+Math.random()*2600)); }
+/* 🎄 겨울 오르골 캐롤 (12-28 사용자: 배경음악을 캐롤처럼 랜덤으로): 눈꽃 골짜기가 열린 겨울 이벤트 기간엔 공원 음악이 옛 캐롤(world/w4-carol.js)로 바뀌어요.
+   산책로·눈꽃 골짜기는 모든 곡, 나의 집은 잔잔한 곡만. 한 곡이 끝나면 다른 곡이 랜덤으로 이어져요. 풀벌레 대신 썰매 방울 소리. */
+const CR={last:'',s:null,i:0};
+const CR_CH=[['C',48,[0,4,7]],['G',43,[7,11,2]],['F',41,[5,9,0]],['Am',45,[9,0,4]],['Dm',50,[2,5,9]],['Em',40,[4,7,11]]];
+function crOn(){ return !!(window.SNOW_ON&&window.CAROLS&&window.CAROLS.length); }
+function crPrep(c){ if(c.bars) return c.bars; let at=0; const N=c.m.map(([n,d])=>{ const o=[n,at,d]; at+=d; return o; }), end=at, bars=[];
+  for(let t=c.up?c.up-c.bar:0; t<end-1e-6; t+=c.bar){ const a=Math.max(0,t), z=Math.min(end,t+c.bar), ns=N.filter(([n,s,d])=>s>=a-1e-6&&s<z-1e-6);
+    let best=CR_CH[0], bs=-1; CR_CH.forEach((ch,k)=>{ let v=-k*.01; ns.forEach(([n,s,d])=>{ if(n&&ch[2].includes(n%12)) v+=d*(ch[2][0]===n%12?1.2:1); }); if(z>=end-1e-6&&k===0) v+=9; if(v>bs){ bs=v; best=ch; } });
+    bars.push({t:a,len:z-a,full:z-a>=c.bar-1e-6,ns,ch:best}); }
+  return c.bars=bars; }
+function crShake(t,v){ const c=mu.ctx; if(!pk.nz){ const b=c.createBuffer(1,c.sampleRate*.12,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(c.sampleRate*.02)); pk.nz=b; pk.hp=c.createBiquadFilter(); pk.hp.type='highpass'; pk.hp.frequency.value=6500; pk.hp.connect(pk.out); }
+  const s=c.createBufferSource(), g=c.createGain(); s.buffer=pk.nz; g.gain.value=v; s.connect(g); g.connect(pk.hp); s.start(t); }
+function crNext(){ if(!pk.on) return; const calm=st.place==='home', L=CAROLS.filter(c=>(!calm||c.mood==='calm')&&c.k!==CR.last), c=L[Math.floor(Math.random()*L.length)]||CAROLS[0];
+  CR.s=c; CR.last=c.k; CR.i=0; crPrep(c); $('#park').title='🎄 지금 나오는 캐롤: '+c.n; crBar(); }
+function crBar(){ if(!pk.on||!CR.s) return; const c=CR.s, B=c.bars[CR.i], b=c.b, t0=mu.ctx.currentTime+.06, [nm,root,pc]=B.ch;
+  B.ns.forEach(([n,s,d])=>{ if(n) pkNote(n,t0+(s-B.t)*b,Math.max(.5,d*b*1.8),.055); });
+  pkNote(root,t0,B.len*b*.95,.06,'triangle'); if(B.full&&c.bar===4) pkNote(root+7,t0+2*b,b*2*.9,.035,'triangle');
+  for(let k=1;k<Math.round(B.len);k++){ const p=pc[k%3], n=60+((p-0+12)%12); pkNote(n<62?n+12:n,t0+k*b,b*1.4,.02,'triangle'); }
+  if(c.bells) for(let k=0;k<Math.round(B.len*2);k++) crShake(t0+k*b/2,k%2?.012:.022);
+  CR.i++; const ms=B.len*b*1000;
+  pk.tm.push(setTimeout(CR.i<c.bars.length?crBar:crNext, CR.i<c.bars.length?ms-20:ms+2200)); }
 function parkOn(){ if(pk.on||mu.on) return; if(!pkInit()) return; mu.ctx.resume(); const t=mu.ctx.currentTime; pk.out.gain.cancelScheduledValues(t); pk.out.gain.setValueAtTime(pk.out.gain.value,t); pk.out.gain.linearRampToValueAtTime(.55,t+2.5);
-  pk.on=true; pkBar(); pkBugs(); $('#park').setAttribute('aria-pressed','true'); }
+  pk.on=true; if(crOn()) crNext(); else { pkBar(); pkBugs(); } $('#park').setAttribute('aria-pressed','true'); }
 function parkOff(){ if(!pk.on) return; pk.on=false; pk.tm.forEach(clearTimeout); pk.tm=[]; const t=mu.ctx.currentTime; pk.out.gain.cancelScheduledValues(t); pk.out.gain.setValueAtTime(pk.out.gain.value,t); pk.out.gain.linearRampToValueAtTime(0,t+1); $('#park').setAttribute('aria-pressed','false'); }
-function parkAuto(){ if(pk.want && st.place==='yard' && !mu.on && !intro.on) parkOn(); else parkOff(); }
+function parkAuto(){ const here=st.place==='yard'||(crOn()&&(st.place==='snow'||st.place==='home')); if(pk.want && here && !mu.on && !intro.on){ if(pk.on&&crOn()&&st.place==='home'&&CR.s&&CR.s.mood!=='calm'){ parkOff(); setTimeout(parkAuto,1100); return; } parkOn(); } else parkOff(); }
 $('#park').onclick=()=>{ if(pk.on){ pk.want=false; parkOff(); } else { pk.want=true; if(mu.on){ musicOff(); $('#music').setAttribute('aria-pressed','false'); } parkOn(); } try{ localStorage.setItem('lib3d-park',pk.want?'on':'off'); }catch(e){} };
 /* ---------- 집중 음악 (브라우저에서 바로 만드는 잔잔한 피아노 + 빗소리) ---------- */
 const mu={ctx:null,on:false,tm:[],ci:0};
