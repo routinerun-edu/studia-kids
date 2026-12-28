@@ -3741,7 +3741,7 @@ function pkInit(){ const C=window.AudioContext||window.webkitAudioContext; if(!C
     // 풀벌레: 짧게 반복되는 높은 소리
     pk.bug=c.createGain(); pk.bug.gain.value=.0; pk.bug.connect(pk.out); }
   return true; }
-function pkNote(n,t,dur,vol,type='sine'){ const c=mu.ctx,o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.value=hz(n); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); g.connect(pk.lp); g.connect(pk.dl); o.start(t); o.stop(t+dur+.05);
+function pkNote(n,t,dur,vol,type='sine',dry){ const c=mu.ctx,o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.value=hz(n); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); g.connect(pk.lp); if(!dry) g.connect(pk.dl); o.start(t); o.stop(t+dur+.05);
   const o2=c.createOscillator(),g2=c.createGain(); o2.type='sine'; o2.frequency.value=hz(n)*4.01; g2.gain.setValueAtTime(0,t); g2.gain.linearRampToValueAtTime(vol*.12,t+.005); g2.gain.exponentialRampToValueAtTime(.0001,t+dur*.4); o2.connect(g2); g2.connect(pk.lp); o2.start(t); o2.stop(t+dur); }
 function pkBar(){ if(!pk.on) return; const c=mu.ctx, beat=.42, t0=c.currentTime+.06, ci=pk.bar%4, ch=PK_CH[ci];
   pkNote(ch[0]-12,t0,beat*8,.07,'triangle');
@@ -3767,9 +3767,9 @@ function crNext(){ if(!pk.on) return; const calm=st.place==='home', L=CAROLS.fil
   CR.s=c; CR.last=c.k; CR.i=0; crPrep(c); CR.at=Math.max(CR.at||0,mu.ctx.currentTime+.12); $('#park').title='🎄 지금 나오는 캐롤: '+c.n; crBar(); }
 function crBar(){ if(!pk.on||!CR.s) return; const c=CR.s, B=c.bars[CR.i], b=c.b, now=mu.ctx.currentTime; if(CR.at<now+.03) CR.at=now+.06; /* 박자 맞춤: 타이머가 늦어도 소리는 오디오 시계(CR.at) 기준으로 딱딱 이어 붙여요 */
   const t0=CR.at, [nm,root,pc]=B.ch, pick=!B.full&&CR.i===0;
-  B.ns.forEach(([n,s,d])=>{ if(n) pkNote(n,t0+(s-B.t)*b,Math.max(.5,d*b*1.8),.055); });
-  if(!pick) pkNote(root,t0,B.len*b*.95,.06,'triangle'); if(B.full&&c.bar===4) pkNote(root+7,t0+2*b,b*2*.9,.035,'triangle');
-  if(!pick) for(let k=1;k<Math.round(B.len);k++){ const p=pc[k%3], n=60+((p-0+12)%12); pkNote(n<62?n+12:n,t0+k*b,b*1.4,.02,'triangle'); }
+  B.ns.forEach(([n,s,d])=>{ if(n) pkNote(n,t0+(s-B.t)*b,Math.max(.35,d*b*1.15),.055,'sine',1); }); /* 캐롤은 메아리(딜레이) 없이: 메아리가 겹치면 웅웅 하울링처럼 들려요 */
+  if(!pick) pkNote(root,t0,Math.min(B.len,2)*b*.9,.055,'triangle',1); if(B.full&&c.bar===4) pkNote(root+7,t0+2*b,b*1.8,.03,'triangle',1);
+  if(!pick) for(let k=1;k<Math.round(B.len);k++){ const p=pc[k%3], n=60+((p-0+12)%12); pkNote(n<62?n+12:n,t0+k*b,b*.9,.02,'triangle',1); }
   if(c.bells) for(let k=0;k<Math.round(B.len*2);k++) crShake(t0+k*b/2,k%2?.012:.022);
   CR.i++; CR.at=t0+B.len*b; const more=CR.i<c.bars.length; if(!more) CR.at+=2.2;
   pk.tm.push(setTimeout(more?crBar:crNext, Math.max(0,(CR.at-mu.ctx.currentTime-.35)*1000))); }
