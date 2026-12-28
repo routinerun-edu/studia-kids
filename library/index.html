@@ -121,6 +121,12 @@ body.in .emo.on~#emoBtn{display:flex;align-items:center;justify-content:center;p
 #omBar .low{color:#C0392B;font-weight:700}
 #omNew.again{background:#E0A13A;color:#2B2A33;border-color:#E0A13A;font-weight:700}
 .board.wait{opacity:.55;pointer-events:none}
+#om33B{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px;border-radius:12px;border:1.5px solid #E3B4A8;background:#FCEBE5;color:#6B3A2E;font-size:14px;text-align:left;font-weight:400}
+#om33B b{color:#B0352A;white-space:nowrap}#om33B span{flex:1}#om33B u{white-space:nowrap;font-weight:700}
+#omB{width:min(450px,100%,max(300px,calc(100vh - 390px)))} /* 낮은 화면에서도 아래 단추까지 한눈에 */
+#o3B{width:min(230px,100%)}
+@media(max-width:520px){#om33B span{font-size:0}#omB{width:100%}#om33M .card{padding:18px 18px;gap:10px}}
+.board button.th33::after{box-shadow:0 0 0 3px #D4283C}
 .board button.no33::before{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:#D4283C;font-weight:900;font-size:20px;line-height:1;z-index:2;border:0;background:none;animation:none}
 .board button.last::before{content:"";position:absolute;inset:38%;border-radius:50%;background:#E8445A;z-index:1}
 /* 오목 배우기·왕초보 팁 (12-14 사용자): 직접 그린 '콩돌 선생' 말풍선, 반짝이는 점 = 추천 자리 */
@@ -234,9 +240,17 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="omT">오목 정자</h2><div class="opts" id="omLv"><span id="omLvT">상대 실력</span><button class="opt" data-lv="3">왕초보</button><button class="opt" data-lv="0">초보</button><button class="opt" data-lv="1">중수</button><button class="opt" data-lv="2">고수</button></div></div>
   <div id="omMsg" style="font-size:15px;color:#4A4238">나는 검은 돌이에요. 먼저 두세요! 다섯 개를 한 줄로 놓으면 이겨요.</div>
   <div id="omBar"><span id="omClock">⏱ 0:00</span><span id="omLeft">⏳ 오목은 하루 30분까지</span></div>
+  <button id="om33B" type="button" aria-haspopup="dialog"><b>🚫 3·3 금지</b><span>검은 돌도 흰 돌도 못 둬요</span><u>그림 보기</u></button>
   <div class="omTip" id="omTip" hidden aria-live="polite"><img class="omFace" id="omTipF" alt=""><div class="omSay"><i class="nm" style="font-style:normal">콩돌 선생</i><span id="omTipTx"></span></div></div>
   <div class="board" id="omB" aria-label="오목판"></div>
   <div class="row"><button class="ghost" id="omTut" style="flex:none;padding:0 12px"><img class="omFace sm" alt="">배우기</button><button class="ghost" id="omRk" style="flex:none;padding:0 14px">🏆 오늘 랭킹</button><button class="ghost" id="omNew">새 판</button><button class="go" data-close="omok">닫기</button></div>
+</div></div>
+<div class="modal" id="om33M" role="dialog" aria-modal="true" aria-labelledby="o3T"><div class="card" style="width:min(460px,100%)">
+  <h2 id="o3T">🚫 3·3은 둘 수 없어요</h2>
+  <div style="font-size:16px;line-height:1.5">돌 하나로 <b>양쪽 끝이 빈 3개</b> 줄이 <b>두 줄</b> 한꺼번에 생기는 자리예요. 너무 유리해서 검은 돌도 흰 돌도, 연습 친구도 못 둬요.</div>
+  <div class="board mini" id="o3B" role="img" aria-label="가로 두 개, 세로 두 개가 만나는 자리에 ✕ 표시가 있는 그림"></div>
+  <div style="font-size:15px;line-height:1.5;color:#4A4238">✕ 자리에 두면 가로 3개, 세로 3개가 같이 생겨요.<br><b>이건 둘 수 있어요:</b> 다섯 개가 완성될 때, 한쪽이 막힌 3일 때, 4개와 3개가 같이 생길 때(4·3)</div>
+  <div class="row"><button class="go" data-close="om33M">알겠어요!</button></div>
 </div></div>
 <div class="modal" id="omTutM" role="dialog" aria-modal="true" aria-labelledby="otT"><div class="card" style="width:min(460px,100%)">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="otT">오목 배우기</h2><span id="otStep" class="otStep"></span></div>
@@ -285,7 +299,7 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.27-2048"></script>
+<script src="../config.js?v=2026.12.28-2025"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -386,17 +400,17 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.27-2048';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.28-2025';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.27-2048"></script>
-<script src="world/w4-terrain.js?v=2026.12.27-2048"></script>
-<script src="world/w4-build.js?v=2026.12.27-2048"></script>
-<script src="world/w4-assets.js?v=2026.12.27-2048"></script>
-<script src="world/w4-stickers.js?v=2026.12.27-2048"></script>
-<script src="world/w4-scilab.js?v=2026.12.27-2048"></script>
-<script src="world/w4-snow.js?v=2026.12.27-2048"></script>
+<script src="world/w4-palette.js?v=2026.12.28-2025"></script>
+<script src="world/w4-terrain.js?v=2026.12.28-2025"></script>
+<script src="world/w4-build.js?v=2026.12.28-2025"></script>
+<script src="world/w4-assets.js?v=2026.12.28-2025"></script>
+<script src="world/w4-stickers.js?v=2026.12.28-2025"></script>
+<script src="world/w4-scilab.js?v=2026.12.28-2025"></script>
+<script src="world/w4-snow.js?v=2026.12.28-2025"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -913,7 +927,7 @@ for(const x of[-7.6,7.6]) for(const z of[-5.6,5.6]){ const tip=add(new THREE.Con
 for(const x of[-7.6,7.6]){ add(new THREE.SphereGeometry(.3,14,10),M('#E8644A',{emissive:'#E8644A',emissiveIntensity:.8,flatShading:false}),omS,x,3.6,6); const p=new THREE.PointLight('#FFB066',.9,10); p.position.set(x,3.4,6.4); omS.add(p); }
 { const p=new THREE.PointLight('#FFC27A',.8,16); p.position.set(0,4,0); omS.add(p); }
 for(const [x,z] of [[-11,-8],[11,-8],[-12,4],[12,5],[0,-11]]){ add(new THREE.CylinderGeometry(.2,.25,1.2,6),M('#5B3A24'),omS,x,.6,z); for(let i=0;i<3;i++) add(new THREE.ConeGeometry(1.4-i*.3,1.5,7),M('#24483a'),omS,x,1.4+i*.8,z); }
-const omSign=label('⚫ 오목 정자 · 오목은 하루 30분까지',{size:44}); omSign.position.set(0,3.9,-5.6); omS.add(omSign);
+const omSign=label('⚫ 오목 정자 · 오목은 하루 30분까지 · 3·3 금지',{size:44}); omSign.position.set(0,3.9,-5.6); omS.add(omSign);
 const gridC=document.createElement('canvas'); gridC.width=gridC.height=256; { const g=gridC.getContext('2d'); g.fillStyle='#D9A866'; g.fillRect(0,0,256,256); g.strokeStyle='#5B3A24'; g.lineWidth=1.5; for(let i=0;i<15;i++){ const p=14+i*(228/14); g.beginPath(); g.moveTo(14,p); g.lineTo(242,p); g.stroke(); g.beginPath(); g.moveTo(p,14); g.lineTo(p,242); g.stroke(); } }
 const gridT=new THREE.CanvasTexture(gridC);
 const OT=[], OMP=[];
@@ -3584,7 +3598,7 @@ function omPvpOn(){ return LINK&&!MP.off; }
 if(LINK){ OM_PVP=true; PL.omok.hint='기다리는 친구 맞은편에 앉으면 바로 대국 · 빈 상에 앉으면 친구를 기다려요 (먼저 앉은 사람이 검은 돌) · 오목은 하루 30분까지'; }
 async function omPvpList(){ if(!omPvpOn()||st.place!=='omok') return; try{ const j=await lbCall('libOmList'); OMP2.list=j.tables; omLayout(); }catch(e){} }
 setInterval(()=>{ if(LINK&&st.place==='omok'&&!OMP2.t&&!document.hidden) omPvpList(); },5000);
-async function omPvpJoin(tno,again){ if(again&&omLeft()<=0) return omOutMsg(); const seq=++OMP2.seq; OMP2.want=tno; OMP2.st=null; OM.seq++; OM.think=false; OM.bot=null; OM.pick=false; $('#omB').classList.remove('wait'); $('#omLv').classList.remove('pick'); OM.t0=0; OM.ws=0; OM.over=false; OMP2.t=tno; OMP2.ver=0; $('#omTip').hidden=true; $('#omLv').hidden=true; $('#omLv').style.display='none'; $('#omT').textContent=`${tno}번 상 · 친구와 대국`; $('#omMsg').textContent='자리를 잡는 중…'; ob=Array(N*N).fill(0); olast=-1; oover=true; drawOmok(); $('#omok').classList.add('on');
+async function omPvpJoin(tno,again){ if(again&&omLeft()<=0) return omOutMsg(); const seq=++OMP2.seq; OMP2.want=tno; OMP2.st=null; OM.seq++; OM.think=false; OM.bot=null; OM.pick=false; $('#omB').classList.remove('wait'); $('#omLv').classList.remove('pick'); OM.t0=0; OM.ws=0; OM.over=false; OMP2.t=tno; OMP2.ver=0; $('#omTip').hidden=true; $('#omLv').hidden=true; $('#omLv').style.display='none'; $('#omT').textContent=`${tno}번 상 · 친구와 대국`; $('#omMsg').textContent='자리를 잡는 중…'; ob=Array(N*N).fill(0); olast=-1; oover=true; drawOmok(); $('#omok').classList.add('on'); om33First();
   try{ const j=await lbCall('libOmJoin',{t:tno,again:again?1:0}); if(seq!==OMP2.seq){ if(OMP2.t!==tno&&OMB.t!==tno) lbCall('libOmLeave',{t:tno}).catch(()=>{}); return; } omPvpShow(j); }catch(e){ if(seq!==OMP2.seq) return; $('#omMsg').textContent=e.message||'자리를 잡지 못했어요'; OMP2.t=0; return; }
   clearInterval(OMP2.timer); OMP2.timer=setInterval(omPvpPoll,1800); }
 async function omPvpPoll(){ if(!OMP2.t||document.hidden||(OMP2.busy&&Date.now()-OMP2.busyAt<12000)) return; OMP2.busy=true; OMP2.busyAt=Date.now(); /* 응답이 12초 넘게 없으면 다시 물어봐요 */ const seq=OMP2.seq, ver=OMP2.ver; try{ const j=await lbCall('libOmGet',{t:OMP2.t,ver}); if(!j.same&&seq===OMP2.seq&&ver===OMP2.ver&&!OMP2.mv) omPvpShow(j); /* 그새 내가 뒀으면 늦게 온 옛 판은 버려요 */ }catch(e){} finally{ OMP2.busy=false; } }
@@ -3600,7 +3614,7 @@ function omPvpShow(j){ if(!j.me&&!j.win){ /* 화면이 꺼져 있던 동안(40�
   if(!j.ready){ $('#omMsg').textContent=`나는 ${col}. 반대편 방석에 친구가 앉으면 시작해요 · 친구를 기다리는 중…`; return; }
   if(prev&&prev.mv!==j.mv) SFX.step();
   $('#omMsg').textContent=myT?`내 차례예요 (${col}) · 상대 ${opp}`:`${opp}가 생각 중… (나는 ${col})`; }
-async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; if(is33(ob,i,OMP2.me)) return om33Show(i); const seq=OMP2.seq; OMP2.mv=true; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
+async function omPvpMove(i){ if(!OMP2.st||oover||ob[i]) return; if(is33(ob,i,OMP2.me)) return om33Show(i,OMP2.me); const seq=OMP2.seq; OMP2.mv=true; oover=true; ob[i]=OMP2.me; olast=i; drawOmok(); SFX.step(); $('#omMsg').textContent='돌을 놓는 중…';
   try{ const j=await lbCall('libOmMove',{t:OMP2.t,i}); OMP2.mv=false; if(seq===OMP2.seq) omPvpShow(j); }catch(e){ OMP2.mv=false; if(seq!==OMP2.seq) return; $('#omMsg').textContent=e.message||'다시 눌러 주세요'; const j=OMP2.st; OMP2.ver=-1; /* 서버 판을 새로 받아요 */ if(j) setTimeout(()=>{ if(seq===OMP2.seq&&OMP2.st===j){ omPvpShow(j); OMP2.ver=-1; } },1200); } }
 function omPvpLeave(){ OMP2.seq++; OMP2.want=0; OMP2.mv=false; if(!OMP2.t) return; const t=OMP2.t; OMP2.t=0; OMP2.st=null; clearInterval(OMP2.timer); lbCall('libOmLeave',{t}).catch(()=>{}); }
 if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={goPlace:p=>goPlace(p),mpApply:l=>mpApply(l),omOpen:o=>openOmok(o),omSetB:a=>{ob=a;drawOmok();},omLv:v=>{olv=v;},omTipNow:()=>omTipNow(),otGo:i=>{otOpen();otGo(i);},omOb:()=>ob,say:(n,o)=>botSay(n,o),mePos:()=>me.position,tips:()=>NPC_TIPS.map((t,i)=>npcTip()),npcs:()=>NPCS,bm:{today:()=>bmToday(),name:h=>bmName(h),check:(h,o)=>bmCheck(h,o),done:()=>bmDone(),q:()=>qOpen(),lf:h=>lfOpen(h),go:(p,i)=>goPlace(p,i),shop:()=>{ shopTab='ck'; shopDraw(); $('#info').classList.add('on'); },fl:()=>st.flowers},wgOpen:()=>wgOpen(),WG,wingCheck:q=>wingCheck(q),hmBuild:()=>hmBuild(),mw:t=>makeWings(t),R:()=>R,cam:()=>cam,PL:()=>PL,kg:()=>({kg,KGDOOR,kgOpen,view}),gdOpen:()=>gdOpen(),GD,bkOpen:()=>bkOpen(),bkNotify:e=>bkNotify(e),bkState:()=>bkState(),bkSoloCheck:()=>bkSoloCheck(),LB:()=>LB,setLB:x=>{LB=x;},rrOpen:()=>rrOpen(),RRK:()=>RRK,loveAdd:(n)=>loveAdd(n),LOVE:()=>LOVE,evGift:k=>evGift(k),EVS:()=>EVS,RB:()=>RB,rbSync:a=>rbSync(a),seats,MPo:()=>MP,me,st,walkTo,COLL,freeSpot,yc:yardCollide,nearName,goPlace:p=>goPlace(p),NPCS,ntOpen,ntLoad,NT,openShop:t=>openShop(t),omSeat:(k,sd)=>omSeat(OT[k],sd),MP,OMP2,heroOpen,OT,omOb:()=>ob,omOM:()=>OM,om33:(b,i,p)=>is33(b,i,p),view,jf:(dt,T)=>joyFrame(dt,T)};
@@ -3939,10 +3953,10 @@ function openOmok(o={}){ if(typeof OMP2!=='undefined'&&OMP2.t) return omPvpJoin(
   $('#omLv').hidden=false; $('#omLv').style.display=''; $('#omT').textContent=`${OM.table?OM.table+'번 상 · ':''}${OM.name}와 대국`;
   if(o.again&&OM.lvSet){ newOmok(); } else { OM.pick=true; OM.lvSet=false; OM.seq++; OM.think=false; ob=Array(N*N).fill(0); olast=-1; oover=true; OM.t0=0; OM.ws=0; OM.over=false; drawOmok(); $('#omLv').classList.add('pick'); $('#omB').classList.add('wait');
     $('#omMsg').innerHTML=`<b>${OM.name}</b>가 맞은편에 앉았어요. 위에서 <b>상대 실력</b>을 골라 주세요: 왕초보 · 초보 · 중수 · 고수${otDone()?'':'<br>처음이라면 아래 <b>배우기</b>부터 해 봐요!'}`; omBtn(); $('#omTip').hidden=true; OMT.tip=null;
-    if(!otDone()){ let seen=null; try{ seen=localStorage.getItem('lib3d-omtut-seen'); localStorage.setItem('lib3d-omtut-seen','1'); }catch(e){} if(!seen) setTimeout(otOpen,450); } }
+    if(!otDone()){ let seen=null; try{ seen=localStorage.getItem('lib3d-omtut-seen'); localStorage.setItem('lib3d-omtut-seen','1'); }catch(e){} if(!seen) setTimeout(otOpen,450); else setTimeout(om33First,450); } else setTimeout(om33First,450); }
   $('#omok').classList.add('on'); if(LINK&&typeof omPvpOn==='function'&&omPvpOn()&&OM.table) omBotJoin(OM.table,OM.bot); }
 function newOmok(){ if(omLeft()<=0) return omOutMsg(); OM.pick=false; OM.lvSet=true; OM.seq++; OM.think=false; $('#omLv').classList.remove('pick'); $('#omB').classList.remove('wait'); ob=Array(N*N).fill(0); oover=false; olast=-1; OM.t0=0; OM.ws=0; OM.over=false;
-  $('#omMsg').textContent=`상대: ${OM.name} (${OMLV[olv]}). 나는 검은 돌, 먼저 두세요! 다섯 개를 한 줄로 놓으면 이겨요. (33 자리는 둘 다 못 둬요)`; drawOmok(); omBtn(); omClockDraw(); OMT.pre=''; omTipNow(); }
+  $('#omMsg').textContent=`상대: ${OM.name} (${OMLV[olv]}). 나는 검은 돌, 먼저 두세요! 다섯 개를 한 줄로 놓으면 이겨요.`; drawOmok(); omBtn(); omClockDraw(); OMT.pre=''; omTipNow(); }
 function omBtn(){ const b=$('#omNew'), out=omLeft()<=0; const ended=OM.over||(OMP2&&OMP2.t?!!(OMP2.st&&OMP2.st.win):false);
   b.textContent=ended?(out?'⏳ 오늘은 여기까지':'🔁 한 판 더'):'새 판'; b.classList.toggle('again',ended&&!out); b.disabled=ended&&out; }
 /* 하루 30분 (12-13 사용자): 오목 창이 열려 있는 동안만 세요. 다 쓰면 두던 판은 끝까지 두고, 새 판·앉기는 내일. (기기마다 lib3d-omt) */
@@ -3975,8 +3989,15 @@ function open3(b,i,p,dx,dy){ const x=i%N,y=Math.floor(i/N), at=k=>{ const nx=x+d
     if(e<lo||e>hi) continue; const n=hi-lo+1; if(n>=5) return false; if(n===4&&v(lo-1)===0&&v(hi+1)===0) three=true; } return three; }
 function is33(b,i,p){ return !wins(b,i,p)&&DIRS.filter(([dx,dy])=>open3(b,i,p,dx,dy)).length>=2; }
 function omStuck(b,p){ return !b.some((v,i)=>!v&&!is33(b,i,p)); }   /* 둘 자리가 없으면 비김 */
-const OM33='🚫 여기는 <b>33</b> 자리라 둘 수 없어요. 열린 3이 한꺼번에 두 줄 생기는 자리예요. 다른 곳에 둬 봐요!';
-let om33T=0; function om33Show(i){ const e=$(`#omB [data-c="${i}"]`); if(e){ document.querySelectorAll('#omB .no33').forEach(x=>x.classList.remove('no33')); e.classList.add('no33'); clearTimeout(om33T); om33T=setTimeout(()=>e.classList.remove('no33'),1600); } $('#omMsg').innerHTML=OM33; }
+const OM33='🚫 여기는 <b>3·3</b>이라 둘 수 없어요. 빨간 테두리 돌을 봐요. 3개 줄이 한꺼번에 두 줄 생겨요. 다른 곳에 둬 봐요!';
+/* 3·3을 만드는 돌들: 열린 3이 되는 줄에서 가까운 내 돌 */
+function om33Stones(b,i,p){ const x=i%N,y=Math.floor(i/N), out=[]; for(const [dx,dy] of DIRS){ if(!open3(b,i,p,dx,dy)) continue; for(const s of [1,-1]) for(let k=1;k<=3;k++){ const nx=x+dx*k*s,ny=y+dy*k*s; if(nx<0||ny<0||nx>=N||ny>=N) break; const v=b[ny*N+nx]; if(v===p) out.push(ny*N+nx); else if(v) break; } } return out; }
+let om33T=0; function om33Show(i,p){ const L=document.querySelectorAll('#omB .no33,#omB .th33'); L.forEach(x=>x.classList.remove('no33','th33')); const e=$(`#omB [data-c="${i}"]`); if(e){ e.classList.add('no33'); om33Stones(ob,i,p).forEach(j=>$(`#omB [data-c="${j}"]`).classList.add('th33')); clearTimeout(om33T); om33T=setTimeout(()=>document.querySelectorAll('#omB .no33,#omB .th33').forEach(x=>x.classList.remove('no33','th33')),3500); } $('#omMsg').innerHTML=OM33; }
+/* 3·3 그림 설명 (12-28 사용자): 오목판 위에 늘 보이는 안내를 누르면 열리고, 처음 앉을 때 한 번은 저절로 열려요 (lib3d-om33-seen) */
+$('#o3B').innerHTML=Array.from({length:81},(_,i)=>`<i class="${i===40?'no33':[41,42,49,58].includes(i)?'b':''}"></i>`).join('').replace(/<i /g,'<button type="button" tabindex="-1" disabled ').replace(/<\/i>/g,'</button>');
+function om33Open(){ try{ localStorage.setItem('lib3d-om33-seen','1'); }catch(e){} $('#om33M').classList.add('on'); }
+function om33First(){ let seen=null; try{ seen=localStorage.getItem('lib3d-om33-seen'); }catch(e){} if(!seen&&!$('#omTutM').classList.contains('on')) om33Open(); }
+$('#om33B').onclick=om33Open;
 function cands(b){ const r=[]; for(let i=0;i<N*N;i++){ if(b[i]) continue; const x=i%N,y=Math.floor(i/N); let ok=false; for(let dy=-2;dy<=2&&!ok;dy++) for(let dx=-2;dx<=2;dx++){ const nx=x+dx,ny=y+dy; if(nx>=0&&ny>=0&&nx<N&&ny<N&&b[ny*N+nx]){ ok=true; break; } } if(ok) r.push(i); } return r.length?r:[Math.floor(N*N/2)]; }
 function omLegal(b,p){ const a=cands(b).filter(i=>!is33(b,i,p)); if(a.length) return a; const r=[]; b.forEach((v,i)=>{ if(!v&&!is33(b,i,p)) r.push(i); }); return r; }
 function strongMove(){ const b=ob, cs=omLegal(b,2);
@@ -3989,7 +4010,7 @@ function strongMove(){ const b=ob, cs=omLegal(b,2);
 function aiMove(){ if(olv===2) return strongMove(); if(olv===3) return easyMove(); let best=-1,bs=-1; const near=i=>{ const x=i%N,y=Math.floor(i/N); for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ const nx=x+dx,ny=y+dy; if(nx>=0&&ny>=0&&nx<N&&ny<N&&ob[ny*N+nx]) return true; } return false; };
   for(let i=0;i<N*N;i++){ if(ob[i]||!near(i)||is33(ob,i,2)) continue; let v=score(ob,i,2)*1.05+score(ob,i,1)*(olv?1:.55)+Math.random()*(olv?5:400); if(v>bs){ bs=v; best=i; } }
   if(best<0) best=omLegal(ob,2)[0]; return best; }
-$('#omB').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return; if(OMP2.t){ omPvpMove(+b.dataset.c); return; } if(oover||OM.pick||OM.think) return; const i=+b.dataset.c; if(ob[i]) return; if(is33(ob,i,1)) return om33Show(i);
+$('#omB').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return; if(OMP2.t){ omPvpMove(+b.dataset.c); return; } if(oover||OM.pick||OM.think) return; const i=+b.dataset.c; if(ob[i]) return; if(is33(ob,i,1)) return om33Show(i,1);
   if(!OM.t0) OM.t0=Date.now(); ob[i]=1; olast=i; SFX.step(); if(wins(ob,i,1)){ oover=true; OM.over=true; OM.ws=Math.max(1,Math.round((Date.now()-OM.t0)/1000)); drawOmok(); omBtn(); omClockDraw(); $('#omMsg').textContent=`🎉 이겼어요! ${omFmt(OM.ws)} 만에 이겼어요.`; SFX.stamp(); omTipEnd(true); omokWin(OM.ws,ob.filter(v=>v===1).length); return; }
   drawOmok(); omTipMe(i); if(omStuck(ob,2)) return omDraw(); $('#omMsg').textContent=`${OM.name}가 생각 중…`; OM.think=true; const seq=OM.seq;
   setTimeout(()=>{ if(seq!==OM.seq) return; OM.think=false; const j=aiMove(); ob[j]=2; olast=j; SFX.step(); drawOmok(); if(wins(ob,j,2)){ oover=true; OM.over=true; omBtn(); $('#omMsg').textContent=`${OM.name}가 이겼어요. 아래 「한 판 더」로 다시 도전해요!`; omTipEnd(false); } else if(omStuck(ob,1)) omDraw(); else { $('#omMsg').textContent='내 차례예요.'; omTipNow(); } },olv===3?900:450); });
@@ -4060,7 +4081,7 @@ const OTS=[
  {t:'이번엔 <b>막기</b>야. 흰 돌 <b>3개</b>가 나란히 있고 양쪽 끝이 비었어. 그냥 두면 곧 4개, 5개가 돼! <b>한쪽 끝</b>을 막아 봐.',m:'hm',s:[[3,4,2],[4,4,2],[5,4,2],[4,3,1],[3,5,1]],c:[[2,4],[6,4]],ok:'좋아! 흰 돌 3개가 보이면 <b>끝</b>을 막는 거야.'},
  {t:'큰일! 흰 돌이 비스듬히 <b>4개</b>야. 지금 안 막으면 바로 져. 아직 비어 있는 끝을 찾아 막아!',m:'hm',s:[[2,6,2],[3,5,2],[4,4,2],[5,3,2],[1,7,1],[5,5,1],[3,3,1]],c:[[6,2]],ok:'휴, 막았다! 흰 돌 <b>4개</b>는 무엇보다 <b>먼저</b> 막아.'},
  {t:'이제 <b>공격</b>! 내 돌 3개가 세로로 있어. 하나 더 두면 <b>4개</b>가 돼서 흰 돌이 막느라 바빠져. 4개를 만들어 봐!',m:'wow',s:[[4,3,1],[4,4,1],[4,5,1],[3,4,2],[5,3,2]],c:[[4,2],[4,6]],ok:'멋져! 양쪽이 열린 4개는 한 번에 다 막을 수 없어서 <b>거의 이긴 거</b>야.'},
- {t:'정리해 볼까?<br>① 첫 수는 <b>가운데</b><br>② 흰 돌 <b>3개·4개</b>가 보이면 먼저 막기<br>③ 내 돌로 <b>4개</b> 만들기<br>④ <b>33 금지</b>: 열린 3이 한꺼번에 두 줄 생기는 자리는 아무도 못 둬<br>이제 <b>왕초보</b> 판에서 내가 옆에서 한 수씩 알려 줄게!',m:'yay',s:[[4,4,1]],last:1}];
+ {t:'정리해 볼까?<br>① 첫 수는 <b>가운데</b><br>② 흰 돌 <b>3개·4개</b>가 보이면 먼저 막기<br>③ 내 돌로 <b>4개</b> 만들기<br>④ <b>3·3 금지</b>: 양쪽이 빈 3개 줄이 한꺼번에 두 줄 생기는 자리는 아무도 못 둬<br>이제 <b>왕초보</b> 판에서 내가 옆에서 한 수씩 알려 줄게!',m:'yay',s:[[4,4,1]],last:1}];
 const OTU={i:0,b:[],done:false,miss:0};
 function otDone(){ try{ return localStorage.getItem('lib3d-omtut')==='1'; }catch(e){ return false; } }
 function otDraw(){ const S=OTS[OTU.i]; $('#otB').innerHTML=OTU.b.map((v,i)=>{ const x=i%ON9,y=Math.floor(i/ON9), tg=!OTU.done&&S.c&&(S.show||OTU.miss)&&S.c.some(([a,b])=>a===x&&b===y)&&!v;
@@ -4076,10 +4097,10 @@ $('#otB').addEventListener('click',e=>{ const b=e.target.closest('[data-t]'); if
   setTimeout(()=>{ SFX.stamp(); otSay(S.ok,'yay'); $('#otNext').disabled=false; },250); });
 function otOpen(){ otGo(0); $('#omTutM').classList.add('on'); }
 function otFinish(){ try{ localStorage.setItem('lib3d-omtut','1'); }catch(e){} $('#omTut').classList.remove('new'); $('#omTutM').classList.remove('on'); if(typeof xpAdd==='function') xpAdd('omtut',10,'오목 배우기');
-  if($('#omok').classList.contains('on')&&OM.bot&&!OMP2.t){ olv=3; newOmok(); } }
+  if($('#omok').classList.contains('on')&&OM.bot&&!OMP2.t){ olv=3; newOmok(); } om33First(); }
 $('#otNext').onclick=()=>{ if(OTS[OTU.i].last) otFinish(); else otGo(OTU.i+1); };
 $('#otPrev').onclick=()=>otGo(OTU.i-1);
-$('#otSkip').onclick=()=>{ $('#omTutM').classList.remove('on'); };
+$('#otSkip').onclick=()=>{ $('#omTutM').classList.remove('on'); om33First(); };
 $('#omTut').onclick=()=>otOpen();
 if(!otDone()) $('#omTut').classList.add('new');
 
