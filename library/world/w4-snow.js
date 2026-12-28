@@ -34,7 +34,7 @@ function charge(){ const L=getLB(); if(boughtToday()>=DAYMAX) return flash(`꽃 
   if((st.flowers||0)<1) return flash('🌸 꽃이 모자라요. 열람실 25분 집중이나 오늘의 건물 미션으로 꽃을 모아 봐요'), false;
   L.sn=L.sn||{}; L.sn[today()]=boughtToday()+1; saveSA(); SFX.stamp&&SFX.stamp(); flash(`🌸 꽃 1송이로 눈싸움 ${PER}판을 충전했어요!`); return true; }
 
-/* ⏰ 하루 30분 (12-19 사용자: "이것도 하루 30분 컷트", 오목 정자처럼 기기마다 lib3d-snt)
+/* ⏰ 하루 30분 (12-19 사용자: "이것도 하루 30분 컷트", 오목처럼 기기마다 lib3d-snt)
    눈꽃 골짜기 안에 있는 동안(화면을 보고 있을 때)만 세요. 다 쓰면 하던 판은 끝까지 하고, 결과를 본 뒤 폭포 앞으로 나가요. 새 판·입장은 내일. */
 const SN_MAX=1800; let snUse={d:'',s:0}; try{ snUse=JSON.parse(localStorage.getItem('lib3d-snt')||'null')||snUse; }catch(e){}
 function snLeft(){ if(snUse.d!==today()) snUse={d:today(),s:0}; return Math.max(0,SN_MAX-snUse.s); }

@@ -21,7 +21,7 @@ if(!window.LIB_IOS) document.write('<link rel="manifest" href="manifest.webmanif
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="달빛도서관">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="claude:search" content="달빛 아래 한옥풍 온라인 도서관을 3D로 둘러보는 시안입니다. 앞마당 산책로에서 바닥을 눌러 캐릭터를 걷게 하고, 문을 누르면 열람실로 들어가 빈자리에 앉아 공부 미션을 고를 수 있습니다. 친구에게 응원 스티커를 보내고, 리본·왕관·표정으로 캐릭터를 꾸미고, 마당에서 낚시를 하고, 서당에서 친구들과 한자 겨루기, 오목 정자에서 AI 오목, 역사박물관에서 한국사 퀴즈와 명예의 전당, AI 리터러시 방에서 퀴즈를 하고, 잔잔한 집중 음악과 문 여는 소리 같은 효과음을 들을 수 있으며, 미션을 끝내면 마당에 꽃이 핍니다. 귀여운 동물 캐릭터가 있는 공부 게임 공간 시안입니다.">
+<meta name="claude:search" content="달빛 아래 한옥풍 온라인 도서관을 3D로 둘러보는 시안입니다. 앞마당 산책로에서 바닥을 눌러 캐릭터를 걷게 하고, 문을 누르면 열람실로 들어가 빈자리에 앉아 공부 미션을 고를 수 있습니다. 친구에게 응원 스티커를 보내고, 리본·왕관·표정으로 캐릭터를 꾸미고, 마당에서 낚시를 하고, 서당에서 친구들과 한자 겨루기, 달빛 놀이터에서 AI 오목, 역사박물관에서 한국사 퀴즈와 명예의 전당, AI 리터러시 방에서 퀴즈를 하고, 잔잔한 집중 음악과 문 여는 소리 같은 효과음을 들을 수 있으며, 미션을 끝내면 마당에 꽃이 핍니다. 귀여운 동물 캐릭터가 있는 공부 게임 공간 시안입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -237,9 +237,9 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
 <div class="fish" id="fish"><span id="fishMsg">연못에 낚싯대를 던져 볼까요?</span><span class="gauge" id="gauge" hidden><i id="gaugeBar"></i></span><button class="act" id="fishAct">던지기</button><button class="ghost" id="fishDex" style="flex:none;padding:0 12px">도감 <b id="dexN">0</b>/8</button><button class="ghost" id="fishEnd" style="flex:none;padding:0 12px">그만하기</button></div>
 <div class="modal" id="dexM" role="dialog" aria-modal="true" aria-labelledby="dexT"><div class="card"><h2 id="dexT">물고기 도감</h2><div class="dex" id="dexList"></div><div id="dexInfo" style="font-size:14px;color:var(--muted)"></div><div class="row"><button class="go" data-close="dexM">닫기</button></div></div></div>
 <div class="modal" id="omok" role="dialog" aria-modal="true" aria-labelledby="omT"><div class="card" style="width:min(520px,100%)">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="omT">오목 정자</h2><div class="opts" id="omLv"><span id="omLvT">상대 실력</span><button class="opt" data-lv="3">왕초보</button><button class="opt" data-lv="0">초보</button><button class="opt" data-lv="1">중수</button><button class="opt" data-lv="2">고수</button></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="omT">달빛 놀이터</h2><div class="opts" id="omLv"><span id="omLvT">상대 실력</span><button class="opt" data-lv="3">왕초보</button><button class="opt" data-lv="0">초보</button><button class="opt" data-lv="1">중수</button><button class="opt" data-lv="2">고수</button></div></div>
   <div id="omMsg" style="font-size:15px;color:#4A4238">나는 검은 돌이에요. 먼저 두세요! 다섯 개를 한 줄로 놓으면 이겨요.</div>
-  <div id="omBar"><span id="omClock">⏱ 0:00</span><span id="omLeft">⏳ 오목은 하루 30분까지</span></div>
+  <div id="omBar"><span id="omClock">⏱ 0:00</span><span id="omLeft">⏳ 오목·체스·장기 합쳐 하루 30분</span></div>
   <button id="om33B" type="button" aria-haspopup="dialog"><b>🚫 3·3 금지</b><span>검은 돌도 흰 돌도 못 둬요</span><u>그림 보기</u></button>
   <div class="omTip" id="omTip" hidden aria-live="polite"><img class="omFace" id="omTipF" alt=""><div class="omSay"><i class="nm" style="font-style:normal">콩돌 선생</i><span id="omTipTx"></span></div></div>
   <div class="board" id="omB" aria-label="오목판"></div>
@@ -411,6 +411,7 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
 <script src="world/w4-stickers.js?v=2026.12.28-2025"></script>
 <script src="world/w4-scilab.js?v=2026.12.28-2025"></script>
 <script src="world/w4-snow.js?v=2026.12.28-2025"></script>
+<script src="world/w4-board.js?v=2026.12.28-2025"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -603,7 +604,7 @@ for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; add(new THREE.DodecahedronGeometr
 for(const [x,z] of[[12.1,11.4],[13.8,12.9]]) add(new THREE.CylinderGeometry(.35,.35,.03,12),M('#4F8A5E'),yard,x,.08,z);
 const pLabel=label('🎣 낚시터 · 연못을 눌러요',{size:44}); pLabel.position.set(13,1.3,12); yard.add(pLabel);
 const pond=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.2,24),new THREE.MeshBasicMaterial({visible:false})); pond.position.set(13,.05,12); yard.add(pond);
-/* 오목 정자 */
+/* 달빛 놀이터 */
 const pav=new THREE.Group(); pav.position.set(-30,0,20); pav.rotation.y=.6; yard.add(pav);
 add(B(3.6,.35,3.6),M('#8C7A66'),pav,0,.18,0);
 for(const x of[-1.5,1.5]) for(const z of[-1.5,1.5]) add(new THREE.CylinderGeometry(.12,.14,2.4,8),woodM,pav,x,1.55,z);
@@ -612,8 +613,8 @@ add(B(1,.5,1),M('#D9A866'),pav,0,.6,0);
 for(let i=0;i<5;i++) add(new THREE.CylinderGeometry(.06,.06,.04,10),M(i%2?'#F6EFE0':'#2B2A33'),pav,-.3+i*.15,.87,-.1+((i*37)%3)*.12);
 const PAVDOOR=[pav.position.x+1.6,pav.position.z+2.3];
 const pavHit=new THREE.Mesh(B(3.8,3.5,3.8),new THREE.MeshBasicMaterial({visible:false})); pavHit.position.y=1.7; pav.add(pavHit);
-const pvL=label('⚫ 오목 정자 · 들어가기',{size:44}); pvL.position.set(pav.position.x,4.6,pav.position.z); yard.add(pvL);
-/* ===== 🏰 왕국 문 (12-13 사용자): 오목 정자 옆 작은 던전 입구. 2구역 속삭이는 숲 → 1구역 햇살 마을(본성, 스터디아 키즈)로 가는 길.
+const pvL=label('⚫ 달빛 놀이터 · 들어가기',{size:44}); pvL.position.set(pav.position.x,4.6,pav.position.z); yard.add(pvL);
+/* ===== 🏰 왕국 문 (12-13 사용자): 달빛 놀이터 옆 작은 던전 입구. 2구역 속삭이는 숲 → 1구역 햇살 마을(본성, 스터디아 키즈)로 가는 길.
    왕국 통행증(스터디아 키즈 로그인, sk-auth-v1)이 있으면 열리고, 없으면 잠긴 문이라고 알려 줘요. */
 const kg=new THREE.Group(); kg.position.set(KGPOS[0],HYP(KGPOS[0],KGPOS[1]),KGPOS[1]); kg.rotation.y=Math.atan2(-28-KGPOS[0],16-KGPOS[1]); /* 정자 쪽 길을 바라봐요 */ yard.add(kg);
 const KG={open:false,glow:null,swirl:null,lock:null,fl:[]};
@@ -853,6 +854,7 @@ function seatMe(x,y,z,rot){ me.position.set(x,y,z); me.rotation.y=rot; st.path=[
 function leaveSeat2(){ const q=st.seat2; if(!q) return; st.seat2=null;
   if(q.pl==='seodang'){ sdStop(); q.s.who=null; q.s.ring.visible=q.s.tag.visible=true; if(q.s.nt){ seod.remove(q.s.nt); q.s.nt=null; } $('#sd').hidden=true; me.position.set(q.s.x,0,q.s.z+1.3); }
   if(q.pl==='omok'){ if(typeof omPvpLeave==='function') omPvpLeave(); if(typeof omBotLeave==='function') omBotLeave(); q.t.seats[q.idx]=null; q.t.sig=null; omTag(q.t); $('#omok').classList.remove('on'); me.position.set(q.t.x+(q.idx?1:-1)*2.3,.4,q.t.z); }
+  if(q.pl==='board') q.leave();   /* ♞ 체스·장기 (world/w4-board.js) */
 }
 
 /* ---------- 한자 서당 ---------- */
@@ -915,7 +917,7 @@ function sdReveal(){ const c=SD.cur; if(!c||c.done) return; c.done=true; SD.tm.f
 function sdEnd(){ SD.on=false; SD.cur=null; const r=sdP().sort((a,b)=>b.who.score-a.who.score); pop(new THREE.Vector3(r[0].x,2.6,r[0].z),'🎉',seod); SFX.stamp(); say(`장원은 ${r[0].who.name}! 모두 수고했구나.`); drawBoard('壯 元',`장원 ${r[0].who.name} · ${r[0].who.score}점`);
   sdPanel('x',`<h3>겨루기 끝!</h3><div style="font-size:15px">장원(1등)은 <b>${r[0].who.name}</b>이에요.</div>${sdRank()}<button class="go" id="sdGo">한 번 더 하기</button><button class="ghost" id="sdSolo">혼자 도전하기 (급수 랭킹에 기록)</button>`); }
 
-/* ---------- 오목 정자 (4개의 상) ---------- */
+/* ---------- 달빛 놀이터 (4개의 상) ---------- */
 const omS=new THREE.Scene(); sky(omS,'#17213A'); omS.add(new THREE.HemisphereLight('#8fa4e8','#1d3326',.8));
 { const l=new THREE.DirectionalLight('#cfd8ff',.8); l.position.set(-8,14,-6); l.castShadow=true; Object.assign(l.shadow.camera,{left:-14,right:14,top:14,bottom:-14}); l.shadow.mapSize.set(2048,2048); omS.add(l); }
 add(new THREE.CylinderGeometry(24,24,.6,48),M('#2f5a40'),omS,0,-.3,0);
@@ -926,8 +928,8 @@ for(const x of[-7.6,7.6]) for(const z of[-5.6,5.6]){ const tip=add(new THREE.Con
 { const r=add(B(16.4,.25,2.4),M('#2C3140'),omS,0,5.5,-6.4); r.rotation.x=.45; }
 for(const x of[-7.6,7.6]){ add(new THREE.SphereGeometry(.3,14,10),M('#E8644A',{emissive:'#E8644A',emissiveIntensity:.8,flatShading:false}),omS,x,3.6,6); const p=new THREE.PointLight('#FFB066',.9,10); p.position.set(x,3.4,6.4); omS.add(p); }
 { const p=new THREE.PointLight('#FFC27A',.8,16); p.position.set(0,4,0); omS.add(p); }
-for(const [x,z] of [[-11,-8],[11,-8],[-12,4],[12,5],[0,-11]]){ add(new THREE.CylinderGeometry(.2,.25,1.2,6),M('#5B3A24'),omS,x,.6,z); for(let i=0;i<3;i++) add(new THREE.ConeGeometry(1.4-i*.3,1.5,7),M('#24483a'),omS,x,1.4+i*.8,z); }
-const omSign=label('⚫ 오목 정자 · 오목은 하루 30분까지 · 3·3 금지',{size:44}); omSign.position.set(0,3.9,-5.6); omS.add(omSign);
+for(const [x,z] of [[-11,-8],[11,-8],[-16.5,3],[16.5,4],[0,-11]]){ add(new THREE.CylinderGeometry(.2,.25,1.2,6),M('#5B3A24'),omS,x,.6,z); for(let i=0;i<3;i++) add(new THREE.ConeGeometry(1.4-i*.3,1.5,7),M('#24483a'),omS,x,1.4+i*.8,z); }
+const omSign=label('🌙 달빛 놀이터 · 오목·체스·장기 합쳐 하루 30분 · 오목은 3·3 금지',{size:44}); omSign.position.set(0,3.9,-5.6); omS.add(omSign);
 const gridC=document.createElement('canvas'); gridC.width=gridC.height=256; { const g=gridC.getContext('2d'); g.fillStyle='#D9A866'; g.fillRect(0,0,256,256); g.strokeStyle='#5B3A24'; g.lineWidth=1.5; for(let i=0;i<15;i++){ const p=14+i*(228/14); g.beginPath(); g.moveTo(14,p); g.lineTo(242,p); g.stroke(); g.beginPath(); g.moveTo(p,14); g.lineTo(p,242); g.stroke(); } }
 const gridT=new THREE.CanvasTexture(gridC);
 const OT=[], OMP=[];
@@ -974,7 +976,7 @@ OT.forEach(omTag);
 setInterval(()=>{ if(st.place==='omok'&&!document.hidden) omLayout(); },1500);
 function omSeat(t,sd){ let idx=sd<0?0:1; const cur=t.seats[idx], pvp=typeof omPvpOn==='function'&&omPvpOn();
   if(cur&&cur.mine) return t.seats[1-idx]&&t.seats[1-idx].bot?openOmok({bot:t.seats[1-idx].name,table:t.k+1,again:1}):pvp?omPvpJoin(t.k+1):openOmok({bot:t.seats[1-idx]&&t.seats[1-idx].name,table:t.k+1});
-  if(typeof omLeft==='function'&&omLeft()<=0) return flash('⏳ 오늘 오목 30분을 다 썼어요. 내일 또 둘 수 있어요!');
+  if(typeof omLeft==='function'&&omLeft()<=0) return flash('⏳ 오늘 놀이 시간 30분을 다 썼어요. 내일 또 둘 수 있어요!');
   if(t.seats[0]&&t.seats[1]) return flash(`${t.k+1}번 상은 대국 중이에요. 다른 상을 골라 보세요.`);
   const other=t.seats[1-idx]; let bot=null;
   if(cur&&cur.bot){ idx=1-idx; bot=cur.name; } else if(other&&other.bot) bot=other.name;   /* 기다리는 친구 맞은편에 앉아요 */
@@ -1402,7 +1404,7 @@ function rkAdd(k,sc,sum){ const L=RK[k]=RK[k]||[]; const mine=L.find(f=>f.n===st
   L.sort((a,b)=>b.s-a.s); RK[k]=L.slice(0,20); rkSave(); const r=RK[k].findIndex(f=>f.n===st.name)+1; wingCheck(); return r; }
 function rkList(L){ return L.slice(0,10).map((f,i)=>`<div class="rk ${f.n===st.name?'me':''}"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${f.n}${i===0?' <small>🪽</small>':''}</span><b>${f.s}점</b></div>`).join(''); }
 const RKG={ hj:{t:'한자 서당',wing:'angel',tabs:[['hj-8급','8급'],['hj-7급','7급'],['hj-6급','6급'],['hj-준5급','준5급'],['hj-7급150','7급 150자'],['hj-all','급수 전체']],unit:'점'},
-  omok:{t:'오목 정자',wing:'gold',tabs:[['omok','승리 점수']],note:'AI를 이기면 쉬움 1점, 보통 2점, 고수 3점이 쌓여요.'},
+  omok:{t:'달빛 놀이터',wing:'gold',tabs:[['omok','승리 점수']],note:'AI를 이기면 쉬움 1점, 보통 2점, 고수 3점이 쌓여요.'},
   ai:{t:'AI 리터러시',wing:'cyber',tabs:[['ai','AI 퀴즈']]},
   sci:{t:'과학실험실',wing:'butterfly',tabs:[['sci-mov','⚡ 운동과 에너지'],['sci-mat','🧪 물질'],['sci-bio','🌱 생명'],['sci-ear','🌏 지구와 우주']]}};
 const WINGN={snow:'눈꽃 날개 (눈싸움)',angel:'하얀 천사 날개 (한자)',dragon:'빨간 드래곤 날개 (한국사)',gold:'천사 날개 (오목)',cyber:'사이보그 날개 (AI)',butterfly:'나비 날개 (과학)'};
@@ -1531,7 +1533,7 @@ async function omRankLoad(force){ if(!LINK){ drawOmRank(); omCrownCheck(); retur
   try{ OMR.data=await lbCall('libOmRank'); OMR.at=Date.now(); }catch(e){} finally{ OMR.loading=false; } drawOmRank(); omCrownCheck(); if($('#info').classList.contains('on')&&$('#infoB').querySelector('[data-omr]')) showOmRank(OMR.tab); }
 function omRankHTML(L){ if(!L.length) return '<div style="padding:14px;text-align:center;color:var(--muted)">아직 오늘 기록이 없어요. 첫 1등에 도전해 볼까요?</div>';
   return L.slice(0,10).map((f,i)=>`<div class="rk ${f.me?'me':''}"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${f.n}${i===0?' <small>👑</small>':''}</span><b>${omFmt(f.s)} <small style="font-weight:400;color:var(--muted)">${f.m}수</small></b></div>`).join(''); }
-function showOmRank(k){ k=k||OMR.tab||'2'; OMR.tab=k; const D=omRankData(); $('#infoT').textContent='🏆 오목 정자 · 오늘 빨리 이기기';
+function showOmRank(k){ k=k||OMR.tab||'2'; OMR.tab=k; const D=omRankData(); $('#infoT').textContent='🏆 달빛 놀이터 · 오늘 빨리 이기기';
   $('#infoB').innerHTML=`<div class="cats">${OMRT.map(([x,t])=>`<button class="opt" data-omr="${x}" aria-pressed="${x===k}">${t}</button>`).join('')}<button class="opt" data-omr="pts" aria-pressed="${k==='pts'}">누적 승리 점수</button></div>
   <div style="margin:10px 0 6px;font-size:14px;color:var(--muted)">${k==='pts'?'이기면 초보 1점, 중수 2점, 고수 3점, 친구 대국 3점이 쌓여요. 1등은 오목 천사 날개를 달아요.':`첫 수부터 이긴 수까지 걸린 시간이 짧을수록 위예요. 밤 12시에 새로 시작해요. 오늘 1등은 머리 위에 <b>⚫⚪ 흑백 돌 왕관</b>을 써요.${LINK?'':' (이 기기 기록)'}`}</div>
   ${k==='pts'?rkList(RK.omok):omRankHTML(D[k]||[])}`; $('#info').classList.add('on'); if(LINK) omRankLoad(); }
@@ -2067,7 +2069,7 @@ const NPC_TIPS=[()=>`오늘의 건물 미션은 ${bmName(bmToday())}! 꽃 ${RULE
  '꽃은 달빛 꽃집에서 쿠키·가구로 바꿔!','오늘의 배움 4문제 맞히면 단원 도장 🎖️','틀린 문제는 📕 오답 노트에서 다시 풀어','연못 낚시에서 지식 유리병이 나와 🫙',
  '오늘의 퀘스트 3개 다 하면 씨앗 3개 🌱','씨앗은 나의 집 옆 텃밭에 심어 봐','레벨이 오르면 별빛 보석 💎을 받아','위쪽 LV를 누르면 나의 성장 창이 열려',
  '과학실 장영실 공방에서 실험해 봐 🔬','지식의 조각 8개를 모으면 💎 3개!','🎁 오늘의 선물 친구에게 말 걸어 봐','친구에게 말 걸면 호감도가 올라가 💗',
- 'PC에서는 E 키로 가까운 걸 눌러','오목은 하루 30분까지 둘 수 있어','이상하면 🛠️ 오류 신고를 눌러 줘'];
+ 'PC에서는 E 키로 가까운 걸 눌러','달빛 놀이터엔 오목·체스·장기가 있어. 합쳐서 하루 30분!','이상하면 🛠️ 오류 신고를 눌러 줘'];
 let tipI=Math.floor(Math.random()*NPC_TIPS.length);
 function npcTip(){ const t=NPC_TIPS[tipI++%NPC_TIPS.length]; return '💡 '+(typeof t==='function'?t():t); }
 function botSay(n,own,tip){ n.say=(n.say||0)+1; const line=tip||(!own&&n.say%2===0)?npcTip():n.lines[Math.floor(Math.random()*n.lines.length)].replace('{이름}',st.name||'친구');
@@ -2117,7 +2119,7 @@ const HSUB=[
  {k:'en',t:'영어 스터디룸',ic:'🔤',wing:'rainbow',src:()=>Object.keys(RK).filter(k=>k.startsWith('en-')).map(k=>RK[k])},
  {k:'sci',t:'과학실험실',ic:'🔬',wing:'butterfly',src:()=>Object.keys(RK).filter(k=>k.startsWith('sci-')).map(k=>RK[k])},
  {k:'ai',t:'AI 리터러시',ic:'🤖',wing:'cyber',src:()=>[RK.ai||[]]},
- {k:'omok',t:'오목 정자',ic:'⚫',wing:'gold',src:()=>[RK.omok||[]]},
+ {k:'omok',t:'달빛 놀이터',ic:'⚫',wing:'gold',src:()=>[RK.omok||[]]},
  {k:'ko',t:'집현전 말글방 (준비 중)',ic:'가',soon:true},
  {k:'ma',t:'별셈 천문대 (준비 중)',ic:'✨',soon:true}];
 const HLOOK={'꼬리살랑':['#F2A86B','smile','flower'],'부엉박사':['#C9B8E8','wink','glasses'],'개굴선생':['#A8D8A0','basic','crown'],'꿀단지곰':['#D9B48C','smile','ribbon'],'말랑찹쌀':['#C98B5A','basic','none'],'팝콘공주':['#E8C98A','wink','ribbon']};
@@ -2702,7 +2704,7 @@ LF.units.en={title:'📖 영어방 오늘의 배움',noBand:1,list:[['1','🐣']
 /* 방 안 오른쪽 위 '📖 오늘의 배움' 버튼 (단원이 있는 방에서만 보여요) */
 { const b=document.createElement('button'); b.id='lfBtn'; b.textContent='📖 오늘의 배움'; b.style.cssText='position:fixed;right:16px;top:150px;z-index:12;display:none;padding:9px 14px;border-radius:999px;border:0;background:#8C2F39;color:#FFF1C9;font:700 15px "Gowun Dodum",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer';
   b.onclick=()=>lfOpen(st.place); document.body.appendChild(b); setInterval(()=>{ b.style.display=LF.units[st.place]&&!document.querySelector('.modal.on')?'block':'none'; },400); }
-/* --- 3단계 마무리: 과학실·천문대·AI방·오목 정자에도 같은 틀 --- */
+/* --- 3단계 마무리: 과학실·천문대·AI방·달빛 놀이터에도 같은 틀 --- */
 const lfCon=(ask)=>(x,all)=>{ const pool=uniq(shuf(all.filter(y=>y!==x)).map(y=>y.t)).filter(v=>v!==x.t); return ask&&ask(x)||{q:`다음 설명에 알맞은 것은?<br>“${x.m}”`,a:x.t,o:[x.t,...pool.slice(0,3)],ex:x.tip}; };
 const lfConCard=x=>`<div style="font-size:13px;color:var(--muted)">${x.sub||(x.gr+'학년')}</div><b style="font-size:20px">${x.t}</b><br>${x.m}${x.tip?`<br><span style="font-size:15px;color:var(--muted)">💡 ${x.tip}</span>`:''}`;
 const lfBand=(g,b)=>String(g)===b[0]||String(g)===b[1];
@@ -2713,7 +2715,7 @@ const mathU=t=>{ if(/혼합|사칙/.test(t)) return 'pm'; for(const u of MATH_U.
 LF.units.obs={title:'📖 천문대 오늘의 배움',need:'math',list:MATH_U.map(([k,ic,t])=>({k,ic,t,
   items:(D,b)=>D.con.filter(x=>mathU(x.t)===k&&lfBand(x.gr,b)),card:lfConCard,
   ask:(x,all)=>{ const qs=(QB.math.q||[]).filter(q=>q.t===x.t&&q.gr===x.gr); return qs.length&&Math.random()<.6?Object.assign({},qs[Math.floor(Math.random()*qs.length)]):lfCon()(x,all); }}))};
-/* AI방·오목 정자: 직접 쓴 카드 (t 제목, c 설명, q 문제) */
+/* AI방·달빛 놀이터: 직접 쓴 카드 (t 제목, c 설명, q 문제) */
 const lfOwn=(title,units)=>({title,noBand:1,list:units.map(([k,ic,t,L])=>({k,ic,t,items:()=>L,
   card:x=>`<b style="font-size:20px">${x.t}</b><br>${x.c}`,
   ask:x=>Object.assign({ex:x.c.replace(/<[^>]+>/g,'')},x.q)}))});
@@ -2739,7 +2741,7 @@ LF.units.ai=lfOwn('📖 AI방 오늘의 배움',[
   {t:'AI 그림 쓰기',c:'AI가 만든 그림을 쓸 때는 AI로 만들었다고 밝히고, 사용 규칙을 확인해요.',q:{q:'AI 그림을 발표 자료에 쓸 때 할 일은?',a:'AI로 만들었다고 밝힌다',o:['AI로 만들었다고 밝힌다','내가 그렸다고 한다','아무 말도 안 한다','친구가 그렸다고 한다']}},
   {t:'이상한 메시지',c:'AI나 낯선 사람이 돈, 비밀번호, 만남을 요구하면 바로 어른에게 알려요.',q:{q:'낯선 메시지가 비밀번호를 물어보면?',a:'답하지 않고 어른에게 알린다',o:['답하지 않고 어른에게 알린다','바로 알려 준다','친구 비밀번호를 대신 준다','모른 척 계속 대화한다']}},
   {t:'쉬어 가기',c:'AI 앱도 오래 쓰면 눈과 몸이 지쳐요. 정해진 시간만 쓰고 쉬어요.',q:{q:'AI 앱을 쓸 때 좋은 습관은?',a:'정해진 시간만 쓰고 쉰다',o:['정해진 시간만 쓰고 쉰다','밤새 쓴다','밥 먹으며 계속 쓴다','쉬지 않고 쓴다']}}]]]);
-LF.units.omok=lfOwn('📖 오목 정자 오늘의 배움',[
+LF.units.omok=lfOwn('📖 달빛 놀이터 오늘의 배움',[
  ['rule','⚫','오목 규칙',[
   {t:'다섯 개를 잇자',c:'자기 돌 다섯 개를 가로·세로·대각선으로 먼저 한 줄로 이으면 이겨요.',q:{q:'오목에서 이기려면 돌 몇 개를 한 줄로 이어야 할까요?',a:'5개',o:['5개','3개','4개','7개']}},
   {t:'흑이 먼저',c:'검은 돌(흑)이 먼저 두고, 흰 돌(백)과 한 번씩 번갈아 둬요.',q:{q:'오목은 어느 돌이 먼저 둘까요?',a:'검은 돌',o:['검은 돌','흰 돌','아무나 두 번','진 사람']}},
@@ -2831,7 +2833,7 @@ qDraw();
    열람실 25분 꽃(하루 8)과 따로 세요(LB.bm). 서버 Code.gs LIB.bmDay와 같아야 해요. 꽃은 랭킹·보호자 리포트에 안 들어가요 */
 const BM_B=['jip','seodang','museum','en','sci','obs','ai','omok'];
 function bmToday(){ return BM_B[(lfDaySeed()*5+2)%BM_B.length]; }
-function bmName(h){ return ({jip:'🏯 집현전',seodang:'漢 서당',museum:'🏛️ 박물관',en:'🔤 영어방',sci:'🔬 과학실',obs:'🔭 천문대',ai:'🤖 AI방',omok:'⚫ 오목 정자'})[h]||h; }
+function bmName(h){ return ({jip:'🏯 집현전',seodang:'漢 서당',museum:'🏛️ 박물관',en:'🔤 영어방',sci:'🔬 과학실',obs:'🔭 천문대',ai:'🤖 AI방',omok:'⚫ 달빛 놀이터'})[h]||h; }
 function bmDone(){ return (+((LB.bm||{})[today()])||0)>0; }
 function bmCheck(h,ok){ if(h!==bmToday()||ok<4||bmDone()) return ''; LB.bm=LB.bm||{}; LB.bm[today()]=RULE.bm; saveSA(); setTimeout(()=>flash(`🌸 오늘의 건물 미션 완료! 꽃 +${RULE.bm}송이`),1200); return `<div class="exp">🌸 <b>오늘의 건물 미션 완료!</b> 꽃 주머니에 ${RULE.bm}송이가 들어갔어요</div>`; }
 function bmHTML(){ const h=bmToday(), d=bmDone(); return `<div class="exp" style="display:flex;align-items:center;gap:8px;font-size:15px;margin:4px 0 8px;${d?'opacity:.7':'background:#FFF1D6;border:1.5px solid #F2B544'}"><span style="flex:1">${d?'✅':'🌸'} <b>오늘의 건물 미션</b> · ${bmName(h)}에서 📖 오늘의 배움 퀴즈 4문제 이상 맞히기</span><b style="font-size:13px;white-space:nowrap">${d?'완료':'꽃 +'+RULE.bm}</b></div>`; }
@@ -2932,11 +2934,11 @@ LF.units.jip={title:'📖 집현전 오늘의 배움',need:'ko',list:[
   const l=label('📖 오늘의 배움',{bg:'#8C2F39',fg:'#FFF1C9',size:32}); l.position.set(x,1.7,z); jip.add(l);
   hitBox(jip,2.4,1.4,1.4,x,.6,z,()=>walkTo([[x,z+1.3]],()=>{ me.rotation.y=Math.PI; lfOpen('jip'); }),JPP).userData.lbl='📖 오늘의 배움 시작하기'; }
 /* ===== 4단계 마무리: 🎖️ 학자 도장첩 · 📜 지식의 조각 8 이야기 · 🫙 낚시 지식 유리병 =====
-   배움터 8곳(서당·박물관·영어방·과학실·천문대·AI방·오목 정자·집현전)마다
+   배움터 8곳(서당·박물관·영어방·과학실·천문대·AI방·달빛 놀이터·집현전)마다
    - 단원 도장을 처음 받으면 그곳에 숨어 있던 '지식의 조각'이 나타나고 이야기 한 장이 열려요.
    - 그곳의 단원 도장을 모두 모으면 '학자 도장'(💎+1). 조각 8개를 다 모으면 마지막 이야기와 💎+3.
    연못에서는 가끔 '지식 유리병'이 낚여요(배움 카드 한 장, 하루 첫 병은 경험치 +5). 기록: lib3d-g4 */
-const G4B=[['seodang','🏫','서당','한자 학자'],['museum','🏺','역사박물관','역사 학자'],['en','🦉','영어 스터디룸','영어 학자'],['sci','🔬','과학실험실','과학 학자'],['obs','🔭','별셈 천문대','별셈 학자'],['ai','🤖','AI 리터러시 방','AI 학자'],['omok','⚫','오목 정자','오목 학자'],['jip','📜','집현전 말글방','말글 학자']];
+const G4B=[['seodang','🏫','서당','한자 학자'],['museum','🏺','역사박물관','역사 학자'],['en','🦉','영어 스터디룸','영어 학자'],['sci','🔬','과학실험실','과학 학자'],['obs','🔭','별셈 천문대','별셈 학자'],['ai','🤖','AI 리터러시 방','AI 학자'],['omok','⚫','달빛 놀이터','오목 학자'],['jip','📜','집현전 말글방','말글 학자']];
 const G4STORY={
  pro:['달빛 책 이야기','아주 먼 옛날, 달빛 숲 한가운데에 지혜의 나무가 자랐어요. 나무 꼭대기에는 숲의 모든 배움을 담은 <b>달빛 책</b>이 있었지요.<br>어느 별똥별 밤, 세찬 바람이 불어 책장이 <b>여덟 조각</b>으로 흩어졌어요. 조각들은 마을 곳곳의 배움터로 날아가 숨었답니다.<br>배움터에서 단원 도장을 받으면, 숨어 있던 조각이 반짝 하고 나타나요.'],
  seodang:['한 글자의 조각','서당 마루 밑에서 조각 하나가 반짝였어요. 조각에는 <b>하늘 천(天)</b> 한 글자가 새겨져 있었지요.<br>훈장님이 빙그레 웃으며 말했어요. "글자 하나에도 뜻이 가득하단다. 작은 것부터 차근차근 쌓으면 큰 책도 다시 엮을 수 있지."<br>조각 뒷면에는 이렇게 적혀 있었어요. <i>‘시작은 한 글자부터.’</i>'],
@@ -3130,7 +3132,7 @@ const PL={
  yard:{name:'입구와 산책로',sc:yard,spawn:[0,33.6],rot:Math.PI,view:{pitch:.5,dist:20},tg:[1,1,2.5],hint:'바닥을 누르면 걸어가요 · 건물을 누르면 들어가요 · 연못에서 낚시 · 나갈 땐 정문으로!'},
  room:{name:'열람실 · 모두 함께',sc:room,yardDoor:[0,LZ+5.8],spawn:[0,4.6],rot:Math.PI,view:{pitch:.78,dist:15},tg:[.5,1.2,2.6],hint:'빈자리를 누르면 앉아요 · 오른쪽 아래 스티커를 고르고 친구를 눌러 응원해요'},
  seodang:{name:'서당 · 한자 겨루기',sc:seod,fl:sdS.fl,picks:SD.picks,bounds:[-8,8,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.75,dist:14},tg:[.5,1.2,2.4],yardDoor:BDOOR.seodang,hint:'앞쪽 방석은 퀴즈 자리, 뒤쪽 책상은 공부 자리예요 · 오른쪽 판은 급수 랭킹'},
- omok:{name:'오목 정자',sc:omS,fl:omF,picks:OMP,bounds:[-7.4,7.4,-5.4,5.4],spawn:[0,5],rot:Math.PI,view:{pitch:.8,dist:13},tg:[.5,1,2],yardDoor:PAVDOOR,hint:'방석을 누르면 앉아요 · 앉으면 상대 실력(왕초보·초보·중수·고수)을 골라요 · 처음이면 「배우기」부터 · 오목은 하루 30분까지'},
+ omok:{name:'달빛 놀이터',sc:omS,fl:omF,picks:OMP,bounds:[-7.4,7.4,-5.4,5.4],spawn:[0,5],rot:Math.PI,view:{pitch:.8,dist:13},tg:[.5,1,2],yardDoor:PAVDOOR,hint:'방석을 누르면 앉아요 · 앉으면 상대 실력(왕초보·초보·중수·고수)을 골라요 · 처음이면 「배우기」부터 · 왼쪽은 체스, 오른쪽은 장기 · 모두 합쳐 하루 30분까지'},
  museum:{name:'역사박물관',sc:mus,fl:msS.fl,picks:MSP,bounds:[-8.5,8.5,-5.5,8],spawn:[0,7],rot:Math.PI,view:{pitch:.6,dist:14},tg:[.5,1.4,3],yardDoor:BDOOR.museum,hint:'가운데 책상에서 어휘 카드·시대 정리표 공부 · 유물을 누르면 설명 · 퀴즈 책상에서 한국사 퀴즈 · 명예의 전당에 이름을 올려요'},
  sci:{name:'과학실험실',sc:lab,fl:scS.fl,picks:SCP,bounds:[-8,8,-2.6,7],spawn:[0,6],rot:Math.PI,view:{pitch:.7,dist:13},tg:[.5,1.3,2.6],yardDoor:BDOOR.sci,hint:'장영실 선생님께 말을 걸어 보세요 · 선생님 옆 ⚙️ 실험 공방에서 직접 실험해요 · 실험대는 개념 퀴즈, 오른쪽 칠판은 랭킹'},
  en:{name:'영어 스터디룸',sc:enr,fl:enS.fl,picks:ENP,bounds:[-11,11,-2.6,8],spawn:[0,7.6],rot:Math.PI,view:{pitch:.5,dist:15.5},tg:[.5,1.5,3.6],yardDoor:BDOOR.en,hint:'뒤쪽 책상은 공부 자리(발음 듣기), 앞쪽 탁자는 퀴즈 자리 · 헐버트 선생님께 말을 걸어 보세요 · 오른쪽 판은 랭킹'},
@@ -3305,7 +3307,7 @@ function ribbon(pts,w,mat,yo){ if(!mat&&yo===undefined) ribbon(pts,w+.6,PATHEDGE
     ['hall',[11,-16],[11,-22.5],[13.5,-30]],
     [[0,-4.4],[0,-5.2]], // 다리 북쪽 → 광장
     ['ai',[0,20],[10,21.5],[20,21.4]], [[0,3.4],[.8,10],[-.6,18],[.6,26],[0,33.6]] /* 정문 → 다리 큰길 */,
-    [[.6,9],[6,11],[9.75,12]] /* 낚시 연못 */, [[-.6,18],[-10,16.5],[-20,19.5],[-28.4,22.3]] /* 오목 정자 */, [[.4,26],[-5,25.6],[-9,24.5]] /* 꽃집 */ ];
+    [[.6,9],[6,11],[9.75,12]] /* 낚시 연못 */, [[-.6,18],[-10,16.5],[-20,19.5],[-28.4,22.3]] /* 달빛 놀이터 */, [[.4,26],[-5,25.6],[-9,24.5]] /* 꽃집 */ ];
   for(const r of routes){ let pts=r.slice(); if(typeof pts[0]==='string'){ const d=D(pts.shift()); if(!d) continue; pts.push([d[0],d[1]]); } ribbon(pts,1.5); }
   // 경사로: 명예의 전당 쪽에서 언덕 위 도서관으로 휘어 올라가는 완만한 길 + 나무 난간
   const rp=[[8.6,-24.6],[10,-28.2],[8.4,-31.2],[4.6,-32.6],[2.2,-31.4]]; ribbon(rp,1.8,W4.tint(new THREE.MeshLambertMaterial({polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),'#C9B48E','#7F7764'));
@@ -3407,7 +3409,7 @@ function freeSpot(x,z,pad){ pad=pad==null?.35:pad; for(let it=0;it<3;it++){ let 
     if(!moved) break; }
   return [x,z]; }
 function collOut(p){ for(const c of COLL){ if(c.box) continue; const dx=p.x-c.x, dz=p.z-c.z, d=Math.hypot(dx,dz); if(d<c.r&&d>.001){ p.x=c.x+dx/d*c.r; p.z=c.z+dz/d*c.r; } } }
-const NEARS=(()=>{ const L=[[[0,-10],'분수대',7.5],[[0,34],'정문',6],[[BRX,(BRS()+BRN())/2],'나무다리',4.5],[[0,(W4T.ST.z0+W4T.ST.z1)/2],'언덕 돌계단',4],[[W4T.WF.x,W4T.WF.z],'폭포',6],[[13,12],'낚시 연못',5],[SHOPSPOT,'꽃집',4],[[GPOS[0],GPOS[1]+4.2],'나의 텃밭',3.5],[PAVDOOR,'오목 정자',4],[KGDOOR,'왕국 문',3.5],[[0,LZ+5.4],'나무 도서관',6]];
+const NEARS=(()=>{ const L=[[[0,-10],'분수대',7.5],[[0,34],'정문',6],[[BRX,(BRS()+BRN())/2],'나무다리',4.5],[[0,(W4T.ST.z0+W4T.ST.z1)/2],'언덕 돌계단',4],[[W4T.WF.x,W4T.WF.z],'폭포',6],[[13,12],'낚시 연못',5],[SHOPSPOT,'꽃집',4],[[GPOS[0],GPOS[1]+4.2],'나의 텃밭',3.5],[PAVDOOR,'달빛 놀이터',4],[KGDOOR,'왕국 문',3.5],[[0,LZ+5.4],'나무 도서관',6]];
   const BN={seodang:'서당',museum:'박물관',ai:'AI방',sci:'과학실',en:'영어방',hall:'명예의 전당',jip:'집현전',obs:'천문대'}; for(const k in BN){ const d=BDOOR[k]||(PL[k]&&PL[k].yardDoor); if(d) L.push([d,BN[k],4.5]); } return L; })();
 function nearName(x,z){ if(st.place!=='yard') return (PL[st.place]&&PL[st.place].name||st.place).split(' · ')[0]; let best=null, bd=1e9; for(const [[a,b],n,r] of NEARS){ const d=Math.hypot(x-a,z-b); if(d<r&&d<bd){ bd=d; best=n; } } return best?best+' 주변':'마당'; }
 LIBERR.setCtx(()=>({p:st.place, n:nearName(me.position.x,me.position.z), x:Math.round(me.position.x*10)/10, z:Math.round(me.position.z*10)/10, nick:st.name}));
@@ -3591,11 +3593,11 @@ function bkNotify(ev){ if(!ev||!ev.length) return; const egg=ev.some(e=>e.t==='e
 function bkSoloCheck(){ if(LINK) return; const S=bkState(), k='lib3d-bk-seen', was=+(localStorage.getItem(k)||0); if(S.pc>was){ try{ localStorage.setItem(k,S.pc); }catch(e){}
   setTimeout(()=>{ $('#infoT').textContent='숲속 책알'; $('#infoB').innerHTML=`<div style="text-align:center">${bkSvg('pc',84)}</div><div class="lesson" style="margin-top:8px"><b>숲이 책알 조각을 맡겼어요!</b> 조각 ${S.pc}/${BKR.egg}</div>${S.pc>=BKR.egg?'<div class="exp" style="margin-top:8px">조각 3개를 다 모았어요! <b>스터디아 왕국 통행증</b>으로 들어오면 책알로 깨울 수 있어요.</div>':''}`; $('#info').classList.add('on'); },3800); } }
 setInterval(bkChip,1000);
-/* ===== ⚫ 오목 정자 사람끼리 대전 (서버 k27 libOm*) — 스터디아로 들어온 친구끼리, 상 4개 = 동시에 4판 =====
+/* ===== ⚫ 달빛 놀이터 사람끼리 대전 (서버 k27 libOm*) — 스터디아로 들어온 친구끼리, 상 4개 = 동시에 4판 =====
    혼자 모드는 지금처럼 AI·연습 친구와 둬요. 앉으면 그 상의 판에 들어가고, 친구가 반대편에 앉으면 시작(먼저 앉은 사람이 검은 돌). */
 const OMP2={want:0,seq:0,t:0,me:0,ver:0,timer:0,st:null,busy:false,list:null};
 function omPvpOn(){ return LINK&&!MP.off; }
-if(LINK){ OM_PVP=true; PL.omok.hint='기다리는 친구 맞은편에 앉으면 바로 대국 · 빈 상에 앉으면 친구를 기다려요 (먼저 앉은 사람이 검은 돌) · 오목은 하루 30분까지'; }
+if(LINK){ OM_PVP=true; PL.omok.hint='기다리는 친구 맞은편에 앉으면 바로 대국 · 빈 상에 앉으면 친구를 기다려요 (먼저 앉은 사람이 검은 돌) · 왼쪽은 체스, 오른쪽은 장기 · 모두 합쳐 하루 30분까지'; }
 async function omPvpList(){ if(!omPvpOn()||st.place!=='omok') return; try{ const j=await lbCall('libOmList'); OMP2.list=j.tables; omLayout(); }catch(e){} }
 setInterval(()=>{ if(LINK&&st.place==='omok'&&!OMP2.t&&!document.hidden) omPvpList(); },5000);
 async function omPvpJoin(tno,again){ if(again&&omLeft()<=0) return omOutMsg(); const seq=++OMP2.seq; OMP2.want=tno; OMP2.st=null; OM.seq++; OM.think=false; OM.bot=null; OM.pick=false; $('#omB').classList.remove('wait'); $('#omLv').classList.remove('pick'); OM.t0=0; OM.ws=0; OM.over=false; OMP2.t=tno; OMP2.ver=0; $('#omTip').hidden=true; $('#omLv').hidden=true; $('#omLv').style.display='none'; $('#omT').textContent=`${tno}번 상 · 친구와 대국`; $('#omMsg').textContent='자리를 잡는 중…'; ob=Array(N*N).fill(0); olast=-1; oover=true; drawOmok(); $('#omok').classList.add('on'); om33First();
@@ -3962,12 +3964,12 @@ function omBtn(){ const b=$('#omNew'), out=omLeft()<=0; const ended=OM.over||(OM
 /* 하루 30분 (12-13 사용자): 오목 창이 열려 있는 동안만 세요. 다 쓰면 두던 판은 끝까지 두고, 새 판·앉기는 내일. (기기마다 lib3d-omt) */
 const OM_MAX=1800; let omUse={d:'',s:0}; try{ omUse=JSON.parse(localStorage.getItem('lib3d-omt')||'null')||omUse; }catch(e){}
 function omLeft(){ const d=today(); if(omUse.d!==d) omUse={d,s:0}; return Math.max(0,OM_MAX-omUse.s); }
-function omOutMsg(){ oover=true; drawOmok(); omBtn(); $('#omMsg').textContent='⏳ 오늘 오목 30분을 다 썼어요. 눈도 쉬고, 내일 또 만나요!'; }
+function omOutMsg(){ oover=true; drawOmok(); omBtn(); $('#omMsg').textContent='⏳ 오늘 놀이 시간 30분을 다 썼어요. 눈도 쉬고, 내일 또 만나요!'; }
 const omFmt=sec=>sec>=60?`${Math.floor(sec/60)}분 ${sec%60}초`:`${sec}초`;
-function omClockDraw(){ const left=omLeft(), m=Math.ceil(left/60); const c=$('#omLeft'); c.textContent=left<=0?'⏳ 오늘 오목 시간 끝 (하루 30분)':`⏳ 오목은 하루 30분까지 · 오늘 ${m}분 남았어요`; c.classList.toggle('low',left<=300);
+function omClockDraw(){ const left=omLeft(), m=Math.ceil(left/60); const c=$('#omLeft'); c.textContent=left<=0?'⏳ 오늘 놀이 시간 끝 (하루 30분)':`⏳ 오목·체스·장기 합쳐 오늘 ${m}분 남았어요`; c.classList.toggle('low',left<=300);
   const sec=OM.ws||(OM.t0?Math.round((Date.now()-OM.t0)/1000):0); $('#omClock').textContent=`⏱ ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}${OM.ws?' 에 이겼어요':''}`; }
-setInterval(()=>{ const on=$('#omok').classList.contains('on'); if(!on) return; if(!document.hidden){ const before=omLeft(); omUse.s++; if(omUse.s%5===0||omUse.s>=OM_MAX) try{ localStorage.setItem('lib3d-omt',JSON.stringify(omUse)); }catch(e){}
-    if(before>0&&omLeft()<=0){ flash('⏳ 오늘 오목 30분을 다 썼어요. 지금 두는 판까지만 둬요!'); omBtn(); } else if(before===301) flash('⏳ 오늘 오목 시간이 5분 남았어요'); }
+setInterval(()=>{ const on=$('#omok').classList.contains('on')||!!($('#bdM')&&$('#bdM').classList.contains('on')); if(!on) return; /* 오목·체스·장기 합쳐 하루 30분 */ if(!document.hidden){ const before=omLeft(); omUse.s++; if(omUse.s%5===0||omUse.s>=OM_MAX) try{ localStorage.setItem('lib3d-omt',JSON.stringify(omUse)); }catch(e){}
+    if(before>0&&omLeft()<=0){ flash('⏳ 오늘 놀이 시간 30분을 다 썼어요. 지금 두는 판까지만 둬요!'); omBtn(); } else if(before===301) flash('⏳ 오늘 놀이 시간이 5분 남았어요'); }
   omClockDraw(); },1000);
 /* 스터디아로 들어온 경우: 기다리던 친구 맞은편에 앉으면 서버에도 '대국 중'으로 남겨서 다른 친구 화면에도 보여요 */
 const OMB={t:0,timer:0};
@@ -4251,7 +4253,7 @@ function nearAct(){ if(intro.on||!document.body.classList.contains('in')) return
   if(st.place==='yard'){
     for(const k in BDOOR){ const [x,z]=BDOOR[k]; cand(x,z,2.8,`🚪 ${PL[k]?PL[k].name.split(' ·')[0]:''} 들어가기`,()=>walkTo([[x,z]],()=>goPlace(k))); }
     cand(0,LZ+5.4,3.2,'🚪 열람실 들어가기',()=>walkTo([[0,LZ+5.4]],()=>goPlace('room')));
-    cand(PAVDOOR[0],PAVDOOR[1],2.8,'🚪 오목 정자 들어가기',()=>walkTo([PAVDOOR],()=>goPlace('omok')));
+    cand(PAVDOOR[0],PAVDOOR[1],2.8,'🚪 달빛 놀이터 들어가기',()=>walkTo([PAVDOOR],()=>goPlace('omok')));
     cand(KGDOOR[0],KGDOOR[1],2.8,LINK?'🏰 왕국 문 열기':'🔒 왕국 문 살펴보기',()=>walkTo([KGDOOR],kgOpen));
     if(!st.bench) for(const h of BENCH){ const b=h.userData.bench; cand(b.position.x,b.position.z,2.6,'🪑 벤치에 앉기',()=>sitBench(b)); }
     if(!(fs.mode&&fs.mode!=='idle')) cand(9.75,12,3,'🎣 낚시하기',()=>walkTo([[9.75,12]],startFishing));
@@ -4311,6 +4313,8 @@ let frLast=0; function frame(){
 if(window.W4LAB) W4LAB({lab,SCP,add,B,label,hitBox,walkTo,me,SFX,xpAdd,qGem,questEv,jnEv});
 /* ❄️ 눈꽃 골짜기 (world/w4-snow.js): 겨울 이벤트 기간에 언 폭포 앞 눈꽃 문 → 눈싸움 던전 */
 if(window.W4SNOW) try{ W4SNOW({link:()=>LINK,call:lbCall,look:mpLook,mkAv:mpMake,wingGive:w=>{ if(!WG.st.got[w]){ WG.st.got[w]=hKey(new Date()); wgSave(); } wingCheck(false); },yard,add,B,label,hitBox,walkTo,me,SFX,xpAdd,critter,PL,st,goPlace,flash,pop,BDOOR,bldHits,getLB:()=>LB,saveSA,view,qbLoad,WF,HYP}); }catch(e){ console.warn('snow',e); }
+/* ♞ 체스 · 楚漢 장기 (world/w4-board.js): 달빛 놀이터 양옆 마루 */
+if(window.W4BOARD) try{ window.__BD=W4BOARD({omS,omF,OMP,PL,st,me,add,B,M,label,hitBox,critter,botLook:omBotLook,walkTo,seatMe,leaveSeat2,SFX,xpAdd,flash,pop,getMP:()=>MP,useLeft:omLeft}); }catch(e){ console.warn('board',e); }
 const ro=new ResizeObserver(()=>{ const w=stage.clientWidth,h=stage.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }); ro.observe(stage);
 frame();
 }
