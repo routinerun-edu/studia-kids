@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.29-1555">
-<script src="../game-data.js?v=2026.12.29-1555"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.29-1614">
+<script src="../game-data.js?v=2026.12.29-1614"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,10 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'event',date:'2026-12-30',start:'2027-01-04',end:'2027-01-10',title:'⚔️ 1월 4일(월) 새 스터디아 오픈! 정리 선물 받기',
+  body:'<p>1월 4일 월요일에 앱을 열면 <b>새 스터디아</b>가 시작돼요. 앱 주소와 아이디는 그대로예요.</p><ul><li>처음 들어오면 <b>🎁 정리 선물</b>을 받아요. 장비 강화 1단계마다 🍪 5개, 장비 조각 1개마다 🍪 1개!</li><li>점수·레벨·연속 기록·칭호·펫·알은 모두 그대로 가져가요.</li></ul><p>12월 월말 레이드는 <b>12월 31일까지</b> 지금 화면에서 할 수 있어요.</p>'},
+{type:'notice',date:'2026-12-30',title:'🌟 1월 4일부터 이렇게 바뀌어요',
+  body:'<ul><li><b>열면 바로 오늘</b>: 공부를 체크하면 그 자리에서 과목 보스를 한 대 때려요.</li><li><b>모으는 것은 2가지</b>: ⭐ 공부 점수와 🍪 쿠키.</li><li><b>마을은 5곳</b>: 햇살 게시판, 망루 성, 달빛도서관, 펫 둥지, 내 집.</li><li><b>주간·월간 보스</b>를 잡으면 🧩 알 조각 1개. 3개면 히든 알! 월간 보스를 잡으면 이야기도 한 장 열려요.</li><li><b>월말 레이드</b>는 매달 25일~말일. 깨면 레어 펫 알!</li><li>모험 길, 장비, 던전, 왕국 구역, 펫 배틀은 1월 3일까지만 해요.</li></ul><p class="small"><a href="student.html?new=1">새 학생 가이드 미리 보기</a> · <a href="rules.html?new=1">새 규칙 미리 보기</a></p>'},
 {type:'notice',date:'2026-12-29',title:'🎵 집중 음악이 5곡이 됐어요',
   body:'<p>도서관 <b>🎵 집중 음악</b>이 1곡에서 <b>5곡</b>으로 늘었어요. 비 오는 창가, 달빛 왈츠, 모닥불 곁에서, 새벽 호수, 별빛 기타가 랜덤으로 이어져요.</p><p>한 곡은 2~3분이고, 5곡이 다 나올 때까지 같은 곡은 다시 나오지 않아요.</p>'},
 {type:'notice',date:'2026-12-28',title:'🪶 달빛도서관이 더 가벼워졌어요',
@@ -300,6 +304,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.29-1555"></script>
+<script src="site.js?v=2026.12.29-1614"></script>
 </body>
 </html>

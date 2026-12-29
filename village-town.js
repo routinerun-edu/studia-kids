@@ -7,7 +7,7 @@
 (function(){
 'use strict';
 const V=SK.VIL;if(!V)return;
-const T=16,COLS=30,ROWS=40,WW=COLS*T,WH=ROWS*T;
+const T=16,COLS=30,WW=COLS*T;let ROWS=40,WH=ROWS*T;
 const O='#3A2418';                         /* 외곽선 */
 const E=s=>V.esc(s),A=()=>V.env();
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -39,7 +39,7 @@ function gptGround(){const K=GK,[c,g]=cv(WW*K,WH*K);g.imageSmoothingEnabled=true
     g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=alpha||1;g.drawImage(lc,0,0);g.restore()}
   g.fillStyle=P('grass');g.fillRect(0,0,WW,WH);
   /* 흙길 */
-  const road=new Path2D();ROADS.forEach(([x,y,w,h])=>road.roundRect(x*T+1,y*T+1,w*T-2,h*T-2,6));road.roundRect(5*T+1,0,2*T-2,10*T,6);
+  const road=new Path2D();ROADS.forEach(([x,y,w,h])=>road.roundRect(x*T+1,y*T+1,w*T-2,h*T-2,6));if(!NGT)road.roundRect(5*T+1,0,2*T-2,10*T,6);
   g.save();g.fillStyle=P('dirt');g.fill(road);g.restore();
   /* 길 테두리: 바깥쪽 가장자리만 (겹친 이음매는 지워요) */
   {const [ec,eg]=cv(WW*K,WH*K);eg.scale(K,K);eg.strokeStyle='rgba(70,95,35,.55)';eg.lineWidth=3;eg.stroke(road);eg.globalCompositeOperation='destination-out';eg.fill(road);
@@ -63,7 +63,7 @@ function pxGround(){const [c,g]=cv(WW,WH),R=rng(515);const P=(x,y,col)=>{g.fillS
   for(let ty=0;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++){const x=tx*T,y=ty*T;g.fillStyle=(tx+ty)%2?'#74C04E':'#7CC856';g.fillRect(x,y,T,T);
     for(let k=0;k<3;k++){const px=x+1+Math.floor(R()*14),py=y+2+Math.floor(R()*13);P(px,py,'#5DA23D');P(px+1,py-1,'#5DA23D')}
     if(R()<.12){const px=x+3+Math.floor(R()*10),py=y+3+Math.floor(R()*10),fc=['#FFFFFF','#FFB3C7','#FFE066','#B9A8FF'][Math.floor(R()*4)];P(px,py,fc);P(px-1,py,fc);P(px+1,py,fc);P(px,py-1,fc);P(px,py+1,'#E9A93C')}}
-  const road=(tx,ty)=>tx>=0&&ty>=0&&tx<COLS&&ty<ROWS&&(ROADS.some(([x,y,w,h])=>tx>=x&&tx<x+w&&ty>=y&&ty<y+h)||(tx>=5&&tx<7&&ty<10));
+  const road=(tx,ty)=>tx>=0&&ty>=0&&tx<COLS&&ty<ROWS&&(ROADS.some(([x,y,w,h])=>tx>=x&&tx<x+w&&ty>=y&&ty<y+h)||(!NGT&&tx>=5&&tx<7&&ty<10));
   for(let ty=0;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++){if(!road(tx,ty))continue;const x=tx*T,y=ty*T;g.fillStyle='#E6C892';g.fillRect(x,y,T,T);
     for(let k=0;k<6;k++)P(x+Math.floor(R()*16),y+Math.floor(R()*16),R()<.5?'#D6B27A':'#F0D7A8');
     g.fillStyle='#C49A62';if(!road(tx,ty-1))g.fillRect(x,y,T,1);if(!road(tx,ty+1))g.fillRect(x,y+T-1,T,1);if(!road(tx-1,ty))g.fillRect(x,y,1,T);if(!road(tx+1,ty))g.fillRect(x+T-1,y,1,T);
@@ -274,6 +274,11 @@ function gateSprite(col,open){const [c,g]=cv(40,44);const {rect}=kit(g);
   else{rect(11,15,18,29,'#4B4658');g.beginPath();g.fillStyle='#4B4658';g.arc(20,15,9,Math.PI,0);g.fill();rect(16,24,8,7,'#E8C15A');rect(17,21,1,3,'#E8C15A');rect(22,21,1,3,'#E8C15A');rect(18,20,4,1,'#E8C15A');rect(19,26,2,3,'#3A2418')}
   rect(2,2,36,6,'#3A2418');rect(3,3,34,4,col);c.hi=0;return c}
 V.TB=BUILD;
+/* 새 스터디아(1/4): 마을 5곳 — 게시판·망루 성·달빛도서관·펫 둥지·내 집. 땅도 작게(29줄), 길도 다섯 곳만 이어요 */
+let NGT=false;
+function ngTown(){if(NGT||!(SK.NG&&SK.NG.on()))return;NGT=true;const K=SK.NG.TOWN,keep=BUILD.filter(b=>K.includes(b.k));BUILD.splice(0,BUILD.length,...keep);
+  BUILD.forEach(b=>{b.n=SK.NG.names[b.k];if(b.k==='home')Object.assign(b,{x:6,y:20.4,foot:[4,16,5,4],door:[6,21.4]})});
+  ROADS.splice(0,ROADS.length,[14,10,12,2],[4,21,22,2],[14,10,2,16],[24,6,2,4]);POND[1]=25.6;ROWS=29;WH=ROWS*T;V.tourLines=SK.NG.tour;V.storyName=SK.NG.names;GROUND=null;SHEET=null}
 /* 별빛 마스터의 마을 안내 (처음 한 번, [나]에서 다시 보기) */
 /* 첫 시작 마을 안내(튜토리얼): 건물마다 "무엇을 하는 곳인지 · 무엇을 얻는지" (지도에 있는 건물만 차례로) */
 V.tourLines=[['board','🪧 햇살 임무 게시판이야. 오늘 할 공부와 달빛도서관 임무가 여기 있어. 공부를 체크하면 점수가 오르고 ⚡궁극기 게이지가 차고, 마을 등불이 하나씩 켜진단다.'],
@@ -290,7 +295,7 @@ V.tourLines=[['board','🪧 햇살 임무 게시판이야. 오늘 할 공부와 
  ['rank','🏃 달리기 광장에선 반 친구들과 점수 달리기를 해. 이번 주 순위와 지난주 시상대를 볼 수 있어.']];
 let TOUR=null;
 let GROUND=null,BLOCK=null,PROPS=null;
-function onRoad(tx,ty){return ROADS.some(([x,y,w,h])=>tx>=x&&tx<x+w&&ty>=y&&ty<y+h)||(Math.hypot(tx+.5-PLAZA[0],ty+.5-PLAZA[1])<PLAZA[2])||(tx>=5&&tx<7&&ty<10)}
+function onRoad(tx,ty){return ROADS.some(([x,y,w,h])=>tx>=x&&tx<x+w&&ty>=y&&ty<y+h)||(Math.hypot(tx+.5-PLAZA[0],ty+.5-PLAZA[1])<PLAZA[2])||(!NGT&&tx>=5&&tx<7&&ty<10)}
 function buildGround(){const R=rng(1227),[c,g]=cv(WW,WH);const {px,rect,ell}=kit(g);const snow=SNOW();
   /* 풀밭: 큰 얼룩(밝은 곳·그늘) + 풀잎 + 꽃무리 */
   const nz=(x,y)=>Math.sin(x*.045+Math.sin(y*.03)*2)*Math.cos(y*.05+x*.01)+Math.sin((x+y)*.021)*.6;
@@ -330,13 +335,13 @@ function buildWorld(){BLOCK=Array.from({length:ROWS},()=>Array(COLS).fill(0));co
   for(let j=Math.floor(POND[1]-POND[3]);j<=Math.ceil(POND[1]+POND[3])-1;j++)for(let i=Math.floor(POND[0]-POND[2]);i<Math.ceil(POND[0]+POND[2]);i++)BLOCK[j][i]=1;
   const busy=(tx,ty)=>onRoad(tx,ty)||BLOCK[ty][tx]||BUILD.some(b=>Math.abs(tx+.5-b.door[0])<2&&Math.abs(ty+.5-b.door[1])<2)||(ty>=33&&tx>=8&&tx<=22);
   const tree=(tx,ty,k)=>{PROPS.push({s:k,x:tx*T+8,y:ty*T+15,tree:1,d:Math.min(tx,ty,COLS-1-tx,ROWS-1-ty),cr:Math.hypot(COLS-1-tx,ty)});BLOCK[ty][tx]=1};
-  for(let tx=0;tx<COLS;tx++){if(!(tx>=5&&tx<7))tree(tx,0,'pine');tree(tx,ROWS-1,'pine')}
+  for(let tx=0;tx<COLS;tx++){if(NGT||!(tx>=5&&tx<7))tree(tx,0,'pine');tree(tx,ROWS-1,'pine')}
   for(let ty=1;ty<ROWS-1;ty++){tree(0,ty,'pine');tree(COLS-1,ty,'pine')}
   for(let ty=1;ty<ROWS-1;ty++)for(let tx=1;tx<COLS-1;tx++){if(busy(tx,ty))continue;/* 심플: 가장자리 한 줄 + 안쪽엔 드문드문 */const near=PX?(tx<3||tx>26||ty<3||ty>ROWS-4):tx<2||tx>27||ty<2;if(R()<(near?(PX?.7:.35):(PX?.05:.035))){const k=R();tree(tx,ty,near?(PX&&R()<.25?'pinePink':'pine'):k<.6?'round':'roundPink')}
     else if(R()<.012)PROPS.push({s:R()<.6?'flowers':'bush',x:tx*T+8,y:ty*T+12})}
   [[13,12],[17,12],[13,20],[17,20]].forEach(([x,y])=>{PROPS.push({s:'lamp',x:x*T+8,y:y*T+14,lamp:1});BLOCK[y][x]=1});
   [[10,18]].forEach(([x,y])=>{PROPS.push({s:'bench',x:x*T+8,y:y*T+10})});
-  for(let i=19;i<27;i++)if(!BLOCK[29][i]&&i!==23){PROPS.push({s:'fence',x:i*T+8,y:29*T+13})}
+  if(!NGT)for(let i=19;i<27;i++)if(!BLOCK[29][i]&&i!==23){PROPS.push({s:'fence',x:i*T+8,y:29*T+13})}
   BUILD.forEach(b=>PROPS.push({s:b.spr,x:b.x*T,y:b.y*T,b}))}
 function walk(tx,ty){return tx>=0&&ty>=0&&tx<COLS&&ty<ROWS&&!BLOCK[ty][tx]}
 function path(sx,sy,ex,ey){const s=[Math.floor(sx/T),Math.floor(sy/T)],e=[Math.floor(ex/T),Math.floor(ey/T)];if(!walk(e[0],e[1]))return null;
@@ -360,23 +365,24 @@ function sprC(k){const key='spr_'+k;if(CHAR[key])return CHAR[key];return CHAR[ke
 
 /* ---------- 마을 화면 ---------- */
 let RUN=null;
-V.renderTown=function(){if(V.loadNews)V.loadNews();const a=A(),S=a.S,v=V.st(),t=a.TODAY(),c=V.todo();if(c.on&&!(v.seen[t]&&v.seen[t].c)){v.seen[t]=Object.assign(v.seen[t]||{},{c:1})}
+V.renderTown=function(){ngTown();if(V.loadNews)V.loadNews();const a=A(),S=a.S,v=V.st(),t=a.TODAY(),c=V.todo();if(c.on&&!(v.seen[t]&&v.seen[t].c)){v.seen[t]=Object.assign(v.seen[t]||{},{c:1})}
   const ms=a.monthScoreRaw(),nx=c.next;
   a.scr.innerHTML=`<div class="vtown"><div class="vhud"><div class="vnm">${E(S.char.name)}<small>햇살 마을 · ${Number(t.slice(5,7))}월 ${ms}점</small></div>
     <div class="vres"><span title="궁극기 게이지">⚡${S.gauge||0}%</span><span>🍪 ${typeof a.cookies==='function'?a.cookies():''}</span></div></div>
    <div class="vworld" id="vworld"><canvas id="vcv"></canvas><div class="vtalk" id="vtalk" hidden></div>
-    <div class="vjoy" id="vjoy"><i></i></div><button class="venter${PX?' px':''}" id="venter" type="button" hidden><b>들어가기</b><small></small></button>${PX?`<div class="vstat2"><b>${E(S.char.name)}</b> · ${Number(t.slice(5,7))}월 ${ms}점<br>⚡ ${S.gauge||0}% · 🍪 ${typeof a.cookies==='function'?a.cookies():''}</div>`:''}</div>
-   ${c.on?(nx?`<button class="vnext" type="button" id="vnext"><small>${c.why==='new'?'처음 며칠은 이 버튼만 따라와요':'다시 왔구나! 버튼만 따라와요'} · ${c.steps.filter(x=>x.ok).length}/${c.steps.filter(x=>!x.skip).length}</small><b>다음 ▶ ${nx.ic} ${E(nx.n)}</b></button>`:`<div class="vnext done"><b>🎉 오늘 할 일 끝! 내일 또 만나</b></div>`)
+    <div class="vjoy" id="vjoy"><i></i></div><button class="venter${PX?' px':''}" id="venter" type="button" hidden><b>들어가기</b><small></small></button>${PX?`<div class="vstat2"><b>${E(S.char.name)}</b>${NGT?`<br>⭐ ${ms}`:` · ${Number(t.slice(5,7))}월 ${ms}점<br>⚡ ${S.gauge||0}%`} · 🍪 ${typeof a.cookies==='function'?a.cookies():''}</div>`:''}</div>
+   ${NGT?`<div class="ngquick vnext0">${SK.NG.quick.map(([k,ic,n])=>`<button type="button" data-q="${k}"><i>${ic}</i>${n}</button>`).join('')}</div>`:c.on?(nx?`<button class="vnext" type="button" id="vnext"><small>${c.why==='new'?'처음 며칠은 이 버튼만 따라와요':'다시 왔구나! 버튼만 따라와요'} · ${c.steps.filter(x=>x.ok).length}/${c.steps.filter(x=>!x.skip).length}</small><b>다음 ▶ ${nx.ic} ${E(nx.n)}</b></button>`:`<div class="vnext done"><b>🎉 오늘 할 일 끝! 내일 또 만나</b></div>`)
      :`<button class="vnext lite" type="button" id="vboard"><b>🪧 오늘 할 일 ${c.steps.filter(x=>x.ok).length}/${c.steps.filter(x=>!x.skip).length}</b><small>${nx?'다음: '+nx.ic+' '+E(nx.n)+((nx.k==='check'||nx.k==='emo'||nx.k==='adv')?' · 누르면 바로 열려요 ▶':' · 노란 화살표를 따라가요'):'다 했어요! 모험 길에서 더 놀 수 있어요'}</small></button>`}</div>`;
   if(PX){const was=document.body.classList.contains('vfull');document.body.classList.add('vfull');if(!was&&window.SK_FIT)window.SK_FIT()}
   /* 화면 높이에 맞춰 마을 창을 꽉 채워요 (아래 버튼·탭은 보이게) */
-  {const w=a.scr.querySelector('#vworld'),nb=a.scr.querySelector('.vnext'),nav=document.querySelector('.nav,.tabs');if(w){const top=w.getBoundingClientRect().top,bot=nav&&nav.getBoundingClientRect().top>top?nav.getBoundingClientRect().top:window.innerHeight;const sc=(w.getBoundingClientRect().width/(w.offsetWidth||1))||1,h=Math.round((bot-top-(nb?nb.getBoundingClientRect().height+16*sc:12*sc))/sc);if(h>380)w.style.height=Math.min(h,1100)+'px'}}
+  {const w=a.scr.querySelector('#vworld'),nb=a.scr.querySelector('.vnext,.ngquick'),nav=document.querySelector('.nav,.tabs');if(w){const top=w.getBoundingClientRect().top,bot=nav&&nav.getBoundingClientRect().top>top?nav.getBoundingClientRect().top:window.innerHeight;const sc=(w.getBoundingClientRect().width/(w.offsetWidth||1))||1,h=Math.round((bot-top-(nb?nb.getBoundingClientRect().height+16*sc:12*sc))/sc);if(h>380)w.style.height=Math.min(h,1100)+'px'}}
   {const q=a.scr.querySelector('#vquest');if(q)q.onclick=()=>q.classList.toggle('open')}
   start(c);
+  a.scr.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>enter(b.dataset.q));
   const nb=a.scr.querySelector('#vnext');if(nb&&nx)nb.onclick=()=>{V.snd('confirm');const k=stepBuilding(nx.k);goTo(k,true)};
   const bb=a.scr.querySelector('#vboard');if(bb)bb.onclick=()=>{V.snd('confirm');if(nx&&(nx.k==='check'||nx.k==='emo'||nx.k==='adv')){V.lastAt='board';nx.go();a.render();window.scrollTo&&window.scrollTo(0,0)}else goTo('board',true)};
   if(!v.hello){v.hello=1;setTimeout(()=>V.intro(ms,go=>{if(go&&TOUR)TOUR()}),300)}
-  else nightAsk(c)};
+  else if(!NGT)nightAsk(c)};
 /* 🌙 밤 5초 체크 (UX 12/18): 밤 9시 반 이후 마을에 왔는데 아직 공부 체크가 없으면, 걷기 전에 바로 체크할지 한 번 물어봐요 (하루 1번) */
 function nightAsk(c){const a=A(),t=a.TODAY(),h=SK.seoulHour?SK.seoulHour():new Date().getHours(),m=new Date().getMinutes(),v=V.st();
   if(!c||!c.next||c.next.k!=='check'||(SK.closed&&SK.closed())||(h<21||(h===21&&m<30))||(v.night===t)||document.querySelector('.sheet,.modal'))return;
@@ -387,7 +393,7 @@ function nightAsk(c){const a=A(),t=a.TODAY(),h=SK.seoulHour?SK.seoulHour():new D
   a.phone.appendChild(sh);sh.querySelector('#nq0').onclick=()=>sh.remove();sh.onclick=e=>{if(e.target===sh)sh.remove()};
   sh.querySelector('#nq1').onclick=()=>{sh.remove();V.snd('confirm');a.UI.tab='today';a.render();window.scrollTo&&window.scrollTo(0,0)}}
 function stepBuilding(k){return {check:'board',emo:'board',pet:'pet',post:'post',adv:'adv'}[k]||'board'}
-function enter(k){const a=A();const map={adv:'adv',raid:'raid',boss:'boss',pet:'pet',home:'me',rank:'rank'};V.lastAt=k;V.snd('confirm');
+function enter(k){const a=A();if(NGT&&k==='board'){V.lastAt=k;V.snd('confirm');return V.news()}if(NGT&&k==='home'){V.lastAt=k;V.snd('confirm');a.UI.tab='me';a.render();window.scrollTo&&window.scrollTo(0,0);return}if(NGT&&!SK.NG.TOWN.includes(k))k='raid';const map={adv:'adv',raid:'raid',boss:'boss',pet:'pet',home:'me',rank:'rank'};V.lastAt=k;V.snd('confirm');
   if(k==='board'){const c=V.todo();if(c.on&&c.next&&(c.next.k==='check'||c.next.k==='emo')){c.next.go();a.render();window.scrollTo&&window.scrollTo(0,0);return}return V.board()}
   if(k==='news'&&V.news){V.news();return}
   if(k==='home'&&V.home){V.home();return}
@@ -426,9 +432,9 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
   const SHV=shadeView(a.shade&&a.shade()),SLEEP=sleepSet(SHV.eff),home=BUILD.find(b=>b.k==='home');
   const imp=SHV.eff>=3?{x:26.4*T,y:22.6*T}:null;
   /* 반 친구 (캐릭터 이름만) */
-  const friends=[];try{(a.roster?a.roster():[]).filter(p=>p.id!==a.UID&&p.id!=='me'&&p.d&&p.d.char).slice(0,6).forEach((p,i)=>{const sp=[[6,22],[24,22],[10,32],[20,32],[15,24],[15,11]][i];friends.push({c:p.d.char,n:p.d.char.name,x:sp[0]*T+8,y:sp[1]*T+8,dir:0,f:0,ft:0,path:null,wait:1+Math.random()*3,sh:charSheet(p.d.char)})})}catch(e){}
+  const friends=[];try{(a.roster?a.roster():[]).filter(p=>p.id!==a.UID&&p.id!=='me'&&p.d&&p.d.char).slice(0,6).forEach((p,i)=>{const sp=(NGT?[[8,22],[22,22],[15,25],[19,22],[15,23],[16,11]]:[[6,22],[24,22],[10,32],[20,32],[15,24],[15,11]])[i];friends.push({c:p.d.char,n:p.d.char.name,x:sp[0]*T+8,y:sp[1]*T+8,dir:0,f:0,ft:0,path:null,wait:1+Math.random()*3,sh:charSheet(p.d.char)})})}catch(e){}
   const master={x:18.6*T,y:18.2*T,n:SK.MASTER.name};
-  const arrowK=course.next?stepBuilding(course.next.k):null;
+  const arrowK=!NGT&&course.next?stepBuilding(course.next.k):null;
   let camF=null,tourOn=false,tourK=null,W=0,H=0,Z=2,DPR=1,camX=0,camY=0,near=null,run=true,last=performance.now(),jv=null,talkT=0;
   let SC=1;function size(){const r=wrap.getBoundingClientRect();W=wrap.clientWidth||r.width;H=wrap.clientHeight||r.height;SC=(r.width/W)||1;DPR=Math.min(2,window.devicePixelRatio||1)*Math.max(1,SC);c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.style.width=W+'px';c.style.height=H+'px';Z=Math.max(1.6,Math.min(H/13,W/11)/T)}
   size();const ro=window.ResizeObserver?new ResizeObserver(size):null;if(ro)ro.observe(wrap);
@@ -437,10 +443,10 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
     const show=()=>{const [k,txt]=L[i],b=BUILD.find(x=>x.k===k),im=SHEET[b.spr];camF=[b.x*T,b.y*T-HI(im)/2+10];tourK=k;V.snd('click');
       talk.innerHTML=`<b>${E(SK.MASTER.name)} · ${E(b.n)} <span style="float:right;color:#A08C7A">${i+1}/${L.length}</span></b>${E(V.fill(txt))}<div class="vtnav"><button type="button" data-x>그만 보기</button><button type="button" data-n>${i===L.length-1?'끝! 🏮':'다음 ▶'}</button></div>`;
       talk.hidden=false;talkT=0;talk.querySelector('[data-n]').onclick=()=>{i++;if(i<L.length)show();else fin()};talk.querySelector('[data-x]').onclick=fin};
-    const fin=()=>{camF=null;tourK=null;joy.style.visibility='';talk.hidden=true;say(course.next?`자, 이제 노란 화살표를 따라 첫 등불을 켜 보자! 다음은 "${course.next.n}"!`:'오늘도 멋졌어! 마을을 마음껏 둘러보렴.',6000)};show()};
+    const fin=()=>{camF=null;tourK=null;joy.style.visibility='';talk.hidden=true;say(NGT?'자, 이제 아래 🌟 오늘에서 첫 체크를 해 보자!':course.next?`자, 이제 노란 화살표를 따라 첫 등불을 켜 보자! 다음은 "${course.next.n}"!`:'오늘도 멋졌어! 마을을 마음껏 둘러보렴.',6000)};show()};
   goTo=function(k,auto){const b=BUILD.find(x=>x.k===k);if(!b)return;const p=path(me.x,me.y,b.door[0]*T,b.door[1]*T+4);if(p){me.path=p;me.goal=k;me.auto=!!auto}else{me.goal=k}};
   /* 첫 인사 */
-  {const nx=course.next,ST=V.shadeTalk||{stage:[],light:[]};const l1=nx?(course.on?`${a.S.char.name}, 노란 화살표를 따라가 보렴. 다음은 "${nx.n}"!`:`오늘은 "${nx.n}"부터 해 볼까? 노란 화살표가 있는 곳이야.`):'오늘 할 일을 다 했구나! 모험 길에서 더 놀아도 좋아.';
+  {const nx=course.next,ST=V.shadeTalk||{stage:[],light:[]};const l1=nx&&NGT?`오늘은 "${nx.n}"가 남았어. 아래 🌟 오늘에서 바로 할 수 있단다.`:nx?(course.on?`${a.S.char.name}, 노란 화살표를 따라가 보렴. 다음은 "${nx.n}"!`:`오늘은 "${nx.n}"부터 해 볼까? 노란 화살표가 있는 곳이야.`):NGT?'오늘 할 일을 다 했구나! 펫 둥지나 망루 성에 들러 볼까?':'오늘 할 일을 다 했구나! 모험 길에서 더 놀아도 좋아.';
     /* 그늘·빛 한마디 (밤 11시~새벽 5시엔 쉼 시간 문구만) */
     let l0='';if(rest)l0=ST.rest||'';else if(SHV.light===3)l0=ST.light[3];else if(SHV.light>=1&&SHV.n>=3&&SHV.c===1)l0=ST.back;else if(SHV.light>=1&&SHV.stage>0)l0=ST.light[SHV.light];else if(SHV.light===0)l0=ST.stage[SHV.stage]||'';
     l0=l0?V.fill(l0):'';if(l0){setTimeout(()=>say(l0,4500),400);setTimeout(()=>say(l1,6000),5200)}else setTimeout(()=>say(l1,6000),400)}
