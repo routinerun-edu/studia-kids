@@ -281,7 +281,7 @@ SK.ANIMALS={
 SK.ANIMAL_KEYS=['croc','lion','rabbit','squirrel','bear','dog','cat'];
 const BODY=["...oooooo...","..oooooooo..",".hooOooOooh.",".hbbbybbbbh.","..oooooooo..","...ll..ll...","...LL..LL..."];
 /* 직업마다 머리 장식 */
-const JOB_HAT={마법사:'wiz',연금술사:'wiz',소환사:'wiz',힐러:'wiz',용사:'sword',기사:'helm',닌자:'band',공주:'crown',왕자:'crown',왕:'crown',여왕:'crown',아이돌:'crown',탐정:'cap',여행가:'cap',모험가:'cap',화가:'beret',요리사:'chef',우주비행사:'helm','드래곤 조련사':'band',운동선수:'band'};
+const JOB_HAT={전사:'band',성기사:'helm',궁수:'cap',마법사:'wiz',연금술사:'wiz',소환사:'wiz',힐러:'wiz',용사:'sword',기사:'helm',닌자:'band',공주:'crown',왕자:'crown',왕:'crown',여왕:'crown',아이돌:'crown',탐정:'cap',여행가:'cap',모험가:'cap',화가:'beret',요리사:'chef',우주비행사:'helm','드래곤 조련사':'band',운동선수:'band'};
 const HATS={
  wiz:{x:2,y:0,rows:["....o...","...oo...","..ooyo..","oooooooo"]},
  crown:{x:3,y:1,rows:["y.yy.y","yyyyyy","yryyry"]},

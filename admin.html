@@ -74,7 +74,6 @@ td.wrapcell{white-space:normal;min-width:220px}
 const API=String((window.RR_CONFIG||{}).API_URL||'').trim();
 const BASE=location.origin+location.pathname.replace(/admin\.html$/,'');
 const KEY='sk-admin-v1';
-const KINGDOM={};Object.keys(SK.KINGDOMS).forEach(k=>KINGDOM[k]=[SK.KINGDOMS[k].n,SK.KINGDOMS[k].c]);
 let ADJ={id:'',date:'',t:'check',a:'math',pts:'',s:'',why:''};
 let MQE=null,MLMSG={};/* MLMSG: 순찰 한마디 쓰는 중 (학생 아이디 → 글) *//* 마스터 의뢰서 쓰는 중: {id,uid,from,to,it:[{a,n,t}×3],memo} */
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -136,7 +135,7 @@ function perRange(today){const t=PER.t;let from,to,label;
 function sumRange(daily,from,to,f){let s=0;Object.keys(daily||{}).forEach(k=>{if(k>=from&&k<=to)s+=(daily[k][f||'r']||0)});return s}
 
 function trialLinkText(s,pw){return `[스터디아 달빛 숲속 도서관] 무료 체험 안내\n\n도서관 주소(누르면 바로 들어가는 창이 떠요): ${BASE}library/?login=1\n이름: ${s.name||''}\n아이디: ${s.id}\n비밀번호: ${pw||'(선생님께 받은 비밀번호)'}\n\n주소를 열고 아이디·비밀번호를 넣으면 달빛 숲속 도서관에 들어가요. 컴퓨터는 WASD·마우스, 휴대폰은 조이스틱으로 걸어 다녀요.\n🎟️ 무료 체험이라 도서관에서 나가면 기록이 처음으로 돌아가고, 랭킹에는 올라가지 않아요. 정식 회원이 되면 그때부터 기록이 쌓여요.\n홈 화면에 추가해 두면 앱처럼 쓸 수 있어요: ${BASE}support/home-icon.html`}
-function studentLinkText(s,pw){return `[스터디아 왕국] 입장 안내\n\n접속 주소: ${BASE}\n이름: ${s.name||''}\n아이디: ${s.id}\n비밀번호: ${pw||'(선생님께 받은 비밀번호)'}\n사용 안내(지원센터): ${BASE}support/\n홈 화면 아이콘 만들기(영상): ${BASE}support/home-icon.html\n보호자 리포트(우리 아이 기록): ${s.parentCode?BASE+'#parent-'+s.parentCode:''}\n\n처음 들어가면 성향 테스트로 왕국을 정하고 동물 캐릭터를 만들어요. 홈 화면에 추가해 두면 앱처럼 쓸 수 있어요.\n공부 체크는 매일 밤 12시까지예요.`}
+function studentLinkText(s,pw){return `[스터디아 왕국] 입장 안내\n\n접속 주소: ${BASE}\n이름: ${s.name||''}\n아이디: ${s.id}\n비밀번호: ${pw||'(선생님께 받은 비밀번호)'}\n사용 안내(지원센터): ${BASE}support/\n홈 화면 아이콘 만들기(영상): ${BASE}support/home-icon.html\n보호자 리포트(우리 아이 기록): ${s.parentCode?BASE+'#parent-'+s.parentCode:''}\n\n처음 들어가면 동물과 직업을 골라 내 캐릭터를 만들어요. 홈 화면에 추가해 두면 앱처럼 쓸 수 있어요.\n공부 체크는 매일 밤 12시까지예요.`}
 /* 왕국 4구역 (12/14부터 모두): 기준을 넘은 아이는 '해금 대기' → 골라서 열어 줘요. 기준을 못 넘어도 열 수 있어요 */
 function petCell(s){const P=s.v1&&s.v1.pet,E=P&&SK.EGGS[P.id];if(!E)return '<span class="muted">-</span>';const st=Math.max(1,Math.min(4,+P.st||1));return `${esc(st>=4?'전설의 '+E.n[2]:E.n[Math.min(3,st)-1])} <span class="muted">${st}단계${P.lv?' · Lv.'+P.lv:''}${s.v1.full?' · 다 자란 펫 '+s.v1.full:''}</span>`}
 function zoneCell(s){if(!SK.v1For(s.id)&&!(s.zone>1))return '<span class="tiny muted">곧</span>';const z=s.zone||1;return `${s.zr?'<span class="pill bad">해금 대기</span> ':''}<select data-zone="${esc(s.id)}" aria-label="${esc(s.name)} 구역" style="min-width:120px">${SK.AREAS.map(Z=>`<option value="${Z.z}" ${Z.z===z?'selected':''}>${Z.z}구역 ${esc(Z.n)}</option>`).join('')}</select>`}
@@ -287,9 +286,9 @@ function render(){
       <div class="stat ${D.pending.length?'alert':''}"><b>${D.pending.length}</b><span>숙제검사·방패 허가 대기</span></div><div class="stat ${newErr?'alert':''}"><b>${newErr}</b><span>새 오류 기록</span></div></div>
     ${stu.some(s=>s.alerts&&s.alerts.length)?`<div class="card" style="border-color:var(--bad)"><h2>마음 신호</h2><p class="small muted">보호자께 연락해 주세요. 한마디 내용은 아이가 공개한 경우에만 학생 기록에서 볼 수 있어요. 상담 안내: 청소년상담 1388.</p>${stu.filter(s=>s.alerts&&s.alerts.length).map(s=>`<p class="small"><b>${esc(s.name)}</b> ${s.char?esc(s.char.name):''} · ${s.alerts.map(a=>`<span class="pill bad">${esc(a)}</span>`).join(' ')}</p>`).join('')}</div>`:''}
     <div class="card"><h2>선생님 허가 기다리는 요청</h2><p class="small muted">학생이 [알리기]를 누르면 여기에 떠요. <b>히든미션: 마스터의 가호</b>(숙제검사)는 확인하면 그날 학생별 점수(기본 주 2회 × 3점, [학생 계정]에서 학생마다 횟수·점수 설정)와 7일 동안 마스터의 가호(데미지 +10%)가 켜져요. <b>스트릭 방패 · 문제 1개만</b>은 허가하면 그날 출석으로 인정되고(연속 기록 유지) ${SK.MINI.dmg} 데미지가 들어가요. 점수는 없어요.</p>${D.pending.length?`<div class="tscroll"><table><thead><tr><th>학생</th><th>캐릭터</th><th>요청</th><th>날짜</th><th></th></tr></thead><tbody>${D.pending.sort((a,b)=>a.date<b.date?1:-1).map((p,i)=>`<tr><td>${esc(p.name)} <span class="tiny muted">${esc(p.id)}</span></td><td>${esc(p.char)}</td><td>${p.kind==='mini'?'<span class="pill">🛡 문제 1개만</span>':'<span class="pill p">히든미션 숙제검사</span>'}</td><td>${fmt(p.date)}</td><td><button class="btn sm" data-ap="${i}">${apLabel(p)}</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">기다리는 요청이 없어요.</p>'}</div>
-    <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>학생 현황</h2><button class="btn ghost sm" type="button" data-kkall>💬 보호자 카톡 모아 보기</button></div>${KKALL?kkAllHTML(act):''}<div class="tscroll"><table><thead><tr><th>학생</th><th>캐릭터 · 왕국</th><th class="r">${esc(PR.short)} 점수</th><th class="r">체크한 날</th><th class="r">데미지</th><th class="r">이번 달</th><th>${PR.one?'그날의 칸':'자주 나온 칸'}</th><th>가호</th><th>동의</th><th>마지막 저장</th></tr></thead><tbody>
-      ${act.slice().sort((a,b)=>pt(b)-pt(a)).map(s=>{const cc={};PR.days.forEach(k=>{const e=dayOf(s,k);if(e&&e.cell)cc[e.cell]=(cc[e.cell]||0)+1});const top=Object.keys(cc).sort((a,b)=>cc[b]-cc[a])[0];const K=s.char&&KINGDOM[s.char.kingdom];
-        return `<tr><td>${esc(s.name)} <span class="tiny muted">${esc(s.id)}</span>${plinkHTML(s)}</td><td>${s.char?`<span class="dot" style="background:${esc(s.char.color)}"></span>${esc(s.char.name)} <span class="tiny muted">${K?K[0]:''}</span>`:'<span class="pill off">캐릭터 전</span>'}</td>
+    <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>학생 현황</h2><button class="btn ghost sm" type="button" data-kkall>💬 보호자 카톡 모아 보기</button></div>${KKALL?kkAllHTML(act):''}<div class="tscroll"><table><thead><tr><th>학생</th><th>캐릭터</th><th class="r">${esc(PR.short)} 점수</th><th class="r">체크한 날</th><th class="r">데미지</th><th class="r">이번 달</th><th>${PR.one?'그날의 칸':'자주 나온 칸'}</th><th>가호</th><th>동의</th><th>마지막 저장</th></tr></thead><tbody>
+      ${act.slice().sort((a,b)=>pt(b)-pt(a)).map(s=>{const cc={};PR.days.forEach(k=>{const e=dayOf(s,k);if(e&&e.cell)cc[e.cell]=(cc[e.cell]||0)+1});const top=Object.keys(cc).sort((a,b)=>cc[b]-cc[a])[0];
+        return `<tr><td>${esc(s.name)} <span class="tiny muted">${esc(s.id)}</span>${plinkHTML(s)}</td><td>${s.char?`<span class="dot" style="background:${esc(s.char.color)}"></span>${esc(s.char.name)}`:'<span class="pill off">캐릭터 전</span>'}</td>
         <td class="r">${pt(s)}</td><td class="r">${dn(s)}<span class="tiny muted">/${PR.days.length}</span></td><td class="r">${dmg(s).toLocaleString()}</td><td class="r">${s.monthPts||sumRange(s.daily,ms,today,'raw')} <span class="tiny muted">/300</span></td><td>${top?`<span class="pill ${['불안','무관심','걱정'].includes(top)?'bad':''}">${top}${PR.one?'':' '+cc[top]+'일'}</span>`:'-'}</td>
         <td>${(()=>{const b=s.bless&&today<=s.bless.until?s.bless:null;const ap=(D.adj||[]).filter(a=>a.t==='bless'&&a.id===s.id&&add(a.date,6)>=today&&(!b||a.date>b.from)).map(a=>a.date).sort().pop();/* 가호는 넣었는데 아이 앱이 아직 안 열려 기록에 없을 때 */
           if(ap)return '<span class="pill p">~'+fmt(add(ap,6))+'</span><div class="tiny muted">앱 열면 켜짐</div>';return b?'<span class="pill p">~'+fmt(b.until)+'</span>':'-'})()}</td><td>${s.consent?'<span class="tiny">'+esc(String(s.consent).slice(0,10))+'</span>':'<span class="pill bad">없음</span>'}</td><td class="tiny">${ago(s.savedAt)}</td></tr>`}).join('')||'<tr><td colspan="10" class="muted">아직 학생 계정이 없어요. [계정 만들기]에서 만들어 주세요.</td></tr>'}
@@ -325,7 +324,7 @@ function render(){
       <li>👪 보호자 링크 [하루] 탭: [오늘]·[최근 7일]·[이번 주]·[지난주] 하루씩 펼쳐 보기 (모든 학생, 12/11~)</li>
       <li>🏃 랭킹 달리기 지도(12/9, 모두): 세로로 꼬불꼬불한 길을 출발선에서 함께 달려가요. 흐린 그림자 = 어제까지 내 자리, +오늘 점수, 어제 대비 ▲▼, 이름표는 1~3등과 나만, '앞 친구까지 ○점'. 🏅 지난주 시상대(1~3등·나의 지난주 순위·지난주 성장왕)와 기간 [지난주]</li>
       <li>🏁 랭킹(🏁 달리기 광장): 기간×과목×구역(+지난주·지난달) 고르기, 지난달 시상대, 펫 랭킹 (rank.html?v1=1)</li>
-      <li>📅 새 달 첫 화면: 이름은 그대로, 왕국만 바꾸기. 이름을 바꾸고 싶은 아이는 마스터(선생님)에게 말하게 안내돼요 → [학생 계정] 캐릭터 칸 ✏️ 이름으로 바꿔 주기(서버 k16). 새 달 1~10일엔 "지난달 최종 순위 ○등" 창이 한 번 떠요</li>
+      <li>📅 새 달 첫 화면: 지난달 결과와 선물. 이름은 그대로. 이름을 바꾸고 싶은 아이는 마스터(선생님)에게 말하게 안내돼요 → [학생 계정] 캐릭터 칸 ✏️ 이름으로 바꿔 주기(서버 k16). 새 달 1~10일엔 "지난달 최종 순위 ○등" 창이 한 번 떠요</li>
       <li>🗺 왕국 4구역([모험] 탭 위 🗺 왕국 지도): 누적 600/1,500/3,000점 넘으면 해금 대기 → [학생 계정] 구역 칸에서 열어 주기</li>
       <li>🌙 달빛도서관(3D 도서관, 서버 k17): 햇살 마을 🌙 달빛도서관 건물 → 같은 아이디로 입장. 도서관 25분 완주는 [오늘]에 안내만 뜨고 공부 체크는 자동 아님. 공부 마치면 🌸+1(하루 8). 꽃집 🌸3→🍪1 · 🌸10→알 하루 · 25분 완주 게이지 +20%(하루 4번) · 반 꽃 목표 150. 랭킹·리포트 제외. 스터디아 없이도 library/ 주소로 혼자 사용 가능(기기 저장)</li>
       <li>🏠 펫 돌보기(🐾 펫 둥지): 🍪 쿠키로 먹이·운동, 교감 무료. 공부 쉬면 시무룩(같이 공격 쉼), 4단계 성장 공부한 날 2/4/6/7일(히든 알 4/6/8/10일). 펫 머리 위 기분 이모티콘, 펫을 톡 누르면 교감</li>
@@ -569,16 +568,17 @@ function aplText(j,a,trial){const t=trial?trialLinkText(j,j.pw):studentLinkText(
 /* ===== 📋 안내 문구: 보호자·학생에게 보낼 문구를 PC에서 고쳐서 [복사] → 카톡 PC·문자·밴드에 붙여 넣기. 고친 글은 이 컴퓨터(localStorage)에 남아요 ===== */
 /* ✨ 새 스터디아(1/4) 한눈에 */
 /* 🗺️ 모험 들판 진도: 학생 앱이 v1.pet.fd=[장,칸,이야기 끝]로 보내요 (서버 변경 없음). 끝까지 본 학생이 있으면 새 이야기를 만들 때! */
-function fieldProg(){const L=((D&&D.students)||[]).filter(s=>s.role==='student'&&s.active&&s.v1&&s.v1.pet&&Array.isArray(s.v1.pet.fd)).map(s=>({n:(s.char&&s.char.name)||s.name||s.id,f:s.v1.pet.fd})).sort((a,b)=>b.f[2]-a.f[2]||b.f[0]-a.f[0]||b.f[1]-a.f[1]);if(!L.length)return '';
+function fieldProg(){const L=((D&&D.students)||[]).filter(s=>s.role==='student'&&s.active&&s.v1&&s.v1.pet&&Array.isArray(s.v1.pet.fd)).map(s=>({n:(s.char&&s.char.name)||s.name||s.id,f:s.v1.pet.fd,h:s.v1.pet.hr})).sort((a,b)=>b.f[2]-a.f[2]||b.f[0]-a.f[0]||b.f[1]-a.f[1]);if(!L.length)return '';
   const end=L.filter(x=>x.f[2]),soon=L.filter(x=>!x.f[2]&&x.f[0]>=10);
   return `${end.length?`<div class="card" style="background:#FFF1C9;border-color:#E0A21B"><b>📖 이야기를 끝까지 본 학생이 있어요: ${end.map(x=>esc(x.n)).join(', ')}</b><p class="small" style="margin:4px 0 0">모험 들판 12장을 모두 읽었어요. 다음 이야기를 만들 때예요. 새 이야기가 나올 때까지 12장 들판을 더 센 몬스터로 다시 돌 수 있어요.</p></div>`:soon.length?`<div class="card" style="background:#EFE8FF"><b>📖 이야기가 곧 끝나요: ${soon.map(x=>`${esc(x.n)} ${x.f[0]}장`).join(', ')}</b><p class="small" style="margin:4px 0 0">이야기는 12장까지 있어요. 다음 이야기를 미리 준비하면 좋아요.</p></div>`:''}
-  <details class="card"><summary><b>🗺️ 모험 들판 진도</b> <span class="muted small">가장 앞선 학생: ${esc(L[0].n)} ${L[0].f[0]}장 ${L[0].f[1]}칸 / 이야기는 12장까지</span></summary><div class="small" style="margin-top:8px;line-height:1.9">${L.map(x=>`${esc(x.n)} <b>${x.f[2]?'이야기 끝':x.f[0]+'장 '+x.f[1]+'/30칸'}</b>`).join(' · ')}</div></details>`}
+  <details class="card"><summary><b>🗺️ 모험 들판 진도</b> <span class="muted small">가장 앞선 학생: ${esc(L[0].n)} ${L[0].f[0]}장 ${L[0].f[1]}칸 / 이야기는 12장까지</span></summary><div class="small" style="margin-top:8px;line-height:1.9">${L.map(x=>`${esc(x.n)} <b>${x.f[2]?'이야기 끝':x.f[0]+'장 '+x.f[1]+'/30칸'}</b>${Array.isArray(x.h)?` (${({war:'전사',pal:'성기사',arc:'궁수',mag:'마법사'})[x.h[0]]||''} Lv.${+x.h[1]||1})`:''}`).join(' · ')}</div></details>`}
 function ngCard(today){const live=today>='2026-12-30';return `<details class="card" ${today<='2027-01-05'?'open':''}><summary><b>✨ 새 스터디아 ${live?'규칙 한눈에':'· 12월 30일에 열려요'}</b></summary><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.8">
       <li>앱을 열면 바로 <b>🌟 오늘</b>. 체크하면 그 자리에서 과목 보스를 한 대 때려요. 아래 버튼은 오늘·마을·나 3개</li>
       <li>화폐 2가지: ⭐ 공부 점수(체크로만) · 🍪 쿠키(펫 먹이·훈련·꾸미기)</li>
       <li>마을 5곳: 🪧 햇살 게시판(소식·편지·쪽지) · 🏰 망루 성(주간·월간 보스, 월말 레이드, 이야기책) · 🌙 달빛도서관 · 🐾 펫 둥지 · 🏠 내 집</li>
       <li>🧩 알 조각: 주간 보스 처치 1 · 월간 보스 처치 1 · 기본 알 4종 1, 3개면 히든 알. 월말 레이드(25일~말일)는 레어 펫 알</li>
       <li>🗺️ <b>새 모험 들판</b>: 그날 공부를 체크하고 마무리 상자까지 열면 나가요. 이야기 돌까지(최대 6칸) 하루 한 번, 지면 3번까지 다시 도전. 🍪는 한 번에 10개 안팎, 랭킹 점수는 없음. 위의 [🗺️ 모험 들판 진도]에서 누가 몇 장인지 보여요</li>
+      <li>🧝 <b>직업·레벨</b>: 전사·성기사·궁수·마법사. 평타와 궁극기를 하나씩 골라 조합하고, 레벨마다 스탯 3점, 2레벨마다 스킬 1점. 들판에서 싸운 만큼과 그날 공부한 만큼 올라요. 왕국 소속은 없앴고 연속 출석 데미지는 모두 받아요</li>
       <li>📖 이야기는 들판 6칸마다 한 쪽, 월간 보스를 잡을 때마다 한 장</li>
       <li>정리 선물(처음 한 번): 장비 강화 1단계 🍪5 · 장비 조각 1개 🍪1 · 장비 카드 🍪5 · 시즌 상자 🍪15</li>
       <li>3일 넘게 쉬다 오면 복귀 선물 🛡 방패 1 · 🍪10</li>
