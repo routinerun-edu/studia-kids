@@ -9,6 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--board:#FFD95A;--on:#2B2F55;--edge:#7A6420;--deep:#2B2F55;--green:#3B4A9A;--mint:#DCE4FB;--note:#FFFDF3;--paper:#FFF8E6;--card:#FFFDF6;--line:#EBD9A0;--ink:#2B2A33;--mut:#5D5747;--gold:#FFE7A8;--red:#C0392B;--navy:#2B2F55}
+/* 단원마다 배경색이 달라요. 1단원은 위의 노란색 그대로 */
+:root[data-u="2"]{--board:#9FD8F5;--paper:#EFF8FD;--card:#FBFEFF;--line:#B5D9EA;--green:#1D5C91}
+:root[data-u="3"]{--board:#FFBE94;--paper:#FFF3EA;--card:#FFFCF9;--line:#EDC9B0;--green:#97401C}
+:root[data-u="4"]{--board:#AEDD9A;--paper:#F1F9EC;--card:#FCFFFA;--line:#C3DFB5;--green:#28643A}
+body,header,footer{transition:background-color .35s}
+@media(prefers-reduced-motion:reduce){body,header,footer{transition:none}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.7 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
 h1,h2,h3{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;line-height:1.2;margin:0}
@@ -343,7 +349,7 @@ else{
   <a class="go" href="${s.go}">실험실에서 직접 해 보기</a>
   <nav class="pn" aria-label="다른 영상">${p?`<a href="#${p.k}"><small>이전 영상</small>${p.n}</a>`:''}${n?`<a class="nx" href="#${n.k}"><small>다음 영상</small>${n.n}</a>`:''}</nav>`; };
   let was=null;
-  const draw=()=>{ const v=read(), s=SETS[v.u];
+  const draw=()=>{ const v=read(), s=SETS[v.u]; document.documentElement.dataset.u=v.u+1;
     $('units').innerHTML=SETS.map((x,j)=>`<a href="#${x.id}${v.kind}"${on(j===v.u)}><b>${j+1}단원</b><span>${x.n.replace(/^\d단원 /,'')}</span></a>`).join('');
     $('now').textContent=s.n;
     $('kinds').innerHTML=[['','실험 영상'],['-book','어휘노트'],['-safe','안전 약속']].map(([k,n])=>`<a href="#${s.id}${k}"${on(k===v.kind)}>${n}</a>`).join('');
