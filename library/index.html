@@ -299,7 +299,7 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.29-1614"></script>
+<script src="../config.js?v=2026.12.30-0126"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -400,22 +400,22 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.29-1614';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.30-0126';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.29-1614"></script>
-<script src="world/w4-terrain.js?v=2026.12.29-1614"></script>
-<script src="world/w4-build.js?v=2026.12.29-1614"></script>
-<script src="world/w4-assets.js?v=2026.12.29-1614"></script>
-<script src="world/w4-stickers.js?v=2026.12.29-1614"></script>
-<script src="world/w4-scilab.js?v=2026.12.29-1614"></script>
-<script src="world/w4-snowfb.js?v=2026.12.29-1614"></script>
-<script src="world/w4-snow.js?v=2026.12.29-1614"></script>
-<script src="world/w4-carol.js?v=2026.12.29-1614"></script>
-<script src="world/w4-focus.js?v=2026.12.29-1614"></script>
-<script src="world/w4-board.js?v=2026.12.29-1614"></script>
-<script src="world/w4-fast.js?v=2026.12.29-1614"></script>
+<script src="world/w4-palette.js?v=2026.12.30-0126"></script>
+<script src="world/w4-terrain.js?v=2026.12.30-0126"></script>
+<script src="world/w4-build.js?v=2026.12.30-0126"></script>
+<script src="world/w4-assets.js?v=2026.12.30-0126"></script>
+<script src="world/w4-stickers.js?v=2026.12.30-0126"></script>
+<script src="world/w4-scilab.js?v=2026.12.30-0126"></script>
+<script src="world/w4-snowfb.js?v=2026.12.30-0126"></script>
+<script src="world/w4-snow.js?v=2026.12.30-0126"></script>
+<script src="world/w4-carol.js?v=2026.12.30-0126"></script>
+<script src="world/w4-focus.js?v=2026.12.30-0126"></script>
+<script src="world/w4-board.js?v=2026.12.30-0126"></script>
+<script src="world/w4-fast.js?v=2026.12.30-0126"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1796,7 +1796,7 @@ function shopDraw(){ const f=st.flowers, stg=eggStage(), cls=SA.classFl+SA.given
     <div class="grid2">${ks.map(k=>{ const [,t,c]=ITEMS[k], own=LB.own&&LB.own[k]; return `<button class="opt" data-buy="${k}" style="padding:12px;font-size:15px" ${!own&&f<c?'disabled':''}>${t}<br><small>${own?(ty==='acc'&&me.userData.look.acc===k?'✅ 쓰는 중':'✅ 가짐 · '+(ty==='acc'?'눌러서 쓰기':'집에 놓기')):'🌸 '+c}</small></button>`; }).join('')}</div>`; }
   if(shopTab==='ck') body=`<div class="lesson">꽃 3송이를 쿠키 1개로 바꿔요. ${LINK?'쿠키는 스터디아 펫 먹이(🍪3)와 운동(🍪5)에 바로 들어가요.':'스터디아로 로그인하면 쿠키가 스터디아 펫에게도 가요.'}</div>
     <div style="font-size:18px;margin:8px 0">내 쿠키 🍪 <b>${SA.ck}</b>개</div><div class="row" style="gap:8px"><button class="go" data-sx="ck1" ${f<3?'disabled':''}>🌸3 → 🍪1</button><button class="ghost" data-sx="ck5" ${f<15?'disabled':''}>🌸15 → 🍪5</button></div>`;
-  if(shopTab==='egg') body=`<div class="lesson">꽃 10송이를 주면 달빛알이 하루 자라요${LINK?(today()>='2027-01-04'?' (스터디아 🍪 쿠키 3개도 받아요)':' (스터디아에서 키우는 알도 하루 더 자라요)'):''}. ${EGG_HATCH}일이면 <b>아기 달토끼</b>가 태어나고, ${EGG_GROW}일이면 <b>월광 토끼</b>가 돼요.</div>
+  if(shopTab==='egg') body=`<div class="lesson">꽃 10송이를 주면 달빛알이 하루 자라요${LINK?(today()>='2026-12-30'?' (스터디아 🍪 쿠키 3개도 받아요)':' (스터디아에서 키우는 알도 하루 더 자라요)'):''}. ${EGG_HATCH}일이면 <b>아기 달토끼</b>가 태어나고, ${EGG_GROW}일이면 <b>월광 토끼</b>가 돼요.</div>
     <div style="font-size:42px;text-align:center">${['🥚','🐰','🌕🐰'][stg]}</div><div style="text-align:center">${['달빛알','아기 달토끼','월광 토끼'][stg]} · ${SA.eggDay}일째</div>
     ${bar(SA.eggDay,EGG_GROW,'#B49AF0')}
     <div class="row"><button class="go" data-sx="egg" ${f<10||(stg===2&&!LINK)?'disabled':''}>🌸10 → 하루 자라기</button></div>`;
@@ -1806,7 +1806,7 @@ function shopDraw(){ const f=st.flowers, stg=eggStage(), cls=SA.classFl+SA.given
     <div style="font-size:16px">우리 반 꽃 <b>${Math.min(cls,CLASS_GOAL)}</b> / ${CLASS_GOAL}</div>${bar(cls,CLASS_GOAL,'#F2B544')}
     ${cls>=CLASS_GOAL?'<div class="exp">🌙 달빛 응원 준비 완료! 레이드 날 자동으로 켜져요.</div>':''}<div class="row"><button class="go" data-sx="give" ${f<1||cls>=CLASS_GOAL?'disabled':''}>🌸 1송이 보태기</button><button class="ghost" data-sx="give5" ${f<5||cls>=CLASS_GOAL?'disabled':''}>🌸 5송이 보태기</button></div>`;
   if(shopTab==='link') body=LINK?`<div class="lesson" style="text-align:left">✅ <b>스터디아 왕국 키즈</b>와 연결됐어요 (${esc(st.name||'나')}).<br>이 도서관은 <b>2구역 '속삭이는 숲'</b>의 <b>달빛도서관</b>이에요. ⭐ 열람실 앞자리는 <b>별빛 마스터</b>(선생님) 자리예요.</div>
-    <div style="font-size:14px;line-height:1.8"><b>스터디아로 가는 것</b><br>🍪 쿠키 ${SA.ck}개 → 펫 쿠키에 더해져요<br>🥚 달빛알 ${SA.eggDay}일 → ${today()>='2027-01-04'?'1월 4일부터는 하루마다 🍪 쿠키 3개를 받아요':'스터디아 알도 그만큼 더 자라요'}<br>⚡ 25분 집중 완주 ${SA.gaugeN}번 → 한 번에 궁극기 게이지 +20%<br>🌙 반 꽃 목표 ${cls>=CLASS_GOAL?'달성!':'모으는 중'}</div>
+    <div style="font-size:14px;line-height:1.8"><b>스터디아로 가는 것</b><br>🍪 쿠키 ${SA.ck}개 → 펫 쿠키에 더해져요<br>🥚 달빛알 ${SA.eggDay}일 → ${today()>='2026-12-30'?'12월 30일부터는 하루마다 🍪 쿠키 3개를 받아요':'스터디아 알도 그만큼 더 자라요'}<br>⚡ 25분 집중 완주 ${SA.gaugeN}번 → 한 번에 궁극기 게이지 +20%<br>🌙 반 꽃 목표 ${cls>=CLASS_GOAL?'달성!':'모으는 중'}</div>
     <div style="font-size:13px;color:var(--muted);margin-top:6px">꽃은 열람실에서 25분을 채울 때마다 1송이씩 하루 ${RULE.earnDay}송이 + 오늘의 건물 미션 ${RULE.bm}송이, 게이지는 하루 ${RULE.gDay}번까지 모여요. 꽃과 아이템은 게임 안에서만 쓰이고, 랭킹 점수와 보호자 리포트는 실제 공부 체크로만 정해져요.</div>
     <div class="row"><a class="go" href="../" style="text-decoration:none;display:flex;align-items:center;justify-content:center">← 스터디아로 돌아가기</a></div>`
     :`<div class="lesson" style="text-align:left">지금은 <b>이 기기에만</b> 저장돼요. 도서관은 혼자서도 마음껏 쓸 수 있어요.<br><br>🏰 <b>스터디아 왕국 키즈</b>를 쓰는 친구는 스터디아에 로그인한 뒤 <b>🌙 달빛도서관 가기</b>로 들어오면, 쿠키·알·궁극기 게이지가 스터디아와 이어져요.</div>
@@ -1824,7 +1824,7 @@ $('#infoB').addEventListener('click',e=>{ const t=e.target;
   const pa=t.closest('[data-pa]'); if(pa){ const k=pa.dataset.pa, c=+pa.dataset.c; if(k===SA.petAcc) return; if(!LB.accOwn[k]&&k!=='none'){ if(st.flowers<c) return flash(`꽃이 ${c}송이 필요해요`); LB.accOwn[k]=1; } LB.acc=k; saveSA(); shopDraw(); SFX.stamp(); return; }
   const b=t.closest('[data-sx]'); if(!b||b.disabled) return; const a=b.dataset.sx;
   if(a==='ck1'&&st.flowers>=3){ LB.ck+=1; } if(a==='ck5'&&st.flowers>=15){ LB.ck+=5; }
-  if(a==='egg'&&st.flowers>=10){ { const before=eggStage(); LB.egg.push({d:today(),p:10}); SA.eggDay=LB.egg.length; if(LINK) setTimeout(()=>flash(today()>='2027-01-04'?'🍪 스터디아 쿠키 3개를 받았어요!':'🥚 스터디아 알도 하루 더 자랐어요!'),200); if(eggStage()!==before) setTimeout(()=>flash(eggStage()===1?'🐰 아기 달토끼가 태어났어요! 마당에서 나를 따라와요':'🌕 월광 토끼로 자랐어요!'),300); } }
+  if(a==='egg'&&st.flowers>=10){ { const before=eggStage(); LB.egg.push({d:today(),p:10}); SA.eggDay=LB.egg.length; if(LINK) setTimeout(()=>flash(today()>='2026-12-30'?'🍪 스터디아 쿠키 3개를 받았어요!':'🥚 스터디아 알도 하루 더 자랐어요!'),200); if(eggStage()!==before) setTimeout(()=>flash(eggStage()===1?'🐰 아기 달토끼가 태어났어요! 마당에서 나를 따라와요':'🌕 월광 토끼로 자랐어요!'),300); } }
   if((a==='give'||a==='give5')&&LINK){ const n=a==='give'?1:5; if(st.flowers>=n) LB.given+=n; }
   saveSA(); shopDraw(); SFX.pop(); });
 // 꽃집 가판대

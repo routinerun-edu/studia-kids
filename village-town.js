@@ -274,7 +274,7 @@ function gateSprite(col,open){const [c,g]=cv(40,44);const {rect}=kit(g);
   else{rect(11,15,18,29,'#4B4658');g.beginPath();g.fillStyle='#4B4658';g.arc(20,15,9,Math.PI,0);g.fill();rect(16,24,8,7,'#E8C15A');rect(17,21,1,3,'#E8C15A');rect(22,21,1,3,'#E8C15A');rect(18,20,4,1,'#E8C15A');rect(19,26,2,3,'#3A2418')}
   rect(2,2,36,6,'#3A2418');rect(3,3,34,4,col);c.hi=0;return c}
 V.TB=BUILD;
-/* 새 스터디아(1/4): 마을 5곳 — 게시판·망루 성·달빛도서관·펫 둥지·내 집. 땅도 작게(29줄), 길도 다섯 곳만 이어요 */
+/* 새 스터디아(12/30): 마을 5곳 — 게시판·망루 성·달빛도서관·펫 둥지·내 집. 땅도 작게(29줄), 길도 다섯 곳만 이어요 */
 let NGT=false;
 function ngTown(){if(NGT||!(SK.NG&&SK.NG.on()))return;NGT=true;const K=SK.NG.TOWN,keep=BUILD.filter(b=>K.includes(b.k));BUILD.splice(0,BUILD.length,...keep);
   BUILD.forEach(b=>{b.n=SK.NG.names[b.k];if(b.k==='home')Object.assign(b,{x:6,y:20.4,foot:[4,16,5,4],door:[6,21.4]})});

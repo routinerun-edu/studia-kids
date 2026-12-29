@@ -2,7 +2,7 @@
  * 규칙·계산은 raid-engine.js(MR), 이 파일은 그리기와 서버 주고받기만 해요.
  * 정기 레이드: 매월 25일~말일, 혼자 하는 레이드 (MR.C.mraid, 아래 raidModal·openRaid).
  * 테스트: 선생님 화면 [테스트 레이드 열기] 또는 주소 뒤 ?raidtest=1 (기록·보상 없음). 여럿이 하는 옛 방식(openLive·sync·openBot)은 mraid.on=0 일 때만 써요 */
-(function(){const ngOn=()=>!!(SK.NG&&SK.NG.on()),eggT=n=>ngOn()?`🍪 쿠키 <b>+${n}</b>`:`🥚 알 부화 가속 <b>+${n}점</b>`;/* 새 스터디아(1/4~): 알 부화 점수 상 → 🍪 */
+(function(){const ngOn=()=>!!(SK.NG&&SK.NG.on()),eggT=n=>ngOn()?`🍪 쿠키 <b>+${n}</b>`:`🥚 알 부화 가속 <b>+${n}점</b>`;/* 새 스터디아(12/30~): 알 부화 점수 상 → 🍪 */
 const QS=new URLSearchParams(location.search);
 const BOT_TEST=QS.has('raidtest');
 const BOSS_TEST=QS.has('bosstest')||BOT_TEST;
@@ -75,13 +75,13 @@ function openRaid(I,test){const S=SKAPP.S,c=S.char||{},now=Date.now(),me=SKAPP.U
 function raidSave(res,dm){if(!M||!M.mr||M.mr.test||M.mr.saved)return null;M.mr.saved=true;const S=SKAPP.S,I=M.mr.I,key=I.id+'#mr';S.mraid=S.mraid||{};S.coopWins=S.coopWins||{};
   const o=S.mraid[I.id]=S.mraid[I.id]||{n:1},W=MR.mraidReward(res);let g=dm>0?W.g:0;if(g===1)g=2;/* coopWins 값 1은 옛 '참가' 표시라 다르게 세요 */
   const was=+S.coopWins[key]||0;let egg=0;if(res.win){o.win=1;o.title=I.boss.title;if(!o.egg){o.egg=1;egg=1;S.eggPiece=(S.eggPiece||0)+(RD().piece||3)}}o.pct=Math.max(+o.pct||0,res.pct||0);o.dm=Math.max(+o.dm||0,dm||0);if(g>was)S.coopWins[key]=g;
-  try{SKAPP.save()}catch(e){}return {W,g,was,egg,best:Math.max(g,was)}}
+  try{SKAPP.save()}catch(e){}const old=ngOn()&&S.ng&&S.ng.cv&&S.ng.cv[key]||0;/* 새 스터디아 전에 🥚로 받은 몫 */return {W,g,was,egg,old,best:Math.max(g,was)}}
 function raidResult(v){const r=v.res||{},s=r.solo||{},I=M.mr.I,test=M.mr.test,box=$m('#mrres'),W=MR.mraidReward(r),sv=raidSave(r,s.dm||0),left=test?0:raidLeft(I),live=!!MR.live(Date.now());
   box.innerHTML=`<div class="card"><h2>${r.win?'🏆 보스 처치!':'💨 보스가 도망갔어요'}</h2><p>${r.win?`${e_(I.boss.n)}을(를) <b>${mmss(s.ms||0)}</b> 만에 쓰러뜨렸어요!`:'보스 체력을 <b>'+r.pct+'%</b> 깎았어요. '+(left&&live?'오늘 한 번 더 도전할 수 있어요!':SK.dayKey()<I.end?'내일 또 도전해요! 공부를 더 하면 더 세져요.':'다음 달에 다시!')}</p>
    <ul class="mrmvp"><li>🗡 내 데미지 ${(s.dm||0).toLocaleString()}</li><li>🏃 피한 불 ${s.dg||0}번</li><li>🟢 슬라임 ${s.sp||0}마리</li><li>💤 기절 ${s.kn||0}번</li></ul>
    <p>${W.l.map(x=>`${x[0]} <b>+${x[1]}</b>`).join(' · ')}</p>
    ${sv&&sv.egg?`<p class="sbbadge"><b>🥚 레어 펫 알을 얻었어요!</b><br><span class="tiny">🧩 히든 알 조각 +${RD().piece} = 레어 펫 알 1개. 🐾 펫에서 알을 만나요</span></p>`:''}
-   ${test?'<p class="tiny">테스트라서 실제로 받지는 않아요</p>':sv?`<p>${eggT(sv.best)}${sv.was?(sv.g>sv.was?` (지난 도전 ${sv.was}보다 올랐어요!)`:' (지난 도전 기록이 더 좋아요)'):''}${r.win?`<br>칭호 <b>[${e_(I.boss.title)}]</b>`:''}</p>`:''}
+   ${test?'<p class="tiny">테스트라서 실제로 받지는 않아요</p>':sv?`<p>${eggT(sv.best-sv.old)}${sv.was?(sv.g>sv.was?` (지난 도전 ${sv.was}보다 올랐어요!)`:' (지난 도전 기록이 더 좋아요)'):''}${r.win?`<br>칭호 <b>[${e_(I.boss.title)}]</b>`:''}</p>`:''}
    ${left&&live?`<button class="btn" type="button" data-again>⚔️ 다시 도전 (오늘 ${left}번 남음)</button>`:''}<button class="btn ${left&&live?'ghost':''}" type="button" data-x>닫기</button></div>`;
   box.hidden=false;const done=()=>{closeMR();try{SKAPP.rerender&&SKAPP.rerender()}catch(e){}};box.querySelector('[data-x]').onclick=done;const a=box.querySelector('[data-again]');if(a)a.onclick=()=>{done();openRaid(I,false)}}
 
