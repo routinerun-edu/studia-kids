@@ -15,19 +15,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.29-1614"></script>
-<script src="game-data.js?v=2026.12.29-1614"></script>
-<script src="sound.js?v=2026.12.29-1614"></script>
-<script src="raid-engine.js?v=2026.12.29-1614"></script>
-<script src="raid.js?v=2026.12.29-1614"></script>
-<script src="village.js?v=2026.12.29-1614"></script>
-<script src="village-roles.js?v=2026.12.29-1614"></script>
-<script src="village-town.js?v=2026.12.29-1614"></script>
-<script src="village-field.js?v=2026.12.29-1614"></script>
-<script src="race-live.js?v=2026.12.29-1614"></script>
-<script src="ng.js?v=2026.12.29-1614"></script>
+<script src="config.js?v=2026.12.30-0126"></script>
+<script src="game-data.js?v=2026.12.30-0126"></script>
+<script src="sound.js?v=2026.12.30-0126"></script>
+<script src="raid-engine.js?v=2026.12.30-0126"></script>
+<script src="raid.js?v=2026.12.30-0126"></script>
+<script src="village.js?v=2026.12.30-0126"></script>
+<script src="village-roles.js?v=2026.12.30-0126"></script>
+<script src="village-town.js?v=2026.12.30-0126"></script>
+<script src="village-field.js?v=2026.12.30-0126"></script>
+<script src="race-live.js?v=2026.12.30-0126"></script>
+<script src="ng.js?v=2026.12.30-0126"></script>
 <script>
-window.RR_VERSION='2026.12.29-1614';
+window.RR_VERSION='2026.12.30-0126';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -725,7 +725,7 @@ function dayScoreOf(st,k){const L=(st.logs||{})[k];if(!L)return {raw:0,rank:0,mi
   const capped=Math.min(chk+ac,DAILY_CAP),mq=+L.mq||0;/* mq: 마스터 의뢰 완수 기본 점수 (랭킹 점수 rank에는 안 들어감) */
   return {raw:Math.max(0,chk+ac+sb+bonus-pen+mq),rank:Math.max(0,capped+sb+bonus-pen),min,subjects:subs.size,chk,ac,sb,bonus,pen,mq}}
 function dayScore(k){return dayScoreOf(S,k)}
-/* 새 스터디아(1/4 오픈, ng.js): NG() = 이 화면이 새 규칙인지 · eggTx = 선물 글자(🥚 알 부화 → 🍪 쿠키) */
+/* 새 스터디아(12/30 오픈, ng.js): NG() = 이 화면이 새 규칙인지 · eggTx = 선물 글자(🥚 알 부화 → 🍪 쿠키) */
 const NG=()=>!!(SK.NG&&SK.NG.on());
 function eggTx(n){return NG()?`🍪 쿠키 +${n}`:`🥚 알 부화 +${n}점`}
 /* 서버 기록을 다 받은 뒤에만 자동 저장(출석·새 시즌·변환)을 해요. 이 기기에 남은 옛 기록이 새 기록을 덮지 않게 */
@@ -756,7 +756,7 @@ function emoDays(st){st=st||S;return Object.keys(st.emo||{}).filter(d=>!st.emo[d
 function wkMon(k){const d=SK.parseDay(k),w=(d.getDay()+6)%7;return SK.addDays(k,-w)}
 function emoWeekN(k,st){const m=wkMon(k||TODAY()),e=SK.addDays(m,6);return emoDays(st).filter(d=>d>=m&&d<=e).length}
 function emoWeekGifts(st,since){const B=SK.EMO_BOX;if(!B)return [];const c={};const f0=wkMon(B.from);emoDays(st).forEach(d=>{const m=wkMon(d);if(m>=f0&&(!since||m>=since))c[m]=(c[m]||0)+1});return Object.keys(c).filter(m=>c[m]>=B.week)}
-function eggBonus(e,st){st=st||S;const ng=!!st.ng&&NG(),old=d=>!ng||SK.NG.oldEgg(st,d);const cw=Object.entries(st.coopWins||{}).filter(([w])=>SK.addDays(w.slice(0,10),6)>=e.start&&(!ng||SK.NG.oldWin(st,w))).reduce((a,[w,v])=>a+(v===1?((SK.COOP&&SK.COOP.egg)||0):(+v||0)),0);/* '알 부화 포함' 선생님 추가 포인트는 알을 나중에 골라도 첫 번째 알에 들어가요 */
+function eggBonus(e,st){st=st||S;const ng=!!st.ng&&NG(),old=d=>!ng||SK.NG.oldEgg(st,d);const cw=Object.entries(st.coopWins||{}).filter(([w])=>SK.addDays(w.slice(0,10),6)>=e.start&&(!ng||SK.NG.oldWin(st,w))).reduce((a,[w,v])=>a+(v===1?((SK.COOP&&SK.COOP.egg)||0):(ng?SK.NG.oldVal(st,w,+v||0):(+v||0))),0);/* '알 부화 포함' 선생님 추가 포인트는 알을 나중에 골라도 첫 번째 알에 들어가요 */
   const f=(st.eggs||[])[0],gift=f&&f.id===e.id&&f.start===e.start?Object.keys(st.logs||{}).filter(k=>k<e.start).reduce((a,k)=>a+adjOf(st.logs[k],'bonus').filter(x=>/알 부화/.test(x.why||'')).reduce((b,x)=>b+(+x.pts||0),0),0):0;
   const emoP=(SK.EMO_EGG||0)*Object.keys(st.emo||{}).filter(d=>d>=e.start&&old(d)&&!st.emo[d].demo).length+(SK.EMO_BOX?SK.EMO_BOX.weekEgg*emoWeekGifts(st,wkMon(e.start)).filter(old).length:0);
   const egA=Object.keys(st.logs||{}).reduce((a,k)=>a+adjOf(st.logs[k],'egg').filter(()=>old(k)&&(k>=e.start||(f&&f.id===e.id&&f.start===e.start))).reduce((b,x)=>b+(+x.pts||0),0),0);/* 선생님 '🥚 알 부화 점수' (랭킹·점수엔 안 들어가요) */

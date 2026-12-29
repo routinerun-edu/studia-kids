@@ -1,9 +1,9 @@
-/* ===== 새 스터디아 (2027-01-04 오픈) =====
+/* ===== 새 스터디아 (2026-12-30 오픈) =====
  * "체크 한 번이 보스 한 대". 화면은 [오늘]·[마을]·[나] 3개, 화폐는 ⭐ 공부 점수와 🍪 쿠키 2가지, 마을은 5곳.
  * 이 파일: 켜지는 날짜 · 데이터 이어받기(정리 선물) · 마을 5곳 · 망루 성 · 이야기책 · 복귀 선물.
  * [오늘]·[나] 화면은 index.html의 ngToday·ngMe.
  *
- * 켜짐: 1월 4일 0시(한국)부터 모두. 그 전에는 test 계정과 서버 없는 화면에서만 (?ng=0 이면 옛 화면).
+ * 켜짐: 12월 30일 0시(한국)부터 모두. 그 전에는 test 계정과 서버 없는 화면에서만 (?ng=0 이면 옛 화면).
  * 데이터: 옛 칸은 지우지 않고 S.ng 한 칸만 더해요 → 옛 화면으로 되돌려도 그대로 보여요.
  *   S.ng={v:1, at:새 규칙 시작일, cw:[그 전에 받은 상 열쇠], gift:{gear,gck,pcs,ck}, seen:안내 본 날}
  *   S.back={날짜:쉰 날 수}  복귀 선물 (방패 1 + 🍪) */
@@ -11,7 +11,7 @@
 'use strict';
 const V=SK.VIL;if(!V)return;
 const QS=new URLSearchParams(location.search);
-const N=SK.NG={open:'2027-01-04',gearCk:5,pcsCk:1,itemCk:{gear:5,chest:15},libEgg:3,back:{days:3,ck:10},piece:{w:1,m:1}};
+const N=SK.NG={open:'2026-12-30',gearCk:5,pcsCk:1,itemCk:{gear:5,chest:15},libEgg:3,back:{days:3,ck:10},piece:{w:1,m:1}};
 const A=()=>V.env(),E=s=>V.esc(s);
 N.live=()=>SK.dayKey()>=N.open;/* 날짜만 (보호자 화면·도서관) */
 N.on=function(){try{const a=A();if(!a||a.UI.mode!=='student'||a.READONLY||!a.S||!a.S.char)return false;if(N.live())return true;if(QS.get('ng')==='0')return false;
@@ -22,15 +22,18 @@ N.on=function(){try{const a=A();if(!a||a.UI.mode!=='student'||a.READONLY||!a.S||
 N.convert=function(S,today,hasLogs){if(S.ng)return false;const ad=S.adv||{},eq=ad.eq||{};
   const gear=(+eq.w||0)+(+eq.s||0)+(+eq.c||0),pcs=Math.max(0,+ad.pcs||0);
   S.ng={v:1,at:today>=N.open?N.open:today,cw:Object.keys(S.coopWins||{}),gift:{gear,pcs,ck:gear*N.gearCk+pcs*N.pcsCk},on:today};
-  /* 1월 1~3일에 이번 달 월간 보스를 이미 잡았으면 알 조각 1개도 챙겨 줘요 */
+  /* 이번 달 월간 보스를 이미 잡았으면 알 조각 1개도 챙겨 줘요 */
+  /* 이미 상을 받은 월말 레이드에 다시 도전해 기록이 오르면, 오른 만큼만 🍪로 줘요 (cv = 바꿀 때까지 받은 값) */
+  S.ng.cv={};Object.keys(S.coopWins||{}).forEach(k=>{if(/#mr$/.test(k))S.ng.cv[k]=+S.coopWins[k]||0});
   try{const P=window.MR&&MR.soloPeriod('m',today);if(P&&(S.badges||{})[P.pid]){S.eggPiece=(S.eggPiece||0)+N.piece.m;S.ng.gift.pc=N.piece.m}}catch(e){}
   if(!hasLogs)S.ng.seen='';return true};
 N.itemsCk=S=>(S.items||[]).reduce((n,x)=>n+(N.itemCk[x.kind]||0),0);/* 과목 보스 장비 카드·시즌 상자 → 🍪 */
 /* 새 규칙이 시작된 뒤 🥚 알 부화 점수로 주던 선물은 모두 🍪로 (알은 공부한 날로만 자라요) */
 N.oldEgg=(S,d)=>!S.ng||d<S.ng.at;
 N.oldWin=(S,k)=>!S.ng||S.ng.cw.indexOf(k)>=0;
+N.oldVal=(S,k,v)=>S.ng&&S.ng.cv&&S.ng.cv[k]!=null?Math.min(v,S.ng.cv[k]):v;
 N.cookies=function(S,x){if(!S.ng)return 0;let n=(+S.ng.gift.ck||0)+N.itemsCk(S);
-  Object.keys(S.coopWins||{}).forEach(k=>{if(!N.oldWin(S,k))n+=+S.coopWins[k]||0});/* 주간 도장·주간/월간 보스·레이드 상 */
+  Object.keys(S.coopWins||{}).forEach(k=>{const v=+S.coopWins[k]||0;n+=N.oldWin(S,k)?v-N.oldVal(S,k,v):v});/* 주간 도장·주간/월간 보스·레이드 상 */
   Object.keys(S.back||{}).forEach(()=>{n+=N.back.ck});
   Object.keys(S.loot||{}).forEach(d=>{if(d>=S.ng.at)n+=3*(S.loot[d]||[]).filter(t=>t==='e').length});
   const lib=((S.libSrv&&S.libSrv.egg)||[]).filter(y=>y&&y.d>=S.ng.at).reduce((a,y)=>a+(+y.p||0),0);n+=Math.floor(lib*N.libEgg/10);
