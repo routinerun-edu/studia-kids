@@ -15,19 +15,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.30-0136"></script>
-<script src="game-data.js?v=2026.12.30-0136"></script>
-<script src="sound.js?v=2026.12.30-0136"></script>
-<script src="raid-engine.js?v=2026.12.30-0136"></script>
-<script src="raid.js?v=2026.12.30-0136"></script>
-<script src="village.js?v=2026.12.30-0136"></script>
-<script src="village-roles.js?v=2026.12.30-0136"></script>
-<script src="village-town.js?v=2026.12.30-0136"></script>
-<script src="village-field.js?v=2026.12.30-0136"></script>
-<script src="race-live.js?v=2026.12.30-0136"></script>
-<script src="ng.js?v=2026.12.30-0136"></script>
+<script src="config.js?v=2026.12.30-0147"></script>
+<script src="game-data.js?v=2026.12.30-0147"></script>
+<script src="sound.js?v=2026.12.30-0147"></script>
+<script src="raid-engine.js?v=2026.12.30-0147"></script>
+<script src="raid.js?v=2026.12.30-0147"></script>
+<script src="village.js?v=2026.12.30-0147"></script>
+<script src="village-roles.js?v=2026.12.30-0147"></script>
+<script src="village-town.js?v=2026.12.30-0147"></script>
+<script src="village-field.js?v=2026.12.30-0147"></script>
+<script src="race-live.js?v=2026.12.30-0147"></script>
+<script src="ng.js?v=2026.12.30-0147"></script>
+<script src="field2.js?v=2026.12.30-0147"></script>
 <script>
-window.RR_VERSION='2026.12.30-0136';
+window.RR_VERSION='2026.12.30-0147';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -1053,7 +1054,7 @@ const scr=$('#screen'),nav=$('#nav'),phone=$('#phone');
 /* 월말 보스 레이드 화면(raid.js)이 앱 상태를 쓰는 다리 */
 window.SKAPP={rerender:()=>render(),petKey:()=>{if(!P2())return '';const P=partner();return P?P.id:''},get S(){return S},get UID(){return UID},get MODE_DB(){return MODE_DB},api:(...x)=>api(...x),toast:t=>toast(t),save:()=>save(),computeDaily:st=>computeDaily(st),syncBgm:()=>syncBgm(),phone};
 /* 햇살 마을(village.js)에 앱 상태·함수를 넘겨 줘요 */
-if(SK.VIL&&SK.VIL.bind)SK.VIL.bind({get S(){return S},get UI(){return UI},get READONLY(){return READONLY},get UID(){return UID},render:()=>render(),save:()=>save(),TODAY:()=>TODAY(),hasStudy:L=>hasStudy(L),mlUnread:()=>mlUnread(),mlOpen:a=>mlOpen(a),mlAll:()=>mlAll(),partner:()=>partner(),mySum:()=>v1Sum(),P2:()=>P2(),p2Of:e=>p2Of(e),petName:e=>petName(e),eggs:()=>eggList().filter(e=>e.stage>=1),setPartner:id=>{S.partner=id;save()},monthScoreRaw:()=>monthScoreRaw(),hydrate:r=>hydrate(r),toast:t=>toast(t),V1:()=>V1(),roster:()=>roster(),cookies:()=>petCookies(),newsHTML:()=>V1()?newsHTML():'',zoneMapHTML:()=>zoneMapHTML(),itemsHTML:()=>itemsHTML(),titleShelfHTML:()=>titleShelfHTML(),castleEvHTML:()=>castleEvHTML(),evBind:r=>evBind(r),evNotice:()=>evNotice(),partyHTML:()=>partyHTML(),setParty:id=>setParty(id),libCardHTML:()=>libCardHTML(),api:(x,d,o)=>api(x,d,o),online:()=>MODE_DB&&!!API,shade:()=>shadeInfo(),zone:()=>zoneOpen(),hofHTML:()=>hofHTML(),weekBossList:()=>weekBossListHTML(),scr,phone});
+if(SK.VIL&&SK.VIL.bind)SK.VIL.bind({get S(){return S},get UI(){return UI},get READONLY(){return READONLY},get UID(){return UID},render:()=>render(),save:()=>save(),TODAY:()=>TODAY(),hasStudy:L=>hasStudy(L),mlUnread:()=>mlUnread(),mlOpen:a=>mlOpen(a),mlAll:()=>mlAll(),partner:()=>partner(),mySum:()=>v1Sum(),P2:()=>P2(),p2Of:e=>p2Of(e),petName:e=>petName(e),eggs:()=>eggList().filter(e=>e.stage>=1),setPartner:id=>{S.partner=id;save()},monthScoreRaw:()=>monthScoreRaw(),hydrate:r=>hydrate(r),toast:t=>toast(t),V1:()=>V1(),roster:()=>roster(),cookies:()=>petCookies(),spend:n=>{const p=petTick();p.spent=(p.spent||0)+n},newsHTML:()=>V1()?newsHTML():'',zoneMapHTML:()=>zoneMapHTML(),itemsHTML:()=>itemsHTML(),titleShelfHTML:()=>titleShelfHTML(),castleEvHTML:()=>castleEvHTML(),evBind:r=>evBind(r),evNotice:()=>evNotice(),partyHTML:()=>partyHTML(),setParty:id=>setParty(id),libCardHTML:()=>libCardHTML(),api:(x,d,o)=>api(x,d,o),online:()=>MODE_DB&&!!API,shade:()=>shadeInfo(),zone:()=>zoneOpen(),hofHTML:()=>hofHTML(),weekBossList:()=>weekBossListHTML(),scr,phone});
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;phone.appendChild(el);setTimeout(()=>el.remove(),2400)}
 function subjDot(s){return s?`var(--${s})`:'var(--gold)'}
 const ICONS={
@@ -1093,7 +1094,7 @@ function render(){setTimeout(syncBgm,0);setTimeout(enhanceScroll,30);
   if(!V1()&&UI.tab==='pet')UI.tab='me';
   /* 햇살 마을(12/14 모두): 첫 화면 = 마을 지도, 아래 탭 = 마을·모험·나 (village.js) */
   const VON=!!(SK.VIL&&SK.VIL.on());
-  if(VON){const ng=NG();if(!UI.vilInit){UI.vilInit=1;if(UI.tab==='today'&&!ng)UI.tab='town'}if(ng&&UI.tab==='adv'&&!SK.NG.field)UI.tab='town';
+  if(VON){const ng=NG();if(!UI.vilInit){UI.vilInit=1;if(UI.tab==='today'&&!ng)UI.tab='town'}if(ng&&UI.tab==='adv')UI.tab='today';
     if(UI.tab==='pet'){const v=S.vil=S.vil||{};v.pet=v.pet||{};if(!v.pet[TODAY()]){v.pet[TODAY()]=1;save()}}
     renderNav(ng?[['today','오늘'],['town','마을'],['me','나']]:[['town','마을'],['adv','모험'],['me','나']],ng?({today:'today',adv:'today',me:'me',rank:'me',boss:UI.bv==='solo'?'town':'today'}[UI.tab]||'town'):['town','adv','me'].includes(UI.tab)?UI.tab:'town',id=>{UI.tab=id;render();scr.scrollTop=0;window.scrollTo&&window.scrollTo(0,0)});nav.classList.remove('six');
     if(UI.tab==='town'||UI.tab==='adv'){(UI.tab==='town'?SK.VIL.renderTown:SK.VIL.renderAdv)();checkSeason();checkLastRank();checkHatch();if(!READONLY){ngWelcome();checkDex();checkHidEgg()}return}}
@@ -2070,7 +2071,7 @@ function lwPodiumHTML(people,me){const wk=periodKeys('lastweek'),pw=wk.map(d=>ad
    ${g&&g.g>0?`<p class="small">🚀 지난주 성장왕 <b>${esc(g.p.d.char.name)}</b> · 그 전주보다 +${g.g}점</p>`:''}</div>`}
 /* ---------- v1 랭킹 (기간 × 과목 × 구역, 펫 랭킹, 지난 시상대) ---------- */
 function v1Sum(){const L=eggList(),P=partner(),N=eggStages('fire').length;let lv=0;if(P&&SK.PET){const p=S.pet||{},xp=(p.xp||{})[P.id+'@'+P.start]||0;lv=Math.min(petLvMax(),1+Math.floor(xp/SK.PET.lvXp))}
-  return {area:zoneOpen(),pet:P?Object.assign({id:P.id,st:P.stage,lv,hid:(S.hidGot||[]).slice(),hat:S.hidAt||{},dex:dexIds().length},P2()?(()=>{const q=p2Of(P),A=S.arena||{};return {es:q.es,o:q.o,ar:{wk:A.wk||'',wp:+A.wp||0,ww:+A.ww||0,...(A.last?{lw:{wk:A.last.wk,wp:+A.last.wp||0}}:{})}}})():{}):null,full:L.filter(e=>e.stage>=Math.max(4,N)).length,ready:zoneProg().ready?1:0}}
+  return {area:zoneOpen(),pet:P?Object.assign({id:P.id,st:P.stage,lv,hid:(S.hidGot||[]).slice(),hat:S.hidAt||{},dex:dexIds().length,...(NG()&&SK.NG.F&&S.adv?{fd:SK.NG.F.sum(S)}:{})},P2()?(()=>{const q=p2Of(P),A=S.arena||{};return {es:q.es,o:q.o,ar:{wk:A.wk||'',wp:+A.wp||0,ww:+A.ww||0,...(A.last?{lw:{wk:A.last.wk,wp:+A.last.wp||0}}:{})}}})():{}):null,full:L.filter(e=>e.stage>=Math.max(4,N)).length,ready:zoneProg().ready?1:0}}
 function v1Of(p){return p.id===UID||p.id==='me'?v1Sum():(p.d.v1||null)}
 const RKPREF=(()=>{try{return JSON.parse(localStorage.getItem('sk-rank-v1')||'{}')}catch(e){return {}}})();
 function rkSet(k,v){RKPREF[k]=v;try{localStorage.setItem('sk-rank-v1',JSON.stringify(RKPREF))}catch(e){}}

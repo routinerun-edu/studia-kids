@@ -21,6 +21,7 @@ let FIMG=null;{const im=new Image();im.onload=()=>{FIMG=im};im.src='img/village/
 const FC_={};function fs(k){if(!FIMG||!FSPR[k])return null;if(FC_[k])return FC_[k];const [x,y,w,h,ww,wh]=FSPR[k],c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(FIMG,x,y,w,h,0,0,w,h);c.ww=ww;c.wh=wh;return FC_[k]=c}
 /* 그림 하나: GPT가 있으면 GPT(world 크기 × m), 없으면 픽셀 스프라이트(px 배율) */
 const PXC={};function pic(k,fb){const im=fs(k);if(im&&V.PX&&V._pxify){const w=Math.round(im.ww*1.25),h=Math.round(im.wh*1.25);const c=PXC[k]||(PXC[k]=V._pxify(im,w,h));return {im:c,w:im.ww,h:im.wh,smooth:0}}if(im)return {im,w:im.ww,h:im.wh,smooth:1};const p=V._tk.sprC(fb);return {im:p,w:p.width/2*1.5,h:p.height/2*1.5,smooth:0}}
+V._ff={pic,fs,MOBK};/* 새 모험 들판(field2.js)이 같은 그림을 써요 */
 let GKf=K;
 let THEME='';function buildPx(){const cave=THEME==='cave',tk=V._tk,[c,g]=tk.cv(FW,FH),R=tk.rng(9031),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};GKf=1;
   for(let ty=0;ty<FR;ty++)for(let tx=0;tx<FC;tx++){const x=tx*T,y=ty*T,sh=cave||ty<FR*.3;g.fillStyle=cave?((tx+ty)%2?'#4A4560':'#514B69'):sh?((tx+ty)%2?'#6E8F5A':'#759761'):((tx+ty)%2?'#74C04E':'#7CC856');g.fillRect(x,y,T,T);

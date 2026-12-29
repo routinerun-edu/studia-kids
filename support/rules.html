@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.30-0136">
+<link rel="stylesheet" href="style.css?v=2026.12.30-0147">
 <script>(function(){var q=/[?&]new=([01])/.exec(location.search),live=q?q[1]==='1':new Date(Date.now()+9*36e5).toISOString().slice(0,10)>='2026-12-30';if(!live)location.replace('rules-old.html'+location.search+location.hash)})()</script>
-<script src="../game-data.js?v=2026.12.30-0136"></script>
+<script src="../game-data.js?v=2026.12.30-0147"></script>
 </head>
 <body data-page="rules">
 
@@ -36,7 +36,23 @@
         <tr><td>랭킹</td><td>과목·구역·권역 대항전</td><td>과목 (구역·권역은 없어짐)</td></tr>
       </tbody></table></div>
       <p><b>그대로인 것</b> 점수표, 하루 30점 상한, 밤 12시 마감, 과목 보스 체력, 레벨, 연속 기록, 칭호, 펫 단계와 레벨, 도감. 랭킹 계산도 그대로예요.</p>
-      <p><b>그대로 열어 둔 것</b> 모험 들판과 장비 강화([오늘]·망루 성에서, 게이지 30% → 3칸, 하루 3번). 새 들판이 나오면 바뀌어요.</p><p><b>없어진 것</b> 충전 레이드와 던전, 히든보스, 왕국 4구역, 펫 배틀, 체크 대시. 기록은 지우지 않고 보관해요.</p></section>
+      <p><b>없어진 것</b> 충전 레이드와 던전, 히든보스, 왕국 4구역, 펫 배틀, 체크 대시. 기록은 지우지 않고 보관해요.</p></section>
+    <section id="field"><h2>⚔️ 모험 들판</h2>
+      <table><tbody>
+        <tr><td>나가는 조건</td><td>그날 공부 체크 1개 이상 + 🎁 마무리 상자 열기</td></tr>
+        <tr><td>하루에 가는 길</td><td>이야기 돌까지 (최대 6칸). 이기면 그날은 끝</td></tr>
+        <tr><td>다시 도전</td><td>하루 3번까지, 남은 칸부터. 질 때마다 다음 도전 ❤️ +1 (최대 +3)</td></tr>
+        <tr><td>칸 순서</td><td>🍪 → 👾 → 🍪 → 🎁 → 👾 → 📜 (한 장 = 30칸, 29번째 칸은 👑 보스)</td></tr>
+        <tr><td>쿠키</td><td>길 🍪1 · 몬스터 2 · 상자 3 · 보스 5 · 이야기 돌 1 · 그날 완료 3 · 한 장 끝 10. 몬스터·상자·보스는 3장마다 1개씩 더</td></tr>
+        <tr><td>하트</td><td>5개로 시작. 싸움에서 이기면 1개 회복</td></tr>
+        <tr><td>내 힘</td><td>기본 100 + 장비 Lv마다 6 + 오늘 공부 체크마다 5 (최대 40)</td></tr>
+        <tr><td>⚡ 궁극기</td><td>오늘 공부 체크마다 10%로 시작 (최대 50%), 때릴 때마다 차요</td></tr>
+        <tr><td>몬스터 체력</td><td>슬라임 520 · 박쥐 380 · 버섯 460 · 꿀벌 150 · 졸개 620 · 보스 4,600. 한 장 갈 때마다 처음의 20%씩 더</td></tr>
+        <tr><td>새 몬스터</td><td>2장 폭탄 씨앗·꾸벅 유령, 3장 데굴 고슴도치·방패 졸개, 4장 쌍둥이 젤리, 5장 꼬마 마법사, 6장 혀쭉 개구리, 7장 자장가 요정</td></tr>
+        <tr><td>화난 몬스터</td><td>2장부터 가끔. 체력 ×1.6</td></tr>
+        <tr><td>장비 강화</td><td>🍪 4 + 지금 레벨 × 2 (Lv10까지)</td></tr>
+        <tr><td>랭킹</td><td>모험 들판은 랭킹 점수에 들어가지 않아요</td></tr>
+      </tbody></table></section>
     <section id="gift"><h2>🎁 정리 선물과 복귀 선물</h2>
       <table><tbody>
         <tr><td>장비 강화</td><td>검·방패·부적 레벨을 더해 1단계마다 🍪 5</td></tr>
@@ -143,7 +159,7 @@
         <tr><td>😞 시무룩</td><td>기분 30 미만 또는 배부름 10 미만 → 같이 공격 0. 죽지 않아요</td></tr>
         <tr><td>펫 레벨</td><td>친밀도 먹이 +2 · 교감 +1 · 운동 +3, 20마다 1레벨 (Lv.1~30)</td></tr>
         <tr><td>잠</td><td>밤 10시~아침 7시 (돌보기 버튼 쉬어요. 누르면 경고음 + "아침 7시에 깨요" 안내. 쿠키 부족·하루 횟수 끝도 경고음 + 이유)</td></tr></tbody></table></section>
-    <section id="book"><h2>📖 이야기책</h2><p>12장. 월간 보스를 잡은 횟수만큼 1장부터 차례로 열려요(12월에 잡은 것도 세요). 1장 1쪽은 처음부터 볼 수 있고, 모험 길에서 읽은 쪽은 그대로 열려 있어요.</p></section>
+    <section id="book"><h2>📖 이야기책</h2><p>12장, 한 장은 6쪽이에요. 모험 들판에서 이야기 돌에 닿을 때마다 한 쪽씩 열려요. 월간 보스를 잡으면 잡은 횟수만큼 1장부터 한 장씩 통째로 열려요. 12장을 다 읽으면 새 이야기가 나올 때까지 12장 들판을 더 센 몬스터로 다시 돌 수 있어요.</p></section>
     <section id="rank2"><h2>🏁 랭킹</h2>
       <table><tbody>
         <tr><td>기간</td><td>일간 · 주간(월~일) · 지난주 · 월간 · 지난달</td></tr>
@@ -201,7 +217,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2026.12.30-0136"></script>
+<script src="site.js?v=2026.12.30-0147"></script>
 <script>
 (function(){const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
@@ -215,6 +231,6 @@ $('ck').innerHTML='<div class="cgrid ck">'+SK.ORDER.map(a=>{const A=SK.ACT[a];re
 
 SK.hydrate(document)})();
 </script>
-<script src="doc-ui.js?v=2026.12.30-0136"></script>
+<script src="doc-ui.js?v=2026.12.30-0147"></script>
 </body>
 </html>
