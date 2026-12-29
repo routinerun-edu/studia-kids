@@ -27,6 +27,9 @@ video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:v
 
 header{background:var(--board);color:var(--on);padding:14px 0 28px}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--on);font-weight:700}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.snd{min-height:44px;padding:0 16px;border:2px solid var(--on);border-radius:999px;background:transparent;color:var(--on);font:700 16px "Gowun Dodum",sans-serif;cursor:pointer}
+.snd:focus-visible{outline:3px solid var(--on);outline-offset:3px}
 .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:36px;align-items:center;margin-top:6px}
 h1{font-size:clamp(32px,4.4vw,48px);color:var(--on)}
 .intro p{margin-top:10px}
@@ -114,7 +117,7 @@ footer .go{background:var(--green);color:#fff}
 </div>
 <div id="open" hidden>
   <header><div class="in">
-    <a class="back" href="../">사이언스런으로 돌아가기</a>
+    <div class="hrow"><a class="back" href="../">사이언스런으로 돌아가기</a><button class="snd" id="snd" type="button"></button></div>
     <div class="intro">
       <div>
         <h1>4-1 과학이랑 친해지기</h1>
@@ -327,7 +330,13 @@ const $=id=>document.getElementById(id);
 if(!MAG.roomOpen()){ $('shut').hidden=false; $('shutMsg').textContent=`${MAG.roomDay()}까지 열었던 곳이에요. 실험은 사이언스런에서 계속할 수 있어요.`; }
 else{
   $('open').hidden=false; $('until').textContent=`과학자료실은 ${MAG.roomDay()}까지 열려 있어요.`;
-  const SAFE=`<h2 tabindex="-1">집에서 실험할 때 꼭 지켜요</h2><ul class="safe"><li>자석은 절대 입에 넣지 않아요. 삼켰다면 바로 어른에게 말하고 병원에 가요.</li><li>힘이 센 자석 두 개 사이에 손가락이 끼지 않게 조심해요.</li><li>스마트폰, 교통 카드, 나침반 가까이에 자석을 두지 않아요.</li><li>철 못과 가위, 핀은 끝이 뾰족하니 어른과 함께 써요.</li><li>끓는 물과 뜨거운 김은 데일 수 있어요. 불을 쓰는 실험은 집에서 혼자 하지 않아요.</li><li>물을 가득 채운 유리병은 얼면 깨질 수 있으니 냉동실에 넣지 않아요.</li></ul>`;
+  /* 단원별 안전 약속 */
+  const SAFE=[
+  ['자석은 절대 입에 넣지 않아요. 삼켰다면 바로 어른에게 말하고 병원에 가요.','힘이 센 자석 두 개 사이에 손가락이 끼지 않게 조심해요.','스마트폰, 교통 카드, 나침반 가까이에 자석을 두지 않아요.','철 못과 가위, 핀은 끝이 뾰족하니 어른과 함께 써요.'],
+  ['끓는 물과 뜨거운 김은 데일 수 있어요. 불을 쓰는 실험은 집에서 혼자 하지 않아요.','데었다면 바로 흐르는 시원한 물에 식히고 어른에게 말해요.','물을 가득 채운 유리병은 얼면 깨질 수 있으니 냉동실에 넣지 않아요.','꽁꽁 언 얼음을 맨손으로 오래 쥐지 않아요.','바닥에 흘린 물은 미끄러우니 바로 닦아요.','젖은 손으로 전기 기구나 콘센트를 만지지 않아요.'],
+  ['마시멜로 화산처럼 뜨거운 것을 쓰는 실험은 꼭 어른과 함께 해요.','스파게티 면이나 우드록을 부러뜨릴 때는 조각이 튈 수 있으니 얼굴에서 멀리 들어요.','흙과 모래를 만진 손으로 눈을 비비지 않아요. 실험이 끝나면 비누로 손을 씻어요.','냇가에서 돌을 살펴볼 때는 어른과 함께 가고, 물이 불었거나 비가 올 때는 가지 않아요.','흙이나 돌이 무너질 수 있는 언덕과 절벽 가까이에는 가지 않아요.','지진으로 흔들리면 책상 아래에서 머리와 몸을 보호하고, 멈추면 계단으로 내려가 넓은 곳으로 가요.'],
+  ['곰팡이는 맨손으로 만지거나 코를 가까이 대고 냄새 맡지 않아요. 살펴볼 때는 마스크를 써요.','곰팡이가 핀 음식은 먹지 않아요. 관찰이 끝나면 봉지에 담긴 그대로 어른과 함께 버려요.','산이나 들에서 본 버섯은 만지거나 먹지 않아요.','돋보기나 현미경으로 해를 보지 않아요. 눈을 크게 다칠 수 있어요.','연못이나 냇가에는 어른과 함께 가고, 떠 온 물은 마시지 않아요.','관찰이 끝나면 비누로 30초 동안 손을 씻어요.']];
+  const safeView=(s,u)=>`<h2 tabindex="-1">${s.n.replace(/^\d단원 /,'')}, 안전하게 실험해요</h2><ul class="safe">${SAFE[u].map(t=>`<li>${t}</li>`).join('')}</ul>`;
   /* 주소 뒤쪽(#)으로 화면을 골라요. #u1 영상 목록, #u1-book 어휘노트, #u1-safe 안전 약속, #stick 실험 하나. #books는 예전 주소 */
   const read=()=>{ const h=location.hash.slice(1), e=SETS.findIndex(s=>s.L.some(x=>x.k===h));
     if(e>=0) return {u:e,kind:'',i:SETS[e].L.findIndex(x=>x.k===h)};
@@ -353,13 +362,20 @@ else{
     $('units').innerHTML=SETS.map((x,j)=>`<a href="#${x.id}${v.kind}"${on(j===v.u)}><b>${j+1}단원</b><span>${x.n.replace(/^\d단원 /,'')}</span></a>`).join('');
     $('now').textContent=s.n;
     $('kinds').innerHTML=[['','실험 영상'],['-book','어휘노트'],['-safe','안전 약속']].map(([k,n])=>`<a href="#${s.id}${k}"${on(k===v.kind)}>${n}</a>`).join('');
-    $('main').innerHTML=v.i>=0?expView(s,v.i):v.kind==='-book'?bookView(BOOKS[v.u]):v.kind==='-safe'?SAFE:listView(s);
+    $('main').innerHTML=v.i>=0?expView(s,v.i):v.kind==='-book'?bookView(BOOKS[v.u]):v.kind==='-safe'?safeView(s,v.u):listView(s);
     /* 영상 하나를 열면 그 영상부터, 목록으로 돌아오면 보던 카드 자리부터 보여요 */
     const top=()=>{ const y=$('open').querySelector('header').offsetHeight; scrollTo(0,y); };
     if(v.i>=0){ top(); if(was) $('main').querySelector('h2').focus({preventScroll:true}); }
     else if(was&&was.i>=0&&was.u===v.u&&!v.kind){ const c=$('main').querySelectorAll('.cards a')[was.i]; c.focus({preventScroll:true}); c.scrollIntoView({block:'center'}); }
     else if(was){ if(scrollY>$('open').querySelector('header').offsetHeight) top(); const f=was.u!==v.u?$('units').children[v.u]:$('kinds').querySelector('[aria-current]'); f.focus({preventScroll:true}); }
     was=v; };
+  /* 누를 때 나는 소리. 단원 카드는 단원마다 높이가 다른 두 음, 나머지는 짧은 톡 소리 */
+  let AC, snd=true; try{ snd=localStorage.getItem('room-snd')!=='0'; }catch(e){}
+  const note=(f,at,len,v)=>{ const t=AC.currentTime+at, o=AC.createOscillator(), g=AC.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+len+.02); };
+  const beep=u=>{ if(!snd) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const go=()=>{ if(u>=0){ const f=[523,587,659,784][u]; note(f,0,.16,.22); note(f*1.5,.08,.24,.2); } else note(880,0,.09,.18); }; AC.state==='running'?go():AC.resume().then(go).catch(()=>{}); }catch(e){} };
+  const sndT=()=>{ $('snd').textContent=snd?'소리 켜짐':'소리 꺼짐'; $('snd').setAttribute('aria-pressed',snd); };
+  $('snd').onclick=()=>{ snd=!snd; try{ localStorage.setItem('room-snd',snd?'1':'0'); }catch(e){} sndT(); beep(-1); }; sndT();
+  document.addEventListener('click',e=>{ const c=e.target.closest('a,summary'); if(c) beep(c.parentNode.id==='units'?[...c.parentNode.children].indexOf(c):-1); });
   history.scrollRestoration='manual';
   addEventListener('hashchange',draw); draw();
   document.fonts&&document.fonts.ready.then(()=>{ if(was.i>=0&&scrollY<innerHeight) scrollTo(0,$('open').querySelector('header').offsetHeight); });
