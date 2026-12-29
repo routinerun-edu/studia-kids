@@ -37,7 +37,19 @@
     ice(t){[2637,3136,2349].forEach((f,i)=>tone(t+i*0.05,f,f*0.98,0.25,'triangle',0.07));noise(t,0.2,0.12,7000,2)},
     alarm(t){for(let i=0;i<6;i++)tone(t+i*0.09,i%2?1760:1568,0,0.07,'square',0.08)},
     magic(t){[72,79,84,88,91].forEach((n,i)=>tone(t+i*0.05,N(n),0,0.14,'triangle',0.08))},
-    roll(t){tone(t,90,60,0.7,'sawtooth',0.06);noise(t,0.7,0.15,400,0.8)}
+    roll(t){tone(t,90,60,0.7,'sawtooth',0.06);noise(t,0.7,0.15,400,0.8)},
+    /* 모험 들판: 베기 3단 · 묵직한 타격 · 구르기 · 회피 · 궁극기 */
+    swing(t){noise(t,0.09,0.16,3400,1.2)},
+    hit1(t){tone(t,210,70,0.10,'sine',0.42);noise(t,0.07,0.4,2600,0.8)},
+    hit2(t){tone(t,240,80,0.10,'sine',0.42);noise(t,0.07,0.4,3200,0.8)},
+    hit3(t){tone(t,150,38,0.26,'sine',0.6);noise(t,0.16,0.5,1500,0.6);tone(t+0.01,700,180,0.12,'sawtooth',0.10)},
+    dash(t){noise(t,0.16,0.2,1500,0.7);tone(t,300,620,0.12,'sine',0.07)},
+    dodge(t){[1568,2093,2637].forEach((f,i)=>tone(t+i*0.04,f,0,0.12,'triangle',0.09))},
+    hurt(t){tone(t,320,110,0.22,'square',0.14);noise(t,0.12,0.25,900,0.7)},
+    pop(t){tone(t,420,1250,0.12,'triangle',0.14);noise(t,0.1,0.18,4200,1)},
+    full(t){[784,988,1175,1568].forEach((f,i)=>tone(t+i*0.06,f,0,0.16,'square',0.08))},
+    cutin(t){noise(t,0.35,0.35,2400,0.5);tone(t,110,880,0.4,'sawtooth',0.12);tone(t+0.4,1760,0,0.5,'triangle',0.10);tone(t+0.4,2217,0,0.5,'triangle',0.07)},
+    blast(t){tone(t,120,28,0.9,'sine',0.7);noise(t,0.8,0.55,500,0.5);noise(t+0.05,0.5,0.25,3000,0.6);[523,659,784,1047].forEach(f=>tone(t+0.12,f,0,0.8,'triangle',0.06))}
   };
   function play(name){if(!on||!SFX[name])return;if(!ac())return;try{SFX[name](ctx.currentTime+0.005)}catch(e){}}
   function buzz(p){if(!on)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
