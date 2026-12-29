@@ -56,6 +56,7 @@ function doPost(e) {
     if (d.action === 'game') return out_(locked_(function () { return game_(d); }));
     if (d.action === 'quiz') return out_(locked_(function () { return quiz_(d); }));
     if (d.action === 'rank') return out_(rank_(d));
+    if (d.action === 'test') return out_(test_(d));
     if (d.action === 'adminLogin') return out_(locked_(function () { return adminLogin_(d); }));
     if (/^admin(Data|Add|Set|Del|Out|Game|Book)$/.test(d.action)) {
       if (!d.token || !CacheService.getScriptCache().get('adm:' + d.token)) return out_({ ok: false, code: 'auth' });
@@ -186,6 +187,19 @@ function quizSum_() {
     String(r[5]).split(', ').filter(String).forEach(function (x) { o[4][x] = (o[4][x] || 0) + 1; });
   });
   return Object.keys(by).map(function (k) { return by[k]; });
+}
+
+/* ===== 어휘 단원평가 ===== */
+/** 단원마다 시험지가 열리는 때(문제풀이 수업이 끝나는 시각, 한국 시각). site.js의 TESTS와 같게 둬요. */
+const TESTS = ['2027-01-09T16:00:00+09:00', '2027-01-23T16:00:00+09:00', '2027-02-13T16:00:00+09:00', '2027-02-27T16:00:00+09:00'];
+/** 때가 되면 그 단원 시험지만 푸는 열쇠를 줘요. 답지를 푸는 B4 열쇠는 알려 주지 않아요. */
+function test_(d) {
+  const n = Number(d.unit);
+  if (!(n >= 1 && n <= TESTS.length && n % 1 === 0)) return { ok: false, code: 'bad' };
+  if (Date.now() < Date.parse(TESTS[n - 1])) return { ok: false, code: 'soon' };
+  const b = adminBook_();
+  if (!b.ok) return b;
+  return { ok: true, key: Utilities.computeHmacSha256Signature('test:4-1-' + n, b.key).map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join('') };
 }
 
 /* ===== 관리자 ===== */

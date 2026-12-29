@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>4-1 과학이랑 친해지기</title>
-<meta name="description" content="초등 4학년 1학기 과학 네 단원의 실험 영상과 어휘노트를 단원별로 골라 보는 과학자료실">
+<meta name="description" content="초등 4학년 1학기 과학 네 단원의 실험 영상, 어휘노트, 단원평가를 단원별로 골라 보는 과학자료실">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -83,7 +83,11 @@ main>.go{margin-top:24px}
 .book img{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:8px}
 .book h3{font-size:26px}
 .book small{font-size:16px;color:var(--mut)}
-.book .go{margin-top:16px}
+.book .go{margin-top:16px}.lock{padding:22px 24px;border:2px dashed var(--line);border-radius:16px;background:var(--card)}
+.lock b{display:block;font:400 24px/1.35 "Jua",sans-serif;color:var(--green)}
+button.go{border:0;font:700 18px "Gowun Dodum",sans-serif;cursor:pointer}button.go:disabled{opacity:.6}
+.tmsg{margin-top:12px;font-weight:700}
+.sheet{display:block;width:100%;max-width:760px;height:auto;margin-top:18px;border:2px solid var(--line);border-radius:8px}
 .safe{margin:16px 0 0;padding-left:1.2em}.safe li{margin:0 0 8px}
 footer{background:var(--board);color:var(--on);padding:40px 0;text-align:center}
 footer p{font:400 clamp(24px,4vw,32px)/1.3 "Jua",sans-serif;color:var(--on);margin-bottom:18px}
@@ -121,7 +125,7 @@ footer .go{background:var(--green);color:#fff}
     <div class="intro">
       <div>
         <h1>4-1 과학이랑 친해지기</h1>
-        <p>단원을 고르면 그 단원의 실험 영상과 어휘노트가 나와요.</p>
+        <p>단원을 고르면 그 단원의 실험 영상, 어휘노트, 단원평가가 나와요.</p>
         <p class="until" id="until"></p>
       </div>
       <nav class="units" id="units" aria-label="단원 고르기"></nav>
@@ -131,7 +135,7 @@ footer .go{background:var(--green);color:#fff}
   <main class="in" id="main"></main>
   <footer><div class="in"><p>이제 내 손으로 실험해 볼까요?</p><a class="go" href="../">사이언스런 들어가기</a></div></footer>
 </div>
-<script src="../site.js?v=1"></script>
+<script src="../site.js?v=2"></script>
 <script src="books.js?v=2"></script>
 <script>
 const LIST=[
@@ -337,13 +341,22 @@ else{
   ['마시멜로 화산처럼 뜨거운 것을 쓰는 실험은 꼭 어른과 함께 해요.','스파게티 면이나 우드록을 부러뜨릴 때는 조각이 튈 수 있으니 얼굴에서 멀리 들어요.','흙과 모래를 만진 손으로 눈을 비비지 않아요. 실험이 끝나면 비누로 손을 씻어요.','냇가에서 돌을 살펴볼 때는 어른과 함께 가고, 물이 불었거나 비가 올 때는 가지 않아요.','흙이나 돌이 무너질 수 있는 언덕과 절벽 가까이에는 가지 않아요.','지진으로 흔들리면 책상 아래에서 머리와 몸을 보호하고, 멈추면 계단으로 내려가 넓은 곳으로 가요.'],
   ['곰팡이는 맨손으로 만지거나 코를 가까이 대고 냄새 맡지 않아요. 살펴볼 때는 마스크를 써요.','곰팡이가 핀 음식은 먹지 않아요. 관찰이 끝나면 봉지에 담긴 그대로 어른과 함께 버려요.','산이나 들에서 본 버섯은 만지거나 먹지 않아요.','돋보기나 현미경으로 해를 보지 않아요. 눈을 크게 다칠 수 있어요.','연못이나 냇가에는 어른과 함께 가고, 떠 온 물은 마시지 않아요.','관찰이 끝나면 비누로 30초 동안 손을 씻어요.']];
   const safeView=(s,u)=>`<h2 tabindex="-1">${s.n.replace(/^\d단원 /,'')}, 안전하게 실험해요</h2><ul class="safe">${SAFE[u].map(t=>`<li>${t}</li>`).join('')}</ul>`;
-  /* 주소 뒤쪽(#)으로 화면을 골라요. #u1 영상 목록, #u1-book 어휘노트, #u1-safe 안전 약속, #stick 실험 하나. #books는 예전 주소 */
+  /* 주소 뒤쪽(#)으로 화면을 골라요. #u1 영상 목록, #u1-book 어휘노트, #u1-test 단원평가, #u1-safe 안전 약속, #stick 실험 하나. #books는 예전 주소 */
   const read=()=>{ const h=location.hash.slice(1), e=SETS.findIndex(s=>s.L.some(x=>x.k===h));
     if(e>=0) return {u:e,kind:'',i:SETS[e].L.findIndex(x=>x.k===h)};
-    const m=h.match(/^u([1-4])(-book|-safe)?$/); return m?{u:m[1]-1,kind:m[2]||'',i:-1}:{u:0,kind:h==='books'?'-book':'',i:-1}; };
+    const m=h.match(/^u([1-4])(-book|-test|-safe)?$/); return m?{u:m[1]-1,kind:m[2]||'',i:-1}:{u:0,kind:h==='books'?'-book':'',i:-1}; };
   const on=c=>c?' aria-current="true"':'';
   const listView=s=>`<h2 tabindex="-1">실험 영상 ${s.L.length}개</h2><p class="lead">보고 싶은 실험을 골라요. 영상은 1분 남짓이에요.</p><ul class="cards">${s.L.map(e=>`<li><a href="#${e.k}"><img src="video/${e.k}.jpg" width="640" height="360" alt=""><div><b>${e.n}</b><span>${e.ask}</span></div></a></li>`).join('')}</ul>`;
   const bookView=b=>`<h2 tabindex="-1">어휘노트 내려받기</h2><p class="lead">단원을 배우기 전에 낱말을 먼저 만나는 노트예요. 내려받아 종이에 뽑아 써요. 빈칸 문제는 수업에서 선생님과 함께 채워요.</p><div class="book"><img src="book/${b.f}.jpg" width="264" height="374" alt=""><div><small>${b.unit}</small><h3>${b.name}</h3><p>${b.about}</p><small>${b.size}</small><br><a class="go" href="book/${b.f}.pdf" download="${b.unit} ${b.name} 어휘노트.pdf" aria-label="${b.name} 어휘노트 내려받기">내려받기</a></div></div>`;
+  /* 어휘 단원평가: 문제풀이 수업이 끝나야 서버가 열쇠를 줘요. 앱 안 브라우저는 내려받기가 막히기도 해서 시험지를 화면에도 보여 줘요 */
+  const testView=(b,u)=>`<h2 tabindex="-1">어휘 단원평가</h2><p class="lead">${b.name} 낱말 15문제예요. 보기 네 개 가운데 하나를 골라요.</p>${MAG.testOpen(u)?`<button class="go" type="button" data-test="${u}">시험지 열기</button><p class="tmsg" role="status"></p><div class="paper"></div>`:`<div class="lock"><b>${MAG.testDay(u)} 수업이 끝나면 열려요</b><p>토요일 오후 4시부터 시험지를 볼 수 있어요. 그때까지 어휘노트로 낱말을 익혀 봐요.</p><a class="go" style="margin-top:14px" href="#u${u+1}-book">어휘노트 보러 가기</a></div>`}`;
+  let urls=[];
+  document.addEventListener('click',async e=>{ const t=e.target.closest('[data-test]'); if(!t) return; beep(-1); const u=+t.dataset.test, b=BOOKS[u], m=t.nextElementSibling, box=m.nextElementSibling; t.disabled=true; m.textContent='시험지를 가져오고 있어요';
+    try{ const [j,f]=await Promise.all([MAG.call({action:'test',unit:u+1}),fetch(`test/${b.f}.bin`,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw 1; return r.arrayBuffer(); })]);
+      if(!j.ok) m.textContent=j.code==='soon'?`아직 열리지 않았어요. ${MAG.testDay(u)} 오후 4시부터 볼 수 있어요.`:'잠시 뒤에 다시 눌러 주세요';
+      else { const p=MAG.splitTest(await MAG.unlock(f,j.key)); urls.forEach(x=>URL.revokeObjectURL(x)); urls=[URL.createObjectURL(p.jpg),URL.createObjectURL(p.pdf)];
+        m.textContent=''; box.innerHTML=`<a class="go" href="${urls[1]}" download="${b.unit} ${b.name} 어휘 단원평가.pdf">시험지 내려받기</a><p class="tmsg">내려받기가 안 되면 크롬이나 사파리에서 이 화면을 열어 주세요.</p><img class="sheet" src="${urls[0]}" width="1075" height="1520" alt="${b.name} 어휘 단원평가 시험지">`; t.hidden=true; } }
+    catch(_){ m.textContent='시험지를 가져오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'; } t.disabled=false; });
   const expView=(s,i)=>{ const e=s.L[i], p=s.L[i-1], n=s.L[i+1]; return `<a class="up" href="#${s.id}">${s.n} 영상 목록으로</a>
   <h2 tabindex="-1">${e.n}</h2><p class="ask">${e.ask}</p>
   <div class="two">
@@ -361,8 +374,8 @@ else{
   const draw=()=>{ const v=read(), s=SETS[v.u]; document.documentElement.dataset.u=v.u+1;
     $('units').innerHTML=SETS.map((x,j)=>`<a href="#${x.id}${v.kind}"${on(j===v.u)}><b>${j+1}단원</b><span>${x.n.replace(/^\d단원 /,'')}</span></a>`).join('');
     $('now').textContent=s.n;
-    $('kinds').innerHTML=[['','실험 영상'],['-book','어휘노트'],['-safe','안전 약속']].map(([k,n])=>`<a href="#${s.id}${k}"${on(k===v.kind)}>${n}</a>`).join('');
-    $('main').innerHTML=v.i>=0?expView(s,v.i):v.kind==='-book'?bookView(BOOKS[v.u]):v.kind==='-safe'?safeView(s,v.u):listView(s);
+    $('kinds').innerHTML=[['','실험 영상'],['-book','어휘노트'],['-test','단원평가'],['-safe','안전 약속']].map(([k,n])=>`<a href="#${s.id}${k}"${on(k===v.kind)}>${n}</a>`).join('');
+    $('main').innerHTML=v.i>=0?expView(s,v.i):v.kind==='-book'?bookView(BOOKS[v.u]):v.kind==='-test'?testView(BOOKS[v.u],v.u):v.kind==='-safe'?safeView(s,v.u):listView(s);
     /* 영상 하나를 열면 그 영상부터, 목록으로 돌아오면 보던 카드 자리부터 보여요 */
     const top=()=>{ const y=$('open').querySelector('header').offsetHeight; scrollTo(0,y); };
     if(v.i>=0){ top(); if(was) $('main').querySelector('h2').focus({preventScroll:true}); }

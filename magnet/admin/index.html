@@ -60,12 +60,13 @@ tbody th{font-size:16px;color:var(--ink);text-align:left;position:sticky;left:0;
   <section class="box"><h2 id="qzT"></h2><p class="mut">한 번에 맞힌 문제 수예요. 여러 번 풀면 가장 많이 맞힌 수가 남아요.</p><div class="scroll" id="quiz"></div><div id="qmiss"></div></section>
   <section class="box"><h2>미니게임</h2><p class="mut">실험을 끝낸 학생에게 AI 로봇과 겨루는 30초 게임이 열려요. 순위는 가장 높은 점수로 계속 쌓여요. 학생들은 상위 5명과 자기 순위만 보고, 순위에는 이름 대신 아이디가 나와요.</p><div class="acts"><button class="sm" id="gmBtn"></button><span class="mut" id="gmMsg" role="status" style="align-self:center;margin:0"></span></div><label for="gmSel">게임 고르기</label><select id="gmSel"></select><div class="scroll" id="games"></div></section>
   <section class="box"><h2>어휘노트 내려받기</h2><p class="mut">과학자료실에는 정답 없는 파일만 있어요. 정답 있는 파일은 선생님으로 들어온 이 화면에서만 받을 수 있어요.</p><ul class="books" id="books"></ul><p class="msg" id="bkMsg" role="status"></p></section>
+  <section class="box"><h2>어휘 단원평가 내려받기</h2><p class="mut">학생 시험지는 과학자료실에서 아래 날짜의 수업이 끝나는 오후 4시에 열려요. 이 화면에서는 언제든 받을 수 있고, 답지는 여기에만 있어요.</p><ul class="books" id="tests"></ul><p class="msg" id="tsMsg" role="status"></p></section>
   <section class="box"><h2>학생 아이디 정하기</h2><p class="mut">한 줄에 한 명씩 <b>아이디, 이름</b>으로 적어요. 이름은 비워 두고 나중에 위에서 적어도 돼요. 아이디는 한글, 영어, 숫자로 2자에서 20자까지예요.</p>
     <form id="addForm"><label for="list">새 아이디</label><textarea id="list" placeholder="별토끼01, 이름&#10;별토끼02"></textarea>
     <div class="acts"><button class="go" id="addGo">아이디 만들기</button><label for="pre" style="margin:0;align-self:center">번호 붙여 한꺼번에</label><input id="pre" style="width:130px" maxlength="16" placeholder="별토끼"><input id="cntN" type="number" min="1" max="60" value="10" style="width:90px" aria-label="몇 명"><button type="button" class="sm" id="gen">목록 채우기</button></div><p class="msg" id="addMsg" role="status"></p></form></section>
   <section class="box" id="kkBox"><h2>아이디 안내 카톡 문구</h2><p class="mut">새 아이디를 만들면 그 아이디의 문구가 여기에 바로 나와요. 복사해서 카톡에 붙여 넣으세요. 보내기 전에 칸 안에서 고쳐도 돼요.</p><label for="kkSel">아이디 고르기</label><select id="kkSel"></select><div id="kk"></div></section>
 </main>
-<script src="../site.js?v=1"></script>
+<script src="../site.js?v=2"></script>
 <script src="../quiz.js?v=1"></script>
 <script src="../room/books.js?v=2"></script>
 <script src="../water/quiz.js?v=2"></script>
@@ -136,6 +137,15 @@ $('#books').onclick=async e=>{ const b=e.target.closest('[data-book]'); if(!b) r
     if(!j.ok){ m.className='msg'; m.textContent=ERR[j.code]||ERR.busy; }
     else { const key=await crypto.subtle.importKey('raw',Uint8Array.from(j.key.match(/../g),h=>parseInt(h,16)),'AES-GCM',false,['decrypt']), pdf=await crypto.subtle.decrypt({name:'AES-GCM',iv:f.slice(0,12)},key,f.slice(12)), a=document.createElement('a');
       a.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'})); a.download=`${k.unit} ${k.name} 어휘노트 (정답 있음).pdf`; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); m.textContent=`${k.name} 정답 있는 파일을 내려받았어요.`; } }
+  catch(_){ m.className='msg'; m.textContent='내려받지 못했어요. 다시 눌러 주세요'; } b.disabled=false; };
+/* 어휘 단원평가: 답지는 B4 열쇠로, 학생 시험지는 B4 열쇠에서 만든 단원별 열쇠로 풀어요(서버의 test_와 같은 방법). */
+$('#tests').innerHTML=BOOKS.map((b,i)=>`<li><b>${esc(b.unit)} ${esc(b.name)} <span class="mut">(${MAG.testDay(i)} ${MAG.testOpen(i)?'열렸어요':'열려요'})</span></b><button class="sm" data-ts="${i}">학생 시험지</button><button class="sm" data-ts="${i}" data-ans="1">선생님용 답지</button></li>`).join('');
+$('#tests').onclick=async e=>{ const b=e.target.closest('[data-ts]'); if(!b) return; const k=BOOKS[b.dataset.ts], ans=!!b.dataset.ans, m=$('#tsMsg'); b.disabled=true; m.className='msg ok'; m.textContent='파일을 준비하고 있어요';
+  try{ const [j,f]=await Promise.all([call({action:'adminBook'}),fetch(`${ans?'':'../room/'}test/${k.f}.bin`,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw 1; return r.arrayBuffer(); })]);
+    if(!j.ok){ m.className='msg'; m.textContent=ERR[j.code]||ERR.busy; }
+    else { let key=j.key; if(!ans){ const T=new TextEncoder(), h=await crypto.subtle.importKey('raw',T.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']); key=[...new Uint8Array(await crypto.subtle.sign('HMAC',h,T.encode('test:'+k.f)))].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+      const d=await MAG.unlock(f,key), pdf=ans?new Blob([d],{type:'application/pdf'}):MAG.splitTest(d).pdf, a=document.createElement('a'), n=ans?'선생님용 답지':'학생 시험지';
+      a.href=URL.createObjectURL(pdf); a.download=`${k.unit} ${k.name} 어휘 단원평가 (${n}).pdf`; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); m.textContent=`${k.name} ${n}를 내려받았어요.`; } }
   catch(_){ m.className='msg'; m.textContent='내려받지 못했어요. 다시 눌러 주세요'; } b.disabled=false; };
 /* 아이디 안내 카톡 문구: 새로 만든 아이디(KK)마다 학생용과 학부모용을 보여 줘요. 고친 문구는 KKT에 두어 화면을 새로 그려도 남아요. */
 let KK=[], KKT={}; const KKW={s:'학생에게',p:'학부모님께'}, HOME=new URL('../',location.href).href;
