@@ -299,7 +299,7 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.28-2242"></script>
+<script src="../config.js?v=2026.12.29-1555"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -400,21 +400,22 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.28-2242';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.29-1555';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.28-2242"></script>
-<script src="world/w4-terrain.js?v=2026.12.28-2242"></script>
-<script src="world/w4-build.js?v=2026.12.28-2242"></script>
-<script src="world/w4-assets.js?v=2026.12.28-2242"></script>
-<script src="world/w4-stickers.js?v=2026.12.28-2242"></script>
-<script src="world/w4-scilab.js?v=2026.12.28-2242"></script>
-<script src="world/w4-snowfb.js?v=2026.12.28-2242"></script>
-<script src="world/w4-snow.js?v=2026.12.28-2242"></script>
-<script src="world/w4-carol.js?v=2026.12.28-2242"></script>
-<script src="world/w4-board.js?v=2026.12.28-2242"></script>
-<script src="world/w4-fast.js?v=2026.12.28-2242"></script>
+<script src="world/w4-palette.js?v=2026.12.29-1555"></script>
+<script src="world/w4-terrain.js?v=2026.12.29-1555"></script>
+<script src="world/w4-build.js?v=2026.12.29-1555"></script>
+<script src="world/w4-assets.js?v=2026.12.29-1555"></script>
+<script src="world/w4-stickers.js?v=2026.12.29-1555"></script>
+<script src="world/w4-scilab.js?v=2026.12.29-1555"></script>
+<script src="world/w4-snowfb.js?v=2026.12.29-1555"></script>
+<script src="world/w4-snow.js?v=2026.12.29-1555"></script>
+<script src="world/w4-carol.js?v=2026.12.29-1555"></script>
+<script src="world/w4-focus.js?v=2026.12.29-1555"></script>
+<script src="world/w4-board.js?v=2026.12.29-1555"></script>
+<script src="world/w4-fast.js?v=2026.12.29-1555"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -3793,28 +3794,17 @@ function parkOn(){ if(pk.on||mu.on) return; if(!pkInit()) return; mu.ctx.resume(
 function parkOff(){ if(!pk.on) return; pk.on=false; pk.tm.forEach(clearTimeout); pk.tm=[]; CR.at=0; const t=mu.ctx.currentTime; pk.out.gain.cancelScheduledValues(t); pk.out.gain.setValueAtTime(pk.out.gain.value,t); pk.out.gain.linearRampToValueAtTime(0,t+1); $('#park').setAttribute('aria-pressed','false'); }
 function parkAuto(){ const here=st.place==='yard'||(crOn()&&(st.place==='snow'||st.place==='home')); if(pk.want && here && !mu.on && !intro.on){ if(pk.on&&crOn()&&st.place==='home'&&CR.s&&CR.s.mood!=='calm'){ parkOff(); setTimeout(parkAuto,1100); return; } parkOn(); } else parkOff(); }
 $('#park').onclick=()=>{ if(pk.on){ pk.want=false; parkOff(); } else { pk.want=true; if(mu.on){ musicOff(); $('#music').setAttribute('aria-pressed','false'); } parkOn(); } try{ localStorage.setItem('lib3d-park',pk.want?'on':'off'); }catch(e){} };
-/* ---------- 집중 음악 (브라우저에서 바로 만드는 잔잔한 피아노 + 빗소리) ---------- */
-const mu={ctx:null,on:false,tm:[],ci:0};
+/* ---------- 집중 음악 5곡 랜덤 (악보·연주기: world/w4-focus.js) ---------- */
+const mu={ctx:null,on:false,pl:null};
 const hz=n=>440*Math.pow(2,(n-69)/12);
-function voice(freq,type,t0,dur,vol,dest,att=.02){ const c=mu.ctx, o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+att); g.gain.exponentialRampToValueAtTime(.0001,t0+dur); o.connect(g); g.connect(dest); o.start(t0); o.stop(t0+dur+.1); }
-const CH=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]];
-function chord(){ if(!mu.on) return; const c=mu.ctx, t=c.currentTime+.05, ch=CH[mu.ci++%4];
-  ch.forEach(n=>{ voice(hz(n),'triangle',t,7.5,.035,mu.lp,1.6); voice(hz(n)*1.003,'sine',t,7.5,.03,mu.lp,1.6); }); voice(hz(ch[0]-12),'sine',t,7,.07,mu.lp,.8);
-  mu.tm.push(setTimeout(chord,6000)); }
-const PENT=[72,74,76,79,81,84,86];
-function pluck(){ if(!mu.on) return; if(Math.random()>.3){ const t=mu.ctx.currentTime+.02, n=PENT[Math.floor(Math.random()*PENT.length)]; voice(hz(n),'sine',t,1.8,.06,mu.lp); voice(hz(n),'sine',t,1.4,.03,mu.dl); }
-  mu.tm.push(setTimeout(pluck,700+Math.random()*1300)); }
 function musicOn(){
-  const C=window.AudioContext||window.webkitAudioContext; if(!C) return false;
-  if(!mu.out){ const c=mu.ctx=mu.ctx||new C(); mu.out=c.createGain(); mu.out.gain.value=0; mu.out.connect(c.destination);
-    mu.lp=c.createBiquadFilter(); mu.lp.type='lowpass'; mu.lp.frequency.value=1600; mu.lp.connect(mu.out);
-    mu.dl=c.createDelay(); mu.dl.delayTime.value=.45; const fb=c.createGain(); fb.gain.value=.35; mu.dl.connect(fb); fb.connect(mu.dl); mu.dl.connect(mu.lp);
-    const len=c.sampleRate*6, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0); let l=0;
-    for(let i=0;i<len;i++){ l=(l+.02*(Math.random()*2-1))/1.02; d[i]=l*3.2; } for(let i=0;i<2000;i++){ const k=i/2000; d[i]*=k; d[len-1-i]*=k; }
-    const n=c.createBufferSource(); n.buffer=buf; n.loop=true; const nf=c.createBiquadFilter(); nf.type='lowpass'; nf.frequency.value=800; const ng=c.createGain(); ng.gain.value=.18; n.connect(nf); nf.connect(ng); ng.connect(mu.out); n.start(); }
-  mu.ctx.resume(); const t=mu.ctx.currentTime; mu.out.gain.cancelScheduledValues(t); mu.out.gain.setValueAtTime(mu.out.gain.value,t); mu.out.gain.linearRampToValueAtTime(.6,t+2);
-  mu.on=true; chord(); pluck(); return true; }
-function musicOff(){ mu.on=false; mu.tm.forEach(clearTimeout); mu.tm=[]; if(!mu.ctx) return; const t=mu.ctx.currentTime; mu.out.gain.cancelScheduledValues(t); mu.out.gain.setValueAtTime(mu.out.gain.value,t); mu.out.gain.linearRampToValueAtTime(0,t+.8); }
+  const C=window.AudioContext||window.webkitAudioContext; if(!C||!window.W4FOCUS) return false;
+  const c=mu.ctx=mu.ctx||new C(); mu.pl=mu.pl||W4FOCUS.player(c,c.destination,{onSong:s=>{ $('#music').title='🎵 지금 나오는 곡: '+s.n; }});
+  c.resume(); mu.on=true; mu.pl.start(); return true; }
+function musicOff(){ mu.on=false; if(mu.pl) mu.pl.stop(); $('#music').title=''; }
+/* 전화·알림·화면 잠금 뒤에는 브라우저가 소리를 멈춰 둔 채예요. 돌아오거나 화면을 만지면 다시 켜요 */
+function muWake(){ if(!mu.ctx||!(mu.on||pk.on)) return; if(mu.ctx.state!=='running'&&mu.ctx.state!=='closed'&&!document.hidden){ const p=mu.ctx.resume(); if(p&&p.catch) p.catch(()=>{}); } if(mu.on) mu.pl.wake(); }
+document.addEventListener('visibilitychange',muWake); document.addEventListener('pointerdown',()=>{ if(mu.ctx&&mu.ctx.state!=='running') muWake(); },true);
 $('#music').onclick=()=>{ if(mu.on){ musicOff(); $('#music').setAttribute('aria-pressed','false'); } else { parkOff(); try{ if(musicOn()) $('#music').setAttribute('aria-pressed','true'); }catch(e){} } };
 
 /* ---------- 효과음 (모두 페이지가 직접 만드는 소리) ---------- */

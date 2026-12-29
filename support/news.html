@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.28-2242">
-<script src="../game-data.js?v=2026.12.28-2242"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.29-1555">
+<script src="../game-data.js?v=2026.12.29-1555"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-29',title:'🎵 집중 음악이 5곡이 됐어요',
+  body:'<p>도서관 <b>🎵 집중 음악</b>이 1곡에서 <b>5곡</b>으로 늘었어요. 비 오는 창가, 달빛 왈츠, 모닥불 곁에서, 새벽 호수, 별빛 기타가 랜덤으로 이어져요.</p><p>한 곡은 2~3분이고, 5곡이 다 나올 때까지 같은 곡은 다시 나오지 않아요.</p>'},
 {type:'notice',date:'2026-12-28',title:'🪶 달빛도서관이 더 가벼워졌어요',
   body:'<p>마당과 방, 눈꽃 골짜기를 더 가볍게 그리도록 바꿨어요. 모습은 거의 그대로예요.</p><p>그래도 버벅이면 <b>☰ 메뉴 → 🪶 라이트 버전</b>을 눌러 보세요. 라이트 버전도 더 가벼워졌고, 밤에는 가까운 등불 4개만 둘레를 밝혀요.</p>'},
 {type:'notice',date:'2026-12-28',title:'❄️ 눈꽃 골짜기 눈에 그늘이 생겼어요',
@@ -298,6 +300,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.28-2242"></script>
+<script src="site.js?v=2026.12.29-1555"></script>
 </body>
 </html>
