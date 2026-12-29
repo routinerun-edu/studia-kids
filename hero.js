@@ -45,13 +45,16 @@ H.JK=Object.keys(H.J);H.SK=['a1','a2','u1','u2'];
 /* 예전에 고른 꾸밈 직업 → 어울리는 직업 추천 */
 H.hint=j=>({기사:'pal',왕:'pal',왕자:'pal',힐러:'pal',수의사:'pal',마법사:'mag',연금술사:'mag',소환사:'mag',과학자:'mag',발명가:'mag',공주:'mag',여왕:'mag',닌자:'arc',탐정:'arc',여행가:'arc',모험가:'arc',우주비행사:'arc'}[j]||H.JK.find(k=>H.J[k].n===j)||'war');
 
-/* 새 캐릭터 그림이 오면: H.ART['rabbit-war']={src:'img/hero/rabbit-war.png',w:64,h:64,sc:.5}
+/* 새 캐릭터 그림이 오면: H.ART['rabbit-war']={src:'img/hero/rabbit-war.png',sc:.5}
+ * 칸 크기는 그림 가로÷4, 세로÷5로 읽고, 발바닥 높이는 첫 칸에서 스스로 찾아요
  * 한 줄 = 한 동작(rows 순서) × 4칸, 오른쪽 보는 그림만. 없으면 지금 픽셀 그림 + 무기 */
 H.ART={};H.rows=['idle','walk','attack','ult','down'];const IM={};
-/* 새 그림의 옷은 파랑(#2F6BFF 계열)으로 그려 와요 → 파란 점만 아이가 고른 오라 색으로 바꿔요 */
+/* 새 그림의 옷은 파랑(#2F6BFF 계열)으로 그려 와요 → 파란 점(색상 .55~.71, 채도 .5 넘고 명도 .32 넘는 것)만 아이가 고른 오라 색으로 바꿔요 */
 function dye(im,col){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);if(!/^#[0-9a-f]{6}$/i.test(col||''))return c;try{const D=g.getImageData(0,0,c.width,c.height),d=D.data,n=parseInt(col.slice(1),16),T=[n>>16,n>>8&255,n&255];
-  for(let i=0;i<d.length;i+=4){const r=d[i],G=d[i+1],b=d[i+2];if(!d[i+3]||b<r+45||b<G+25)continue;const k=(.3*r+.59*G+.11*b)/106;for(let j=0;j<3;j++)d[i+j]=k<=1?T[j]*k:T[j]+(255-T[j])*Math.min(1,(k-1)*.7)}g.putImageData(D,0,0)}catch(e){}return c}
-const DY={};H.art=function(animal,job,col){const d=H.ART[animal+'-'+job];if(!d)return null;const k=d.src,im=IM[k]||(IM[k]=Object.assign(new Image(),{src:k}));if(!im.complete||!im.naturalWidth)return null;const q=k+col;return {im:DY[q]||(DY[q]=dye(im,col)),w:d.w||64,h:d.h||64,sc:d.sc||.5}};
+  for(let i=0;i<d.length;i+=4){const r=d[i],G=d[i+1],b=d[i+2];if(!d[i+3])continue;const mx=Math.max(r,G,b),df=mx-Math.min(r,G,b);if(b!==mx||mx<=81.6||df<=mx*.5)continue;const hu=(4+(r-G)/df)/6;if(hu<.55||hu>.71)continue;const k=(.3*r+.59*G+.11*b)/106;for(let j=0;j<3;j++)d[i+j]=k<=1?T[j]*k:T[j]+(255-T[j])*Math.min(1,(k-1)*.7)}g.putImageData(D,0,0)}catch(e){}return c}
+/* 첫 칸(서기)에서 가장 아래 불투명한 줄 = 발바닥 */
+function feet(c,w,h){try{const d=c.getContext('2d').getImageData(0,0,w,h).data;for(let y=h-1;y>0;y--)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40)return y+1}catch(e){}return h}
+const DY={};H.art=function(animal,job,col){const d=H.ART[animal+'-'+job];if(!d)return null;const k=d.src,im=IM[k]||(IM[k]=Object.assign(new Image(),{src:k}));if(!im.complete||!im.naturalWidth)return null;const q=k+col,w=Math.floor(im.naturalWidth/4),h=Math.floor(im.naturalHeight/5);if(!DY[q]){const c=dye(im,col);DY[q]={im:c,w,h,ft:feet(c,w,h),sc:d.sc||.5}}return DY[q]};
 
 /* ---------- 기록 ---------- */
 H.st=function(S){let x=S.hero;if(!x||typeof x!=='object'){x={v:1,job:'',xp:Math.max(0,+((S.adv||{}).pos)||0)*H.posXp};const j=S.char&&H.JK.find(k=>S.char.cls===k);if(j)x.job=j;S.hero=x}
