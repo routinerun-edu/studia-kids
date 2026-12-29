@@ -61,10 +61,11 @@ N.castle=function(){const a=A(),sh=document.createElement('div');sh.className='s
    ${solo||'<div class="card"><p class="small">지금 열린 주간·월간 보스가 없어요.</p></div>'}
    ${raid}
    <div class="card" style="gap:4px"><b>🧩 알 조각 모으기</b><p class="small" style="margin:0">주간 보스 처치 1개 · 월간 보스 처치 1개 · 기본 알 4종 모으기 1개. <b>3개</b>면 히든 알! 월말 레이드를 깨면 🥚 레어 펫 알을 바로 받아요.</p></div>
+   ${N.fieldCard()}
    <div class="row" style="gap:8px"><button class="btn ghost" id="bk" type="button" style="flex:1">📖 이야기책</button><button class="btn ghost" id="hf" type="button" style="flex:1">🏛 명예의 전당</button></div>
    <div id="hof" hidden></div>
    <details class="card fold"><summary><b>⚔️ 주간 보스 달력 ▾</b></summary>${a.weekBossList?a.weekBossList():''}</details></div>`;
-  a.phone.appendChild(sh);a.hydrate(sh);if(window.mrBind)mrBind(sh);
+  a.phone.appendChild(sh);a.hydrate(sh);N.fieldBind(sh);if(window.mrBind)mrBind(sh);
   /* 도전 창이 이 창 위에 뜨도록 먼저 닫아요 */
   sh.addEventListener('click',e=>{const t=e.target.closest('[data-mr]');if(t&&t.dataset.mr!=='soon')setTimeout(()=>sh.remove(),0)});
   sh.querySelector('#x').onclick=()=>sh.remove();sh.onclick=e=>{if(e.target===sh)sh.remove()};
@@ -76,6 +77,12 @@ N.course=function(old){const a=A(),t=a.TODAY(),emoOK=!!(a.S.emo&&a.S.emo[t]&&!a.
   const steps=[{k:'check',ic:'📋',n:'공부 체크하기',sub:'한 번 체크하면 보스 한 대!',ok:a.hasStudy(a.S.logs[t]),go:()=>{a.UI.tab='today'}},
    {k:'emo',ic:'🎁',n:'마무리 상자 열기',sub:'마음 체크하고 🍪 받기',ok:emoOK,go:()=>{a.UI.tab='emo'}}];
   return {on:false,why:old.why,away:old.away,steps,next:steps.find(x=>!x.ok)}};
+
+/* ---------- 모험 들판 (12/30 사용자: 새 들판이 올라갈 때까지 예전 들판을 그대로 열어 두기) ---------- */
+N.field=1;
+N.fieldCard=function(){const a=A();if(!N.field||!a.S)return '';const d=((a.S.adv||{}).log||{})[a.TODAY()]||{},tr=+d.tr||0,g=a.S.gauge||0,ok=g>=V.trip.cost&&tr<V.trip.day;
+  return `<button class="card evcard ngfield" type="button"><div class="row" style="gap:10px"><span style="font-size:30px">🗺️</span><div style="flex:1"><b>모험 들판</b><div class="tiny">${tr>=V.trip.day?'오늘 모험은 끝! 내일 또 만나요':ok?`⚡ ${V.trip.cost}%로 3칸 가기 · 오늘 ${V.trip.day-tr}번 남음`:`공부를 체크해서 ⚡ ${V.trip.cost}%를 모으면 갈 수 있어요 (지금 ${g}%)`}</div></div><span class="pill">가기</span></div></button>`};
+N.fieldBind=root=>root.querySelectorAll('.ngfield').forEach(b=>b.onclick=()=>{const a=A(),s=b.closest('.sheet');V.snd('click');if(s)s.remove();a.UI.tab='adv';a.render();window.scrollTo&&window.scrollTo(0,0)});
 
 /* ---------- 마을 5곳 ---------- */
 N.TOWN=['board','raid','moon','pet','home'];

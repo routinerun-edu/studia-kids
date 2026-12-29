@@ -734,25 +734,26 @@ function roadMap(cur,n){const P=roadPts(),L=[0];for(let i=1;i<P.length;i++)L.pus
 /* 모험 탭 위 [🗺 왕국 지도 | 🛤 모험 길] (왕국 지도는 12/14 [나]에서 옮겨 왔어요) */
 function advSeg(v){return `<div class="vseg" role="tablist">${[['map','🗺 왕국 지도'],['road','🛤 모험 길']].map(([k,n])=>`<button type="button" role="tab" data-advv="${k}" aria-selected="${v===k}" class="${v===k?'on':''}">${n}</button>`).join('')}</div>`}
 function advSegBind(){A.scr.querySelectorAll('[data-advv]').forEach(b=>b.onclick=()=>{snd('click');A.UI.advV=b.dataset.advv;A.render();window.scrollTo&&window.scrollTo(0,0)})}
-V.renderAdv=function(){if(A.UI.advV==='map'&&typeof A.zoneMapHTML==='function'){A.scr.innerHTML=`<div class="vadv">${advSeg('map')}${A.zoneMapHTML()}<p class="tiny muted" style="margin:0 4px">별이나 구역을 누르면 해금 기준과 보상을 볼 수 있어요.</p></div>`;A.hydrate(A.scr);advSegBind();return}
+V.renderAdv=function(){const NGF=!!(SK.NG&&SK.NG.on());if(!NGF&&A.UI.advV==='map'&&typeof A.zoneMapHTML==='function'){A.scr.innerHTML=`<div class="vadv">${advSeg('map')}${A.zoneMapHTML()}<p class="tiny muted" style="margin:0 4px">별이나 구역을 누르면 해금 기준과 보상을 볼 수 있어요.</p></div>`;A.hydrate(A.scr);advSegBind();return}
   const a=adv(),t=A.TODAY(),d=dayLog(t),ch=chapter(),n=V.chLen,lap=Math.floor(a.pos/n),cur=a.pos%n;
   const pg=pagesOf(ch),can=(A.S.gauge||0)>=V.trip.cost&&d.tr<V.trip.day;
   const lv=1+Math.floor(a.pos/5),eqp=1+(a.eq.w||0)+(a.eq.s||0)+(a.eq.c||0);
   const RM=roadMap(cur,n);
   const[hx,hy]=RM.pts[cur];
-  let h=`<div class="vadv">${typeof A.zoneMapHTML==='function'?advSeg('road'):''}<div class="vhud"><div class="vnm">🗺️ 모험 길 Lv.${lv}<small>${E(ch.t)} · ${cur}/${n}칸${lap?` · ${lap+1}바퀴`:''}</small></div><div class="vres"><span>⚡${A.S.gauge||0}%</span></div></div>
+  let h=`<div class="vadv">${typeof A.zoneMapHTML==='function'&&!NGF?advSeg('road'):''}<div class="vhud"><div class="vnm">🗺️ 모험 길 Lv.${lv}<small>${E(ch.t)} · ${cur}/${n}칸${lap?` · ${lap+1}바퀴`:''}</small></div><div class="vres"><span>⚡${A.S.gauge||0}%</span></div></div>
    <div class="vzone">${(()=>{const z=zoneNow(),Z=SK.AREAS[z-1],M=V.zoneMod[z];return `${Z.ic} ${E(Z.n)}${z>1?` · 몬스터 체력 ×${M.hp} · 🍪🔩 보상 +${M.b}`:' · 다음 마을로 가면 몬스터가 세지고 보상이 늘어요'}`})()}</div>
    <div class="vgear">${['w','s','c'].map(k=>`<span>${V.eq[k].ic} ${V.gname(a.eq[k]||0)}</span>`).join('')}<span>🔩 ${a.pcs}</span><span>💪 ${eqp}</span></div>
    <div class="vroad" id="vroad">${RM.svg}
     <div class="vhero adv" id="ahero" style="left:${hx/RW*100}%;top:${hy/RH*100}%">${SK.heroTag(A.S.char,2)}</div>
     <button type="button" class="vdoor${cleared(ch)?' on':''}" id="vdoor" style="left:50%;top:${40/RH*100}%">${cleared(ch)?(nextCh(ch)?'🚪 들어가기 · 다음 장 먼저 보기':'🚪 들어가기'):`🚪 길 끝 · ${n-cur}칸 남았어요`}</button></div>
    <button class="vnext${can?'':' off'}" type="button" id="vgo"><b>⚔️ 모험 떠나기 · ⚡${V.trip.cost}% → ${V.trip.steps}칸</b><small>${can?cheer(d.tr):d.tr>=V.trip.day?`🎉 오늘 최대 ${V.trip.steps*V.trip.day}칸 완주! 내일 또 가요`:`지금 ${d.tr*V.trip.steps}칸 · 공부 체크로 ⚡ 게이지 ${V.trip.cost}%를 모으면 ${V.trip.steps}칸 더! (출석 상자·마음 체크·집중 타이머·달빛 도서관)`}</small></button>
-   <div class="row" style="gap:6px;margin-top:6px"><button class="btn ghost" type="button" id="vstory" style="flex:1">📖 이야기 ${pg.length}/${ch.pages.length}</button><button class="btn ghost" type="button" id="vtown" style="flex:1">🏘️ 마을로</button></div>
+   <div class="row" style="gap:6px;margin-top:6px"><button class="btn ghost" type="button" id="vstory" style="flex:1">📖 이야기 ${pg.length}/${ch.pages.length}</button>${NGF?'<button class="btn ghost" type="button" id="vgear2" style="flex:1">🗡️ 장비 강화</button>':''}<button class="btn ghost" type="button" id="vtown" style="flex:1">🏘️ 마을로</button></div>
    <p class="tiny muted" style="margin-top:6px">✨ 아이템 · 👾 몬스터(톡톡 눌러 물리치기) · 🎁 상자 · 📜 이야기 돌. 받은 🍪는 펫, 🥚는 알 부화, 🔩는 🏠 내 집에서 장비 강화. 랭킹 점수엔 안 들어가요.</p></div>`;
   A.scr.innerHTML=h;A.hydrate(A.scr);advSegBind();
   A.scr.querySelector('#vgo').onclick=()=>{if(!can){snd('warn');A.toast(d.tr>=V.trip.day?'오늘 모험은 3번까지예요':'궁극기 게이지 '+V.trip.cost+'%가 필요해요');return}trip()};
   A.scr.querySelector('#vstory').onclick=()=>storySheet(ch);
   A.scr.querySelector('#vdoor').onclick=()=>{if(cleared(ch)){snd('confirm');storySheet(ch,true);return}snd('warn');A.toast(`🚪 길 끝까지 ${n-cur}칸 남았어요! 끝까지 가면 다음 장을 먼저 볼 수 있어요`)};
+  {const g2=A.scr.querySelector('#vgear2');if(g2)g2.onclick=()=>{snd('click');homeSheet('eq')}}
   A.scr.querySelector('#vtown').onclick=()=>{A.UI.tab='town';A.render()};
   const r=document.getElementById('ahero');if(r&&r.scrollIntoView)setTimeout(()=>r.scrollIntoView({block:'center',behavior:'smooth'}),80);
   if(!A.READONLY&&(a.pg[ch.ch]||[]).indexOf(0)<0)setTimeout(()=>openingPage(ch),350)};

@@ -15,19 +15,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.30-0126"></script>
-<script src="game-data.js?v=2026.12.30-0126"></script>
-<script src="sound.js?v=2026.12.30-0126"></script>
-<script src="raid-engine.js?v=2026.12.30-0126"></script>
-<script src="raid.js?v=2026.12.30-0126"></script>
-<script src="village.js?v=2026.12.30-0126"></script>
-<script src="village-roles.js?v=2026.12.30-0126"></script>
-<script src="village-town.js?v=2026.12.30-0126"></script>
-<script src="village-field.js?v=2026.12.30-0126"></script>
-<script src="race-live.js?v=2026.12.30-0126"></script>
-<script src="ng.js?v=2026.12.30-0126"></script>
+<script src="config.js?v=2026.12.30-0136"></script>
+<script src="game-data.js?v=2026.12.30-0136"></script>
+<script src="sound.js?v=2026.12.30-0136"></script>
+<script src="raid-engine.js?v=2026.12.30-0136"></script>
+<script src="raid.js?v=2026.12.30-0136"></script>
+<script src="village.js?v=2026.12.30-0136"></script>
+<script src="village-roles.js?v=2026.12.30-0136"></script>
+<script src="village-town.js?v=2026.12.30-0136"></script>
+<script src="village-field.js?v=2026.12.30-0136"></script>
+<script src="race-live.js?v=2026.12.30-0136"></script>
+<script src="ng.js?v=2026.12.30-0136"></script>
 <script>
-window.RR_VERSION='2026.12.30-0126';
+window.RR_VERSION='2026.12.30-0136';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -1093,9 +1093,9 @@ function render(){setTimeout(syncBgm,0);setTimeout(enhanceScroll,30);
   if(!V1()&&UI.tab==='pet')UI.tab='me';
   /* 햇살 마을(12/14 모두): 첫 화면 = 마을 지도, 아래 탭 = 마을·모험·나 (village.js) */
   const VON=!!(SK.VIL&&SK.VIL.on());
-  if(VON){const ng=NG();if(!UI.vilInit){UI.vilInit=1;if(UI.tab==='today'&&!ng)UI.tab='town'}if(ng&&UI.tab==='adv')UI.tab='town';
+  if(VON){const ng=NG();if(!UI.vilInit){UI.vilInit=1;if(UI.tab==='today'&&!ng)UI.tab='town'}if(ng&&UI.tab==='adv'&&!SK.NG.field)UI.tab='town';
     if(UI.tab==='pet'){const v=S.vil=S.vil||{};v.pet=v.pet||{};if(!v.pet[TODAY()]){v.pet[TODAY()]=1;save()}}
-    renderNav(ng?[['today','오늘'],['town','마을'],['me','나']]:[['town','마을'],['adv','모험'],['me','나']],ng?({today:'today',me:'me',rank:'me',boss:UI.bv==='solo'?'town':'today'}[UI.tab]||'town'):['town','adv','me'].includes(UI.tab)?UI.tab:'town',id=>{UI.tab=id;render();scr.scrollTop=0;window.scrollTo&&window.scrollTo(0,0)});nav.classList.remove('six');
+    renderNav(ng?[['today','오늘'],['town','마을'],['me','나']]:[['town','마을'],['adv','모험'],['me','나']],ng?({today:'today',adv:'today',me:'me',rank:'me',boss:UI.bv==='solo'?'town':'today'}[UI.tab]||'town'):['town','adv','me'].includes(UI.tab)?UI.tab:'town',id=>{UI.tab=id;render();scr.scrollTop=0;window.scrollTo&&window.scrollTo(0,0)});nav.classList.remove('six');
     if(UI.tab==='town'||UI.tab==='adv'){(UI.tab==='town'?SK.VIL.renderTown:SK.VIL.renderAdv)();checkSeason();checkLastRank();checkHatch();if(!READONLY){ngWelcome();checkDex();checkHidEgg()}return}}
   else if(UI.tab==='town'||UI.tab==='adv')UI.tab='today';
   if(!VON)renderNav(V1()?[['today','오늘'],['boss','보스전'],['raid','레이드'],['rank','랭킹'],['pet','펫'],['me','나']]:[['today','오늘'],['boss','보스전'],['raid','레이드'],['rank','랭킹'],['me','나']],UI.tab,id=>{UI.tab=id;render();scr.scrollTop=0});
@@ -1541,6 +1541,7 @@ function ngToday(fx){const k=TODAY(),L=log(k),sc=dayScore(k),mk=monthKeyOf(k),en
   const top=!emoDone&&late&&n>0&&!shut;if(top)h+=box;
   h+=`<div class="card studycard" id="studyCard" style="gap:8px"><div class="row between"><h3>📋 오늘 공부</h3><span class="num small"><b style="font-size:20px">${sc.rank}</b> / ${DAILY_CAP}점</span></div>${G&&G.pct&&gh>=G.from&&gh<G.to?`<span class="goldb">골든타임 진행 중 +${G.pct}%</span>`:''}
    ${study.map(([q,i])=>ngRow(q,i,L,k)).join('')}<p class="tiny muted">${closed?(ended&&!shut?'마무리 상자를 열어서 오늘 체크는 끝났어요.':'오늘 체크는 마감됐어요.'):sc.ac?'올클리어! +'+SK.ALLCLEAR+'점':'한 번 체크하면 보스 한 대! 다 하면 올클리어 +'+SK.ALLCLEAR+'점 · 밤 '+(SK.DEADLINE_HOUR-12)+'시 마감'}</p></div>`;
+  h+=SK.NG.fieldCard();
   libPlanSync();{const Lb=S.libSrv||{},on=Lb.day===k&&+Lb.qn>0,t=libTodayN();
    h+=`<a class="btn ghost" id="ngLib" href="library/?from=village&v=${encodeURIComponent(APP_VERSION)}" style="text-align:center;text-decoration:none">🌙 공부하러 가기 <span class="tiny">달빛도서관${on?` 임무 ${Math.min(+Lb.qd||0,+Lb.qn)}/${+Lb.qn}`:''}${t?` · 25분 ${t}번`:''}</span></a>`}
   if(window.MR&&MR.soloPeriod){const P=MR.soloPeriod('w',k);if(P&&P.open){const b=MR.soloBoss('w',P.pid),E=MR.soloEnergy(computeDaily(S),P,k),gate=MR.C.solo.gate||70,go=!P.go||k>=P.go,win=!!(S.badges||{})[P.pid];
@@ -1609,6 +1610,7 @@ function renderToday(){
   h+=`<button class="btn green" id="finish">${emoDone?'마음 체크 다시 하기':'🎁 오늘 마무리! 마음 체크하기'}</button><p class="tiny muted" style="text-align:center">체크는 하루 1번씩, 정말 한 것만 눌러 줘. 체크 취소는 오늘 밤 12시까지만. 마음 체크를 하면 🎁 마무리 상자를 받고 그날 공부 체크는 끝나요.</p>`;
   }
   scr.innerHTML=h;
+  if(NG())SK.NG.fieldBind(scr);
   {const nb=scr.querySelector('#ngBoss'),go=()=>{UI.tab='boss';UI.bv='subj';UI.boss=UI.ngS||ngBossNow(L,k);render();scr.scrollTop=0;window.scrollTo(0,0)};if(nb)nb.onclick=go;const sp=NG()&&scr.querySelector('#bossSpr');if(sp)sp.onclick=go}
   {const d=scr.querySelector('#ngMore');if(d)d.ontoggle=()=>{try{localStorage.setItem('sk-ngmore',d.open?'1':'0')}catch(e){}}}
   if(NGF&&NGF.s)playHit(NGF,{...SUBJ[NGF.s],hp:NGF.hp});else if(NGF)setTimeout(()=>toast(`+${NGF.pts}점!`),200);
