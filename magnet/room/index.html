@@ -86,11 +86,11 @@ footer .go{background:var(--green);color:#fff}
 <div id="shut" class="shut" hidden>
   <h1>과학자료실은 문을 닫았어요</h1>
   <p id="shutMsg"></p>
-  <a class="go" href="../">과학실험실로 가기</a>
+  <a class="go" href="../">사이언스런으로 가기</a>
 </div>
 <div id="open" hidden>
   <header><div class="in">
-    <a class="back" href="../">과학실험실로 돌아가기</a>
+    <a class="back" href="../">사이언스런으로 돌아가기</a>
     <div class="intro">
       <div>
         <h1>4-1 과학이랑 친해지기</h1>
@@ -120,7 +120,7 @@ footer .go{background:var(--green);color:#fff}
       <li>물을 가득 채운 유리병은 얼면 깨질 수 있으니 냉동실에 넣지 않아요.</li>
     </ul>
   </section>
-  <footer><div class="in"><p>이제 내 손으로 실험해 볼까요?</p><a class="go" href="../">과학실험실 들어가기</a></div></footer>
+  <footer><div class="in"><p>이제 내 손으로 실험해 볼까요?</p><a class="go" href="../">사이언스런 들어가기</a></div></footer>
 </div>
 <script src="../site.js?v=1"></script>
 <script src="books.js?v=2"></script>
@@ -318,7 +318,7 @@ const LIST4=[
 ];
 const SETS=[{id:'u1',n:'1단원 자석의 이용',L:LIST,go:'../#lab'},{id:'u2',n:'2단원 물의 상태 변화',L:LIST2,go:'../water/#lab'},{id:'u3',n:'3단원 땅의 변화',L:LIST3,go:'../land/#lab'},{id:'u4',n:'4단원 다양한 생물과 우리 생활',L:LIST4,go:'../life/#lab'}];
 const $=id=>document.getElementById(id);
-if(!MAG.roomOpen()){ $('shut').hidden=false; $('shutMsg').textContent=`${MAG.roomDay()}까지 열었던 곳이에요. 실험은 과학실험실에서 계속할 수 있어요.`; }
+if(!MAG.roomOpen()){ $('shut').hidden=false; $('shutMsg').textContent=`${MAG.roomDay()}까지 열었던 곳이에요. 실험은 사이언스런에서 계속할 수 있어요.`; }
 else{
   $('open').hidden=false; $('until').textContent=`과학자료실은 ${MAG.roomDay()}까지 열려 있어요.`;
   $('bookList').innerHTML=BOOKS.map(b=>`<li><img src="book/${b.f}.jpg" width="264" height="374" alt=""><div><small>${b.unit}</small><h3>${b.name}</h3><p>${b.about}</p><small>${b.size}</small></div><a class="go" href="book/${b.f}.pdf" download="${b.unit} ${b.name} 어휘노트.pdf" aria-label="${b.name} 어휘노트 내려받기">내려받기</a></li>`).join('');
