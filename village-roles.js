@@ -127,7 +127,7 @@ function fight(me,rv){const a=A(),m=document.createElement('div');m.className='m
       setTimeout(step,420)},220)};
   setTimeout(step,700)}
 /* ---------- 🏰 망루 성 ---------- */
-V.castle=function(){const a=A(),t=a.TODAY();let nx='',R0=null;try{const R=R0=window.MR&&MR.next?MR.next(Date.now()):null;const f=d=>+d.slice(5,7)+'월 '+ +d.slice(8,10)+'일';nx=R?f(R.day)+' ~ '+f(R.end):''}catch(e){}
+V.castle=function(){if((SK.NG&&SK.NG.on()))return SK.NG.castle();const a=A(),t=a.TODAY();let nx='',R0=null;try{const R=R0=window.MR&&MR.next?MR.next(Date.now()):null;const f=d=>+d.slice(5,7)+'월 '+ +d.slice(8,10)+'일';nx=R?f(R.day)+' ~ '+f(R.end):''}catch(e){}
   const sh=document.createElement('div');sh.className='sheet vcastle';
   sh.innerHTML=`<div class="in"><div class="vcbg"><b>🏰 망루 성</b><button class="chip" id="x">나가기</button></div>
    <p class="small"><b>꾸준 기사단의 본부</b>예요. 이따 대왕의 그늘 군단이 몰려오면, 망루의 큰 종이 울리고 기사들이 한 명씩 성벽에 올라 보스와 겨뤄요.</p>
@@ -138,7 +138,7 @@ V.castle=function(){const a=A(),t=a.TODAY();let nx='',R0=null;try{const R=R0=win
   a.phone.appendChild(sh);if(a.hydrate)a.hydrate(sh);if(a.evBind)a.evBind(sh);sh.querySelector('#x').onclick=()=>sh.remove();sh.querySelector('#go').onclick=()=>{sh.remove();a.UI.tab='raid';a.render()}};
 /* ---------- 📮 깃털 우체국 ---------- */
 /* 서버(k28) kidNotes로 받은 쪽지를 불러오고, kidNote로 보내요. 서버가 아직 옛 버전이면 받은 쪽지 없음 + 보내기 안내만 */
-V.post2=function(tab){const a=A(),S=a.S,t=a.TODAY();tab=tab||'in';const L=rivals();
+V.post2=function(tab){const NG_=!!(SK.NG&&SK.NG.on()),a=A(),S=a.S,t=a.TODAY();tab=tab||'in';const L=rivals();
   let srv=null,busy=false;const on=!!(a.api&&a.online&&a.online());
   const local=()=>(S.notes&&S.notes.out||[]).filter(x=>x.d===t).length;
   const PT=typeof a.partyHTML==='function'&&a.partyHTML()?()=>a.partyHTML():null;/* 와글와글 왕국 파티 친구 (12/14 [나]에서 옮김) */
@@ -146,7 +146,7 @@ V.post2=function(tab){const a=A(),S=a.S,t=a.TODAY();tab=tab||'in';const L=rivals
   const inbox=()=>srv&&srv.list?srv.list:(V.DEMO?[{f:'하늘이',m:NOTES[0],s:'⭐'},{f:'콩이',m:NOTES[3],s:'🔥'}]:[]);
   const leftN=()=>srv&&srv.left!=null?srv.left:Math.max(0,3-local());
   const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',weekday:'short'})};
-  const draw=()=>{const IN=inbox();sh.innerHTML=`<div class="in"><div class="row between"><h2>📮 깃털 우체국</h2><button class="chip" id="x">나가기</button></div>
+  const draw=()=>{const IN=inbox();sh.innerHTML=`<div class="in"><div class="row between"><h2>${NG_?'🪧 햇살 게시판':'📮 깃털 우체국'}</h2><button class="chip" id="x">나가기</button></div>${NG_?'<div class="vbtabs"><button type="button" id="ngnews">📜 소식</button><button type="button" class="on">💌 편지·쪽지</button></div>':''}
    <div class="vhtabs">${[['in','📬 받은 편지'+(IN.length?' '+IN.length:'')],['out','✉️ 쪽지 보내기']].concat(PT?[['party','👫 파티 친구']]:[]).map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>
    ${tab==='party'?PT()+'<p class="tiny muted">와글와글 왕국은 파티 친구를 한 명 고를 수 있어요. 다시 누르면 풀려요.</p>':tab==='in'?`<button class="vpl master" id="ml">📜 <b>별빛 마스터의 편지</b><small>${a.mlAll&&a.mlAll().length?a.mlAll().length+'통':'아직 없어요'}</small></button>
      ${on&&!srv?'<p class="small muted">🕊️ 깃털 쪽지를 가져오는 중…</p>':''}
@@ -156,7 +156,7 @@ V.post2=function(tab){const a=A(),S=a.S,t=a.TODAY();tab=tab||'in';const L=rivals
      <h4>2. 뭐라고?</h4><div class="vpm">${NOTES.map((n,i)=>`<button type="button" data-m="${i}" class="${msg===i?'on':''}">${E(n)}</button>`).join('')}</div>
      <h4>3. 스티커</h4><div class="vps">${STK.map((s,i)=>`<button type="button" data-s="${i}" class="${stk===i?'on':''}">${s}</button>`).join('')}</div>
      <button class="btn" id="send" ${pick==null||msg==null||busy?'disabled':''}>${busy?'날아가는 중…':`🕊️ 깃털 쪽지 보내기 (오늘 남은 ${leftN()}통)`}</button>`}</div>`;
-    a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();
+    a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();{const nn=sh.querySelector('#ngnews');if(nn)nn.onclick=()=>{sh.remove();V.news()}}
     sh.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
     sh.querySelectorAll('[data-party]').forEach(b=>b.onclick=()=>{a.setParty(b.dataset.party);draw()});
     const ml=sh.querySelector('#ml');if(ml)ml.onclick=()=>{if(a.mlAll().length){sh.remove();a.mlOpen(true)}else a.toast('아직 마스터 편지가 없어요')};
@@ -164,7 +164,7 @@ V.post2=function(tab){const a=A(),S=a.S,t=a.TODAY();tab=tab||'in';const L=rivals
     const sd=sh.querySelector('#send');if(sd)sd.onclick=async()=>{if(leftN()<=0){a.toast('오늘 쪽지는 3통까지예요. 내일 또 보내요!');return}const f=L[pick];
       const keep=()=>{S.notes=S.notes||{};(S.notes.out=S.notes.out||[]).push({to:f.n,m:NOTES[msg],s:STK[stk],d:t});a.save()};
       if(on&&f.id&&f.id!=='me'){busy=true;draw();try{const j=await a.api('kidNote',{to:f.id,m:msg,s:stk});keep();if(srv)srv.left=j.left;V.snd&&V.snd('magic');a.toast(`🕊️ ${f.n}에게 쪽지를 보냈어요!`);pick=null;msg=null}
-        catch(e){a.toast(e.code==='bad_action'?'우체국 문을 여는 중이에요. 곧 보낼 수 있어요!':(e.message||'못 보냈어요'))}busy=false;draw();return}
+        catch(e){a.toast(e.code==='bad_action'?'쪽지함을 여는 중이에요. 곧 보낼 수 있어요!':(e.message||'못 보냈어요'))}busy=false;draw();return}
       keep();V.snd&&V.snd('magic');a.toast(`🕊️ ${f.n}에게 쪽지를 보냈어요!`);pick=null;msg=null;draw()}};
   a.phone.appendChild(sh);draw();
   if(on)a.api('kidNotes').then(j=>{srv={list:j.list||[],left:j.left};const seen=(S.notes=S.notes||{}).seen||'';if(srv.list[0]&&srv.list[0].at>seen){S.notes.seen=srv.list[0].at;a.save()}if(sh.isConnected)draw()}).catch(()=>{srv={list:[],left:null};if(sh.isConnected)draw()})};

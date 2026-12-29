@@ -576,7 +576,8 @@ function chName(){const P=typeof A.partner==='function'?A.partner():null;return 
 const MW=192,MH=272;/* (옛 지도 크기, css에만 씀) 새 마을은 village-town.js */
 
 /* ---------- 건물 알림 ---------- */
-function badge(k){try{const t=A.TODAY(),L=A.S.logs[t];
+function badge(k){if((SK.NG&&SK.NG.on()))return SK.NG.badge(k,badge0);return badge0(k)}
+function badge0(k){try{const t=A.TODAY(),L=A.S.logs[t];
   if(k==='board'){const c=course(),n=c.steps.filter(x=>!x.ok&&x.k!=='lib').length;return n?String(n):'✓'}
   if(k==='news'){const n=newsUnseen().length;return n?String(n):''}
   if(k==='post'){const n=typeof A.mlUnread==='function'?A.mlUnread().length:0;return n?String(n):''}
@@ -590,6 +591,7 @@ function badge(k){try{const t=A.TODAY(),L=A.S.logs[t];
 function course(){const t=A.TODAY(),L=A.S.logs[t],v=st();
   const days=Object.keys(A.S.logs||{}).filter(k=>/^\d{4}-/.test(k)&&k<t&&A.hasStudy(A.S.logs[k])).sort();
   const last=days[days.length-1];const away=last?Math.round((SK.parseDay(t)-SK.parseDay(last))/864e5):99;
+  if((SK.NG&&SK.NG.on()))return SK.NG.course({why:days.length<V.course.newDays?'new':'back',away});
   const on=!!(v.seen[t]&&v.seen[t].c)||days.length<V.course.newDays||away>V.course.awayDays;
   const emoOK=!!(A.S.emo&&A.S.emo[t]&&!A.S.emo[t].demo),d=dayLog(t),unread=typeof A.mlUnread==='function'?A.mlUnread().length:0;
   /* 오늘 할 일은 늘 3단계 (UX 12/18): ① 공부 체크 → ② 모험 길 한 번 → ③ 마음 체크 마무리.
@@ -630,20 +632,20 @@ V.loadNews=loadNews;
 function newsKey(n){return (n.date||n.start||'')+'|'+n.title}
 function newsList(){if(!NEWS)return [];const t=A.TODAY();return NEWS.filter(n=>(n.date||n.start||'')<=t).slice().sort((a,b)=>(b.date||b.start||'')<(a.date||a.start||'')?-1:1)}
 function newsUnseen(){const seen=st().news||[],from=SK.addDays?SK.addDays(A.TODAY(),-14):'';return newsList().filter(n=>(n.date||n.start||'')>=from&&!seen.includes(newsKey(n)))}
-function newsSheet(){loadNews();const t=A.TODAY(),un=new Set(newsUnseen().map(newsKey)),L=newsList();
+function newsSheet(){loadNews();const NG_=!!(SK.NG&&SK.NG.on()),t=A.TODAY(),un=new Set(newsUnseen().map(newsKey)),L=newsList();
   const ev=L.filter(n=>n.type==='event'&&n.start<=t&&t<=n.end),rest=L.filter(n=>!ev.includes(n)).slice(0,6);
   const item=(n,open)=>`<details class="vnws"${open?' open':''}><summary>${un.has(newsKey(n))?'<i class="vnew">NEW</i>':''}<span class="d">${(n.date||n.start||'').slice(5).replace('-','/')}</span><b>${n.title}</b>${n.type==='event'?`<small>${n.start.slice(5).replace('-','/')}~${n.end.slice(5).replace('-','/')}</small>`:''}</summary><div class="vnb">${n.body||''}</div></details>`;
   const sh=document.createElement('div');sh.className='sheet vnews';
   sh.innerHTML=`<div class="in" role="dialog" aria-label="기사단 소식판"><div class="row between"><h2>🪧 햇살 게시판</h2><button class="chip" id="x">닫기</button></div>
-   <div class="vbtabs"><button type="button" id="vtboard">🪧 오늘 임무</button><button type="button" class="on">📜 소식</button></div>
+   <div class="vbtabs">${NG_?`<button type="button" class="on">📜 소식</button><button type="button" id="vtpost">💌 편지·쪽지${A.mlUnread&&A.mlUnread().length?` <i class="vnew">${A.mlUnread().length}</i>`:''}</button>`:'<button type="button" id="vtboard">🪧 오늘 임무</button><button type="button" class="on">📜 소식</button>'}</div>
    ${!NEWS?'<p class="small muted">소식을 불러오는 중…</p>':''}
    ${ev.length?`<h4 class="vnh">🎉 진행 중 이벤트</h4>${ev.map(n=>item(n,true)).join('')}`:''}
    ${rest.length?`<h4 class="vnh">📢 새 업데이트 · 공지</h4>${rest.map((n,i)=>item(n,i===0||un.has(newsKey(n)))).join('')}`:''}
    <a class="chip" href="support/news.html" target="_blank" rel="noopener" style="display:inline-block;margin:4px 0 8px;text-decoration:none">지난 소식 모두 보기 ›</a>
-   ${(()=>{const L=typeof A.evNotice==='function'?A.evNotice():[];return L.length?`<button type="button" class="vevn" id="vevn">${L.map(x=>`<span>${E(x)}</span>`).join('')}<b>🏰 망루 성에서 참여해요 ›</b></button>`:''})()}
+   ${(()=>{const L=typeof A.evNotice==='function'&&!NG_?A.evNotice():[];return L.length?`<button type="button" class="vevn" id="vevn">${L.map(x=>`<span>${E(x)}</span>`).join('')}<b>🏰 망루 성에서 참여해요 ›</b></button>`:''})()}
    ${typeof A.newsHTML==='function'?A.newsHTML():''}
-   ${typeof A.libCardHTML==='function'?A.libCardHTML():''}</div>`;
-  A.phone.appendChild(sh);A.hydrate(sh);sh.querySelector('#x').onclick=()=>{snd('click');sh.remove()};sh.onclick=e=>{if(e.target===sh)sh.remove()};
+   ${typeof A.libCardHTML==='function'&&!NG_?A.libCardHTML():''}</div>`;
+  A.phone.appendChild(sh);A.hydrate(sh);{const pt=sh.querySelector('#vtpost');if(pt)pt.onclick=()=>{snd('click');sh.remove();V.post2()}}sh.querySelector('#x').onclick=()=>{snd('click');sh.remove()};sh.onclick=e=>{if(e.target===sh)sh.remove()};
   {const vb=sh.querySelector('#vevn');if(vb)vb.onclick=()=>{snd('click');sh.remove();V.go('raid')}}
   {const tb=sh.querySelector('#vtboard');if(tb)tb.onclick=()=>{snd('click');sh.remove();boardSheet()}}
   if(NEWS){const v=st();v.news=Array.from(new Set((v.news||[]).concat(L.slice(0,20).map(newsKey)))).slice(-40);A.save()}
@@ -856,7 +858,7 @@ V.fill=fill;V.badge=badge;V.board=()=>boardSheet();V.hello=ms=>helloModal(ms);V.
 
 /* ---------- 나 화면: 옛 화면 / 마을 바꾸기 ---------- */
 V.meCard=function(){if(!V.can())return '';
-  return `<div class="card"><h3>🏘️ 햇살 마을</h3><p class="small muted">첫 화면이 햇살 마을 지도예요.</p><button class="btn ghost" type="button" id="vreplay">📖 처음 이야기·마을 안내 다시 보기</button></div>`};
+  return `<div class="card"><h3>🏘️ 햇살 마을</h3><p class="small muted">${(SK.NG&&SK.NG.on())?'이야기와 다섯 건물 안내를 다시 볼 수 있어요.':'첫 화면이 햇살 마을 지도예요.'}</p><button class="btn ghost" type="button" id="vreplay">📖 처음 이야기·마을 안내 다시 보기</button></div>`};
 V.bindMe=function(root){const rp=root.querySelector('#vreplay');if(rp)rp.onclick=()=>{st().hello=0;A.UI.tab='town';A.render()};const b=root.querySelector('#vtoggle');if(b)b.onclick=()=>{const v=st();v.off=!v.off;A.save();A.UI.tab=v.off?'today':'town';A.render()}};
 
 /* ---------- 모양 ---------- */
