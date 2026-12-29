@@ -15,21 +15,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.30-0147"></script>
-<script src="game-data.js?v=2026.12.30-0147"></script>
-<script src="sound.js?v=2026.12.30-0147"></script>
-<script src="raid-engine.js?v=2026.12.30-0147"></script>
-<script src="raid.js?v=2026.12.30-0147"></script>
-<script src="village.js?v=2026.12.30-0147"></script>
-<script src="village-roles.js?v=2026.12.30-0147"></script>
-<script src="village-town.js?v=2026.12.30-0147"></script>
-<script src="village-field.js?v=2026.12.30-0147"></script>
-<script src="race-live.js?v=2026.12.30-0147"></script>
-<script src="ng.js?v=2026.12.30-0147"></script>
-<script src="hero.js?v=2026.12.30-0147"></script>
-<script src="field2.js?v=2026.12.30-0147"></script>
+<script src="config.js?v=2026.12.30-0229"></script>
+<script src="game-data.js?v=2026.12.30-0229"></script>
+<script src="sound.js?v=2026.12.30-0229"></script>
+<script src="raid-engine.js?v=2026.12.30-0229"></script>
+<script src="raid.js?v=2026.12.30-0229"></script>
+<script src="village.js?v=2026.12.30-0229"></script>
+<script src="village-roles.js?v=2026.12.30-0229"></script>
+<script src="village-town.js?v=2026.12.30-0229"></script>
+<script src="village-field.js?v=2026.12.30-0229"></script>
+<script src="race-live.js?v=2026.12.30-0229"></script>
+<script src="ng.js?v=2026.12.30-0229"></script>
+<script src="hero.js?v=2026.12.30-0229"></script>
+<script src="field2.js?v=2026.12.30-0229"></script>
 <script>
-window.RR_VERSION='2026.12.30-0147';
+window.RR_VERSION='2026.12.30-0229';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -614,6 +614,12 @@ details summary{cursor:pointer;padding:4px 0}
 .mrres{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-items:flex-start!important}.mrres .card{margin:auto 0}
 .modal .card{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.sbmodal .sbgo{position:sticky;bottom:-16px;background:inherit;padding:8px 0 4px;margin-bottom:-4px}
 .sbrank{max-height:none}
+/* 🤝 보스전에 친구 데려가기 */
+.mrhelp{margin:8px 0;padding:8px 10px;border-radius:12px;background:#E6F4EA;color:#2B1D16}.mrhl{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 8px;-webkit-overflow-scrolling:touch}
+.mrhl button{flex:none;width:72px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:6px 2px;border:2px solid transparent;border-radius:10px;background:#fff;color:#2B1D16;cursor:pointer}
+.mrhl button[aria-pressed="true"]{border-color:#2F9E5B;background:#FFF3C4}.mrhl i{font-style:normal;font-size:12px;font-weight:700;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrhl small{font-size:9px}.mrhl .solo{font-size:30px;line-height:1.3}
+.mrhelpr{background:#E6F4EA;border-radius:10px;padding:8px}
+.mrc.fr:not(.me){transform:translate(-50%,-50%) scale(1.15);opacity:1}.mrc.fr:not(.me) .nm{font-size:10px;background:#2F9E5B;color:#fff}.mrc.fr.sh>span{filter:none}
 @media (max-height:640px){.mrsk button{min-height:56px;padding:3px 2px}.mrsk .ic{font-size:18px}.mrsk .nm{font-size:9px}.mrtop .mrx{width:30px;height:30px}.mremo .mrmv{min-height:40px}.mremo.solo .mrmv{min-height:46px}.mrfeed{flex-basis:70px}}
 .sbscore{font-size:15px;margin:4px 0}.sbscore b{font-size:34px;color:#C2272D}
 .mrud{display:flex;flex-direction:column;gap:4px;flex:3}.mrud .mrmv{min-height:30px!important;font-size:16px!important;flex:1}.mrud .mrpos{flex:none;height:16px}
@@ -989,7 +995,7 @@ async function api(action,data,opt){
 function setSync(s){SYNC=s;setFoot()}
 function forceLogout(msg){AUTH=null;try{localStorage.removeItem(AUTH_KEY)}catch(e){}MODE_DB=false;NEED_LOGIN=true;LOADING=false;S=freshState();ALL={};setFoot();render();if(msg)toast(msg)}
 let rosterTimer=null;
-function loadRoster(){if(!MODE_DB)return;api('roster').then(j=>{ALL=j.students||{};mergeServer(j);{const was=JSON.stringify(window.MR_BRIEF&&MR_BRIEF.test||null);window.MR_BRIEF=j.mr||j.sb?Object.assign({},j.mr||{},{sb:j.sb||null}):null;if(window.mrSoloAward)mrSoloAward();if(JSON.stringify(j.mr&&j.mr.test||null)!==was&&UI.mode==='student'&&UI.tab==='today'&&canRerender())render()}if(UI.mode==='student'&&(UI.tab==='rank'||UI.tab==='me')&&canRerender())render();if(UI.mode==='student'&&!LOADING)checkLastRank()}).catch(e=>{if(e.code==='auth')forceLogout(e.message)})}
+function loadRoster(){if(!MODE_DB)return;api('roster').then(j=>{ALL=j.students||{};mergeServer(j);{const was=JSON.stringify(window.MR_BRIEF&&MR_BRIEF.test||null);window.MR_BRIEF=j.mr||j.sb?Object.assign({},j.mr||{},{sb:j.sb||null}):null;if(window.mrSoloAward)mrSoloAward();if(window.mrHelpTake&&mrHelpTake()&&canRerender())render();if(JSON.stringify(j.mr&&j.mr.test||null)!==was&&UI.mode==='student'&&UI.tab==='today'&&canRerender())render()}if(UI.mode==='student'&&(UI.tab==='rank'||UI.tab==='me')&&canRerender())render();if(UI.mode==='student'&&!LOADING)checkLastRank()}).catch(e=>{if(e.code==='auth')forceLogout(e.message)})}
 async function startSession(){
   MODE_DB=true;NEED_LOGIN=false;SYNCED=false;PULLING=true;const cached=load();
   try{PRIV={text:{},...JSON.parse(localStorage.getItem(KEY()+':priv')||'{}')}}catch(e){}
@@ -1051,7 +1057,7 @@ function damageFor(q,L,k){
 const $=s=>document.querySelector(s);
 const scr=$('#screen'),nav=$('#nav'),phone=$('#phone');
 /* 월말 보스 레이드 화면(raid.js)이 앱 상태를 쓰는 다리 */
-window.SKAPP={rerender:()=>render(),petKey:()=>{if(!P2())return '';const P=partner();return P?P.id:''},get S(){return S},get UID(){return UID},get MODE_DB(){return MODE_DB},api:(...x)=>api(...x),toast:t=>toast(t),save:()=>save(),computeDaily:st=>computeDaily(st),syncBgm:()=>syncBgm(),phone};
+window.SKAPP={rerender:()=>render(),roster:()=>ALL||{},petKey:()=>{if(!P2())return '';const P=partner();return P?P.id:''},get S(){return S},get UID(){return UID},get MODE_DB(){return MODE_DB},api:(...x)=>api(...x),toast:t=>toast(t),save:()=>save(),computeDaily:st=>computeDaily(st),syncBgm:()=>syncBgm(),phone};
 /* 햇살 마을(village.js)에 앱 상태·함수를 넘겨 줘요 */
 if(SK.VIL&&SK.VIL.bind)SK.VIL.bind({get S(){return S},get UI(){return UI},get READONLY(){return READONLY},get UID(){return UID},render:()=>render(),save:()=>save(),TODAY:()=>TODAY(),hasStudy:L=>hasStudy(L),mlUnread:()=>mlUnread(),mlOpen:a=>mlOpen(a),mlAll:()=>mlAll(),partner:()=>partner(),mySum:()=>v1Sum(),P2:()=>P2(),p2Of:e=>p2Of(e),petName:e=>petName(e),eggs:()=>eggList().filter(e=>e.stage>=1),setPartner:id=>{S.partner=id;save()},monthScoreRaw:()=>monthScoreRaw(),hydrate:r=>hydrate(r),toast:t=>toast(t),V1:()=>V1(),roster:()=>roster(),cookies:()=>petCookies(),spend:n=>{const p=petTick();p.spent=(p.spent||0)+n},newsHTML:()=>V1()?newsHTML():'',zoneMapHTML:()=>zoneMapHTML(),itemsHTML:()=>itemsHTML(),titleShelfHTML:()=>titleShelfHTML(),castleEvHTML:()=>castleEvHTML(),evBind:r=>evBind(r),evNotice:()=>evNotice(),partyHTML:()=>partyHTML(),setParty:id=>setParty(id),libCardHTML:()=>libCardHTML(),api:(x,d,o)=>api(x,d,o),online:()=>MODE_DB&&!!API,shade:()=>shadeInfo(),zone:()=>zoneOpen(),hofHTML:()=>hofHTML(),weekBossList:()=>weekBossListHTML(),scr,phone});
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;phone.appendChild(el);setTimeout(()=>el.remove(),2400)}
@@ -1413,7 +1419,7 @@ function petCookies(){const C=SK.PET,f=C.from,c=C.cookie;let n=0;
   Object.values(S.mqGot||{}).forEach(x=>{n+=+x.ck||0});/* 마스터 의뢰 완수 선물 */
   if(SK.ML)n+=Object.keys(S.mlGot||{}).length*SK.ML.cookie;/* 마스터의 편지: 날짜마다 1번 */
   Object.values(S.loot||{}).forEach(L=>{n+=3*(L||[]).filter(x=>x==='ck').length});/* 보물 두더지 */
-  Object.values(S.bossCk||{}).forEach(x=>{n+=+x||0});Object.values(S.dfCk||{}).forEach(x=>{n+=+x||0});/* 반딧불 사슴: 퀘스트 다 끝낸 날 🍪 *//* 펫 2.0 보물 두더지: 보스 처치 🍪 */
+  Object.values(S.bossCk||{}).forEach(x=>{n+=+x||0});Object.values(S.dfCk||{}).forEach(x=>{n+=+x||0});Object.keys(S.helpGot||{}).forEach(k=>{if(k!=='n0')n+=+S.helpGot[k]||0});/* 친구가 보스전에 나를 데려간 날 🍪 (raid.js mrHelpTake) *//* 반딧불 사슴: 퀘스트 다 끝낸 날 🍪 *//* 펫 2.0 보물 두더지: 보스 처치 🍪 */
   n+=+((S.libSrv||{}).ck)||0;/* 달빛도서관 꽃집: 🌸3 → 🍪1 */
   if(SK.VIL)n+=SK.VIL.cookies(S);/* 햇살 마을 모험 길 🍪 */
   if((S.dexAt||{}).b2)n+=SK.DEX.b2.cookie;n+=(S.hidExtra||0)*SK.HID.extraCookie;/* 도감 수집 보상 · 히든 알 다 모은 뒤 조각 */
@@ -2032,8 +2038,9 @@ function lwPodiumHTML(people,me){const wk=periodKeys('lastweek'),pw=wk.map(d=>ad
    ${people.some(p=>p.id===me)?(r?`<p class="small lmme">📜 나의 지난주 순위 <b>${r<=3?MEDAL[r-1]+' ':''}${r}등</b> <span class="muted">(${L.length}명 중)</span> · ${mine.v}점${qr&&qr!==r?` · 그 전주보다 <b style="color:${qr>r?'#1FA67A':'#8E97A6'}">${qr>r?'▲':'▼'}${Math.abs(qr-r)}</b>`:''}</p>`:'<p class="small muted">지난주엔 내 랭킹 점수가 없어요. 이번 주엔 같이 달려 보자!</p>'):''}
    ${g&&g.g>0?`<p class="small">🚀 지난주 성장왕 <b>${esc(g.p.d.char.name)}</b> · 그 전주보다 +${g.g}점</p>`:''}</div>`}
 /* ---------- v1 랭킹 (기간 × 과목 × 구역, 펫 랭킹, 지난 시상대) ---------- */
-function v1Sum(){const L=eggList(),P=partner(),N=eggStages('fire').length;let lv=0;if(P&&SK.PET){const p=S.pet||{},xp=(p.xp||{})[P.id+'@'+P.start]||0;lv=Math.min(petLvMax(),1+Math.floor(xp/SK.PET.lvXp))}
-  return {area:zoneOpen(),pet:P?Object.assign({id:P.id,st:P.stage,lv,hid:(S.hidGot||[]).slice(),hat:S.hidAt||{},dex:dexIds().length,...(NG()&&SK.NG.F&&S.adv?{fd:SK.NG.F.sum(S)}:{}),...(NG()&&SK.NG.H&&SK.NG.H.sum(S)?{hr:SK.NG.H.sum(S)}:{})},P2()?(()=>{const q=p2Of(P),A=S.arena||{};return {es:q.es,o:q.o,ar:{wk:A.wk||'',wp:+A.wp||0,ww:+A.ww||0,...(A.last?{lw:{wk:A.last.wk,wp:+A.last.wp||0}}:{})}}})():{}):null,full:L.filter(e=>e.stage>=Math.max(4,N)).length,ready:zoneProg().ready?1:0}}
+function v1Sum(){const r=v1Sum0(),h=(S.helpOut||[]).slice(-40);if(h.length)r.pet=Object.assign(r.pet||{},{hp:h});const j=NG()&&SK.NG.H&&SK.NG.H.sum(S);if(j)r.pet=Object.assign(r.pet||{},{hr:j});return r}/* hr: [들판 직업, 레벨]. hp: 보스전에 데려간 친구 (친구 앱이 🍪를 받아요). 파트너 펫이 없으면 pet에 id가 없어요 */
+function v1Sum0(){const L=eggList(),P=partner(),N=eggStages('fire').length;let lv=0;if(P&&SK.PET){const p=S.pet||{},xp=(p.xp||{})[P.id+'@'+P.start]||0;lv=Math.min(petLvMax(),1+Math.floor(xp/SK.PET.lvXp))}
+  return {area:zoneOpen(),pet:P?Object.assign({id:P.id,st:P.stage,lv,hid:(S.hidGot||[]).slice(),hat:S.hidAt||{},dex:dexIds().length,...(NG()&&SK.NG.F&&S.adv?{fd:SK.NG.F.sum(S)}:{})},P2()?(()=>{const q=p2Of(P),A=S.arena||{};return {es:q.es,o:q.o,ar:{wk:A.wk||'',wp:+A.wp||0,ww:+A.ww||0,...(A.last?{lw:{wk:A.last.wk,wp:+A.last.wp||0}}:{})}}})():{}):null,full:L.filter(e=>e.stage>=Math.max(4,N)).length,ready:zoneProg().ready?1:0}}
 function v1Of(p){return p.id===UID||p.id==='me'?v1Sum():(p.d.v1||null)}
 const RKPREF=(()=>{try{return JSON.parse(localStorage.getItem('sk-rank-v1')||'{}')}catch(e){return {}}})();
 function rkSet(k,v){RKPREF[k]=v;try{localStorage.setItem('sk-rank-v1',JSON.stringify(RKPREF))}catch(e){}}
@@ -2048,7 +2055,7 @@ function podiumHTML(people,me){const cm=monthKeyOf(TODAY()),lm=monthKeyOf(addDay
    ${T.length&&people.some(p=>p.id===me)?lmMineHTML(R):''}
    ${g&&g.g>0?`<p class="small">👑 지난달 성장왕 <b>${esc(g.p.d.char.name)}</b> · 그 전달보다 +${g.g}점</p>`:''}
 </div>`}
-function petRankHTML(people,me){const L=people.map(p=>({p,v:v1Of(p)})).filter(x=>x.v&&(x.v.pet||x.v.full)).sort((a,b)=>(b.v.full-a.v.full)||((b.v.pet?b.v.pet.lv:0)-(a.v.pet?a.v.pet.lv:0))||((b.v.pet?b.v.pet.st:0)-(a.v.pet?a.v.pet.st:0)));
+function petRankHTML(people,me){const L=people.map(p=>({p,v:v1Of(p)})).map(x=>x.v&&x.v.pet&&!x.v.pet.id?{p:x.p,v:Object.assign({},x.v,{pet:null})}:x).filter(x=>x.v&&(x.v.pet||x.v.full)).sort((a,b)=>(b.v.full-a.v.full)||((b.v.pet?b.v.pet.lv:0)-(a.v.pet?a.v.pet.lv:0))||((b.v.pet?b.v.pet.st:0)-(a.v.pet?a.v.pet.st:0)));
   const my=L.findIndex(x=>x.p.id===me);
   return `<div class="card"><h3>🐾 펫 랭킹</h3><p class="tiny muted">다 키운 펫(4단계) 수 → 데리고 다니는 펫 레벨 순서예요.</p>
    ${L.slice(0,3).map((x,i)=>{const pt=x.v.pet;return `<div class="row prk" style="gap:10px"><span class="medal">${MEDAL[i]}</span>${pt?`<span data-spr="pet_${pt.id}" data-sc="3"></span>`:''}<div style="flex:1;min-width:0"><b>${esc(x.p.d.char.name)}</b><div class="tiny">${pt?esc((pt.st>=4?'전설의 ':'')+SK.EGGS[pt.id].n[Math.max(0,Math.min(3,pt.st)-1)])+' Lv.'+pt.lv:''} · 다 키운 펫 ${x.v.full}마리</div></div></div>`}).join('')||'<p class="small muted">아직 펫을 키우는 친구가 없어요. 알을 부화시켜 봐요!</p>'}
