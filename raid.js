@@ -115,6 +115,44 @@ function closeMR(){if(!M)return;
 window.mrClose=closeMR;
 if(BOT_TEST)window.MR_DEBUG=()=>M;   /* ?raidtest=1 에서만: 소개 영상·테스트용으로 판 상태 보기 */
 
+/* ---------- 🤝 친구 데려가기 (12/30~, 주간·월간 보스) ----------
+ * 친구가 접속해 있지 않아도 친구 캐릭터가 도우미로 같이 싸워요. 판은 그대로 이 폰에서 돌고, 친구는 R.P['f:아이디']로 들어가요.
+ * 힘은 누구를 데려가도 같아요(내 공격력 × HP.pw) → 공부를 쉰 친구도 똑같이 도움이 돼요. 보스는 친구를 다치게 하지 못해요(sh를 늘 채움).
+ * 🍪: 정식 도전을 시작할 때 S.helpOut에 '날짜|w·m|친구아이디'를 남기고(같은 날 같은 보스 같은 친구는 한 번), v1sum.pet.hp로 랭킹 명단에 실려 가요(서버 변경 없음).
+ * 친구 앱이 명단을 받을 때 mrHelpTake가 S.helpGot에 넣고, 쿠키 합계(petCookies)에 더해져요. 점수는 내 데미지만 세요 */
+const HP={pw:.3,ck:3,keep:40,max:40};
+const isT=id=>/^test/.test(id||'')||id==='kidstest';
+const iga=n=>{const c=String(n).charCodeAt(String(n).length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'이':c>=0xAC00&&c<=0xD7A3?'가':'이(가)'};
+const gwa=n=>{const c=String(n).charCodeAt(String(n).length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':c>=0xAC00&&c<=0xD7A3?'와':'와(과)'};
+function helpOut(){const S=SKAPP.S;return Array.isArray(S.helpOut)?S.helpOut:[]}
+/* 데려갈 수 있는 친구: 덜 데려간 친구가 앞에 (늘 같은 친구만 고르지 않게) */
+function helpFriends(){const all=SKAPP.roster?SKAPP.roster():{},me=SKAPP.UID,n={};helpOut().forEach(x=>{const f=x.slice(13);n[f]=(n[f]||0)+1});
+  return Object.keys(all).filter(id=>id!==me&&all[id]&&all[id].char&&all[id].char.name&&(isT(me)||!isT(id))).map(id=>({id,c:all[id].char,k:n[id]||0})).sort((a,b)=>a.k-b.k||String(a.c.name).localeCompare(b.c.name,'ko'))}
+function helpKey(kind,id){return SK.dayKey()+'|'+kind+'|'+id}
+function helpGive(kind,id){const S=SKAPP.S,key=helpKey(kind,id),L=helpOut();if(L.includes(key))return 0;const lim=MR.addDay(SK.dayKey(),-HP.keep);
+  S.helpOut=L.filter(x=>x.slice(0,10)>=lim).concat(key).slice(-HP.max);return HP.ck}
+/* 친구가 나를 데려갔으면 쿠키 받기 (명단을 새로 받을 때마다) */
+window.mrHelpTake=function(){const A=window.SKAPP,S=A&&A.S,me=A&&A.UID;if(!S||!S.char||!me||!A.MODE_DB||!A.roster)return 0;const all=A.roster(),got=S.helpGot=S.helpGot||{},t=SK.dayKey(),lim=MR.addDay(t,-HP.keep-2),by=[];
+  Object.keys(all).forEach(id=>{if(id===me||(isT(id)&&!isT(me)))return;const L=((all[id].v1||{}).pet||{}).hp;if(!Array.isArray(L))return;
+    L.slice(-HP.max).forEach(x=>{const m=/^(\d{4}-\d{2}-\d{2})\|([wm])\|(.+)$/.exec(x);if(!m||m[3]!==me||m[1]<lim||m[1]>t)return;const k=m[1]+'|'+m[2]+'|'+id;if(got[k])return;got[k]=HP.ck;by.push([(all[id].char||{}).name||'친구',m[2]])})});
+  if(!by.length)return 0;
+  /* 오래된 기록은 합계만 남겨요 */
+  Object.keys(got).forEach(k=>{if(k!=='sum'&&k.slice(0,10)<MR.addDay(t,-HP.keep-20)){got.sum=(+got.sum||0)+(+got[k]||0);got.n0=(+got.n0||0)+1;delete got[k]}});
+  try{A.save()}catch(e){}const nm=[...new Set(by.map(x=>x[0]))];
+  /* 첫 화면(모험 시작!)이나 창이 떠 있으면 닫힐 때까지 기다렸다 알려요 */
+  const say=n=>{if(n<300&&(M||document.querySelector('.splash:not(.out),.modal,.sheet')))return setTimeout(()=>say(n+1),1000);toast2(`🤝 ${nm.length>1?nm[0]+' 외 '+(nm.length-1)+'명이':nm[0]+iga(nm[0])} 나를 ${by.length>1?'보스전':by[0][1]==='m'?'월간 보스':'주간 보스'}에 데려갔어요! 🍪 쿠키 +${by.length*HP.ck}`)};setTimeout(()=>say(0),900);return by.length};
+function helpGotN(){const g=(SKAPP.S||{}).helpGot||{};return Object.keys(g).filter(k=>k!=='sum'&&k!=='n0').length+(+g.n0||0)}
+function helpPickHTML(kind){const F=helpFriends(),n=helpGotN(),L=helpOut();
+  return `<div class="mrhelp"><b>🤝 친구 데려가기</b><div class="tiny">친구가 접속해 있지 않아도 같이 싸워 줘요. 정식 도전에 데려가면 <b>친구에게 🍪 ${HP.ck}개</b>!</div>
+  ${F.length?`<div class="mrhl"><button type="button" data-fr="" aria-pressed="true"><span class="solo">🙋</span><i>혼자</i></button>${F.map(f=>`<button type="button" data-fr="${e_(f.id)}" aria-pressed="false">${SK.heroTag(f.c,2)}<i>${e_(f.c.name)}</i>${L.includes(helpKey(kind,f.id))?'<small>오늘 🍪 줬어요</small>':''}</button>`).join('')}</div>`:'<p class="tiny muted" style="margin:4px 0 0">친구 명단을 아직 못 받았어요. 인터넷을 확인하고 잠시 뒤 다시 열어 주세요.</p>'}
+  ${n?`<div class="tiny">친구들이 나를 데려간 횟수 <b>${n}번</b></div>`:''}</div>`}
+function helpJoin(R,f,en,now){const id='f:'+f.id;MR.join(R,{id,n:f.c.name,c:f.c.color,a:f.c.animal,j:f.c.job,en:Math.max(1,Math.round(en*HP.pw)),fav:'',bot:1},now);R.P[id].sh=99;M.fr={id,uid:f.id,n:f.c.name,ck:0}}
+/* 도우미 행동: 화살·회오리·필살기를 준비되는 대로. 내 하트가 1개가 되면 한 판에 한 번 💖 응원으로 하트 +1 */
+function helpTick(R,t){const F=M&&M.fr,p=F&&R.P[F.id];if(!p)return;p.sh=99;if(R.ph!=='battle'||M.frz0)return;const me=R.P[M.me];
+  if(!F.heal&&me&&me.h===1&&!me.ko&&MR.act(R,F.id,{k:'emo',e:5,to:M.me,t},t)){if(me.h>1)F.heal=1;return}
+  if(Math.random()<.2)for(const k of['s4','s3','s2'])if(MR.act(R,F.id,{k,t},t))break;
+  if(R.ph==='battle'&&Math.random()<.008)MR.act(R,F.id,{k:'emo',e:Math.floor(Math.random()*5),t},t);p.sh=99}
+
 /* 혼자 테스트: 엔진을 이 폰에서 돌려요 */
 const BOTN=['토리','모모','하늘','콩이','루루','별이','다온','시우','하린','도담','유나','지호'];
 function openBot(){const now=Date.now(),day=SK.dayKey();const I=MR.info(day,now,true);I.id='bot-'+now;I.lb=now+20000;I.be=I.lb+MR.C.battleMin*60000;I.close=I.be+600000;
@@ -123,13 +161,14 @@ function openBot(){const now=Date.now(),day=SK.dayKey();const I=MR.info(day,now,
   const an=Object.keys(SK.ANIMALS);BOTN.forEach((n,i)=>MR.join(R,{id:'bot'+i,n,c:SK.COLORS[i%SK.COLORS.length][1],a:an[i%an.length],j:'',en:60+Math.floor(Math.random()*320),fav:['m','e','k','r','w','b'][i%6],bot:1},now));
   toast2(E.en<150?`혼자 테스트: 내 에너지 ⚡${E.en} → 테스트용으로 150`:'혼자 테스트 레이드! 20초 뒤 시작');
   M.bot=setInterval(botTick,250);botTick()}
-function botTick(){if(!M||!M.R)return;const R=M.R,t=sNow();petPerkTick(R,t);MR.step(R,t);
-  if(R.ph==='battle')Object.keys(R.P).forEach(id=>{const p=R.P[id];if(!p.bot)return;
+function botTick(){if(!M||!M.R)return;const R=M.R,t=sNow();petPerkTick(R,t);if(M.fr)R.P[M.fr.id].sh=99;MR.step(R,t);
+  if(M.fr)helpTick(R,t);
+  else if(R.ph==='battle')Object.keys(R.P).forEach(id=>{const p=R.P[id];if(!p.bot)return;
     if(R.ph==='battle'&&Math.random()<0.1){for(const k of['s4','s3','s2','s1'])if(MR.act(R,id,{k,t},t))break}
     if(Math.random()<0.012)MR.act(R,id,{k:'emo',e:Math.floor(Math.random()*5),t},t);
     if(Math.random()<0.04){const ko=Object.values(R.P).find(q=>q.ko>t&&q.id!==id);if(ko)MR.act(R,id,{k:'emo',e:5,to:ko.id,t},t)}});
-  if(R.ph==='battle'&&R.sl&&t>R.sl.t+1500&&t<R.sl.t+VV().slimeLife)Object.keys(R.P).forEach(id=>{const p=R.P[id];if(p.bot&&Math.random()<0.012)MR.act(R,id,{k:'slime',g:0,t},t)});
-  if(R.ph==='lobby'&&Math.random()<0.08){const ids=Object.keys(R.P).filter(x=>R.P[x].bot);MR.act(R,ids[Math.floor(Math.random()*ids.length)],{k:'emo',e:Math.floor(Math.random()*5),t},t)}
+  if(!M.fr&&R.ph==='battle'&&R.sl&&t>R.sl.t+1500&&t<R.sl.t+VV().slimeLife)Object.keys(R.P).forEach(id=>{const p=R.P[id];if(p.bot&&Math.random()<0.012)MR.act(R,id,{k:'slime',g:0,t},t)});
+  if(!M.solo&&R.ph==='lobby'&&Math.random()<0.08){const ids=Object.keys(R.P).filter(x=>R.P[x].bot);MR.act(R,ids[Math.floor(Math.random()*ids.length)],{k:'emo',e:Math.floor(Math.random()*5),t},t)}
   apply(MR.view(R,M.me,M.lastQ,t))}
 
 /* 진짜 레이드(정기·테스트): 서버와 2초마다 주고받아요 */
@@ -193,13 +232,13 @@ function $m(s){return M&&M.el.querySelector(s)}
 function setBan(t,cls){const b=$m('#mrban');if(!b)return;b.textContent=t;b.className='mrban'+(t?' on':'')+(cls?' '+cls:'')}
 function toast2(t){try{SKAPP.toast(t)}catch(e){}}
 function apply(v){if(!M)return;const first=!M.v;const prevPh=M.v&&M.v.ph;M.v=v;
-  if(first){$m('#mrbn').textContent=v.boss.n;$m('#mrtag').textContent=MR.isRaid(v)?'🌑 월말 레이드 · 혼자'+(M.mr&&M.mr.test?' 테스트':''):v.solo?(v.solo.kind==='m'?'👑 월간 보스':'⚔️ 주간 보스')+' · 혼자'+(M.solo&&M.solo.practice?' 연습':' 정식 도전')+(v.weak>=0?' · 약점 '+MR.C.skills[v.weak].ic:''):v.test?'🧪 테스트 · 보상 없음':'월말 보스 레이드';if(v.solo&&v.solo.big)$m('#mrb').classList.add('big');M.el.querySelectorAll('.mrclone').forEach(x=>{x.setAttribute('data-spr',v.boss.spr);x.setAttribute('data-sc','4')});const bs=$m('#mrbs');bs.setAttribute('data-spr',v.boss.spr);bs.setAttribute('data-sc','6');SK.hydrate(M.el)}
+  if(first){$m('#mrbn').textContent=v.boss.n;$m('#mrtag').textContent=MR.isRaid(v)?'🌑 월말 레이드 · 혼자'+(M.mr&&M.mr.test?' 테스트':''):v.solo?(v.solo.kind==='m'?'👑 월간 보스':'⚔️ 주간 보스')+(M.fr?' · 🤝 '+M.fr.n+gwa(M.fr.n)+' 함께':' · 혼자')+(M.solo&&M.solo.practice?' 연습':' 정식 도전')+(v.weak>=0?' · 약점 '+MR.C.skills[v.weak].ic:''):v.test?'🧪 테스트 · 보상 없음':'월말 보스 레이드';if(v.solo&&v.solo.big)$m('#mrb').classList.add('big');M.el.querySelectorAll('.mrclone').forEach(x=>{x.setAttribute('data-spr',v.boss.spr);x.setAttribute('data-sc','4')});const bs=$m('#mrbs');bs.setAttribute('data-spr',v.boss.spr);bs.setAttribute('data-sc','6');SK.hydrate(M.el)}
   if(v.moon&&(!v.solo||MR.isRaid(v))&&!M.moonOn){M.moonOn=1;$m('#mrtag').textContent+=' · 🌙 달빛 응원 +5%';$m('#mra').classList.add('moon')}
   $m('#mrb').classList.toggle('sil',v.ph==='lobby');$m('#mra').classList.toggle('rage',!!v.rage);
   const pct=v.max?Math.max(0,v.hp/v.max*100):100;$m('#mrhpi').style.width=pct+'%';$m('#mrhpt').textContent=v.ph==='lobby'?(v.solo?'곧 시작해요!':'체력은 입장한 친구들 에너지로 정해져요'):`HP ${v.hp.toLocaleString()} / ${v.max.toLocaleString()}`;
   /* 캐릭터 */
   const seen={};(v.P||[]).forEach(p=>{seen[p.id]=1;let c=M.chars[p.id];
-    if(!c){c=document.createElement('div');c.className='mrc'+(p.id===M.me?' me':'');c.dataset.id=p.id;
+    if(!c){c=document.createElement('div');c.className='mrc'+(p.id===M.me?' me':'')+(M.fr&&p.id===M.fr.id?' fr':'');c.dataset.id=p.id;
       const isMe=p.id===M.me;c.innerHTML=`<div class="mreb"></div>${isMe?'<b class="metag">▼ 나</b><b class="dz"></b><i class="hb"></i>':''}${SK.heroTag({animal:p.a,color:p.c,job:p.j},2)}<i class="nm">${e_(p.n)}</i>${isMe?'':'<i class="hb"></i>'}`;
       const me=isMe&&M.v2;const x=isMe?(M.v2?M.x:20+Math.random()*60):6+Math.random()*80,y=isMe?(M.v2?M.y:84):YMIN+Math.random()*(YMAX-YMIN-4);c.style.left=x+'%';c.style.top=y+'%';c.style.zIndex=10+Math.round(y);if(me)c.classList.add('ctl');
       $m('#mrcs').appendChild(c);M.chars[p.id]=c;SK.hydrate(c);if(!first&&v.ph!=='end')c.classList.add('pop')}
@@ -334,7 +373,7 @@ function soloRankOf(list,id){const i=list.findIndex(x=>x.id===id);return i<0?0:i
 function soloCards(){if(!soloOn())return '';const S=SKAPP.S,day=SK.dayKey(),me=(SKAPP.UID)||'me';let h='';
   ['w','m'].forEach(k=>{const P=MR.soloPeriod(k,day);if(!P.open)return;const b=MR.soloBoss(k,P.pid),mine=soloMine(P.pid),L=soloList(k,P.pid),rk=soloRankOf(L,me);
     const left=Math.round((MR.msOf(P.to,24)-Date.now())/864e5);let ag=null;
-    h+=`<button class="card evcard mrcard sbcard" data-mr="s${k}" type="button"><span class="sbspr" data-spr="${b.spr}" data-sc="3"></span><span><b>${k==='m'?'👑 이번 달 월간 보스':'⚔️ 이번 주 주간 보스'}: ${e_(b.n)}</b><div class="tiny">혼자 ${MR.C.solo[k].min}분 · ${soloWait(P,day)?'정식 도전은 '+wkGoTxt(P)+'부터 · 연습은 지금도':(+mine.days[day]||0)>=MR.C.solo.tries?((ag=soloAgain(P,mine))&&ag.t>0?'🎁 다시 도전 기회 정식 '+ag.t+'번':'오늘 정식 도전 완료'):'오늘 정식 도전 '+(MR.C.solo.tries-(+mine.days[day]||0))+'번 남음'} · ${mine.best?'내 최고 '+mine.best.score.toLocaleString()+'점'+(rk?' · 반 '+rk+'등':''):'아직 기록 없음'} · ${left>0?left+'일 남음':'오늘 마감'}</div></span></button>`});
+    h+=`<button class="card evcard mrcard sbcard" data-mr="s${k}" type="button"><span class="sbspr" data-spr="${b.spr}" data-sc="3"></span><span><b>${k==='m'?'👑 이번 달 월간 보스':'⚔️ 이번 주 주간 보스'}: ${e_(b.n)}</b><div class="tiny">${MR.C.solo[k].min}분 · 🤝 친구 1명과 함께 · ${soloWait(P,day)?'정식 도전은 '+wkGoTxt(P)+'부터 · 연습은 지금도':(+mine.days[day]||0)>=MR.C.solo.tries?((ag=soloAgain(P,mine))&&ag.t>0?'🎁 다시 도전 기회 정식 '+ag.t+'번':'오늘 정식 도전 완료'):'오늘 정식 도전 '+(MR.C.solo.tries-(+mine.days[day]||0))+'번 남음'} · ${mine.best?'내 최고 '+mine.best.score.toLocaleString()+'점'+(rk?' · 반 '+rk+'등':''):'아직 기록 없음'} · ${left>0?left+'일 남음':'오늘 마감'}</div></span></button>`});
   return h}
 function soloModal(kind){const day=SK.dayKey(),P=MR.soloPeriod(kind,day),b=MR.soloBoss(kind,P.pid),K=MR.C.solo[kind],me=SKAPP.UID||'me',mine=soloMine(P.pid);
   const E=MR.soloEnergy((SKAPP.S||{}).daily||(SKAPP.computeDaily?SKAPP.computeDaily(SKAPP.S):{}),P,day);const L=soloList(kind,P.pid),rk=soloRankOf(L,me);
@@ -342,19 +381,21 @@ function soloModal(kind){const day=SK.dayKey(),P=MR.soloPeriod(kind,day),b=MR.so
   const GATE=MR.C.solo.gate||70,PT=MR.C.solo.pracTries||2,pracN=+((mine.prac||{})[day])||0,bonusP=pracN>=PT&&!!AG&&AG.p>0,wait=soloWait(P,day),bonusT=!!AG&&AG.t>0&&(usedN>=T||wait||E.pct<GATE),used=usedN>=T&&!bonusT,lock=!bonusT&&(wait||E.pct<GATE);
   const rows=L.slice(0,10).map((x,i)=>`<li class="${x.id===me?'me':''}"><b>${i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'}</b> ${e_(x.n)}${x.w?(kind==='m'?' 🏆':' 🏅'):''} <span>${x.s.toLocaleString()}점</span></li>`).join('')||'<li class="muted">아직 아무도 도전하지 않았어요. 첫 1등이 되어 봐요!</li>';
   const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="card sbmodal" style="max-width:380px"><div style="display:flex;gap:10px;align-items:center"><span data-spr="${b.spr}" data-sc="5"></span><div><h3 style="margin:0">${kind==='m'?'👑 월간 보스':'⚔️ 주간 보스'}</h3><b>${e_(b.n)}</b><div class="tiny">${P.from.slice(5).replace('-','/')}~${P.to.slice(5).replace('-','/')} · 혼자 ${K.min}분 · 약점 ${MR.C.skills[b.weak].ic} ${MR.C.skills[b.weak].n} (데미지 ×${MR.C.solo.weakX})</div></div></div>
+  m.innerHTML=`<div class="card sbmodal" style="max-width:380px"><div style="display:flex;gap:10px;align-items:center"><span data-spr="${b.spr}" data-sc="5"></span><div><h3 style="margin:0">${kind==='m'?'👑 월간 보스':'⚔️ 주간 보스'}</h3><b>${e_(b.n)}</b><div class="tiny">${P.from.slice(5).replace('-','/')}~${P.to.slice(5).replace('-','/')} · ${K.min}분 · 약점 ${MR.C.skills[b.weak].ic} ${MR.C.skills[b.weak].n} (데미지 ×${MR.C.solo.weakX})</div></div></div>
   <p class="small" style="margin:8px 0 2px">공격력 = ${kind==='m'?'이번 달':'이번 주'} <b>공부 달성률 ${E.pct}%</b> (지금까지 목표 ${E.tgt}점 중 ${E.raw}점)</p>
   <div class="sbmeter"><i style="width:${bp/1.5}%"></i><span style="left:${(GATE/1.5).toFixed(1)}%">${GATE}%</span><span style="left:66.7%">100%</span></div>
   ${AG?`<p class="small sbagain" style="margin:6px 0 2px;padding:6px 8px;border-radius:10px;background:#FFF3D6;color:#2B1D16">🎁 <b>다시 도전 기회!</b> 정식 도전을 다 했는데 아직 못 잡았어요. ${kind==='m'?'이번 달':'이번 주'}만 <b>정식 도전 ${MR.C.solo.again.tries||1}번</b>과 <b>연습 ${MR.C.solo.again.prac||2}번</b>을 더 줄게요. (남은 기회: 정식 ${AG.t}번 · 연습 ${AG.p}번${AG.t?' · 보너스 정식은 달성률과 상관없이 열려요':''})</p>`:''}
   <p class="tiny" style="margin:2px 0 4px">${wait?'📅 주간 보스 정식 도전은 <b>'+wkGoTxt(P)+'부터</b> 열려요. 그때까지 공부로 공격력을 모으고, 연습은 지금도 할 수 있어요! ':''}${E.pct>=100?'💪 100% 달성! 내가 <b>버프</b>를 받아서 공격력이 세져요. 보스를 더 쉽게 이길 수 있어요!':E.pct>=GATE?'⚠️ '+GATE+'% 넘어서 정식 도전할 수 있어요. 하지만 아직 <b>보스가 강해요</b>. 100%가 되면 내가 버프를 받아 더 쉽게 이겨요!':'🔒 공부 달성률 '+GATE+'%부터 정식 도전할 수 있어요. 공부를 더 해서 공격력을 올려요!'} 불은 ◀ ▶로 피하고, 슬라임은 눌러서 처치!</p>
   <p class="tiny muted" style="margin:0 0 6px">점수 = 데미지 + 슬라임 ${MR.C.solo.pts.sp} + 피한 불 ${MR.C.solo.pts.dg} + 남은 하트 ${MR.C.solo.pts.h} + 잡으면 남은 1초 ${MR.C.solo.pts.sec}</p>
+  ${helpPickHTML(kind)}
   <h4 style="margin:6px 0 2px">반 랭킹 ${rk?'· 나 '+rk+'등':''}</h4><ol class="sbrank">${rows}</ol>
   ${mine.best?`<p class="tiny">내 최고 기록 <b>${mine.best.score.toLocaleString()}점</b></p>`:''}
   <div class="sbgo" style="display:flex;gap:6px;margin-top:8px"><button class="btn" type="button" data-go="1" ${used?'disabled':''} style="${lock&&!used?'filter:grayscale(.8)':''}">${used?'오늘 정식 도전 끝':bonusT?'🎁 다시 도전 (정식 '+AG.t+'번)':lock?(wait?'🔒 정식 도전 ('+wkGoTxt(P)+'부터)':'🔒 정식 도전 ('+GATE+'%부터)'):'정식 도전 ('+(T-usedN)+'번)'}</button><button class="btn ghost" type="button" data-go="0" ${pracN>=PT&&!bonusP?'disabled':''}>${bonusP?'🎁 보너스 연습 ('+AG.p+'번)':pracN>=PT?'오늘 연습 끝':'연습하기 ('+(PT-pracN)+'번)'}</button></div>
   <p class="tiny muted" style="margin:6px 0 0">${canRec?'정식 도전은 시작하면 오늘 기회를 써요. 그 주(달) 최고 기록만 랭킹에 올라가요.':'로그인하지 않은 화면이라 기록은 이 기기에만 남아요.'}</p><button class="btn ghost" type="button" data-x style="margin-top:6px;width:100%">닫기</button></div>`;
   (SKAPP.phone||document.body).appendChild(m);SK.hydrate(m);m.onclick=ev=>{if(ev.target===m)m.remove()};m.querySelector('[data-x]').onclick=()=>m.remove();
-  m.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{if(x.dataset.go==='1'&&lock){if(window.SKSound){try{SKSound.play('warn');SKSound.buzz&&SKSound.buzz([60,40,60])}catch(e){}}toast2(wait?'📅 주간 보스 정식 도전은 '+wkGoTxt(P)+'부터 열려요! 지금은 연습만 할 수 있어요':'⚠️ 아직은 정식 도전할 수 없어요! 공부 달성률 '+E.pct+'% → '+GATE+'%부터 열려요');x.animate&&x.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240});return}m.remove();openSolo(kind,x.dataset.go!=='1')})}
-function openSolo(kind,practice){const now=Date.now(),day=SK.dayKey(),P=MR.soloPeriod(kind,day);if(!P.open){toast2('지금은 열려 있지 않아요');return}
+  let fr='';m.querySelectorAll('[data-fr]').forEach(x=>x.onclick=()=>{fr=x.dataset.fr;snd('click');m.querySelectorAll('[data-fr]').forEach(y=>y.setAttribute('aria-pressed',y===x))});
+  m.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{if(x.dataset.go==='1'&&lock){if(window.SKSound){try{SKSound.play('warn');SKSound.buzz&&SKSound.buzz([60,40,60])}catch(e){}}toast2(wait?'📅 주간 보스 정식 도전은 '+wkGoTxt(P)+'부터 열려요! 지금은 연습만 할 수 있어요':'⚠️ 아직은 정식 도전할 수 없어요! 공부 달성률 '+E.pct+'% → '+GATE+'%부터 열려요');x.animate&&x.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240});return}m.remove();openSolo(kind,x.dataset.go!=='1',fr)})}
+function openSolo(kind,practice,frId){const now=Date.now(),day=SK.dayKey(),P=MR.soloPeriod(kind,day);if(!P.open){toast2('지금은 열려 있지 않아요');return}
   const S=SKAPP.S,c=S.char||{},E=MR.soloEnergy(S.daily||(SKAPP.computeDaily?SKAPP.computeDaily(S):{}),P,day),me=SKAPP.UID||'me';
   const st=soloStore();st[P.pid]=st[P.pid]||{best:null,days:{}};const ms=st[P.pid];
   const AG=soloAgain(P,ms);let bonus=0;
@@ -365,7 +406,8 @@ function openSolo(kind,practice){const now=Date.now(),day=SK.dayKey(),P=MR.soloP
   else{const PT=MR.C.solo.pracTries||2;ms.prac=ms.prac||{};if((+ms.prac[day]||0)>=PT){if(!(AG&&AG.p>0)){toast2('오늘 연습 '+PT+'번을 다 했어요. 내일 또 해요!');return}bonus=1;ms.bp=(+ms.bp||0)+1}else ms.prac[day]=(+ms.prac[day]||0)+1;try{SKAPP.save()}catch(e){}}
   const R=MR.soloCreate(kind,P,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:c.job,en:E.en,fav:E.fav},now);
   base('bot',{id:R.id,lb:R.lb,be:R.be,boss:R.boss},true,{kind,practice,pid:P.pid,en:E.en,raw:E.raw});M.R=R;M.me=me;
-  toast2((bonus?'🎁 다시 도전 기회! ':'')+(practice?'연습 모드! 기록은 남지 않아요':'정식 도전! 3초 뒤 시작'));
+  const F=frId?helpFriends().find(x=>x.id===frId):null;if(F){helpJoin(R,F,E.en,now);if(!practice){M.fr.ck=helpGive(kind,F.id);try{SKAPP.save()}catch(e){}}}
+  toast2((bonus?'🎁 다시 도전 기회! ':'')+(practice?'연습 모드! 기록은 남지 않아요':'정식 도전! 3초 뒤 시작')+(F?' · 🤝 '+F.c.name+gwa(F.c.name)+' 함께':''));
   petPerk(R);M.bot=setInterval(botTick,250);botTick()}
 async function soloResult(v){if(M.dg)return dgResult(v);const r=v.res||{},s=r.solo||{score:0,dm:0,sp:0,dg:0,h:0,sec:0},box=$m('#mrres'),Z=M.solo,pts=MR.C.solo.pts,me=M.me;
   let rec='';
@@ -375,7 +417,7 @@ async function soloResult(v){if(M.dg)return dgResult(v);const r=v.res||{},s=r.so
     rec=`${badge?`<p class="sbbadge"><b>${badge}</b><br><span class="tiny">뱃지는 [나] 칭호 선반과 랭킹에 쌓여요${ngOn()?' · 🧩 3개면 히든 알!':''}</span></p>`:''}<p>${nb?'🎉 내 최고 기록!':'내 최고 기록 '+o.best.score.toLocaleString()+'점'}</p><p class="tiny" id="sbsend">${SKAPP.MODE_DB?'랭킹에 올리는 중…':'이 기기에만 저장했어요'}</p>`}
   else rec='<p class="tiny">연습이라 기록은 남지 않아요</p>';
   box.innerHTML=`<div class="card"><h2>${r.win?'🏆 보스 처치!':'⏱ 도전 끝!'}</h2><p class="sbscore"><b>${s.score.toLocaleString()}</b>점</p>
-   <ul class="mrmvp"><li>🗡 데미지 ${s.dm.toLocaleString()}</li><li>🟢 슬라임 ${s.sp}마리 × ${pts.sp}</li><li>🏃 피한 불 ${s.dg}번 × ${pts.dg}</li><li>❤️ 남은 하트 ${s.h}개 × ${pts.h}</li>${s.sec?`<li>⏱ 남은 시간 ${s.sec}초 × ${pts.sec}</li>`:''}</ul>${rec}<button class="btn" type="button">닫기</button></div>`;
+   <ul class="mrmvp"><li>🗡 데미지 ${s.dm.toLocaleString()}</li><li>🟢 슬라임 ${s.sp}마리 × ${pts.sp}</li><li>🏃 피한 불 ${s.dg}번 × ${pts.dg}</li><li>❤️ 남은 하트 ${s.h}개 × ${pts.h}</li>${s.sec?`<li>⏱ 남은 시간 ${s.sec}초 × ${pts.sec}</li>`:''}</ul>${M.fr?`<p class="mrhelpr">🤝 <b>${e_(M.fr.n)}</b>${iga(M.fr.n)} 같이 싸워서 <b>${((M.R.P[M.fr.id]||{}).dm||0).toLocaleString()}</b> 데미지를 도왔어요${Z.practice?'':M.fr.ck?`<br>🍪 ${e_(M.fr.n)}에게 쿠키 <b>${M.fr.ck}개</b>를 보냈어요!`:'<br><span class="tiny">오늘은 이 친구에게 이미 쿠키를 보냈어요</span>'}</p>`:''}${rec}<button class="btn" type="button">닫기</button></div>`;
   box.hidden=false;box.querySelector('button').onclick=closeMR;
   if(!Z.practice&&SKAPP.MODE_DB){const el=()=>$m('#sbsend');try{const j=await SKAPP.api('bossSubmit',{kind:Z.kind,pid:Z.pid,score:s.score,dm:s.dm,sp:s.sp,dg:s.dg,h:s.h,sec:s.sec,win:r.win?1:0});
       if(j.sb){window.MR_BRIEF=window.MR_BRIEF||{};MR_BRIEF.sb=j.sb}const L=soloList(Z.kind,Z.pid),rk=soloRankOf(L,me);if(el())el().textContent=rk?`반 랭킹 ${rk}등 (${L.length}명 중)`:'랭킹에 올렸어요'}

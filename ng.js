@@ -57,7 +57,7 @@ N.storyBook=function(openCh){const a=A(),K=N.kills(a.S),sh=document.createElemen
 N.castle=function(){const a=A(),sh=document.createElement('div');sh.className='sheet vcastle ngcastle';
   const raid=window.mrCardHTML?mrCardHTML({noSolo:true,always:true}):'',solo=window.mrSoloHTML?mrSoloHTML():'';
   sh.innerHTML=`<div class="in"><div class="vcbg"><b>🏰 망루 성</b><button class="chip" id="x">나가기</button></div>
-   <p class="small">공부한 만큼 <b>공격력</b>이 세져요. 여기서 혼자 큰 보스와 겨뤄요.</p>
+   <p class="small">공부한 만큼 <b>공격력</b>이 세져요. 혼자 가거나 🤝 친구 1명을 데려가서 큰 보스와 겨뤄요.</p>
    ${solo||'<div class="card"><p class="small">지금 열린 주간·월간 보스가 없어요.</p></div>'}
    ${raid}
    <div class="card" style="gap:4px"><b>🧩 알 조각 모으기</b><p class="small" style="margin:0">주간 보스 처치 1개 · 월간 보스 처치 1개 · 기본 알 4종 모으기 1개. <b>3개</b>면 히든 알! 월말 레이드를 깨면 🥚 레어 펫 알을 바로 받아요.</p></div>
