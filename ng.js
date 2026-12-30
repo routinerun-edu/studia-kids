@@ -45,25 +45,36 @@ N.pages=function(ch){const S=A().S,old=((S.adv||{}).pg||{})[ch.ch]||[];if(ch.ch<
 N.storyBook=function(openCh){const a=A(),K=N.kills(a.S),sh=document.createElement('div');sh.className='sheet ngbook';
   const draw=c=>{const L=V.story;
     if(c){const pg=N.pages(c);sh.innerHTML=`<div class="in"><div class="row between"><h2>📖 ${E(c.t)}</h2><button class="chip" id="bk">◀ 목차</button></div>
-      ${c.pages.map((p,i)=>pg.indexOf(i)>=0?`<button type="button" class="card vnpick" data-p="${i}"><b>${i+1}쪽 <span>▶ 보기</span></b><p class="small vtale">${E(V.fill(((V.vn[c.ch]||[])[i]||[['n',p]])[0][1]))}</p></button>`:`<div class="card" style="opacity:.55"><b>${i+1}쪽</b><p class="small">🔒 모험 들판을 더 걸으면 열려요</p></div>`).join('')}</div>`;
-      sh.querySelector('#bk').onclick=()=>draw();sh.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{V.snd('click');V.vnScene(c,+b.dataset.p)});return}
+      ${c.pages.map((p,i)=>pg.indexOf(i)>=0?`<button type="button" class="card vnpick" data-p="${i}"><b>${i+1}쪽 <span>▶ 보기</span></b><p class="small vtale">${E(V.fill(((V.vn[c.ch]||[])[i]||[['n',p]])[0][1]))}</p></button>`:`<div class="card" style="opacity:.55"><b>${i+1}쪽</b><p class="small">🔒 모험 들판을 더 걸으면 열려요</p></div>`).join('')}${N.fieldCard()}</div>`;
+      sh.querySelector('#bk').onclick=()=>draw();N.fieldBind(sh);
+      sh.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{V.snd('click');const p=+b.dataset.p,end=N.lastPage(c,p)&&!!N.fieldCard();await V.vnScene(c,p,end?{btn:'다 읽었어요 ▶'}:{});if(p===0){const g=N.F.adv(A().S).pg,r=g[c.ch]=g[c.ch]||[];if(r.indexOf(0)<0){r.push(0);A().save()}}/* 들판에서 첫 쪽이 또 나오지 않게 */if(end)N.toField()});return}
     sh.innerHTML=`<div class="in"><div class="row between"><h2>📖 히어로 일지</h2><button class="chip" id="x">닫기</button></div>
      <p class="small">🗺️ <b>모험 들판</b>에서 이야기 돌까지 가면 <b>한 쪽씩</b>, 👑 <b>월간 보스</b>를 잡으면 <b>한 장씩</b> 열려요. (월간 보스 ${K}번 잡음)</p>
+     ${N.fieldCard()}
      ${L.map(c=>{const n=N.pages(c).length;return n?`<button type="button" class="card evcard ngch" data-c="${c.ch}"><b>${c.ch}장 · ${E(c.t.replace(/^\d+장[ .·:]*/,''))}</b><span class="tiny">${n>=c.pages.length?'모두 열림':n+'/'+c.pages.length+'쪽'} ▶</span></button>`:`<div class="card ngch off"><b>${c.ch}장 · ???</b><span class="tiny">🔒 모험 들판 ${c.ch}장 또는 월간 보스 ${c.ch}번째 처치</span></div>`}).join('')}</div>`;
-    sh.querySelector('#x').onclick=()=>sh.remove();sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{V.snd('click');draw(L.find(c=>c.ch===+b.dataset.c))})};
+    sh.querySelector('#x').onclick=()=>sh.remove();N.fieldBind(sh);sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{V.snd('click');draw(L.find(c=>c.ch===+b.dataset.c))})};
   a.phone.appendChild(sh);draw(openCh)};
+/* 지금 열린 이야기의 맨 끝 쪽인지 (바로 다음 쪽·다음 장이 아직 잠김) */
+N.lastPage=function(c,p){if(p+1<c.pages.length)return N.pages(c).indexOf(p+1)<0;const n=V.story.find(x=>x.ch===c.ch+1);return !n||!N.pages(n).length};
+/* 열린 데까지 다 읽으면: 일지 → 모험 들판. 아직 못 나가면 먼저 할 일(공부 체크·마무리 상자)로 데려다줘요 */
+N.toField=function(){const a=A(),st=N.F.state(),fin=N.F.at(N.F.adv(a.S).pos).lap>0,m=document.createElement('div');m.className='modal';
+  const shut=()=>{m.remove();a.phone.querySelectorAll('.sheet').forEach(x=>x.remove())},step=k=>()=>{const s=N.course({}).steps.find(x=>x.k===k);shut();s.go();a.render()};
+  const go={go:['⚔️ 모험 들판으로 떠나기',()=>{shut();N.H.prep()}],lock:['📋 공부 체크하러 가기',step('check')],box:['🎁 마무리 상자 열러 가기',step('emo')]};go.again=go.go;const g=go[st];
+  const msg={go:fin?'이야기는 끝까지 봤지만 들판은 계속 달릴 수 있어요!':'다음 이야기는 <b>모험 들판</b>에 있어요. 이야기 돌까지 가면 한 쪽이 열려요!',lock:'다음 이야기는 <b>모험 들판</b>에 있어요. 오늘 공부를 체크하고 🎁 마무리 상자를 열면 떠날 수 있어요.',box:'공부 체크 완료! 🎁 마무리 상자만 열면 <b>모험 들판</b>으로 떠날 수 있어요.',done:'오늘 모험은 벌써 끝냈어요. 내일 공부하고 다음 이야기를 열러 가요!',tired:'오늘 도전은 끝! 내일 남은 칸부터 이어서 가요.'};msg.again=msg.go;
+  m.innerHTML=`<div class="card" role="dialog" aria-label="모험 들판으로" style="max-width:340px;text-align:center;align-items:center"><div class="ngbig">🗺️</div><h3>여기까지 읽었어요!</h3><p class="small">${msg[st]}</p>${g?`<button class="btn" type="button" data-go>${g[0]}</button>`:''}<button class="btn ghost" type="button" data-x>${g?'일지 더 보기':'좋아요'}</button></div>`;
+  a.phone.appendChild(m);m.querySelector('[data-x]').onclick=()=>{V.snd('click');m.remove()};if(g)m.querySelector('[data-go]').onclick=()=>{V.snd('click');g[1]()}};
 
 /* ---------- 🏰 망루 성: 주간 보스 · 월간 보스 · 월말 레이드 · 히어로 일지 · 명예의 전당 ---------- */
 N.castle=function(){const a=A(),sh=document.createElement('div');sh.className='sheet vcastle ngcastle';
   const raid=window.mrCardHTML?mrCardHTML({noSolo:true,always:true}):'',solo=window.mrSoloHTML?mrSoloHTML():'';
   sh.innerHTML=`<div class="in"><div class="vcbg"><b>🏰 망루 성</b><button class="chip" id="x">나가기</button></div>
    <p class="small">공부한 만큼 <b>공격력</b>이 세져요. 혼자 가거나 🤝 친구 1명을 데려가서 큰 보스와 겨뤄요.</p>
-   ${solo||'<div class="card"><p class="small">지금 열린 주간·월간 보스가 없어요.</p></div>'}
-   ${raid}
-   <div class="card" style="gap:4px"><b>🧩 알 조각 모으기</b><p class="small" style="margin:0">주간 보스 처치 1개 · 월간 보스 처치 1개 · 기본 알 4종 모으기 1개. <b>3개</b>면 히든 알! 월말 레이드를 깨면 🥚 레어 펫 알을 바로 받아요.</p></div>
    ${N.fieldCard()}
    <div class="row" style="gap:8px"><button class="btn ghost" id="bk" type="button" style="flex:1">📖 히어로 일지</button><button class="btn ghost" id="hf" type="button" style="flex:1">🏛 명예의 전당</button></div>
    <div id="hof" hidden></div>
+   ${solo||'<div class="card"><p class="small">지금 열린 주간·월간 보스가 없어요.</p></div>'}
+   ${raid}
+   <div class="card" style="gap:4px"><b>🧩 알 조각 모으기</b><p class="small" style="margin:0">주간 보스 처치 1개 · 월간 보스 처치 1개 · 기본 알 4종 모으기 1개. <b>3개</b>면 히든 알! 월말 레이드를 깨면 🥚 레어 펫 알을 바로 받아요.</p></div>
    <details class="card fold"><summary><b>⚔️ 주간 보스 달력 ▾</b></summary>${a.weekBossList?a.weekBossList():''}</details></div>`;
   a.phone.appendChild(sh);a.hydrate(sh);N.fieldBind(sh);if(window.mrBind)mrBind(sh);
   /* 도전 창이 이 창 위에 뜨도록 먼저 닫아요 */
@@ -79,8 +90,8 @@ N.course=function(old){const a=A(),t=a.TODAY(),emoOK=!!(a.S.emo&&a.S.emo[t]&&!a.
   return {on:false,why:old.why,away:old.away,steps,next:steps.find(x=>!x.ok)}};
 
 /* ---------- 모험 들판 (field2.js): 공부 체크 + 마무리 상자 뒤에 나가요 ---------- */
-N.fieldCard=()=>N.F&&N.F.card&&A().S?N.F.card():'';
-N.fieldBind=root=>{if(N.F&&N.F.bind)N.F.bind(root)};
+N.fieldCard=book=>N.F&&N.F.card&&A().S?N.F.card(book):'';/* book = 아래에 📖 히어로 일지 버튼도 ([오늘]) */
+N.fieldBind=root=>{if(N.F&&N.F.bind)N.F.bind(root);root.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>{V.snd('click');N.storyBook()})};
 
 /* ---------- 마을 5곳 ---------- */
 N.TOWN=['board','raid','moon','pet','home'];
