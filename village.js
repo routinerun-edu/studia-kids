@@ -1008,34 +1008,14 @@ async function nodeEvent(ty,i,o){const a=adv();
     let peek=0;if(k===ch.pages.length-1&&nextCh(ch)){a.clr=a.clr||{};if(!a.clr[ch.ch]){a.clr[ch.ch]=A.TODAY();peek=1}}
     await vnScene(ch,Math.min(k,ch.pages.length-1),{rew:fresh?'새 이야기! 🥚 +5':'다시 읽은 이야기 · 🍪 +2',btn:'계속 가기 ▶'});
     if(peek){snd('magic');await modal(`<div style="font-size:44px">🏇</div><h3>먼저 간 기사!</h3><p class="small">${E(ch.t.split(' · ')[0])} 30칸을 다 갔어요! 칭호 <b>🏇 먼저 간 기사</b>를 받고, <b>${E(nextCh(ch).t)}</b> 1~2쪽을 먼저 볼 수 있어요.</p><p class="tiny muted">다음 장 전체는 ${Number(nextCh(ch).from.slice(5,7))}월 1일에 반 친구들과 함께 열려요. [📖 이야기]나 길 끝 🚪에서 볼 수 있어요.</p><button class="btn" data-ok="1">좋아요</button>`)}return fresh?`📜 이야기 ${k+1}쪽 · 🥚+5`:'📜 이야기 · 🍪+2'}}
-/* 대화식 이야기 장면. 화면을 누르면 글자가 다 나오고, 한 번 더 누르면 다음 대사 */
-function vnWho(k){const P=A.partner&&A.partner();
-  return {n:{nm:'',art:''},m:{nm:SK.MASTER.name,art:`<span data-spr="${SK.MASTER.spr||'master'}" data-sc="9"></span>`},
-   me:{nm:(A.S.char&&A.S.char.name)||'나',art:SK.heroTag(A.S.char,8)},pet:{nm:chName(),art:P?`<span data-spr="pet_${P.id}" data-sc="8"></span>`:'<i>🐾</i>'},
-   slime:{nm:'얼음 슬라임',art:'<span data-spr="v_slime" data-sc="9"></span>'},batk:{nm:'눈보라 박쥐 대장',art:'<span data-spr="v_bat" data-sc="11"></span>'},bat:{nm:'눈보라 박쥐',art:'<span data-spr="v_bat" data-sc="9"></span>'},note:{nm:'쪽지',art:'<i>📜</i>'},tree:{nm:'꾸벅 나무',art:'<span data-spr="p_tree" data-sc="9"></span>'},
-   bori:{nm:'부엉 사서 보리',art:'<span data-spr="p_bori" data-sc="9"></span>'},hood:{nm:'후드 쓴 아이',art:'<span data-spr="p_miru" data-sc="9"></span>'},slk:{nm:'녹아내린 왕 슬라임',art:'<span data-spr="v_slime" data-sc="11"></span>'},lbat:{nm:'자장가 박쥐',art:'<span data-spr="v_bat" data-sc="11"></span>'},miru:{nm:'미루',art:'<span data-spr="p_miru" data-sc="9"></span>'},
-   guard:{nm:'가시덩굴 수호자',art:'<i>🌿</i>'},mush:{nm:'글자먹보 버섯',art:'<span data-spr="v_mush" data-sc="9"></span>'},witch:{nm:'꽃샘바람 마녀',art:'<i>🌬️</i>'},giant:{nm:'구름봉우리 거인',art:'<i>🗿</i>'},
-   jambo:{nm:'늦잠 괴물 잠보',art:'<span data-spr="fb9" data-sc="11"></span>'},keeper:{nm:'성채 문지기',art:'<span data-spr="fb10" data-sc="11"></span>'},king:{nm:'이따 대왕',art:'<span data-spr="fb12" data-sc="11"></span>'},pogeun:{nm:'포근',art:'<span data-spr="p_pogeun" data-sc="9"></span>'}}[k]||{nm:'',art:''}}
+/* 이야기 인물 이름 (나·펫·마스터 이름은 story-scene.js가 골라요) */
+const VNN={slime:'얼음 슬라임',batk:'눈보라 박쥐 대장',bat:'눈보라 박쥐',tree:'꾸벅 나무',bori:'부엉 사서 보리',hood:'후드 쓴 아이',slk:'녹아내린 왕 슬라임',lbat:'자장가 박쥐',miru:'미루',guard:'가시덩굴 수호자',mush:'글자먹보 버섯',witch:'꽃샘바람 마녀',giant:'구름봉우리 거인',jambo:'늦잠 괴물 잠보',keeper:'성채 문지기',king:'이따 대왕',pogeun:'포근'};
 /* 이야기 인물의 자세 [말하는 동안, 말이 끝난 뒤] : 대사를 보고 골라요 */
 function vnPose(w,t){if(w==='tree'){if(/쿨|zz|하암|하아암|음냐|졸려/.test(t))return [0,0];if(/^(앗|엇|헉|으악|어라)|!\?|\?!/.test(t))return [2,2];return [1,/하하|헤헤|고마|반가|좋/.test(t)?3:1]}
   if(w==='pogeun'&&/자장|♪|🎵|잘 자/.test(t))return [3,3];if(/^(앗|엇|헉|으악|어라)|!\?|\?!/.test(t))return [2,2];if((w==='bori'||w==='miru'||w==='hood')&&/미안|슬퍼|훌쩍|외로|무서|혼자/.test(t))return [3,3];return [1,0]}
-let VNBG={};
-/* 끝까지 읽은 쪽은 S.adv.rd[장]=[쪽]에 적어 두고, 다시 볼 때 [건너뛰기]를 보여 줘요 */
-function vnScene(ch,k,opt){opt=opt||{};const num=typeof ch.ch==='number',ad=num&&A.S?(A.S.adv=A.S.adv||{}):null,seen=!!(ad&&ad.rd&&(ad.rd[ch.ch]||[]).indexOf(k)>=0);return new Promise(res=>{const L=(V.vn[ch.ch]&&V.vn[ch.ch][k])||[['n',ch.pages[k]||'']];
-  const z=ch.zone||1,eff=z===2?2:z===4?3:(ch.ch>=2&&k<2?2:0);if(!(eff in VNBG)&&V._overview)try{VNBG[eff]=V._overview(eff)}catch(e){VNBG[eff]=''}
-  const m=document.createElement('div');m.className='modal vnv';let i=0,typing=null,full='',ready=0;
-  m.innerHTML=`<div class="vnst z${z}"${VNBG[eff]?` style="background-image:url(${VNBG[eff]})"`:''}><b class="vnpg">${E(ch.t)}${opt.noPg?'':` · ${k+1}쪽`}</b>${seen?'<button class="vnskip" type="button">건너뛰기 ⏭</button>':''}<div class="vnart"></div></div>
-   <div class="vnbox"><b class="vnnm"></b><p class="vntx"></p><div class="vnfoot"><span class="vnrew"></span><i class="vnarr">▼</i></div></div>`;
-  A.phone.appendChild(m);const art=m.querySelector('.vnart'),nm=m.querySelector('.vnnm'),tx=m.querySelector('.vntx'),arr=m.querySelector('.vnarr');
-  const end=()=>{clearInterval(typing);m.remove();if(ad&&!seen){const r=ad.rd=ad.rd||{};(r[ch.ch]=r[ch.ch]||[]).push(k);A.save()}res()};{const sk=m.querySelector('.vnskip');if(sk)sk.onclick=e=>{e.stopPropagation();snd('click');end()}}
-  const show=()=>{const [w,t]=L[i],W=vnWho(w);full=fill(t);
-    if(W.art){art.innerHTML=W.art;art.className='vnart on'+(w==='me'?' me':'');A.hydrate(art)}else art.className='vnart';const po=vnPose(w,full);SK.pose(art,po[0]);
-    nm.textContent=W.nm;nm.hidden=!W.nm;tx.className='vntx'+(w==='n'?' nar':w==='note'?' note':'');
-    const last=i===L.length-1;m.querySelector('.vnrew').textContent=last&&opt.rew?opt.rew:'';arr.textContent=last?(opt.btn||'닫기 ▶'):'▼';arr.classList.toggle('lastb',last);arr.style.visibility='hidden';
-    clearInterval(typing);let n=0;tx.textContent='';typing=setInterval(()=>{n+=1;tx.textContent=full.slice(0,n);if(po[0]===1&&n%4===0)SK.pose(art,n%8?1:po[1]===1?1:0);if(n>=full.length){clearInterval(typing);typing=null;SK.pose(art,po[1]);ready=Date.now()+350;arr.style.visibility=''}},45)};
-  const next=()=>{if(typing||Date.now()<ready)return;snd('click');if(i<L.length-1){i++;show()}else end()};
-  m.addEventListener('click',()=>next());show()})}
-V.vnScene=vnScene;
+/* 장면 화면(무대·얼굴 창·감정 표시·글씨 크기)은 story-scene.js 의 V.vnScene */
+function vnScene(ch,k,opt){return V.vnScene(ch,k,opt)}
+V.vnPose=vnPose;V.vnName=k=>VNN[k]||'';
 V.zoneScene=function(z){const Z=V.vnZone[z];if(!Z)return Promise.resolve();openStaged(z);const fake={ch:'z'+z,t:Z.t,zone:z,pages:['']};V.vn[fake.ch]=[Z.L];return vnScene(fake,0,{btn:'들어가기! ▶',noPg:1})};
 function lamps(){const L=A.S.logs||{};let n=0;Object.keys(L).forEach(k=>{const x=L[k];if(x&&x.q)n+=x.q.filter(q=>q.done).length});return n}
 /* '토끼은(는)'이 아니라 '토끼는'처럼, 이름 끝소리에 맞는 토씨만 남겨요 */
@@ -1115,21 +1095,6 @@ const css=`.vtown,.vadv{display:flex;flex-direction:column;gap:8px}
 .vtale{line-height:1.6;text-align:left}
 .vzone{font-size:12px;font-weight:700;color:#3A2418;background:#FFF3D0;border:2px solid #E2C68A;border-radius:10px;padding:4px 10px;margin:4px 0}
 .vdoor{position:absolute;transform:translate(-50%,-50%);z-index:4;border:3px solid #3A2418;border-radius:12px;background:#FFF3D0;color:#3A2418;font:inherit;font-size:12px;font-weight:800;padding:6px 10px;box-shadow:0 3px 0 #3A2418;white-space:nowrap;cursor:pointer;opacity:.92}.vdoor.on{background:#FFC64A;animation:vdg 1.4s infinite}@keyframes vdg{50%{transform:translate(-50%,-50%) scale(1.07)}}
-.modal.vnv{padding:0;flex-direction:column;align-items:stretch;justify-content:flex-end;background:rgba(10,8,20,.55);cursor:pointer;user-select:none}
-.vnst{position:relative;flex:1 1 auto;min-height:0;background:#9BD27A center 45%/170% auto no-repeat;image-rendering:pixelated;border-bottom:4px solid #22183A;overflow:hidden}
-.vnst.z2:after{background:linear-gradient(rgba(20,60,30,.35),rgba(10,40,20,.5))!important}.vnst.z3:after{background:linear-gradient(rgba(150,200,255,.45),rgba(60,80,140,.45))!important}.vnst.z4:after{background:linear-gradient(rgba(70,40,120,.5),rgba(30,15,60,.6))!important}
-.vnst:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 45% 38% at 50% 88%,rgba(255,240,200,.55),rgba(255,240,200,0) 70%),linear-gradient(rgba(20,10,40,.15),rgba(20,10,40,.45))}
-.vnskip{position:absolute;right:10px;top:10px;z-index:3;min-height:44px;padding:8px 16px;border:2px solid #FFE49A;border-radius:14px;background:rgba(34,24,58,.9);color:#FFE49A;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
-.vnpg{position:absolute;left:10px;top:10px;z-index:2;background:rgba(34,24,58,.85);color:#FFE49A;font-size:12px;padding:4px 10px;border-radius:10px}
-.vnskip{position:absolute;right:10px;top:10px;z-index:2;border:0;background:rgba(34,24,58,.85);color:#fff;font:inherit;font-size:12px;padding:5px 10px;border-radius:10px;cursor:pointer}
-.vnart{position:absolute;left:50%;bottom:-6px;z-index:3;transform:translateX(-50%) translateY(30px);opacity:0;transition:.25s;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
-.vnart.on{opacity:1;transform:translateX(-50%) translateY(0)}.vnart i{font-style:normal;font-size:150px;line-height:1;display:block}
-.vnbox{position:relative;flex:none;background:linear-gradient(#2E2350,#1E1636);color:#FFF6E0;padding:26px 18px 14px;min-height:150px;border-top:3px solid #8C7BD6}
-.vnnm{position:absolute;left:14px;top:-17px;background:#6B4FD0;color:#fff;border:3px solid #22183A;border-radius:10px;padding:3px 14px;font-size:15px;box-shadow:0 3px 0 #22183A}
-.vntx{margin:0;font-size:17px;line-height:1.65;min-height:3.3em;word-break:keep-all}.vntx.nar{color:#E6DCC8;font-style:italic}.vntx.note{color:#FFE49A;font-family:serif}
-.vnfoot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:#FFE49A}
-.vnarr{font-style:normal;animation:vnb 1s infinite}.vnarr.lastb{animation:none;background:#FF7A2F;color:#fff;border:2px solid #22183A;border-radius:10px;padding:6px 14px;font-size:15px;font-weight:800;box-shadow:0 3px 0 #22183A}
-@keyframes vnb{50%{transform:translateY(3px)}}
 .vnpick{display:block;width:100%;text-align:left;font:inherit;cursor:pointer}.vnpick b{display:flex;justify-content:space-between}.vnpick b span{color:#6B4FD0;font-size:13px}
 .vnpick .vtale{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.vback{border:0;background:#2B1D16;color:#fff;border-radius:12px;padding:6px 12px;font-weight:700;font-family:inherit;margin-bottom:6px;cursor:pointer}
 @media (prefers-reduced-motion: reduce){.vhero,.vhero>span{transition:none;animation:none}}
