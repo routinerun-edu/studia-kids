@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-2231">
-<link rel="stylesheet" href="style.css?v=2026.12.30-2231">
-<script src="../game-data.js?v=2026.12.30-2231"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-2327">
+<link rel="stylesheet" href="style.css?v=2026.12.30-2327">
+<script src="../game-data.js?v=2026.12.30-2327"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,6 +27,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-30',title:'🪽 도서관 1등 날개가 새 모양이 됐어요',
+  body:'<p>달빛 숲속 도서관의 <b>1등 날개 9종</b>이 모두 새 모양으로 바뀌었어요. 이미 얻은 날개도 저절로 바뀌어요.</p><ul><li>🏡 나의 집 <b>날개 옷장</b>에서 새 모양을 구경하고 골라 달아요.</li><li>날개를 얻는 방법은 그대로예요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🔄 아직 옛 화면이면 새로 고침!',
   body:'<p>아래에 <b>새 버전이 나왔어요</b>가 보이면 <b>[새로 고침]</b>을 눌러 주세요. 새 화면과 정리 선물이 기다려요. 다음부터는 앱을 열 때 저절로 새 화면이 돼요. 점수와 펫은 그대로예요.</p>'},
 {type:'notice',date:'2026-12-30',title:'⏱️ 모험 들판이 더 길고 신나졌어요',
@@ -355,6 +357,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-2231"></script>
+<script src="site.js?v=2026.12.30-2327"></script>
 </body>
 </html>
