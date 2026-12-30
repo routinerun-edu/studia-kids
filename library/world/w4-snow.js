@@ -116,7 +116,7 @@ function pine(x,z,s){ const g=new THREE.Group(); g.position.set(x,0,z); g.scale.
   add(new THREE.ConeGeometry(1,1.6,7),LM('#2F5A55'),g,0,1.2,0); add(new THREE.ConeGeometry(.92,.5,7),capM,g,0,1.55,0); add(new THREE.ConeGeometry(.7,1.3,7),LM('#356A60'),g,0,2,0); add(new THREE.ConeGeometry(.62,.42,7),capM,g,0,2.35,0); add(new THREE.ConeGeometry(.38,.7,7),capM,g,0,2.75,0); }
 for(let i=0;i<34;i++){ const a=i/34*Math.PI*2+.13, r=R(19.5,23.2), x=Math.cos(a)*r, z=Math.sin(a)*r; if(z>15.5&&Math.abs(x)<9) continue; (i%3?pine:iceTree)(x,z,R(.9,1.35)); }
 /* 등불 */
-function lantern(x,z){ add(new THREE.CylinderGeometry(.07,.09,1.7,6),LM('#5A4A3A'),sc,x,.85,z); const l=add(new THREE.OctahedronGeometry(.24,0),new THREE.MeshLambertMaterial({color:'#FFE0A6',emissive:'#FFD28A',emissiveIntensity:1}),sc,x,1.85,z); l.castShadow=false; add(new THREE.ConeGeometry(.3,.22,4),capM,sc,x,2.12,z); const p=new THREE.PointLight('#FFD28A',.55,8); p.position.set(x,1.9,z); sc.add(p); }
+function lantern(x,z){ if(window.W4PROP){ W4PROP('lamppost',sc,x+(x>0?.64:-.64),0,z,x>0?Math.PI:0,1.04); const p=new THREE.PointLight('#FFD28A',.55,8); p.position.set(x,1.9,z); sc.add(p); return; } add(new THREE.CylinderGeometry(.07,.09,1.7,6),LM('#5A4A3A'),sc,x,.85,z); const l=add(new THREE.OctahedronGeometry(.24,0),new THREE.MeshLambertMaterial({color:'#FFE0A6',emissive:'#FFD28A',emissiveIntensity:1}),sc,x,1.85,z); l.castShadow=false; add(new THREE.ConeGeometry(.3,.22,4),capM,sc,x,2.12,z); const p=new THREE.PointLight('#FFD28A',.55,8); p.position.set(x,1.9,z); sc.add(p); }
 lantern(-8.6,16.4); lantern(8.6,16.4); lantern(-16,-3); lantern(16,-3);
 /* 달 */
 { const mo=add(new THREE.SphereGeometry(2.2,20,14),new THREE.MeshBasicMaterial({color:'#FFF3D0'}),sc,-20,28,-50); mo.castShadow=false; }
@@ -136,7 +136,7 @@ for(const b of BASE){ const bx=-3.6; add(new THREE.CylinderGeometry(.06,.06,2.6,
   for(let i=0;i<7;i++){ const a=Math.PI*(b.z>AC.z?.15:1.15)+i*.12; } }
 /* 눈벽 6개 (가운데 기준 위아래 대칭) */
 const WALLS=[[-6.3,AC.z+4.8,2.8,.8],[6.3,AC.z+4.8,2.8,.8],[0,AC.z+2.4,2.6,.8],[-6.3,AC.z-4.8,2.8,.8],[6.3,AC.z-4.8,2.8,.8],[0,AC.z-2.4,2.6,.8],[-10,AC.z,.8,2.8],[10,AC.z,.8,2.8]].map(([x,z,w,d])=>({x,z,w,d}));
-for(const w of WALLS){ const g=new THREE.Group(); g.position.set(w.x,0,w.z); sc.add(g); add(B(w.w,.7,w.d),wallM,g,0,.35,0); const L=Math.max(w.w,w.d), vx=w.w>=w.d; for(let i=0;i<4;i++){ const o=-L/2+.3+i*(L-.6)/3; const m=add(new THREE.SphereGeometry(.34,7,5),wallTopM[i%2],g,vx?o:0,.72,vx?0:o); m.scale.y=.6; } }
+for(const w of WALLS){ const g=new THREE.Group(); g.position.set(w.x,0,w.z); sc.add(g); if(window.W4PROP){ const v=w.w>=w.d; W4PROP('snowwall',g,0,0,0,v?0:Math.PI/2,[Math.max(w.w,w.d)/1.94,.74,1.2]); continue; } add(B(w.w,.7,w.d),wallM,g,0,.35,0); const L=Math.max(w.w,w.d), vx=w.w>=w.d; for(let i=0;i<4;i++){ const o=-L/2+.3+i*(L-.6)/3; const m=add(new THREE.SphereGeometry(.34,7,5),wallTopM[i%2],g,vx?o:0,.72,vx?0:o); m.scale.y=.6; } }
 /* 가운데: 눈더미(뭉치기 빨라요) · 얼음 기둥(황금 눈덩이) */
 const PILES=[{x:-4.4,z:AC.z},{x:4.4,z:AC.z}];
 const PILE=PILES[0], PILLAR=PILES[1];
@@ -161,7 +161,7 @@ const padM=new THREE.MeshLambertMaterial({color:'#B5A5D9',emissive:'#8C7AC0',emi
   hitBox(sc,PADP.s,.6,PADP.s,PADP.x,.3,PADP.z,()=>walkTo([[PADP.x,PADP.z]],()=>openLobby('pad')),SNP).userData.lbl='👫 모이는 판에 서기'; }
 { const g=new THREE.Group(); g.position.set(AIP.x,0,AIP.z); sc.add(g); add(B(.16,1.7,.16),LM('#6B4A34'),g,-.7,.85,0); add(B(.16,1.7,.16),LM('#6B4A34'),g,.7,.85,0); add(B(1.9,1,.1),LM('#8A5A38'),g,0,1.45,0);
   const t=label('🤖 AI랑 바로 하기',{size:30,bg:'#2B3E5C'}); t.position.set(0,2.4,0); g.add(t);
-  const sm=new THREE.Group(); sm.position.set(1.6,0,.4); g.add(sm); add(new THREE.SphereGeometry(.45,10,8),LM('#FFFFFF'),sm,0,.42,0); add(new THREE.SphereGeometry(.32,10,8),LM('#FFFFFF'),sm,0,1.02,0); add(new THREE.ConeGeometry(.06,.25,5),LM('#F29A3A'),sm,0,1.02,.32).rotation.x=Math.PI/2; for(const s of[-1,1]) add(new THREE.SphereGeometry(.04,5,4),LM('#2B2A33'),sm,s*.1,1.1,.28);
+  const sm=new THREE.Group(); sm.position.set(1.6,0,.4); g.add(sm); if(window.W4PROP) W4PROP('snowman',sm,.2,.05,0,-.2,.95); else { add(new THREE.SphereGeometry(.45,10,8),LM('#FFFFFF'),sm,0,.42,0); add(new THREE.SphereGeometry(.32,10,8),LM('#FFFFFF'),sm,0,1.02,0); add(new THREE.ConeGeometry(.06,.25,5),LM('#F29A3A'),sm,0,1.02,.32).rotation.x=Math.PI/2; for(const s of[-1,1]) add(new THREE.SphereGeometry(.04,5,4),LM('#2B2A33'),sm,s*.1,1.1,.28); }
   hitBox(sc,2.4,2.6,1.4,AIP.x,1.2,AIP.z,()=>walkTo([[AIP.x,AIP.z+1.4]],()=>openLobby('ai')),SNP).userData.lbl='🤖 AI랑 눈싸움 하기'; }
 const EXITP={x:0,z:23.2};
 { const g=new THREE.Group(); g.position.set(EXITP.x,0,EXITP.z); sc.add(g); const iceM=LM('#DDF3FF',{emissive:'#8CC4E6',emissiveIntensity:.4});

@@ -417,6 +417,8 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
 <script src="world/w4-board.js?v=2026.12.30-2336"></script>
 <script src="world/w4-wings-b.js?v=2026.12.30-2336"></script>
 <script src="world/w4-wings.js?v=2026.12.30-2336"></script>
+<script src="world/w4-rooms-data.js?v=2026.12.30-2336"></script>
+<script src="world/w4-rooms.js?v=2026.12.30-2336"></script>
 <script src="world/w4-fast.js?v=2026.12.30-2336"></script>
 <script>
 {
@@ -604,7 +606,7 @@ function round(x,z,s=1){ if(!treeOK(x,z)) return; const c=TREEC[Math.abs(Math.ro
 [[-40,-4,1.2],[39,6,1.1],[24,-33,1.2],[-30,-31,1.1],[-40,18,1],[40,-10,1.1]].forEach(a=>pine(...a));
 const bm=M('#9A6A44'), BENCH=[];
 function makeBench(x,z,ry){ const b=new THREE.Group(); b.position.set(x,0,z); b.rotation.y=ry; yard.add(b);
-  add(B(2.4,.12,.7),bm,b,0,.6,0); add(B(2.4,.5,.1),bm,b,0,1,-.32); for(const xx of[-1,1]) for(const zz of[-.25,.25]) add(B(.1,.6,.1),woodM,b,xx,.3,zz);
+  if(window.W4PROP) W4PROP('bench',b,0,0,0,0,1.08); else { add(B(2.4,.12,.7),bm,b,0,.6,0); add(B(2.4,.5,.1),bm,b,0,1,-.32); for(const xx of[-1,1]) for(const zz of[-.25,.25]) add(B(.1,.6,.1),woodM,b,xx,.3,zz); }
   const h=new THREE.Mesh(B(2.6,1.4,1.2),new THREE.MeshBasicMaterial({visible:false})); h.position.y=.6; b.add(h); h.userData.bench=b; BENCH.push(h); b.userData.spots=[-.6,.6]; const bl=label('🪑 벤치',{size:30}); bl.position.set(0,1.75,0); b.add(bl); return b; }
 const bench=makeBench(-4.2,10,1.57); makeBench(17.4,15.6,-2.29); makeBench(4.2,24,-1.57); makeBench(-24,-6.4,2.6); /* 3.0 배치도: 큰길·연못가·박물관 길 */
 add(new THREE.CylinderGeometry(2.8,2.8,.06,32),M('#3A6A8C',{emissive:'#1d3a52',emissiveIntensity:.4,roughness:.2,flatShading:false}),yard,13,.03,12);
@@ -1703,10 +1705,11 @@ const glowTex=(()=>{ const cv=document.createElement('canvas'); cv.width=cv.heig
 const lampPaperM=M('#FFD28A',{emissive:'#FFC86A',emissiveIntensity:1.3,flatShading:true});
 let lampLights=0;
 function yardLamp(x,z,light){ const g=new THREE.Group(); g.position.set(x,0,z); yard.add(g);
+  if(window.W4PROP) W4PROP('lamppost',g,x>0?.64:-.64,0,0,x>0?Math.PI:0,1.04); else {
   add(new THREE.CylinderGeometry(.22,.28,.2,6),stoneM,g,0,.1,0);
   add(B(.13,1.55,.13),woodM,g,0,.95,0);
   const lp=add(new THREE.CylinderGeometry(.24,.2,.46,6),lampPaperM,g,0,1.95,0);
-  add(new THREE.ConeGeometry(.34,.24,6),M('#2C3140'),g,0,2.3,0); add(new THREE.CylinderGeometry(.18,.18,.05,6),M('#2C3140'),g,0,1.7,0);
+  add(new THREE.ConeGeometry(.34,.24,6),M('#2C3140'),g,0,2.3,0); add(new THREE.CylinderGeometry(.18,.18,.05,6),M('#2C3140'),g,0,1.7,0); }
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.85})); sp.scale.set(2.7,2.7,1); sp.position.y=1.95; g.add(sp);
   const gd=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.5})); gd.rotation.x=-Math.PI/2; gd.position.y=.03; g.add(gd);
   let pl=null; if(light && lampLights<8){ lampLights++; pl=new THREE.PointLight('#FFB866',.9,8,1.6); pl.position.y=1.9; g.add(pl); }
@@ -3201,7 +3204,9 @@ $('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-wgw]')
 /* 가구 자리 6곳 */
 const HSLOT=[[-3.9,-3.1,0],[3.9,-3.1,0],[-4.2,1.2,Math.PI/2],[4.2,1.2,-Math.PI/2],[-3.6,4.6,Math.PI*.75],[3.6,4.6,-Math.PI*.75]];
 const hmSlotG=HSLOT.map(([x,z,r],i)=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=r; home.add(g); const h=hitBox(home,1.8,1.6,1.8,x,.8,z,()=>hmPick(i),HMP); h.userData.slot=i; return g; });
+const FURNP={bed:['bed',1],shelf:['shelf',[.74,.86,.8]],lamp:['moonlamp',.98],sofa:['sofa',.92],desk:['desk',[.68,1,.84]],scope:['scope',1.05]}; /* 12-31 새 소품으로 바뀐 가구 (world/w4-rooms.js) */
 function furn(k){ const g=new THREE.Group(), P=(c,o)=>M(c,o||{});
+  if(window.W4PROP&&FURNP[k]){ W4PROP(FURNP[k][0],g,0,0,0,0,FURNP[k][1]); if(k==='lamp'){ const l=new THREE.PointLight('#FFD28A',.7,6); l.position.y=1.8; g.add(l); } return g; }
   if(k==='bed'){ add(B(1.6,.4,2.2),woodM,g,0,.2,0); add(B(1.5,.2,2.1),P('#FFFDF5'),g,0,.5,0); add(B(1.52,.14,1.3),P('#B5A5D9'),g,0,.6,.35); add(B(.9,.18,.45),P('#FFFFFF'),g,0,.68,-.75); add(B(1.6,.9,.12),woodM,g,0,.65,-1.08); }
   if(k==='shelf'){ add(B(1.7,2.2,.12),woodM,g,0,1.1,-.2); for(const sx of[-.82,.82]) add(B(.08,2.2,.5),woodM,g,sx,1.1,0); for(const y of[.08,.76,1.44,2.16]) add(B(1.7,.07,.5),woodM,g,0,y,0); const C=['#E8645A','#7FB8F0','#F2C14E','#8FCB9B','#B49AF0']; for(let r=0;r<3;r++) for(let i=0;i<6;i++) add(B(.18,.5,.36),P(C[(i+r)%5]),g,-.6+i*.24,.35+r*.68,.12); }
   if(k==='plant'){ add(new THREE.CylinderGeometry(.3,.22,.5,10),P('#C4664A'),g,0,.25,0); for(const [x,y,z,r] of[[0,.95,0,.42],[-.25,.75,.1,.28],[.25,.8,-.05,.3]]) add(new THREE.IcosahedronGeometry(r,0),P('#5FA36B'),g,x,y,z); }
@@ -3277,9 +3282,10 @@ function goPlace(p,instant){ if(p==='en') loadEnPack();
 const ABS=new Set([ground,water]); ABS.add(W4.cliffs(yard)); ABS.add(W4.shore(yard)); /* 4.0 바위 절벽 · 강가 물빛 */
 // 나무다리 (강을 건너 LV.2로 올라가는 길)
 { const br=new THREE.Group(); yard.add(br); ABS.add(br); const s0=BRS(), s1=BRN(), y1=HY(BRX,s1), N=16, pm=M('#9A6A44'), pm2=M('#7A5134');
+  if(window.W4PROP) W4PROP.bridge(br,BRX,s0,s1,y1-.08,.86); else {
   for(let i=0;i<=N;i++){ const t=i/N, z=s0+(s1-s0)*t, y=.08+t*(y1-.08); const pl=add(B(2.7,.12,(s0-s1)/N*1.02),i%2?pm:pm2,br,BRX,y,z); pl.rotation.x=Math.atan2(y1-.08,s0-s1); }
   for(const sx of[-1.35,1.35]) for(let i=0;i<=8;i++){ const t=i/8, z=s0+(s1-s0)*t, y=.08+t*(y1-.08); add(B(.12,.8,.12),woodM,br,BRX+sx,y+.4,z); }
-  for(const sx of[-1.35,1.35]){ const L=Math.hypot(s0-s1,y1); const r=add(B(.1,.1,L),pm2,br,BRX+sx,(y1+.08)/2+.78,(s0+s1)/2); r.rotation.x=Math.atan2(y1-.08,s0-s1); }
+  for(const sx of[-1.35,1.35]){ const L=Math.hypot(s0-s1,y1); const r=add(B(.1,.1,L),pm2,br,BRX+sx,(y1+.08)/2+.78,(s0+s1)/2); r.rotation.x=Math.atan2(y1-.08,s0-s1); } }
   for(const [x,z] of [[BRX-1.7,s0+.4],[BRX+1.7,s1-.3]]){ yardLamp(x,z,false); }
   const bl=label('🌉 달빛 나무다리',{size:30}); bl.position.set(BRX,1.9,s0-.6); br.add(bl); }
 // 강가 돌·수련
@@ -3287,9 +3293,9 @@ for(let i=0;i<60;i++){ const x=-42+i*1.45+(Math.random()-.5), side=i%2?1:-1, z=R
 for(let i=0;i<14;i++){ const x=-36+i*5.3+Math.random()*2; if(Math.abs(x-BRX)<3) continue; const z=RIVZ(x)+(Math.random()-.5)*1.2; const lp=add(new THREE.CylinderGeometry(.32,.32,.03,12),M('#4F8A5E'),yard,x,-.38,z); ABS.add(lp); if(i%3===0){ const f=add(new THREE.SphereGeometry(.12,8,6),M('#F59AC4',{emissive:'#F59AC4',emissiveIntensity:.3}),yard,x+.1,-.3,z); ABS.add(f); } }
 // 달빛 광장 + 분수대 (LV.2 가운데)
 { const PZ=-10; add(new THREE.CylinderGeometry(6.2,6.2,.06,40),W4.tint(new THREE.MeshLambertMaterial(),'#CDB995','#857D69'),yard,0,.03,PZ); add(new THREE.CylinderGeometry(4.6,4.6,.07,40),W4.tint(new THREE.MeshLambertMaterial(),'#DCCBA8','#938A74'),yard,0,.05,PZ);
-  add(new THREE.CylinderGeometry(2.1,2.3,.6,24),M('#9C9488'),yard,0,.3,PZ); /* 물이 가득 찬 분수 (12-13 사용자): 물을 돌 위로 올리고 테두리를 둘러요 */ add(new THREE.CylinderGeometry(1.95,1.95,.1,28),M('#73B7BF',{emissive:'#3f8fa6',emissiveIntensity:.55}),yard,0,.65,PZ); { const rim=add(new THREE.TorusGeometry(2.02,.13,6,28),M('#B5AC9E'),yard,0,.7,PZ); rim.rotation.x=Math.PI/2; }
+  if(window.W4PROP) W4PROP('fountain',yard,0,.08,PZ); else { add(new THREE.CylinderGeometry(2.1,2.3,.6,24),M('#9C9488'),yard,0,.3,PZ); /* 물이 가득 찬 분수 (12-13 사용자): 물을 돌 위로 올리고 테두리를 둘러요 */ add(new THREE.CylinderGeometry(1.95,1.95,.1,28),M('#73B7BF',{emissive:'#3f8fa6',emissiveIntensity:.55}),yard,0,.65,PZ); { const rim=add(new THREE.TorusGeometry(2.02,.13,6,28),M('#B5AC9E'),yard,0,.7,PZ); rim.rotation.x=Math.PI/2; }
   add(new THREE.CylinderGeometry(.25,.35,1.4,12),M('#B8AD98'),yard,0,1.1,PZ); add(new THREE.CylinderGeometry(.8,.6,.2,16),M('#9C9488'),yard,0,1.85,PZ); add(new THREE.CylinderGeometry(.68,.68,.05,16),M('#8FCFD8',{emissive:'#5fb0c0',emissiveIntensity:.6}),yard,0,1.97,PZ);
-  const sp=add(new THREE.SphereGeometry(.42,14,10),M('#BFE6FF',{emissive:'#7FC4F0',emissiveIntensity:.7,transparent:true,opacity:.75,flatShading:false}),yard,0,2.2,PZ); sp.scale.y=1.6; FOUNT=sp;
+  const sp=add(new THREE.SphereGeometry(.42,14,10),M('#BFE6FF',{emissive:'#7FC4F0',emissiveIntensity:.7,transparent:true,opacity:.75,flatShading:false}),yard,0,2.2,PZ); sp.scale.y=1.6; FOUNT=sp; }
   COLL.push({x:0,z:PZ,r:2.6}); const fl=label('⛲ 달빛 광장',{size:36}); fl.position.set(0,3.4,PZ); yard.add(fl);
   for(const a of[0,3.14]) yardLamp(Math.cos(a+.78)*5.4,PZ+Math.sin(a+.78)*5.4,a===0); }
 var FOUNT;
@@ -3302,10 +3308,11 @@ PL.jip.yardDoor=BDOOR.jip;
 building(13.125,-10.625,-1.249,4.6,4.6,'#E6E0F2','#4A4C8C','✨ 별셈 천문대','obs',g=>{ const dm=add(new THREE.SphereGeometry(2,20,12,0,Math.PI*2,0,Math.PI/2),M('#D8DCEB',{flatShading:false}),g,0,4.4,0); const tl=add(new THREE.CylinderGeometry(.22,.3,2.4,10),M('#5A5F8C'),g,.6,5.5,.6); tl.rotation.z=-.7; tl.rotation.x=.5; add(new THREE.SphereGeometry(.12,8,6),M('#FFE7A8',{emissive:'#F2C14E',emissiveIntensity:1}),g,-1.2,5.6,0); });
 PL.obs.yardDoor=BDOOR.obs;
 // 층 표지판
-function signpost(x,z,t){ const g=new THREE.Group(); g.position.set(x,0,z); yard.add(g); add(B(.14,2,.14),woodM,g,0,1,0); add(B(1.6,.5,.08),M('#8A5A38'),g,0,1.8,0); const l=label(t,{bg:'#4A3A20',fg:'#FFE7A8',size:32}); l.position.y=2.6; g.add(l); }
+function signpost(x,z,t){ const g=new THREE.Group(); g.position.set(x,0,z); yard.add(g); if(window.W4PROP) W4PROP('sign',g,0,0,0,0,1.05); else { add(B(.14,2,.14),woodM,g,0,1,0); add(B(1.6,.5,.08),M('#8A5A38'),g,0,1.8,0); } const l=label(t,{bg:'#4A3A20',fg:'#FFE7A8',size:32}); l.position.y=2.6; g.add(l); }
 signpost(3.2,9.5,'🌿 LV.1 힐링 정원'); signpost(3.4,-6.3,'🏘️ LV.2 학습 마을'); signpost(3.6,-24.5,'🌳 LV.3 지혜의 언덕');
 // 언덕으로 오르는 길 등불 · 꽃밭 · 버섯
 /* 언덕 길 등불은 돌계단 아래 한 쌍만 남김 (사용자: 등불이 너무 많아요) */
+if(window.W4PROP) for(const [x,z,r] of [[5,21.4,-1.57],[-5,12.8,1.57],[4.6,30,-1.57],[-4.6,30,1.57]]) W4PROP('flowers',yard,x,0,z,r,1.1);
 const FC=['#F59AC4','#F2E06B','#B49AF0','#FFFFFF','#F2A86B'];
 for(const [cx,cz,n] of [[-5,8,22],[6,20,18],[-20,11,18],[22,-4,16],[-22,-3,16],[-6,-27,16],[8,-28,16],[-24,29,18],[22,29,18],[-8,-20,14],[8,-20,14]]){ for(let i=0;i<n;i++){ const x=cx+(Math.random()-.5)*4, z=cz+(Math.random()-.5)*3; if(!treeOK(x,z)) continue; add(new THREE.CylinderGeometry(.02,.02,.32,4),M('#4F8A5E'),yard,x,.16,z); add(new THREE.SphereGeometry(.09,8,6),M(FC[i%5],{flatShading:false}),yard,x,.34,z); } }
 for(let i=0;i<10;i++){ const a=Math.random()*6.28, r=24+Math.random()*14, x=Math.cos(a)*r, z=Math.sin(a)*r; if(!treeOK(x,z)) continue; add(new THREE.CylinderGeometry(.06,.08,.22,6),M('#F3E7D3'),yard,x,.11,z); add(new THREE.SphereGeometry(.18,10,6,0,6.28,0,1.6),M('#D9534F',{flatShading:false}),yard,x,.24,z); }
@@ -4348,6 +4355,8 @@ if(window.W4LAB) W4LAB({lab,SCP,add,B,label,hitBox,walkTo,me,SFX,xpAdd,qGem,ques
 if(window.W4SNOW) try{ W4SNOW({link:()=>LINK,call:lbCall,look:mpLook,mkAv:mpMake,wingGive:w=>{ if(!WG.st.got[w]){ WG.st.got[w]=hKey(new Date()); wgSave(); } wingCheck(false); },yard,add,B,label,hitBox,walkTo,me,SFX,xpAdd,critter,PL,st,goPlace,flash,pop,BDOOR,bldHits,getLB:()=>LB,saveSA,view,qbLoad,WF,HYP}); }catch(e){ console.warn('snow',e); }
 /* ♞ 체스 · 楚漢 장기 (world/w4-board.js): 달빛 놀이터 양옆 마루 */
 if(window.W4BOARD) try{ window.__BD=W4BOARD({omS,omF,OMP,PL,st,me,add,B,M,label,hitBox,critter,botLook:omBotLook,walkTo,seatMe,leaveSeat2,SFX,xpAdd,flash,pop,getMP:()=>MP,useLeft:omLeft}); }catch(e){ console.warn('board',e); }
+/* 🛋️ 방 조립: 기본 공간 + 개별 소품 (world/w4-rooms.js) */
+if(window.W4ROOMS) try{ W4ROOMS({PL,floor}); }catch(e){ console.warn('rooms',e); }
 /* 🪶 도서관 가볍게 (world/w4-fast.js) */
 if(window.W4FAST&&!/[?&]fast=0/.test(location.search)) try{ FAST=W4FAST({yard,R,me,lite:GFX==='lite',lamps:LAMPS.map(L=>L.pl).filter(Boolean),lampOn:()=>TOD.lamp>0,place:()=>st.place,scene:p=>PL[p].sc,before:()=>occClear(),skip:()=>[me,marker,pet,flowerG,...NPCS.map(n=>n.g),...Object.values(MP.av).map(a=>a.g)].filter(Boolean)}); if(window.LIBDBG) window.LIBDBG.FAST=FAST; }catch(e){ console.warn('fast',e); }
 const ro=new ResizeObserver(()=>{ const w=stage.clientWidth,h=stage.clientHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }); ro.observe(stage);

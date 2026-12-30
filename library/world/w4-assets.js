@@ -99,7 +99,7 @@
     tm.count=c; yard.add(tm); o.ABS.add(tm); W4.tint(tm.material,'#7FA274','#35594C');
     // 나무 울타리: 다리 양옆 절벽 위, 정문 큰길
     const post=new THREE.CylinderGeometry(.07,.08,.75,5), railG=box(1,.07,.07);
-    const fence=(pts)=>{ for(let i=0;i<pts.length;i++){ const [x,z]=pts[i]; const g=item(x,z); mesh(post,wood,g,0,.37,0); if(i){ const [px,pz]=pts[i-1]; const dx=x-px, dz=z-pz, Lh=Math.hypot(dx,dz); for(const y of[.32,.6]){ const r=mesh(railG,wood2,g,-dx/2,y,-dz/2); r.scale.x=Lh; r.rotation.y=-Math.atan2(dz,dx); } } } };
+    const fence=(pts)=>{ for(let i=0;i<pts.length;i++){ const [x,z]=pts[i]; const g=item(x,z); if(!window.W4PROP) mesh(post,wood,g,0,.37,0); if(i){ const [px,pz]=pts[i-1]; const dx=x-px, dz=z-pz, Lh=Math.hypot(dx,dz); if(window.W4PROP){ W4PROP('fence',g,-dx/2,0,-dz/2,-Math.atan2(dz,dx),[Lh/1.94,.7,.9]); } else for(const y of[.32,.6]){ const r=mesh(railG,wood2,g,-dx/2,y,-dz/2); r.scale.x=Lh; r.rotation.y=-Math.atan2(dz,dx); } } } };
     for(const s of[-1,1]){ const pts=[]; for(let i=0;i<6;i++){ const x=s*(2.6+i*1.5); pts.push([x,RIVZ(x)-3.1]); } fence(pts); }
     for(const s of[-1,1]){ const pts=[]; for(let i=0;i<6;i++){ const z=27+i*1.6; pts.push([s*2.4,z]); } fence(pts); }
     // 가장자리 숲 (마을을 둘러싼 나무)
