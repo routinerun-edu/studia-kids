@@ -538,6 +538,13 @@ details summary{cursor:pointer;padding:4px 0}
 .shell.two .ngcol{display:flex;flex-direction:column;gap:12px;min-width:0}.shell.two .ngL{flex:5;position:sticky;top:0}.shell.two .ngR{flex:6}
 .shell.two .ngL .scene{margin:0 3px;height:clamp(210px,34vh,300px);box-shadow:var(--px)}.shell.two.short .ngL{position:static}}
 @media (max-width:699px){.shell{padding:0;gap:0}.phone{max-width:none}.modebar{max-width:none;border:0;border-radius:0;padding:2px 6px}.screen{padding-inline:8px}.scene{margin-inline:-8px}}
+/* 글씨 점검 (12/30): 한글이 낱말 가운데서 끊기지 않게, 너무 작은 글씨는 11px부터, 좁은 폰 버튼은 글씨를 줄여 두세 줄로 안 접히게 */
+.phone{word-break:keep-all;overflow-wrap:anywhere}
+.hud .tagr,.hud .hudres span,.num.px,.dtag,.p2st em,.p2tr small,.sbmeter span,.rcal i,.tl div,.mrsk .nm,.phone .vnew,.phone .vlb,.phone .vlb i{font-size:11px}.atc .atb i{font-size:10.5px}
+.scene.bt .speech{top:auto;bottom:8px;left:12px;right:12px;max-width:none;text-align:center;font-size:13.5px}
+.sbgo .btn{font-size:17px;padding-inline:8px}
+@media (max-width:380px){.game .btn{font-size:18px;padding-inline:10px}.game .btn.ghost{font-size:16px}.game .sbgo .btn{font-size:15px;padding-inline:4px}}
+@media (max-width:699px){.phone{flex:1 0 auto}}
 /* 신규 용사 선물상자 */
 .evcard{display:block;width:100%;text-align:left;background:linear-gradient(180deg,#DDF1FF,#FFFFFF);border:3px solid #2B3A67;cursor:pointer;font:inherit;color:inherit}.evcard .tiny{line-height:1.7;margin-top:4px}
 .giftcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:3px solid #2B1D16;background:linear-gradient(135deg,#FFE27A,#FFB347);color:#2B1D16;padding:12px 14px;box-shadow:0 4px 0 #2B1D16;border-radius:12px;cursor:pointer;font:inherit;animation:skGiftPulse 1.6s ease-in-out infinite}
@@ -1107,7 +1114,9 @@ function syncBgm(){if(!window.SKSound||document.querySelector('.f2')/* 모험 �
   /* 보스마다 다른 곡: 과목 보스 b:m·b:e…, 충전 레이드 r:winter… */
   const want=!t?null:t==='boss'?(V1()&&UI.bv==='solo'?'boss':'b:'+(UI.boss||'m')):(V1()&&UI.rv!=='charge'?'raid':'r:'+(UI.raid||'winter'));SKSound.bgm(want)}
 function render(){setTimeout(syncBgm,0);setTimeout(enhanceScroll,30);
-  {const w=UI.mode==='student'&&UI.tab==='today'&&!!S.char&&!NEED_LOGIN&&!LOADING&&NG(),b=document.body.classList;if(b.contains('ngwide')!==w){b.toggle('ngwide',w);if(window.SK_FIT)SK_FIT()}}
+  {const w=UI.mode==='student'&&UI.tab==='today'&&!!S.char&&!NEED_LOGIN&&!LOADING&&NG(),b=document.body.classList;if(b.contains('ngwide')!==w){b.toggle('ngwide',w);if(window.SK_FIT)SK_FIT()}
+   /* 마을을 떠나면 마을용 꽉 찬 화면을 바로 풀어요. 들판에 다녀오면 풀리지 않아 [나] 화면이 잘리고 안 내려가던 문제 (12/30) */
+   if(b.contains('vfull')&&(UI.tab!=='town'||UI.mode!=='student')){b.remove('vfull');if(window.SK_FIT)SK_FIT()}}
   phone.classList.toggle('game',UI.mode==='student');
   window.RR_TAB=UI.mode+'/'+UI.tab;
   if(NEED_LOGIN&&!PARENT_CODE){document.querySelector('.modebar').hidden=true;phone.classList.add('game');nav.hidden=true;renderLogin();hydrate(scr);return}
@@ -1812,7 +1821,7 @@ function renderBoss(){
   const line=hp>0&&healY&&!fx?`"어제는 체크가 하나도 없었지? 반격이다! 체력 +${healY} 회복!"`:bossLine(B,hp,p);
   const L=log();const openQ=L.q.findIndex(q=>ACT[q.a].s===s&&!q.done&&!ACT[q.a].teacher&&!weekFull(q.a,TODAY()));
   let h=sceneHTML(`<div class="hud"><div class="nm">${esc(B.boss)}<small>${B.n} 보스 · ${Number(mk.slice(5))}월${PR?' 연습':''}</small></div>${p<=50&&hp>0?'<div class="tagr" style="color:#E2453C">화났다!</div>':''}</div>
-    <div class="speech">${esc(line)}</div>${heroHTML()}<div class="boss ${hp===0?'gone':bossStage(p)}" id="bossSpr"><span data-spr="${s}" data-sc="7"></span></div>`)+
+    <div class="speech">${esc(line)}</div>${heroHTML()}<div class="boss ${hp===0?'gone':bossStage(p)}" id="bossSpr"><span data-spr="${s}" data-sc="7"></span></div>`).replace('class="scene"','class="scene bt"')+
   `<div class="card"><div class="row between"><b>HP</b><span class="num px" id="hpnum">${fmtN(hp)} / ${fmtN(B.hp)}</span></div><div class="bar" style="height:18px"><i id="hpbar" style="width:${p}%"></i></div>
     <p class="tiny muted">방해 스킬: ${B.sk.map(esc).join(' · ')}</p>${PR?`<p class="tiny"><span class="pill purple">겨울 이벤트</span> 11월 연습 보스예요. 체력이 작고 ${fmt(WIN.novEnd)}까지 싸울 수 있어요. 처치하면 장비 카드를 받아요.</p>`:''}${BS.late?`<p class="tiny"><span class="pill purple">늦게 온 용사의 축복</span> 이달 보스 체력을 ${fmtN(BS.late)} 미리 깎아 줬어요.</p>`:''}${BS.heal?`<p class="tiny" style="color:#B3261E">보스 반격: 체크 없는 날 ${BS.healDays.length}번, 체력 +${fmtN(BS.heal)} 회복 (한 달 최대 ${SK.REGEN.maxPct}%)</p>`:''}</div>
   ${NO?`<div class="chips" style="justify-content:center">${[WIN.nov,cur].map(m=>`<button class="chip" data-bm="${m}" aria-pressed="${m===mk}">${Number(m.slice(5))}월${novPrac(m)?' 연습':''} 보스 · 처치 ${SUBJ_KEYS.filter(x=>!bossLeft(x,m)).length}/6</button>`).join('')}</div><p class="tiny muted" style="text-align:center;margin:0">${fmt(WIN.novEnd)}까지는 체크 한 번이 11월 연습 보스와 12월 보스에 같이 들어가요.</p>`:''}
