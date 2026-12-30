@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.30-1552">
-<script src="../game-data.js?v=2026.12.30-1552"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.30-0657">
+<script src="../game-data.js?v=2026.12.30-0657"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-30',title:'🧙 나무에 가려졌던 별빛 마스터가 잘 보여요',
+  body:'<p>마을 광장에서 <b>별빛 마스터</b>가 나무 뒤에 숨어 있던 것을 고쳤어요. 마스터를 톡 누르면 다음에 할 일을 알려 줘요.</p>'},
 {type:'notice',date:'2026-12-30',title:'🦸 우리 앱의 새 이름은 스터디아 히어로즈!',
   body:'<p><b>스터디아 왕국 키즈</b>가 <b>스터디아 히어로즈</b>로 이름을 바꿨어요.</p><ul><li>아이디와 비밀번호, 주소는 그대로예요.</li><li>캐릭터, 펫, 점수, 들판에서 걸어온 칸도 모두 그대로예요.</li><li>전에 만든 홈 화면 아이콘도 그대로 열려요. 아이콘 이름까지 바꾸고 싶으면 <a href="home-icon.html">지우고 새로 만들어요</a>.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'✨ 들판 스킬이 생겼어요! 끌어모으기 · 굵은 광선 · 부채꼴 바람',
@@ -314,6 +316,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-1552"></script>
+<script src="site.js?v=2026.12.30-0657"></script>
 </body>
 </html>
