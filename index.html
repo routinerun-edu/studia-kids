@@ -15,21 +15,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="히어로즈">
-<script src="config.js?v=2026.12.30-1714"></script>
-<script src="game-data.js?v=2026.12.30-1714"></script>
-<script src="sound.js?v=2026.12.30-1714"></script>
-<script src="raid-engine.js?v=2026.12.30-1714"></script>
-<script src="raid.js?v=2026.12.30-1714"></script>
-<script src="village.js?v=2026.12.30-1714"></script>
-<script src="village-roles.js?v=2026.12.30-1714"></script>
-<script src="village-town.js?v=2026.12.30-1714"></script>
-<script src="village-field.js?v=2026.12.30-1714"></script>
-<script src="race-live.js?v=2026.12.30-1714"></script>
-<script src="ng.js?v=2026.12.30-1714"></script>
-<script src="hero.js?v=2026.12.30-1714"></script>
-<script src="field2.js?v=2026.12.30-1714"></script>
+<script src="config.js?v=2026.12.30-1721"></script>
+<script src="game-data.js?v=2026.12.30-1721"></script>
+<script src="sound.js?v=2026.12.30-1721"></script>
+<script src="raid-engine.js?v=2026.12.30-1721"></script>
+<script src="raid.js?v=2026.12.30-1721"></script>
+<script src="village.js?v=2026.12.30-1721"></script>
+<script src="village-roles.js?v=2026.12.30-1721"></script>
+<script src="village-town.js?v=2026.12.30-1721"></script>
+<script src="village-field.js?v=2026.12.30-1721"></script>
+<script src="race-live.js?v=2026.12.30-1721"></script>
+<script src="ng.js?v=2026.12.30-1721"></script>
+<script src="hero.js?v=2026.12.30-1721"></script>
+<script src="field2.js?v=2026.12.30-1721"></script>
 <script>
-window.RR_VERSION='2026.12.30-1714';
+window.RR_VERSION='2026.12.30-1721';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -166,7 +166,7 @@ details.fold>summary{cursor:pointer;list-style:none}details.card.fold:not([open]
 <title>스터디아 히어로즈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fonts/fonts.css?v=2026.12.30-1714">
+<link rel="stylesheet" href="fonts/fonts.css?v=2026.12.30-1721">
 <style>
 /* Layout: 폰 한 화면 앱. 크림 바탕 + 둥근 카드, 하단 탭. 넓은 화면에선 가운데 폰 틀 */
 :root{
@@ -428,7 +428,7 @@ img.px,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 .dexc.on{background:#FFE9A8;box-shadow:inset 0 0 0 3px #F7C531}.dexc.off{background:#EFE7D6;cursor:default}
 .eggpick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.egp{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border:3px solid #2B1D16;background:#FFF6DC;font:inherit;color:#2B1D16;text-align:center;cursor:pointer}.egp.on{background:#FFE9A8;box-shadow:inset 0 0 0 3px #F26B1D}
 .eggwob{display:inline-block;animation:wobble 1.6s ease-in-out infinite;transform-origin:50% 100%}
-.petbuddy{position:absolute;bottom:58px;left:128px;z-index:2;animation:bob .7s steps(2) infinite}.petbuddy.st3{filter:drop-shadow(0 0 6px #FFE066)}
+.petbuddy{position:absolute;bottom:58px;left:128px;line-height:0;z-index:2;animation:bob .7s steps(2) infinite}.petbuddy.st3{filter:drop-shadow(0 0 6px #FFE066)}
 .petbuddy.pdash{animation:pdash .62s steps(6) 1}
 @keyframes pdash{40%{transform:translate(118px,-16px)}55%{transform:translate(124px,-10px)}}
 .dmg.pet{font-size:12px;color:#FFF3B0}
@@ -918,7 +918,7 @@ function sceneHTML(inner,opts){opts=opts||{};
    <div class="fx" id="fx"></div><canvas class="fx" id="pfx" width="420" height="250"></canvas><div class="flash" id="flash"></div></div>`}
 function heroHTML(){const c=S.char||{};const P=S.char?partner():null,E=S.char?incubating():null;
   return `<div class="hero" id="hero"><div class="aura" style="background:${esc(c.color||'#EE7FAE')}"></div>${SK.heroTag(c,5)}</div>
-  ${P?`<div class="petbuddy st${P.stage}" id="pet" data-pet="${P.id}" title="${esc(petName(P))}">${P.stage>=3?'<span class="pcrown" data-spr="crown" data-sc="3"></span>':''}<span data-spr="pet_${P.id}" data-st="${P2()?p2Of(P).es:P.stage}" data-sc="${P.stage>=2?4:3}"></span>${V1()&&SK.PET?`<b class="pmood">${petCare().face}</b>`:''}</div>`:''}
+  ${P?`<div class="petbuddy st${P.stage}" id="pet" data-pet="${P.id}" title="${esc(petName(P))}">${P.stage>=3?'<span class="pcrown" data-spr="crown" data-sc="3"></span>':''}<span data-spr="pet_${P.id}" data-st="${P2()?p2Of(P).es:P.stage}" data-hs="5" data-sc="${P.stage>=2?4:3}"></span>${V1()&&SK.PET?`<b class="pmood">${petCare().face}</b>`:''}</div>`:''}
   ${E&&(!P||E.id!==P.id)?`<div class="eggbuddy" title="${esc(SK.EGGS[E.id].egg)} 부화 중"><span data-spr="egg_${E.id}" data-sc="${P?2:3}"></span></div>`:''}`}
 const FIRE=['#FFE066','#F7A531','#E2453C','#FFF3B0','#D7263D'];
 function burst(x,y,colors,n){const cv=document.getElementById('pfx');if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const g=cv.getContext('2d');const sx=cv.width/(cv.clientWidth||420);
@@ -1926,7 +1926,7 @@ function settleMonth(mk){S.seasons=S.seasons||{};if(S.seasons[mk])return S.seaso
 /* 복귀 환영: 하루 이상 쉬었다 돌아오면 혼내지 않고 반겨 줘요 (하루 한 번) */
 /* 복귀 선물: 3일 넘게 쉬다 오면 펫이 반겨 주고 방패 1개 + 🍪 (쉴 때마다 한 번) */
 function ngBack(gap,t){const sh0=shieldState().shields;S.back[t]=gap;save();const P=partner(),up=shieldState().shields>sh0,m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="card" role="dialog" aria-label="복귀 선물" style="text-align:center;align-items:center"><div class="row" style="justify-content:center;align-items:flex-end;gap:10px">${SK.heroTag(S.char,5)}${P?`<span data-spr="pet_${P.id}" data-st="${P2()?p2Of(P).es:P.stage}" data-sc="4"></span>`:''}</div>
+  m.innerHTML=`<div class="card" role="dialog" aria-label="복귀 선물" style="text-align:center;align-items:center"><div class="row" style="justify-content:center;align-items:flex-end;gap:10px">${SK.heroTag(S.char,5)}${P?`<span data-spr="pet_${P.id}" data-st="${P2()?p2Of(P).es:P.stage}" data-hs="5" data-sc="4"></span>`:''}</div>
    <h2>${P?esc(petName(P))+': ':''}"보고 싶었어!"</h2><p>${esc(S.char.name)}, 다시 와 줘서 고마워. 쉬어도 괜찮아. 오늘 1개만 해도 다시 시작이야!</p>
    <div class="row" style="justify-content:center;gap:8px"><span class="pill">🍪 쿠키 +${SK.NG.back.ck}</span><span class="pill">🛡 방패 ${up?'+1':'가득'}</span></div><button class="btn" id="wgo" style="width:100%">선물 받고 시작하기</button></div>`;
   phone.appendChild(m);hydrate(m);if(window.SKSound)SKSound.play('item');m.querySelector('#wgo').onclick=()=>{m.remove();UI.tab='today';render()}}
