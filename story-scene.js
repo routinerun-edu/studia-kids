@@ -15,7 +15,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* ---------- 인물: 그림(im), 들판에서의 키(h), 얼굴 창에서 보일 위쪽 비율(bust), 나는 높이(fly) ---------- */
 const WHO=V.WHO={
- me:{},pet:{},m:{im:'master',h:37,bust:.6},
+ me:{},pet:{},m:{im:'master',h:37,bust:.68},
  bori:{im:'p_bori',h:26,p4:1},hood:{nm:'후드 쓴 아이',im:'p_miru',h:28,p4:1},miru:{im:'p_miru',h:28,p4:1},tree:{im:'p_tree',h:50,p4:1},pogeun:{im:'p_pogeun',h:33,p4:1},
  slime:{im:'v_slime',h:23,hop:1},slk:{im:'fb8',h:46,hop:1},bat:{im:'v_bat',h:17,fly:12},batk:{im:'fb1',h:25,fly:12},lbat:{im:'fb11',h:24,fly:12},
  mush:{im:'v_mush',h:25,hop:1},jambo:{im:'fb9',h:46,fly:3},keeper:{im:'fb10',h:42},king:{im:'fb12',h:48},
@@ -191,7 +191,7 @@ V.vnScene=function(ch,k,opt){opt=opt||{};const a=A(),S=a.S,num=typeof ch.ch==='n
       if(o.rise!=null&&o.rise<1){o.rise=Math.min(1,o.rise+dt*1.5)}
       o.sq=Math.max(0,(o.sq||0)-dt*3);if(o.hop>0)o.hop=Math.max(0,o.hop-dt*2.6);const ts=o.st==='big'?1.32:o.st==='small'?.72:1;o.s+=(ts-o.s)*Math.min(1,dt*6);
       if(Q.hop&&o.mv)o.hz=Math.abs(Math.sin(o.ph*9))*6;else o.hz=0})}
-  function draw(){const s=Math.max(Math.min(W/cam,H/(cam>170?138:122)),H/210)*D,fh=H*D;Z=s;const j=RM?0:shake*shake*3.2*D,ox=cv.width/2+rnd(-j,j),oy=fh*(H<W*.75?.7:.58)+rnd(-j,j),X=x=>ox+x*s,Y=y=>oy+y*s;
+  function draw(){const s=Math.max(Math.min(W/cam,H/(cam>170?138:122)),H/210)*D,fh=H*D;Z=s;const j=RM?0:shake*shake*3.2*D,ox=cv.width/2+rnd(-j,j),oy=fh*(H<W*.75?.66:.5)+rnd(-j,j),X=x=>ox+x*s,Y=y=>oy+y*s;
     if(!B||!B.full)B=stage(pal)||B;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle=B?B.col:'#5DA23D';g.fillRect(0,0,cv.width,cv.height);
     if(B){g.imageSmoothingEnabled=false;const bw=B.w*s,y0=Y(-B.cy);for(let q=-2;q<=2;q++){const x0=X(-B.w/2)+q*bw;if(x0>cv.width||x0+bw<0)continue;g.save();if(q%2){g.translate(Math.round(x0+bw),0);g.scale(-1,1)}else g.translate(Math.round(x0),0);g.drawImage(B.c,0,Math.round(y0),Math.ceil(bw)+1,Math.ceil(B.h*s));g.restore()}}
     if(gray>.02){g.fillStyle=`rgba(118,112,128,${gray})`;g.fillRect(0,0,cv.width,cv.height)}
@@ -250,21 +250,21 @@ const css=document.createElement('style');css.textContent=`
 .vnst>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .vnpg{position:absolute;left:10px;top:10px;z-index:2;background:rgba(34,24,58,.85);color:#FFE49A;font-family:var(--f-title);font-weight:400;font-size:14px;padding:5px 12px;border-radius:10px}
 .vnskip{position:absolute;right:10px;top:10px;z-index:4;border:0;background:rgba(34,24,58,.85);color:#fff;font-family:var(--f-title);font-size:14px;padding:7px 12px;border-radius:10px;cursor:pointer}
-.vnface{position:absolute;left:6px;bottom:0;z-index:3;width:min(46%,200px);height:min(38%,172px);opacity:0;pointer-events:none}
+.vnface{position:absolute;left:6px;bottom:0;z-index:3;width:min(46%,200px);height:min(40%,190px);opacity:0;pointer-events:none}
 .vnface>canvas:first-child{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 3px 0 rgba(20,10,40,.35))}
 .vnface.r{left:auto;right:6px}.vnface.on{opacity:1;animation:vnfc .2s ease-out}
 .vnem{position:absolute;right:-26px;top:-14px;width:52px;height:52px}.vnface.r .vnem{right:auto;left:-26px}.vnem[hidden]{display:none}
 @keyframes vnfc{from{transform:translateY(12px)}to{transform:none}}
-.vnbox{position:relative;z-index:5;flex:none;background:linear-gradient(#33276A,#1E1636);color:#FFF9EA;padding:30px 18px calc(12px + env(safe-area-inset-bottom));border-top:4px solid #22183A;box-shadow:inset 0 3px 0 #8C7BD6}
-.vnnm{position:absolute;left:14px;top:-21px;background:#6B4FD0;color:#fff;border:3px solid #22183A;border-radius:12px;padding:4px 16px;font-family:var(--f-title);font-weight:400;font-size:19px;line-height:1.35;box-shadow:0 3px 0 #22183A}
+.vnbox{position:relative;z-index:5;flex:none;background:linear-gradient(#33276A,#1E1636);color:#FFF9EA;padding:53px 18px calc(12px + env(safe-area-inset-bottom));border-top:4px solid #22183A;box-shadow:inset 0 3px 0 #8C7BD6}
+.vnnm{position:absolute;left:14px;top:8px;background:#6B4FD0;color:#fff;border:3px solid #22183A;border-radius:12px;padding:4px 16px;font-family:var(--f-title);font-weight:400;font-size:19px;line-height:1.35;box-shadow:0 3px 0 #22183A}
 .vnbox.r .vnnm{left:auto;right:14px;background:#C24E74}.vnnm[hidden]{display:none}
 .vntx{margin:0;font-family:var(--f-title);font-weight:400;font-size:22px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:.1px}
-.vntx.nar{color:#EADFC8}.vntx.note{color:#FFE49A}
+.vntx.nar{color:#EADFC8;position:relative;top:-18px}.vntx.note{color:#FFE49A}
 .vnfoot{display:flex;justify-content:space-between;align-items:center;min-height:36px;margin-top:4px;font-family:var(--f-title);font-size:15px;color:#FFE49A}
 .vnarr{font-style:normal;font-size:18px;animation:vnb 1s infinite;margin-left:auto}.vnarr.lastb{animation:none;background:#FF7A2F;color:#fff;border:2px solid #22183A;border-radius:12px;padding:6px 16px;font-size:17px;box-shadow:0 3px 0 #22183A}
 @keyframes vnb{50%{transform:translateY(3px)}}
-.vnv.wide .vntx{font-size:27px}.vnv.wide .vnnm{font-size:22px;top:-25px}.vnv.wide .vnbox{padding:34px 34px 14px}.vnv.wide .vnface{width:300px;height:min(56%,250px);left:20px}.vnv.wide .vnface.r{left:auto;right:20px}.vnv.wide .vnnm{left:30px}.vnv.wide .vnbox.r .vnnm{left:auto;right:30px}
-.vnv.low .vntx{font-size:20px;line-height:1.4}.vnv.low .vnbox{padding:22px 24px 6px}.vnv.low .vnfoot{min-height:26px;margin-top:0}.vnv.low .vnnm{font-size:17px;top:-20px;padding:2px 14px}.vnv.low .vnface{height:62%;width:190px}
+.vnv.wide .vntx{font-size:27px}.vnv.wide .vnnm{font-size:22px;top:10px}.vnv.wide .vnbox{padding:60px 34px 14px}.vnv.wide .vnface{width:300px;height:min(56%,250px);left:20px}.vnv.wide .vnface.r{left:auto;right:20px}.vnv.wide .vnnm{left:30px}.vnv.wide .vnbox.r .vnnm{left:auto;right:30px}
+.vnv.low .vntx{font-size:20px;line-height:1.4}.vnv.low .vnbox{padding:40px 24px 6px}.vnv.low .vnfoot{min-height:26px;margin-top:0}.vnv.low .vnnm{font-size:17px;top:5px;padding:1px 14px}.vnv.low .vnface{height:62%;width:190px}
 @media (prefers-reduced-motion: reduce){.vnface.on,.vnarr{animation:none}}`;
 document.head.appendChild(css);
 })();
