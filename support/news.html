@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-2039">
-<link rel="stylesheet" href="style.css?v=2026.12.30-2039">
-<script src="../game-data.js?v=2026.12.30-2039"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-2041">
+<link rel="stylesheet" href="style.css?v=2026.12.30-2041">
+<script src="../game-data.js?v=2026.12.30-2041"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,6 +27,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-30',title:'⚡ 궁극기 모양이 직업마다 달라졌어요',
+  body:'<ul><li>궁극기를 쓰면 얼굴 뒤에 <b>전사는 베기, 성기사는 햇살, 궁수는 나뭇잎 화살, 마법사는 마법 구름</b>이 나와요.</li><li>빛기둥과 번개, 둥근 물결도 도트 그림으로 바뀌었어요.</li><li>세기와 쓰는 방법은 그대로예요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🔊 모험 들판 소리가 더 크고 신나게 들려요',
   body:'<ul><li>들판에서 <b>음악이 안 나오던 문제</b>를 고치고, 때리는 소리와 음악을 더 크게 했어요.</li><li>들판 오른쪽 위 버튼에 <b>🔊 소리 켜짐 / 🔇 소리 꺼짐</b>이라고 나와요. 누르면 바뀌고, 🎒 출발 준비 위쪽에도 같은 버튼이 있어요.</li><li>[떠나기] 버튼은 <b>[모험하러 가기]</b>로 이름이 바뀌었어요. 앱을 끄는 버튼이 아니에요!</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🏘️ 마을 아래 버튼 다섯 개가 폰에서도 다 보여요',
@@ -345,6 +347,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-2039"></script>
+<script src="site.js?v=2026.12.30-2041"></script>
 </body>
 </html>
