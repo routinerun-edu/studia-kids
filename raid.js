@@ -411,7 +411,7 @@ function openSolo(kind,practice,frId){const now=Date.now(),day=SK.dayKey(),P=MR.
   petPerk(R);M.bot=setInterval(botTick,250);botTick()}
 async function soloResult(v){if(M.dg)return dgResult(v);const r=v.res||{},s=r.solo||{score:0,dm:0,sp:0,dg:0,h:0,sec:0},box=$m('#mrres'),Z=M.solo,pts=MR.C.solo.pts,me=M.me;
   let rec='';
-  let badge='';if(!Z.practice&&r.win){const S=SKAPP.S,B=S.badges=S.badges||{};if(!B[Z.pid]){B[Z.pid]={k:Z.kind,d:SK.dayKey()};badge=Z.kind==='m'?'🏆 월간 보스 트로피를 받았어요!':'🏅 주간 보스 뱃지를 받았어요!';if(ngOn()){const n=SK.NG.piece[Z.kind]||0;S.eggPiece=(S.eggPiece||0)+n;badge+=`<br>🧩 알 조각 +${n}`;if(Z.kind==='m')badge+='<br>📖 이야기책 '+SK.NG.kills(S)+'장이 열렸어요! (🏰 망루 성)'}}}
+  let badge='';if(!Z.practice&&r.win){const S=SKAPP.S,B=S.badges=S.badges||{};if(!B[Z.pid]){B[Z.pid]={k:Z.kind,d:SK.dayKey()};badge=Z.kind==='m'?'🏆 월간 보스 트로피를 받았어요!':'🏅 주간 보스 뱃지를 받았어요!';if(ngOn()){const n=SK.NG.piece[Z.kind]||0;S.eggPiece=(S.eggPiece||0)+n;badge+=`<br>🧩 알 조각 +${n}`;if(Z.kind==='m')badge+='<br>📖 히어로 일지 '+SK.NG.kills(S)+'장이 열렸어요! (🏰 망루 성)'}}}
   if(!Z.practice&&r.win&&M.pk==='gem'){const S=SKAPP.S,G=S.bossCk=S.bossCk||{};if(!G[Z.pid]){G[Z.pid]=SK.P2.boss.gem.cookie;badge=(badge?badge+'<br>':'')+'💰 보물 두더지가 🍪 +'+G[Z.pid]+' 를 찾아 줬어요!'}}
   if(!Z.practice){const st=soloStore(),o=st[Z.pid]=st[Z.pid]||{best:null,days:{}};const nb=!o.best||s.score>o.best.score;if(nb)o.best=Object.assign({at:SK.dayKey()},s);try{SKAPP.save()}catch(e){}
     rec=`${badge?`<p class="sbbadge"><b>${badge}</b><br><span class="tiny">뱃지는 [나] 칭호 선반과 랭킹에 쌓여요${ngOn()?' · 🧩 3개면 히든 알!':''}</span></p>`:''}<p>${nb?'🎉 내 최고 기록!':'내 최고 기록 '+o.best.score.toLocaleString()+'점'}</p><p class="tiny" id="sbsend">${SKAPP.MODE_DB?'랭킹에 올리는 중…':'이 기기에만 저장했어요'}</p>`}
