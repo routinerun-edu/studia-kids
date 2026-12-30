@@ -6,8 +6,8 @@
   --gold:#FFD23F; --gold-soft:#FFF3C9; --red:#E8484A; --red-soft:#FFE4E1; --green-soft:#E2F5DC; --blue-soft:#E3F4FF;
   --brand:var(--purple);
   --r:10px; --px:4px 4px 0 var(--edge);
-  --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --f-title:"Jua","Noto Sans KR",sans-serif; --f-pixel:"Press Start 2P",ui-monospace,monospace;
+  --f-body:'SUIT','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
+  --f-title:'Paperlogy','SUIT','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif; --f-pixel:'Press Start 2P','SUIT',ui-monospace,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){

@@ -1,0 +1,4 @@
+/* 글꼴 두 가지: 내용은 SUIT, 제목은 페이퍼로지 (둘 다 SIL OFL 1.1, 라이선스 파일은 이 폴더에)
+ * 페이퍼로지는 Bold 한 벌만 써요. 굵기를 어떻게 적어도 같은 파일이라 가짜 굵기가 생기지 않아요. */
+@font-face{font-family:'SUIT';src:url('SUIT-Variable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Paperlogy';src:url('Paperlogy-7Bold.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}

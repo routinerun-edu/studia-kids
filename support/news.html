@@ -8,9 +8,10 @@
 <meta name="theme-color" content="#BFE6FF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.30-1622">
-<script src="../game-data.js?v=2026.12.30-1622"></script>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-1623">
+<link rel="stylesheet" href="style.css?v=2026.12.30-1623">
+<script src="../game-data.js?v=2026.12.30-1623"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -28,6 +29,8 @@
 var NEWS=[
 {type:'notice',date:'2026-12-30',title:'🧙 나무에 가려졌던 별빛 마스터가 잘 보여요',
   body:'<p>마을 광장에서 <b>별빛 마스터</b>가 나무 뒤에 숨어 있던 것을 고쳤어요. 마스터를 톡 누르면 다음에 할 일을 알려 줘요.</p>'},
+{type:'notice',date:'2026-12-30',title:'🔤 글씨가 더 또렷해졌어요',
+  body:'<p>앱과 안내 사이트의 글씨 모양을 바꿨어요. 제목은 굵고 힘 있게, 내용은 읽기 편하게 바뀌었어요. 점수와 기록은 그대로예요.</p><ul><li>컴퓨터와 태블릿에서 [오늘] 화면의 <b>출석 도장 · 더 체크하기 · 방패</b> 카드가 납작하게 눌려 보이던 것도 고쳤어요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'📖 이야기책이 히어로 일지가 됐어요',
   body:'<p>🏰 망루 성의 <b>이야기책</b> 이름이 <b>히어로 일지</b>로 바뀌었어요. 내가 들판에서 겪은 모험이 한 쪽씩 쌓이는 일지예요.</p><ul><li>지금까지 연 이야기는 모두 그대로 있어요.</li><li>여는 방법도 같아요. 모험 들판에서 이야기 돌까지 가면 한 쪽, 월간 보스를 잡으면 한 장이 열려요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🦸 우리 앱의 새 이름은 스터디아 히어로즈!',
@@ -318,6 +321,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-1622"></script>
+<script src="site.js?v=2026.12.30-1623"></script>
 </body>
 </html>
