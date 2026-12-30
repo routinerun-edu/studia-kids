@@ -16,11 +16,13 @@ function nearIdx(x,y){let b=0,bd=1e9;RP.forEach((p,i)=>{const d=(p[0]-x)**2+(p[1
 let GROUND=null,PROPS=null;
 /* GPT 들판 시트 (img/village/field.png, 3배 해상도). 못 불러오면 픽셀 그림으로 */
 const FSPR={"slime":[0,0,66,69,22,23],"bat":[68,0,78,43,26,14],"mush":[148,0,66,58,22,19],"imp":[216,0,60,72,20,24],"chief":[278,0,90,101,30,34],"squirrel":[370,0,60,55,20,18],"chest":[432,0,60,48,20,16],"chestOpen":[494,0,63,51,21,17],"stone":[559,0,66,55,22,18]};
-const MOBK={v_slime:'slime',v_bat:'bat',mush:'mush',v_imp:'imp',chief:'chief'};
+const MOBK={v_slime:'slime',v_bat:'bat',mush:'mush',v_mush:'mush',v_imp:'imp',chief:'chief'};
 let FIMG=null;{const im=new Image();im.onload=()=>{FIMG=im};im.src='img/village/field.png?v='+(typeof RR_VERSION!=='undefined'?RR_VERSION:'')}
-const FC_={};function fs(k){if(!FIMG||!FSPR[k])return null;if(FC_[k])return FC_[k];const [x,y,w,h,ww,wh]=FSPR[k],c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(FIMG,x,y,w,h,0,0,w,h);c.ww=ww;c.wh=wh;return FC_[k]=c}
+/* 새 그림(img/mon)이 있으면 그것부터. 크기는 예전 그림의 긴 쪽에 맞춰요 */
+const NEW={slime:'v_slime',bat:'v_bat',mush:'v_mush',imp:'v_imp',chief:'fb12',chest:'chest',stone:'stone'};
+const FC_={};function fs(k){const a=NEW[k]&&SK.artIm(NEW[k],k==='chief'?320:128);if(a){const n=Math.max(FSPR[k][4],FSPR[k][5])/Math.max(a.width,a.height);a.ww=a.width*n;a.wh=a.height*n;a.art=1;return a}if(!FIMG||!FSPR[k])return null;if(FC_[k])return FC_[k];const [x,y,w,h,ww,wh]=FSPR[k],c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(FIMG,x,y,w,h,0,0,w,h);c.ww=ww;c.wh=wh;return FC_[k]=c}
 /* 그림 하나: GPT가 있으면 GPT(world 크기 × m), 없으면 픽셀 스프라이트(px 배율) */
-const PXC={};function pic(k,fb){const im=fs(k);if(im&&V.PX&&V._pxify){const w=Math.round(im.ww*1.25),h=Math.round(im.wh*1.25);const c=PXC[k]||(PXC[k]=V._pxify(im,w,h));return {im:c,w:im.ww,h:im.wh,smooth:0}}if(im)return {im,w:im.ww,h:im.wh,smooth:1};const p=V._tk.sprC(fb);return {im:p,w:p.width/2*1.5,h:p.height/2*1.5,smooth:0}}
+const PXC={};function pic(k,fb){const im=fs(k);if(im&&!im.art&&V.PX&&V._pxify){const w=Math.round(im.ww*1.25),h=Math.round(im.wh*1.25);const c=PXC[k]||(PXC[k]=V._pxify(im,w,h));return {im:c,w:im.ww,h:im.wh,smooth:0}}if(im)return {im,w:im.ww,h:im.wh,smooth:1};const p=V._tk.sprC(fb);return {im:p,w:p.width/2*1.5,h:p.height/2*1.5,smooth:0}}
 V._ff={pic,fs,MOBK};/* 새 모험 들판(field2.js)이 같은 그림을 써요 */
 let GKf=K;
 let THEME='';function buildPx(){const cave=THEME==='cave',tk=V._tk,[c,g]=tk.cv(FW,FH),R=tk.rng(9031),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};GKf=1;
