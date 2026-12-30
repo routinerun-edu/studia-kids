@@ -15,21 +15,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="히어로즈">
-<script src="config.js?v=2026.12.30-1557"></script>
-<script src="game-data.js?v=2026.12.30-1557"></script>
-<script src="sound.js?v=2026.12.30-1557"></script>
-<script src="raid-engine.js?v=2026.12.30-1557"></script>
-<script src="raid.js?v=2026.12.30-1557"></script>
-<script src="village.js?v=2026.12.30-1557"></script>
-<script src="village-roles.js?v=2026.12.30-1557"></script>
-<script src="village-town.js?v=2026.12.30-1557"></script>
-<script src="village-field.js?v=2026.12.30-1557"></script>
-<script src="race-live.js?v=2026.12.30-1557"></script>
-<script src="ng.js?v=2026.12.30-1557"></script>
-<script src="hero.js?v=2026.12.30-1557"></script>
-<script src="field2.js?v=2026.12.30-1557"></script>
+<script src="config.js?v=2026.12.30-1559"></script>
+<script src="game-data.js?v=2026.12.30-1559"></script>
+<script src="sound.js?v=2026.12.30-1559"></script>
+<script src="raid-engine.js?v=2026.12.30-1559"></script>
+<script src="raid.js?v=2026.12.30-1559"></script>
+<script src="village.js?v=2026.12.30-1559"></script>
+<script src="village-roles.js?v=2026.12.30-1559"></script>
+<script src="village-town.js?v=2026.12.30-1559"></script>
+<script src="village-field.js?v=2026.12.30-1559"></script>
+<script src="race-live.js?v=2026.12.30-1559"></script>
+<script src="ng.js?v=2026.12.30-1559"></script>
+<script src="hero.js?v=2026.12.30-1559"></script>
+<script src="field2.js?v=2026.12.30-1559"></script>
 <script>
-window.RR_VERSION='2026.12.30-1557';
+window.RR_VERSION='2026.12.30-1559';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -47,11 +47,11 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;RR_REPOR
 .splash .isl canvas{display:block;image-rendering:pixelated}
 .splash .isl .walker{position:absolute;left:50%;bottom:var(--gb);transform:translateX(-50%)}
 .splash .glow{position:absolute;left:50%;top:22%;width:90px;height:90px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#E9D8FF 0%,rgba(233,216,255,0) 70%);animation:skPulse 2.4s ease-in-out infinite}
-.splash .sub{font-family:'Gowun Dodum',var(--f-body);color:#6B5A4C;letter-spacing:.35em;font-size:15px;margin-right:-.35em}
-.splash h1{font-family:'Jua',var(--f-display);font-size:clamp(54px,17vw,84px);line-height:1;color:#3A2C22;letter-spacing:.02em;
+.splash .sub{font-family:var(--f-body);color:#6B5A4C;letter-spacing:.35em;font-size:15px;margin-right:-.35em}
+.splash h1{font-family:var(--f-display);font-size:clamp(54px,17vw,84px);line-height:1;color:#3A2C22;letter-spacing:.02em;
   text-shadow:4px 4px 0 #FFD23F,8px 8px 0 rgba(58,44,34,.12);margin:2px 0}
 .splash .kids{font-family:'Press Start 2P',monospace;font-size:13px;color:#fff;background:#7B3FE0;padding:7px 10px 6px;border-radius:4px;box-shadow:0 4px 0 #4E22A6;letter-spacing:.15em;transform:rotate(-3deg)}
-.splash .slogan{font-family:'Jua',var(--f-display);color:#FF7A2F;font-size:clamp(18px,5.4vw,23px);margin-top:12px;line-height:1.35}
+.splash .slogan{font-family:var(--f-display);color:#FF7A2F;font-size:clamp(18px,5.4vw,23px);margin-top:12px;line-height:1.35}
 .splash .go{margin-top:18px;width:auto;padding:14px 34px;font-size:20px}
 .splash .hint{font-family:'Press Start 2P',monospace;font-size:9px;color:#8A7766;margin-top:10px;animation:skBlink 1.2s steps(2) infinite}
 @keyframes skBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
@@ -124,7 +124,11 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;RR_REPOR
 .petroom.night h3,.petroom.night .pstats,.petroom.night p{color:#F1ECFF}
 .petbuddy .pmood{position:absolute;top:-16px;right:-12px;font-size:14px}
 .zmini .bar{height:8px;margin-top:4px}
-details.fold>summary{cursor:pointer;list-style:none}details.card.fold:not([open]){padding-top:12px;padding-bottom:12px;min-height:0}details.fold>summary::-webkit-details-marker{display:none}.attfold>.attc{border:0;box-shadow:none;padding:6px 0 0;background:none}
+/* 화면이 넘쳐도 카드가 눌리지 않게(PC·태블릿에서 접힌 카드 테두리가 글자를 가로지르던 문제) */
+.screen>*,.sheet .in>*{flex-shrink:0}
+/* 카드 맨 윗줄·접는 카드·보스 카드의 굵은 이름도 제목이라 제목 글꼴로 */
+.card>b:first-child,.card>.row:first-child>b,details.fold>summary>b,.evcard>span>b:first-child,.quest .t,.f2go .tx>b,.vcbg>b,.vhtitle{font-family:var(--f-title)}
+details.fold>summary{cursor:pointer;list-style:none}details.card.fold:not([open]){gap:0;padding-top:12px;padding-bottom:12px;min-height:0}details.fold>summary::-webkit-details-marker{display:none}.attfold>.attc{border:0;box-shadow:none;padding:6px 0 0;background:none}
 .moved .mvrow{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-top:1px dashed #E2CFA8;background:none;padding:9px 2px;font:inherit;font-size:14px;cursor:pointer;color:inherit;text-align:left}.moved .mvrow b{color:#C2410C;white-space:nowrap}.zready{color:#C2410C;font-weight:800}
 .zgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ztile{border:2px solid #2B1D16;border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--zc);color:#fff;font:inherit;cursor:pointer}
 .ztile .zi{font-size:28px}.ztile small{font-size:11px;opacity:.9}.ztile.fog{background:linear-gradient(180deg,#B9B4C8,#8E89A0);filter:saturate(.4)}.ztile.ready{animation:zpulse 1s ease-in-out infinite;filter:none;background:linear-gradient(180deg,#FFD36B,#F2A33A);color:#2B1D16}
@@ -158,7 +162,8 @@ details.fold>summary{cursor:pointer;list-style:none}details.card.fold:not([open]
 </style>
 <title>스터디아 히어로즈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Do+Hyeon&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css?v=2026.12.30-1559">
 <style>
 /* Layout: 폰 한 화면 앱. 크림 바탕 + 둥근 카드, 하단 탭. 넓은 화면에선 가운데 폰 틀 */
 :root{
@@ -167,8 +172,8 @@ details.fold>summary{cursor:pointer;list-style:none}details.card.fold:not([open]
   --good:#3E9B6B; --warn:#D9822B; --bad:#D2504A; --hp:#E5574F; --hp-bg:#F6DCD5;
   --night:#2E2440; --night-ink:#F6EEDD;
   --m:#E8484A; --e:#4FA9E8; --k:#F26B1D; --b:#1FA67A; --r:#9B4DFF; --w:#7A4B2A;
-  --f-display:'Jua','Gowun Dodum',system-ui,sans-serif;
-  --f-body:'Noto Sans KR','Gowun Dodum',system-ui,-apple-system,sans-serif;
+  --f-display:'Paperlogy','SUIT','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --f-body:'SUIT','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
   --shadow:0 2px 0 rgba(90,60,30,.08),0 8px 24px rgba(90,60,30,.06);
 }
 /* 한 가지 밝은 톤으로 고정: 학생 화면은 픽셀 게임 세계, 학부모·선생님 화면은 크림 카드 */
@@ -338,7 +343,7 @@ svg text{fill:var(--muted);font-size:10px;font-family:var(--f-body)}
 /* ===== 픽셀 게임 톤 (학생 화면) ===== */
 :root{--px:0 -3px 0 0 #2B1D16,0 3px 0 0 #2B1D16,-3px 0 0 0 #2B1D16,3px 0 0 0 #2B1D16,0 7px 0 0 rgba(43,29,22,.3);
   --px2:0 -2px 0 #2B1D16,0 2px 0 #2B1D16,-2px 0 0 #2B1D16,2px 0 0 #2B1D16;
-  --f-title:'Do Hyeon','Jua',system-ui,sans-serif; --f-pixel:'Press Start 2P',ui-monospace,monospace}
+  --f-title:'Paperlogy','SUIT','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif; --f-pixel:'Press Start 2P','SUIT',ui-monospace,monospace}
 img.px,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 .phone.game{--bg:#86D9F0;--paper:#FFF4D6;--ink:#2B1D16;--muted:#6E5844;--line:#2B1D16;--accent:#E2453C;--accent-ink:#fff;--accent-soft:#F7C531;--gold:#F7C531;--good:#3E9B4B;--hp:#E2453C;--hp-bg:#4A2A22;--night:#2E2440;--night-ink:#F6E3B4;
   background:linear-gradient(#46B1D8 0,#86D9F0 260px,#B9ECF8 100%);color:var(--ink)}
