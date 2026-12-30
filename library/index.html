@@ -299,7 +299,7 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.30-2231"></script>
+<script src="../config.js?v=2026.12.30-2327"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -400,22 +400,24 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.30-2231';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.30-2327';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.30-2231"></script>
-<script src="world/w4-terrain.js?v=2026.12.30-2231"></script>
-<script src="world/w4-build.js?v=2026.12.30-2231"></script>
-<script src="world/w4-assets.js?v=2026.12.30-2231"></script>
-<script src="world/w4-stickers.js?v=2026.12.30-2231"></script>
-<script src="world/w4-scilab.js?v=2026.12.30-2231"></script>
-<script src="world/w4-snowfb.js?v=2026.12.30-2231"></script>
-<script src="world/w4-snow.js?v=2026.12.30-2231"></script>
-<script src="world/w4-carol.js?v=2026.12.30-2231"></script>
-<script src="world/w4-focus.js?v=2026.12.30-2231"></script>
-<script src="world/w4-board.js?v=2026.12.30-2231"></script>
-<script src="world/w4-fast.js?v=2026.12.30-2231"></script>
+<script src="world/w4-palette.js?v=2026.12.30-2327"></script>
+<script src="world/w4-terrain.js?v=2026.12.30-2327"></script>
+<script src="world/w4-build.js?v=2026.12.30-2327"></script>
+<script src="world/w4-assets.js?v=2026.12.30-2327"></script>
+<script src="world/w4-stickers.js?v=2026.12.30-2327"></script>
+<script src="world/w4-scilab.js?v=2026.12.30-2327"></script>
+<script src="world/w4-snowfb.js?v=2026.12.30-2327"></script>
+<script src="world/w4-snow.js?v=2026.12.30-2327"></script>
+<script src="world/w4-carol.js?v=2026.12.30-2327"></script>
+<script src="world/w4-focus.js?v=2026.12.30-2327"></script>
+<script src="world/w4-board.js?v=2026.12.30-2327"></script>
+<script src="world/w4-wings-b.js?v=2026.12.30-2327"></script>
+<script src="world/w4-wings.js?v=2026.12.30-2327"></script>
+<script src="world/w4-fast.js?v=2026.12.30-2327"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1436,7 +1438,8 @@ function rankTopWings(){ const w=[]; for(const g in RKG) if(RKG[g].tabs.some(([k
 function earnedWings(){ return WALL.filter(w=>WG.st.got&&WG.st.got[w]); }
 function wgMonthName(m){ const [y,mo]=String(m).split('-'); return `${y}년 ${+mo}월`; }
 /* 날개 만들기 */
-function makeWings(type){ const g=new THREE.Group(); g.userData.sides=[]; const DS=THREE.DoubleSide;
+function makeWings(type){ /* 12-30 로우폴리 새 날개(world/w4-wings.js). 주소에 ?wing=old 면 옛 모양 */ if(window.W4WINGS&&!/[?&]wing=old/.test(location.search)){ const n=W4WINGS(type); if(n) return n; }
+  const g=new THREE.Group(); g.userData.sides=[]; const DS=THREE.DoubleSide;
   for(const s of[-1,1]){ const w=new THREE.Group(); w.position.set(s*.16,0,0); g.add(w); g.userData.sides.push(w);
     if(type==='rainbow'){ const RC=['#F27A7A','#F2B544','#F2E06B','#8FCB9B','#7FB8F0','#B49AF0']; for(let i=0;i<6;i++){ const f=add(new THREE.SphereGeometry(.5,16,10),M(RC[i],{emissive:RC[i],emissiveIntensity:.45,flatShading:false}),w,s*(.32+i*.02),.22-i*.09,-i*.004); f.scale.set(.62-i*.06,.11,.05); f.rotation.z=s*(.6-i*.25); f.castShadow=false; } }
     if(type==='angel'||type==='gold'){ const wm=M('#FFFFFF',{emissive:'#FFFFFF',emissiveIntensity:.35,flatShading:false}), tm=type==='gold'?M('#F2C14E',{emissive:'#F2B544',emissiveIntensity:.6,flatShading:false}):wm;
@@ -3216,7 +3219,7 @@ function hmBuild(){ HSLOT.forEach((s,i)=>{ const g=hmSlotG[i]; while(g.children.
   while(hmDyn.children.length) hmDyn.remove(hmDyn.children[0]);
   while(hmWrDyn.children.length) hmWrDyn.remove(hmWrDyn.children[0]);
   { const W=earnedWings(); WALL.forEach((w,i)=>{ const x=-1.36+(i%5)*.68, y=i<5?.5:-.48; add(new THREE.SphereGeometry(.05,8,6),M('#F2C14E'),hmWrDyn,x,y+.36,.1);
-      if(W.includes(w)){ const g=makeWings(w); g.remove(g.userData.sp); g.position.set(x,y-.04,.22); g.scale.setScalar(.44); hmWrDyn.add(g); }
+      if(W.includes(w)){ const g=makeWings(w); g.remove(g.userData.sp); g.position.set(x,y-.04,.22); g.scale.setScalar(window.W4WINGS&&g.userData.sides[0].children[0].geometry.attributes.color?.31:.44); hmWrDyn.add(g); }
       else { const c=add(new THREE.CircleGeometry(.2,20),new THREE.MeshBasicMaterial({color:'#5A4C72'}),hmWrDyn,x,y,.07); c.castShadow=false; } }); }
   const A=hmAchList().filter(a=>a.on), C=['#F2C14E','#E6E8F0','#E8A070'];
   A.slice(0,10).forEach((a,i)=>{ const row=i<5?1:0, x=-1.1+(i%5)*.55, y=row?1.62:.82; const cup=new THREE.Group(); cup.position.set(x,y,-4.35); hmDyn.add(cup); const m=M(a.c||C[i%3],{emissive:a.c||C[i%3],emissiveIntensity:.35});
