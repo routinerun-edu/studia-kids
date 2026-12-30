@@ -1,6 +1,6 @@
 /* ===== 새 스터디아 (2026-12-30 오픈) =====
  * "체크 한 번이 보스 한 대". 화면은 [오늘]·[마을]·[나] 3개, 화폐는 ⭐ 공부 점수와 🍪 쿠키 2가지, 마을은 5곳.
- * 이 파일: 켜지는 날짜 · 데이터 이어받기(정리 선물) · 마을 5곳 · 망루 성 · 이야기책 · 복귀 선물.
+ * 이 파일: 켜지는 날짜 · 데이터 이어받기(정리 선물) · 마을 5곳 · 망루 성 · 히어로 일지 · 복귀 선물.
  * [오늘]·[나] 화면은 index.html의 ngToday·ngMe.
  *
  * 켜짐: 12월 30일 0시(한국)부터 모두. 그 전에는 test 계정과 서버 없는 화면에서만 (?ng=0 이면 옛 화면).
@@ -39,7 +39,7 @@ N.cookies=function(S,x){if(!S.ng)return 0;let n=(+S.ng.gift.ck||0)+N.itemsCk(S);
   const lib=((S.libSrv&&S.libSrv.egg)||[]).filter(y=>y&&y.d>=S.ng.at).reduce((a,y)=>a+(+y.p||0),0);n+=Math.floor(lib*N.libEgg/10);
   return n+(x||0)};
 
-/* ---------- 이야기책: 월간 보스를 잡을 때마다 한 장 ---------- */
+/* ---------- 히어로 일지: 월간 보스를 잡을 때마다 한 장 ---------- */
 N.kills=S=>Object.values((S||A().S).badges||{}).filter(x=>x&&x.k==='m').length;
 N.pages=function(ch){const S=A().S,old=((S.adv||{}).pg||{})[ch.ch]||[];if(ch.ch<=N.kills(S))return ch.pages.map((_,i)=>i);const p=[...new Set(old.concat(N.F&&N.F.pages?N.F.pages(S,ch):[]))].filter(i=>i<ch.pages.length);if(ch.ch===1&&p.indexOf(0)<0)p.push(0);return p.sort((a,b)=>a-b)};
 N.storyBook=function(openCh){const a=A(),K=N.kills(a.S),sh=document.createElement('div');sh.className='sheet ngbook';
@@ -47,13 +47,13 @@ N.storyBook=function(openCh){const a=A(),K=N.kills(a.S),sh=document.createElemen
     if(c){const pg=N.pages(c);sh.innerHTML=`<div class="in"><div class="row between"><h2>📖 ${E(c.t)}</h2><button class="chip" id="bk">◀ 목차</button></div>
       ${c.pages.map((p,i)=>pg.indexOf(i)>=0?`<button type="button" class="card vnpick" data-p="${i}"><b>${i+1}쪽 <span>▶ 보기</span></b><p class="small vtale">${E(V.fill(((V.vn[c.ch]||[])[i]||[['n',p]])[0][1]))}</p></button>`:`<div class="card" style="opacity:.55"><b>${i+1}쪽</b><p class="small">🔒 모험 들판을 더 걸으면 열려요</p></div>`).join('')}</div>`;
       sh.querySelector('#bk').onclick=()=>draw();sh.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{V.snd('click');V.vnScene(c,+b.dataset.p)});return}
-    sh.innerHTML=`<div class="in"><div class="row between"><h2>📖 등불지기 이야기책</h2><button class="chip" id="x">닫기</button></div>
+    sh.innerHTML=`<div class="in"><div class="row between"><h2>📖 히어로 일지</h2><button class="chip" id="x">닫기</button></div>
      <p class="small">🗺️ <b>모험 들판</b>에서 이야기 돌까지 가면 <b>한 쪽씩</b>, 👑 <b>월간 보스</b>를 잡으면 <b>한 장씩</b> 열려요. (월간 보스 ${K}번 잡음)</p>
      ${L.map(c=>{const n=N.pages(c).length;return n?`<button type="button" class="card evcard ngch" data-c="${c.ch}"><b>${c.ch}장 · ${E(c.t.replace(/^\d+장[ .·:]*/,''))}</b><span class="tiny">${n>=c.pages.length?'모두 열림':n+'/'+c.pages.length+'쪽'} ▶</span></button>`:`<div class="card ngch off"><b>${c.ch}장 · ???</b><span class="tiny">🔒 모험 들판 ${c.ch}장 또는 월간 보스 ${c.ch}번째 처치</span></div>`}).join('')}</div>`;
     sh.querySelector('#x').onclick=()=>sh.remove();sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{V.snd('click');draw(L.find(c=>c.ch===+b.dataset.c))})};
   a.phone.appendChild(sh);draw(openCh)};
 
-/* ---------- 🏰 망루 성: 주간 보스 · 월간 보스 · 월말 레이드 · 이야기책 · 명예의 전당 ---------- */
+/* ---------- 🏰 망루 성: 주간 보스 · 월간 보스 · 월말 레이드 · 히어로 일지 · 명예의 전당 ---------- */
 N.castle=function(){const a=A(),sh=document.createElement('div');sh.className='sheet vcastle ngcastle';
   const raid=window.mrCardHTML?mrCardHTML({noSolo:true,always:true}):'',solo=window.mrSoloHTML?mrSoloHTML():'';
   sh.innerHTML=`<div class="in"><div class="vcbg"><b>🏰 망루 성</b><button class="chip" id="x">나가기</button></div>
@@ -62,7 +62,7 @@ N.castle=function(){const a=A(),sh=document.createElement('div');sh.className='s
    ${raid}
    <div class="card" style="gap:4px"><b>🧩 알 조각 모으기</b><p class="small" style="margin:0">주간 보스 처치 1개 · 월간 보스 처치 1개 · 기본 알 4종 모으기 1개. <b>3개</b>면 히든 알! 월말 레이드를 깨면 🥚 레어 펫 알을 바로 받아요.</p></div>
    ${N.fieldCard()}
-   <div class="row" style="gap:8px"><button class="btn ghost" id="bk" type="button" style="flex:1">📖 이야기책</button><button class="btn ghost" id="hf" type="button" style="flex:1">🏛 명예의 전당</button></div>
+   <div class="row" style="gap:8px"><button class="btn ghost" id="bk" type="button" style="flex:1">📖 히어로 일지</button><button class="btn ghost" id="hf" type="button" style="flex:1">🏛 명예의 전당</button></div>
    <div id="hof" hidden></div>
    <details class="card fold"><summary><b>⚔️ 주간 보스 달력 ▾</b></summary>${a.weekBossList?a.weekBossList():''}</details></div>`;
   a.phone.appendChild(sh);a.hydrate(sh);N.fieldBind(sh);if(window.mrBind)mrBind(sh);
@@ -87,7 +87,7 @@ N.TOWN=['board','raid','moon','pet','home'];
 N.quick=[['board','🪧','게시판'],['raid','🏰','망루 성'],['moon','🌙','도서관'],['pet','🐾','펫 둥지'],['home','🏠','내 집']];
 N.names={board:'햇살 게시판',raid:'망루 성',moon:'달빛도서관',pet:'펫 둥지',home:'내 집'};
 N.tour=[['board','🪧 햇살 게시판이야. 새 소식과 이벤트가 붙고, 내 편지와 친구 쪽지도 여기서 봐.'],
- ['raid','🏰 망루 성이야. 주간 보스와 월간 보스, 월말 레이드에 도전해. 공부한 만큼 공격력이 세져! 월간 보스를 잡으면 이야기책이 한 장 열려.'],
+ ['raid','🏰 망루 성이야. 주간 보스와 월간 보스, 월말 레이드에 도전해. 공부한 만큼 공격력이 세져! 월간 보스를 잡으면 히어로 일지가 한 장 열려.'],
  ['moon','🌙 달빛도서관이야. 문제를 풀고 책을 읽고 25분 집중도 할 수 있어. 꽃을 모아 🍪로 바꿔 봐.'],
  ['pet','🐾 펫 둥지야. 공부한 날만큼 알이 자라고, 🍪로 먹이를 주고 방을 꾸며. 🧩 조각 3개면 히든 알!'],
  ['home','🏠 너의 집이야. 스탯과 스킬, 장비를 키워서 더 강해지고, 내 카드, 칭호, 기록 달력, 랭킹을 볼 수 있어.']];
