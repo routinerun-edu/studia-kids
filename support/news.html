@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-1830">
-<link rel="stylesheet" href="style.css?v=2026.12.30-1830">
-<script src="../game-data.js?v=2026.12.30-1830"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-1844">
+<link rel="stylesheet" href="style.css?v=2026.12.30-1844">
+<script src="../game-data.js?v=2026.12.30-1844"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,6 +27,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-30',title:'🔊 모험 들판에 소리 버튼이 생겼어요',
+  body:'<ul><li>들판 오른쪽 위 <b>🔊</b>를 누르면 소리와 진동을 바로 끄고 켤 수 있어요.</li><li>작은 ✕ 대신 왼쪽 위에 큰 <b>◀ 마을로</b> 버튼이 생겨서 돌아오기 쉬워졌어요. 걸어온 칸과 받은 🍪는 그대로 남아요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'⏭ 읽은 이야기는 건너뛸 수 있어요',
   body:'<ul><li>히어로 일지에서 <b>한 번 끝까지 읽은 쪽</b>을 다시 열면 오른쪽 위에 <b>건너뛰기</b> 버튼이 나와요.</li><li>읽은 표시는 오늘부터 남아요. 전에 읽은 쪽은 한 번 더 읽으면 버튼이 생겨요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🗺️ 히어로 일지에서 바로 모험 들판으로 떠나요',
@@ -337,6 +339,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-1830"></script>
+<script src="site.js?v=2026.12.30-1844"></script>
 </body>
 </html>
