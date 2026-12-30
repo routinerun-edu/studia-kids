@@ -543,7 +543,7 @@ V.storyName={board:'햇살 임무 게시판',news:'기사단 소식판',adv:'등
 V.shadeTalk={stage:['','어라, 숲 끝 나무가 하품을 하네.','그늘이 조금 들어왔어. 등불 하나면 깨울 수 있단다.','{pet}이(가) 네 빛을 기다리고 있어.','언제 와도 괜찮아. 문은 늘 열려 있어.'],
   light:['','좋아, 한 번 더 켜면 숲 끝까지 깨어날 거야.','숲이 다 깨어났어!','오늘 {name}이(가) 마을을 지켰어.'],back:'돌아온 게 제일 용감한 거야.',rest:'지금은 포근이 지키는 쉼 시간이야. 푹 자렴.'};
 /* 모험 길 몬스터 (그림은 아래 SPR) */
-V.mobs=[{k:'v_slime',n:'얼음 슬라임',hp:8},{k:'v_bat',n:'눈보라 박쥐',hp:10},{k:'mush',n:'졸린 버섯',hp:9},{k:'v_imp',n:'그림자 졸개',hp:12}];
+V.mobs=[{k:'v_slime',n:'얼음 슬라임',hp:8},{k:'v_bat',n:'눈보라 박쥐',hp:10},{k:'v_mush',n:'졸린 버섯',hp:9},{k:'v_imp',n:'그림자 졸개',hp:12}];
 
 /* ---------- 픽셀 그림 (SK.SPR에 더해요) ---------- */
 Object.assign(SK.SPR,{
@@ -552,6 +552,8 @@ Object.assign(SK.SPR,{
  v_imp:{pal:{o:'#140A22',n:'#3A2A5C',N:'#5B3B8C',r:'#FF5A5A',w:'#FFFFFF'},rows:["..o......o..","..oo....oo..","..onnnnnnno..",".onNNNNNNno.",".onNrNNrNno.",".onNNNNNNno.",".onNwwwwNno.","..onNNNNno..",".onnnnnnnno.","on.nn..nn.no","...oo..oo..."]},
  v_gem:{pal:{o:'#7A4A12',y:'#FFE066',Y:'#F7A531',w:'#FFFFFF'},rows:["..oooo..",".oyyyyo.","oywyyyYo","oyyyyYYo",".oyYYYo.","..oYYo..","...oo..."]}
 });
+
+SK.SPR.v_mush=SK.SPR.mush;/* 몬스터 버섯. mush는 길가 장식 버섯 */
 
 /* ---------- 공개 여부 ---------- */
 function testId(id){id=String(id||'');return id==='kidstest'||/^test/.test(id)}
@@ -819,7 +821,7 @@ function vnWho(k){const P=A.partner&&A.partner();
    me:{nm:(A.S.char&&A.S.char.name)||'나',art:SK.heroTag(A.S.char,8)},pet:{nm:chName(),art:P?`<span data-spr="pet_${P.id}" data-sc="8"></span>`:'<i>🐾</i>'},
    slime:{nm:'얼음 슬라임',art:'<span data-spr="v_slime" data-sc="9"></span>'},batk:{nm:'눈보라 박쥐 대장',art:'<span data-spr="v_bat" data-sc="11"></span>'},bat:{nm:'눈보라 박쥐',art:'<span data-spr="v_bat" data-sc="9"></span>'},note:{nm:'오래된 쪽지',art:'<i>📜</i>'},tree:{nm:'꾸벅 나무',art:'<i>🌳</i>'},
    bori:{nm:'부엉 사서 보리',art:'<i>🦉</i>'},miru:{nm:(A.TODAY()>='2027-04-01'?'미루':'후드 쓴 아이'),art:'<span data-spr="v_imp" data-sc="9"></span>'},
-   guard:{nm:'가시덩굴 수호자',art:'<i>🌿</i>'},mush:{nm:'글자먹보 버섯',art:'<span data-spr="mush" data-sc="9"></span>'},witch:{nm:'꽃샘바람 마녀',art:'<i>🌬️</i>'},giant:{nm:'구름봉우리 거인',art:'<i>🗿</i>'},
+   guard:{nm:'가시덩굴 수호자',art:'<i>🌿</i>'},mush:{nm:'글자먹보 버섯',art:'<span data-spr="v_mush" data-sc="9"></span>'},witch:{nm:'꽃샘바람 마녀',art:'<i>🌬️</i>'},giant:{nm:'구름봉우리 거인',art:'<i>🗿</i>'},
    jambo:{nm:'늦잠 괴물 잠보',art:'<i>😴</i>'},keeper:{nm:'성채 문지기',art:'<i>🛡️</i>'},king:{nm:'이따 대왕',art:'<i>👑</i>'},pogeun:{nm:'포근',art:'<i>🌙</i>'}}[k]||{nm:'',art:''}}
 let VNBG={};
 function vnScene(ch,k,opt){opt=opt||{};return new Promise(res=>{const L=(V.vn[ch.ch]&&V.vn[ch.ch][k])||[['n',ch.pages[k]||'']];
