@@ -15,22 +15,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="히어로즈">
-<script src="config.js?v=2026.12.30-2143"></script>
-<script src="game-data.js?v=2026.12.30-2143"></script>
-<script src="sound.js?v=2026.12.30-2143"></script>
-<script src="raid-engine.js?v=2026.12.30-2143"></script>
-<script src="raid.js?v=2026.12.30-2143"></script>
-<script src="village.js?v=2026.12.30-2143"></script>
-<script src="village-roles.js?v=2026.12.30-2143"></script>
-<script src="village-town.js?v=2026.12.30-2143"></script>
-<script src="village-field.js?v=2026.12.30-2143"></script>
-<script src="race-live.js?v=2026.12.30-2143"></script>
-<script src="ng.js?v=2026.12.30-2143"></script>
-<script src="hero.js?v=2026.12.30-2143"></script>
-<script src="field2.js?v=2026.12.30-2143"></script>
-<script src="story-scene.js?v=2026.12.30-2143"></script>
+<script src="config.js?v=2026.12.30-2231"></script>
+<script src="game-data.js?v=2026.12.30-2231"></script>
+<script src="sound.js?v=2026.12.30-2231"></script>
+<script src="raid-engine.js?v=2026.12.30-2231"></script>
+<script src="raid.js?v=2026.12.30-2231"></script>
+<script src="village.js?v=2026.12.30-2231"></script>
+<script src="village-roles.js?v=2026.12.30-2231"></script>
+<script src="village-town.js?v=2026.12.30-2231"></script>
+<script src="village-field.js?v=2026.12.30-2231"></script>
+<script src="race-live.js?v=2026.12.30-2231"></script>
+<script src="ng.js?v=2026.12.30-2231"></script>
+<script src="hero.js?v=2026.12.30-2231"></script>
+<script src="field2.js?v=2026.12.30-2231"></script>
+<script src="story-scene.js?v=2026.12.30-2231"></script>
 <script>
-window.RR_VERSION='2026.12.30-2143';
+window.RR_VERSION='2026.12.30-2231';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -167,7 +167,7 @@ details.fold>summary{cursor:pointer;list-style:none}details.card.fold:not([open]
 <title>스터디아 히어로즈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fonts/fonts.css?v=2026.12.30-2143">
+<link rel="stylesheet" href="fonts/fonts.css?v=2026.12.30-2231">
 <style>
 /* Layout: 폰 한 화면 앱. 크림 바탕 + 둥근 카드, 하단 탭. 넓은 화면에선 가운데 폰 틀 */
 :root{
@@ -1043,15 +1043,19 @@ async function startSession(){
     if(!cached)toast('서버에 연결하지 못했어요. 잠시 후 다시 열어 주세요');
     setTimeout(()=>{if(MODE_DB&&SYNC==='offline')startSession()},20000);return}
   loadRoster();clearInterval(rosterTimer);rosterTimer=setInterval(()=>{if(!document.hidden)loadRoster()},60000)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(MODE_DB&&isDirty())flush()}else{checkVersion();if(MODE_DB)loadRoster()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(MODE_DB&&isDirty())flush()}else{checkVersion(1);if(MODE_DB)loadRoster()}});
 window.addEventListener('pagehide',()=>{if(!MODE_DB||!isDirty())return;const body=JSON.stringify(S);if(body.length<60000)api('save',{state:body,rev:S.rev},{keepalive:true}).catch(()=>{});else flush()});
 window.addEventListener('online',()=>{if(MODE_DB&&isDirty())flush()});
 let lastVerCheck=0;
-function checkVersion(){if(location.protocol==='file:'||Date.now()-lastVerCheck<60000)return;lastVerCheck=Date.now();
-  fetch(BASE_URL+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.version&&v.version!==APP_VERSION&&!document.getElementById('upd'))showUpdate(v)}).catch(()=>{})}
+/* 새 버전이 나오면: 앱을 막 열었거나 다시 돌아왔고 하던 일이 없으면 저절로 새로 열어요(버전마다 한 번만). 아니면 아래 알림 띠로 알려요 */
+function autoUpdate(v){try{const K='sk-auto-upd';if(!AUTH||!AUTH.token||PARENT_CODE||READONLY||UI.mode!=='student'||UI.tab==='emo'||sessionStorage.getItem(K)===v.version)return false;
+  if(document.querySelector('.modal,.sheet,.f2,.mr,.vfield,.dcut')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return false;
+  sessionStorage.setItem(K,v.version);const go=()=>location.replace(BASE_URL+'?v='+encodeURIComponent(v.version)+location.hash);if(MODE_DB&&S&&S.char&&isDirty())Promise.resolve(flush()).then(go,go);else go();return true}catch(e){return false}}
+function checkVersion(auto){if(location.protocol==='file:'||Date.now()-lastVerCheck<60000)return;lastVerCheck=Date.now();
+  fetch(BASE_URL+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.version&&v.version!==APP_VERSION&&!(auto&&autoUpdate(v))&&!document.getElementById('upd'))showUpdate(v)}).catch(()=>{})}
 function showUpdate(v){const d=document.createElement('div');d.id='upd';d.className='upd';d.innerHTML=`<span>새 버전이 나왔어요${v.note?': '+esc(v.note):''}</span><button>새로 고침</button>`;
   d.querySelector('button').onclick=async()=>{d.querySelector('button').disabled=true;if(MODE_DB&&isDirty())await flush();location.replace(BASE_URL+'?v='+encodeURIComponent(v.version)+location.hash)};document.body.appendChild(d)}
-setInterval(checkVersion,10*60000);
+setInterval(()=>checkVersion(),10*60000);
 let UI={tab:'today',mode:PARENT_CODE?'parent':'student',ob:{step:0,q:0,ans:[],draft:{}},boss:'m',rankTab:'week',parentTab:'report'};
 
 /* ---------- 오늘의 체크 ---------- */
@@ -2647,7 +2651,7 @@ async function boot(){
   if(PARENT_CODE){render();await loadParent();setInterval(()=>{if(!document.hidden)loadParent()},5*60000);return}
   if(!API){S=load()||freshState();LOADING=false;setFoot();render();return}
   if(!AUTH||!AUTH.token){LOADING=false;NEED_LOGIN=true;setFoot();render();checkVersion();return}
-  checkVersion();startSession();
+  checkVersion(1);startSession();
 }
 if(SK.emojiOn)SK.emojiOn();
 boot();
