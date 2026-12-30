@@ -79,7 +79,11 @@
       s.fragmentShader='varying float vGl;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor*mix(.26,.75,vGl);'); };
     return mat; }
   function sparkTex(){ if(spark) return spark; const n=32, d=new Uint8Array(n*n*4); for(let i=0;i<n*n;i++){ const x=Math.abs(i%n-15.5)/15.5, y=Math.abs((i/n|0)-15.5)/15.5; d[i*4]=d[i*4+1]=d[i*4+2]=255; d[i*4+3]=Math.sqrt(x)+Math.sqrt(y)<1?255:0; } spark=new THREE.DataTexture(d,n,n,THREE.RGBAFormat); spark.magFilter=spark.minFilter=THREE.LinearFilter; spark.needsUpdate=true; return spark; }
-  function build(type){ if(cache[type]) return cache[type]; const p=pen(); T[type](p); const [P,K]=p.out(), side=s=>{ const Q=P.slice(), g=new THREE.BufferGeometry(); if(s<0) for(let i=0;i<Q.length;i+=9){ for(let j=0;j<9;j+=3) Q[i+j]=-Q[i+j]; for(let j=0;j<3;j++){ const t=Q[i+3+j]; Q[i+3+j]=Q[i+6+j]; Q[i+6+j]=t; } }
+  /* 올려 주신 날개(w4-wings-b.js)가 있으면 그 모양을 써요. 주소에 ?wing=a 면 코드로 그린 시안 */
+  const useB=t=>window.W4WINGB&&W4WINGB[t]&&!/[?&]wing=a/.test(location.search);
+  const TONE=.84; /* 도서관 조명에서 하얗게 날아가지 않게 */
+  function unpack(t){ const U=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)), [a,b]=W4WINGB[t], V=new Int16Array(U(a).buffer), F=U(b), K=[]; for(let i=0;i<F.length;i+=3) for(let j=0;j<3;j++) K.push(F[i]/255*TONE,F[i+1]/255*TONE,F[i+2]/255*TONE); return [Array.from(V,v=>v/20000),K]; }
+  function build(type){ if(cache[type]) return cache[type]; const p=pen(); if(!useB(type)) T[type](p); const [P,K]=useB(type)?unpack(type):p.out(), side=s=>{ const Q=P.slice(), g=new THREE.BufferGeometry(); if(s<0) for(let i=0;i<Q.length;i+=9){ for(let j=0;j<9;j+=3) Q[i+j]=-Q[i+j]; for(let j=0;j<3;j++){ const t=Q[i+3+j]; Q[i+3+j]=Q[i+6+j]; Q[i+6+j]=t; } }
       const k=K.slice(); if(s<0) for(let i=0;i<k.length;i+=9) for(let j=0;j<3;j++){ const t=k[i+3+j]; k[i+3+j]=k[i+6+j]; k[i+6+j]=t; }
       g.setAttribute('position',new THREE.Float32BufferAttribute(Q,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(k,3)); g.computeVertexNormals(); return g; };
     const pts=[]; for(let i=0;i<16;i++) pts.push((Math.random()-.5)*2.3,(Math.random()-.4)*1.2,(Math.random()-.5)*.35); const sp=new THREE.BufferGeometry(); sp.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
@@ -87,5 +91,5 @@
   const SPC={angel:'#FFFFFF',gold:'#FFE08A',rainbow:'#FFFFFF',dragon:'#FFB199',cyber:'#7FEFFF',butterfly:'#FFE6A8',brush:'#FFE6A8',star:'#FFF2A8',snow:'#FFFFFF'};
   window.W4WINGS=type=>{ if(!T[type]) return null; const G=build(type), g=new THREE.Group(); g.userData.sides=[];
     for(const s of[-1,1]){ const w=new THREE.Group(); w.position.x=s*.16; const m=new THREE.Mesh(s<0?G.l:G.r,material()); m.castShadow=true; w.add(m); g.add(w); g.userData.sides.push(w); }
-    const sp=new THREE.Points(G.sp,new THREE.PointsMaterial({color:SPC[type],size:.15,map:sparkTex(),transparent:true,depthWrite:false})); g.add(sp); g.userData.sp=sp; g.position.set(0,.62,-.36); return g; };
+    const sp=new THREE.Points(G.sp,new THREE.PointsMaterial({color:SPC[type],size:.15,map:sparkTex(),transparent:true,depthWrite:false})); g.add(sp); g.userData.sp=sp; g.position.set(0,.62,useB(type)?-.43:-.36); return g; }; /* 올려 주신 날개는 뿌리가 넓어 몸에 덜 묻히게 조금 뒤로 */
 })();
