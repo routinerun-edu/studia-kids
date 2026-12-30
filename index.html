@@ -1109,7 +1109,7 @@ const ICONS={
 function renderNav(items,cur,on){nav.hidden=false;nav.innerHTML=items.map(([id,label])=>`<button data-id="${id}" ${id===cur?'aria-current="page"':''}>${ICONS[id]}<span>${label}</span></button>`).join('');
   nav.querySelectorAll('button').forEach(b=>b.onclick=()=>on(b.dataset.id))}
 
-function syncBgm(){if(!window.SKSound||(window.mrActive&&mrActive()))return;const t=(!NEED_LOGIN&&!PARENT_CODE&&UI.mode==='student'&&S&&S.char&&(UI.tab==='boss'||UI.tab==='raid'))?UI.tab:null;
+function syncBgm(){if(!window.SKSound||document.querySelector('.f2')/* 모험 들판은 자기 음악을 틀어요 */||(window.mrActive&&mrActive()))return;const t=(!NEED_LOGIN&&!PARENT_CODE&&UI.mode==='student'&&S&&S.char&&(UI.tab==='boss'||UI.tab==='raid'))?UI.tab:null;
   /* 보스마다 다른 곡: 과목 보스 b:m·b:e…, 충전 레이드 r:winter… */
   const want=!t?null:t==='boss'?(V1()&&UI.bv==='solo'?'boss':'b:'+(UI.boss||'m')):(V1()&&UI.rv!=='charge'?'raid':'r:'+(UI.raid||'winter'));SKSound.bgm(want)}
 function render(){setTimeout(syncBgm,0);setTimeout(enhanceScroll,30);

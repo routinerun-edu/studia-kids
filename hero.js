@@ -114,7 +114,7 @@ H.prep=function(){const a=A(),S=a.S,x=H.st(S);if(!x.job)return H.pick(ok=>{if(ok
   const close=()=>{gone=true;sh.remove();a.render()};
   const draw=()=>{if(gone)return;const o=H.of(S),P=H.pet(),pk=H.petKey(P),st=F.state(),on=st==='go'||st==='again',ck=a.cookies(),t=a.TODAY(),B=H.pot,L=(a.eggs?a.eggs():[]).slice().sort((p,q)=>H.match(q,o.job)-H.match(p,o.job));
    const sc=(k,sel,ds)=>{const s=o.J[k],sp=s.sh&&H.shape[s.sh];return `<button type="button" class="pcard${sel?' on':''}" ${ds}="${k}" aria-pressed="${sel}"><i>${H.icon(o.job,k,46)}</i><b>${s.n}</b><small>${sp?`${sp[1]} · ${s.cd}초`:s.kind==='line'?'한 줄':s.kind==='pack'?'모인 곳':'내 둘레'} · Lv.${o.sk[k]}</small></button>`};
-   sh.innerHTML=`<div class="in" role="dialog" aria-label="출발 준비"><div class="row between"><h2>🎒 출발 준비</h2><button class="chip" type="button" id="x">닫기</button></div>
+   sh.innerHTML=`<div class="in" role="dialog" aria-label="출발 준비"><div class="row between"><h2 style="margin-right:auto">🎒 출발 준비</h2><button class="chip" type="button" id="psnd" aria-pressed="false">${window.SKSound&&SKSound.on?'🔊 소리 켜짐':'🔇 소리 꺼짐'}</button><button class="chip" type="button" id="x">닫기</button></div>
     <div class="psec"><div class="pjobs">${H.JK.map(k=>`<button type="button" data-job="${k}" aria-pressed="${k===o.job}" class="${k===o.job?'on':''}"><i>${SK.heroTag(Object.assign({},S.char,{cls:k}),3)}</i>${H.J[k].n}</button>`).join('')}</div>
      <div class="pstat"><b>Lv.${o.lv}</b><span>내 힘 <b>${F.power(S,t)}</b></span><span>❤️ <b>${F.hearts+H.calc(o).hp+Math.min(3,F.adv(S).ko||0)}</b></span></div>
      <button type="button" class="phome" id="home"><i>🏠</i><span><b>강해지고 싶으면 집으로 와!</b><small>스탯·스킬·장비 강화는 내 집에서</small></span>${o.left+o.skLeft?`<em>점수 ${o.left+o.skLeft}</em>`:''}›</button></div>
@@ -127,7 +127,7 @@ H.prep=function(){const a=A(),S=a.S,x=H.st(S);if(!x.job)return H.pick(ok=>{if(ok
     <div class="pgo"><button class="btn ${on?'gold':/^(lock|box)$/.test(st)?'':'ghost'}" type="button" id="go">${on?(st==='again'?'⚔️ 다시 도전':'⚔️ 출발!'):st==='lock'?'📋 공부 체크하러 가기':st==='box'?'🎁 마무리 상자 열러 가기':'🔒 '+F.why(st)}</button>${/^(lock|box)$/.test(st)?`<small style="display:block;text-align:center;margin-top:4px">🔒 ${st==='lock'?'공부를 체크하고 마무리 상자를 열면 출발할 수 있어요':'마무리 상자만 열면 출발할 수 있어요'}</small>`:''}</div></div>`;
    a.hydrate(sh);const re=()=>{const q=sh.querySelector('.in'),y=q.scrollTop,z=sh.querySelector('.ppets'),w=z?z.scrollLeft:0;draw();sh.querySelector('.in').scrollTop=y;const z2=sh.querySelector('.ppets');if(z2)z2.scrollLeft=w},$=q=>sh.querySelector(q),each=(q,f)=>sh.querySelectorAll(q).forEach(f);
    const setEq=v=>{x.eq[o.job]=Object.assign({},o.eq,v);a.save();V.snd('confirm');re()};
-   $('#x').onclick=close;each('[data-job]',b=>b.onclick=()=>{x.job=S.char.cls=b.dataset.job;pick=0;a.save();V.snd('magic');re()});
+   $('#psnd').onclick=()=>{const m=document.getElementById('sndBtn');if(m)m.click();re()};$('#x').onclick=close;each('[data-job]',b=>b.onclick=()=>{x.job=S.char.cls=b.dataset.job;pick=0;a.save();V.snd('magic');re()});
    $('#home').onclick=()=>{V.snd('click');gone=true;sh.remove();H.goHome()};
    each('[data-pet]',b=>b.onclick=()=>{x.pet=b.dataset.pet;a.save();V.snd('confirm');re()});
    each('[data-s]',b=>b.onclick=()=>{const k=pick=b.dataset.s;if(o.eq.s.indexOf(k)>=0){V.snd('click');re()}else setEq({s:[o.eq.s[1],k].sort()})});/* 하나를 더 고르면 앞의 것이 빠져요 */
