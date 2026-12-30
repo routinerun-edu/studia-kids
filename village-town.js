@@ -353,13 +353,14 @@ function path(sx,sy,ex,ey){const s=[Math.floor(sx/T),Math.floor(sy/T)],e=[Math.f
 /* ---------- 캐릭터 걷기 스프라이트 시트 (4방향 × 3장) ---------- */
 const CHAR={};
 function charSheet(c){const k=[c.animal,c.color,c.job,c.wear&&JSON.stringify(c.wear)].join('|');if(CHAR[k])return CHAR[k];
-  const base=SK.heroCanvas(c.animal,c.color,c.job,1,c.wear&&typeof c.wear==='object'?[c.wear.hat,c.wear.arm].filter(x=>x&&SK.WEAR&&SK.WEAR[x]).join(','):'');const w=base.width,h=base.height;
+  if(SK.heroArt)SK.heroArt(c);const base=SK.heroCanvas(c.animal,c.color,c.job,1,c.wear&&typeof c.wear==='object'?[c.wear.hat,c.wear.arm].filter(x=>x&&SK.WEAR&&SK.WEAR[x]).join(','):'');const w=base.width,h=base.height;
   const [sh,g]=cv(w*3,(h+1)*4);
   for(let d=0;d<4;d++)for(let f=0;f<3;f++){const ox=f*w,oy=d*(h+1);g.save();if(d===1){g.translate(ox+w,oy);g.scale(-1,1);g.drawImage(base,0,0)}else g.drawImage(base,ox,oy);g.restore();
     if(f){/* 다리 번갈아: 아래 3줄을 옆으로 한 칸 */const leg=g.getImageData(ox,oy+h-3,w,3);g.clearRect(ox,oy+h-3,w,3);const half=Math.floor(w/2);const L=g.createImageData(w,3);
       for(let y=0;y<3;y++)for(let x=0;x<w;x++){const sx=x<half?x+(f===1?1:0):x-(f===2?1:0),si=(y*w+Math.max(0,Math.min(w-1,sx)))*4,di=(y*w+x)*4;for(let q=0;q<4;q++)L.data[di+q]=leg.data[si+q]}g.putImageData(L,ox,oy+h-3+(f===1?0:0))}
     if(d===3){/* 뒷모습: 얼굴을 머리색으로 덮어요 */const id=g.getImageData(ox,oy,w,h);const D=id.data;const hair=[D[(1*w+7)*4],D[(1*w+7)*4+1],D[(1*w+7)*4+2]];for(let y=3;y<9;y++)for(let x=3;x<w-3;x++){const i=(y*w+x)*4;if(D[i+3]>0&&(D[i]<80&&D[i+1]<80||D[i]>200&&D[i+1]<170&&D[i+2]>150)){D[i]=hair[0];D[i+1]=hair[1];D[i+2]=hair[2]}}g.putImageData(id,ox,oy)}}
-  return CHAR[k]={sh,w,h}}
+  return CHAR[k]={sh,w,h,c}}
+function petSt(P){try{const a=A();if(a.P2&&a.P2())return a.p2Of(P).es||P.stage}catch(e){}return P.stage}
 function petSheet(id){const k='pet_'+id;if(CHAR[k])return CHAR[k];const c=SK.sprCanvas(k,1);return CHAR[k]={c}}
 function sprC(k){const key='spr_'+k;if(CHAR[key])return CHAR[key];return CHAR[key]=SK.sprCanvas(k,1)}
 
@@ -483,18 +484,20 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
     if(bd){g.font=`800 ${10*DPR}px sans-serif`;const bw=g.measureText(bd).width+8*DPR;g.fillStyle=bd==='✓'?'#2E7D32':'#E2453C';round(X+w-4*DPR,Y-6*DPR,bw,14*DPR,7*DPR);g.fillStyle='#fff';g.fillText(bd,X+w,Y+1*DPR)}}
   function round(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill()}
   function drawChar(o,sh){const fr=o.f||0,sx=fr*sh.w,sy=o.dir*(sh.h+1),s=Z*DPR*2;const X=Math.round((o.x-camX)*Z*DPR-sh.w*s/2),Y=Math.round((o.y-camY)*Z*DPR-sh.h*s+(fr?-1*DPR:0));
-    g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse((o.x-camX)*Z*DPR,(o.y-camY)*Z*DPR,6*Z*DPR,2.2*Z*DPR,0,0,7);g.fill();g.drawImage(sh.sh,sx,sy,sh.w,sh.h,X,Y,sh.w*s,sh.h*s)}
+    g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse((o.x-camX)*Z*DPR,(o.y-camY)*Z*DPR,6*Z*DPR,2.2*Z*DPR,0,0,7);g.fill();
+    const a=sh.c&&SK.heroArt(sh.c);if(a){if(o.dir===1)o.fl=1;else if(o.dir===2)o.fl=0;const k=Z*DPR*.62,n=performance.now();g.save();g.translate(Math.round((o.x-camX)*Z*DPR),Math.round((o.y-camY)*Z*DPR));if(o.fl)g.scale(-1,1);const f=fr?Math.floor(n/140)%4:Math.floor(n/520)%2;g.drawImage(a.im,f*a.w,fr?a.h:0,a.w,a.ft,-a.w*k/2,-a.ft*k,a.w*k,a.ft*k);SK.wearDraw(g,sh.c,a,f,fr?1:0,k);g.restore();return}
+    g.drawImage(sh.sh,sx,sy,sh.w,sh.h,X,Y,sh.w*s,sh.h*s)}
   function draw(now){if(SHEET.gv!==GV)ensure(A().S);const gk=GROUND.k||1;g.imageSmoothingEnabled=gk>1;const s=Z*DPR;g.fillStyle='#93D174';g.fillRect(0,0,c.width,c.height);
     g.drawImage(GROUND,Math.round(camX)*gk,Math.round(camY)*gk,(Math.ceil(W/Z)+1)*gk,(Math.ceil(H/Z)+1)*gk,0,0,(Math.ceil(W/Z)+1)*s,(Math.ceil(H/Z)+1)*s);g.imageSmoothingEnabled=false;
     const list=PROPS.filter(p=>p.x>camX-80&&p.x<camX+W/Z+80&&p.y>camY-20&&p.y<camY+H/Z+130).map(p=>({y:p.y,p}));
     list.push({y:me.y,me:1});friends.forEach(f=>list.push({y:f.y,fr:f}));list.push({y:master.y,ma:1});
-    if(P){const tr=me.trail[0]||[me.x,me.y];list.push({y:tr[1]-1,pet:[tr[0]+(me.dir===1?10:-10),tr[1]-1]})}
+    if(P){const tr=me.trail[0]||[me.x,me.y];list.push({y:tr[1]-1,pet:[tr[0]+(me.fl?17:-17),tr[1]-1]})}
     if(imp)list.push({y:imp.y,imp:1});list.sort((a,b)=>a.y-b.y);
     list.forEach(it=>{if(it.p){const im=SLEEP.has(it.p)?sleepy(it.p.s):SHEET[it.p.s];if(!im)return;g.imageSmoothingEnabled=!!im.hi;g.drawImage(im,Math.round((it.p.x-camX-WI(im)/2)*s),Math.round((it.p.y-camY-HI(im))*s),WI(im)*s,HI(im)*s);g.imageSmoothingEnabled=false}
       else if(it.imp){const im=sprC('v_imp');const k=s*1.3;g.drawImage(im,Math.round((imp.x-camX)*s-im.width*k/2),Math.round((imp.y-camY)*s-im.height*k+Math.sin(now/600)*2*DPR),im.width*k,im.height*k)}
       else if(it.me)drawChar(me,sheet);else if(it.fr)drawChar(it.fr,it.fr.sh);
       else if(it.ma){const im=sprC(SK.MASTER.spr||'master');const k=s*1.2;g.drawImage(im,Math.round((master.x-camX)*s-im.width*k/2),Math.round((master.y-camY)*s-im.height*k+Math.sin(now/400)*DPR),im.width*k,im.height*k)}
-      else if(it.pet){const im=petSheet(P.id).c;const k=s*.9;g.drawImage(im,Math.round((it.pet[0]-camX)*s-im.width*k/2),Math.round((it.pet[1]-camY)*s-im.height*k+Math.abs(Math.sin(now/180))*-2*DPR),im.width*k,im.height*k)}});
+      else if(it.pet){const fr=SK.petFrame(P.id,petSt(P),me.f?'walk':HR>=22||HR<6?'sleep':'idle',now);if(fr){const k=s*24/fr.w,x=Math.round((it.pet[0]-camX)*s),y=Math.round((it.pet[1]-camY)*s);g.save();g.translate(x,y-(fr.hop?Math.abs(Math.sin(now/180))*2*DPR:0));if(me.x<it.pet[0])g.scale(-1,1);g.drawImage(fr.im,fr.x,fr.y,fr.w,fr.h,-fr.w*k/2,-fr.h*k,fr.w*k,fr.h*k);g.restore();return}const im=petSheet(P.id).c;const k=s*.9;g.drawImage(im,Math.round((it.pet[0]-camX)*s-im.width*k/2),Math.round((it.pet[1]-camY)*s-im.height*k+Math.abs(Math.sin(now/180))*-2*DPR),im.width*k,im.height*k)}});
     /* 그늘 안개 (마을 가장자리에서 안쪽으로) · 꾸벅 나무 z */
     {const fa=[SHV.light===0?.07:0,.05,.15,.22,.32][SHV.eff],fw=[26,26,34,52,90][SHV.eff];if(fa>0){const x0=-camX*s,y0=-camY*s,ww=WW*s,hh=WH*s,f=fw*s,col=SHV.eff?'150,140,175':'245,245,255';
       [[x0,y0,x0+f,y0,x0,y0,f,hh],[x0+ww,y0,x0+ww-f,y0,x0+ww-f,y0,f,hh],[x0,y0,x0,y0+f,x0,y0,ww,f],[x0,y0+hh,x0,y0+hh-f,x0,y0+hh-f,ww,f]].forEach(([a1,b1,a2,b2,rx,ry,rw,rh])=>{const gr=g.createLinearGradient(a1,b1,a2,b2);gr.addColorStop(0,`rgba(${col},${fa})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(rx,ry,rw,rh)})}

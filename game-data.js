@@ -307,6 +307,40 @@ SK.heroCanvas=function(animal,aura,job,scale,wear){const A=SK.ANIMALS[animal]||S
   const pal={f:A.f,h:A.f,F:A.F,w:A.w,e:'#2B1D16',k:'#2B1D16',p:'#F59AB5',b:'#6B4329',y:'#FFD84A',r:'#E2453C',l:'#4A3426',L:'#2B1D16',o:aura,O:shade(aura,.72),W:'#FFFFFF',G:'#B9C2CF',m:'#5B3B8C',M:'#8D6BD1',g:'#F7C531',Q:'#E26A9A',a:wa?wa.c:'#000'};
   return toCanvas(g,pal,scale||4)};
 
+/* ---------- 새 캐릭터 그림 (사용자가 GPT로 만든 28장, 2026-12-30) ----------
+ * img/hero/<동물>-<직업>.png: 4칸×5줄(HERO_ROWS), 오른쪽 보기, 옷은 파랑(#2F6BFF) → 아이가 고른 오라 색으로 바꿔요.
+ * 칸 크기는 가로÷4, 세로÷5. 발바닥 높이는 첫 칸에서 찾아요. 그림을 못 읽으면 예전 도트 캐릭터를 그려요. */
+SK.IMG=(()=>{try{return document.currentScript.src.replace(/game-data\.js.*$/,'')+'img/'}catch(e){return 'img/'}})();
+SK.HERO_ROWS=['idle','walk','attack','ult','down'];SK.CLS={war:'전사',pal:'성기사',arc:'궁수',mag:'마법사'};
+/* 직업을 아직 안 고른 아이는 예전 꾸미기 직업과 가장 가까운 직업 옷을 입어요 */
+const CLS_HINT={기사:'pal',왕:'pal',왕자:'pal',힐러:'pal',수의사:'pal',연금술사:'mag',소환사:'mag',과학자:'mag',발명가:'mag',공주:'mag',여왕:'mag',닌자:'arc',탐정:'arc',여행가:'arc',모험가:'arc',우주비행사:'arc'};
+SK.clsOf=function(c){c=c||{};if(SK.CLS[c.cls])return c.cls;return Object.keys(SK.CLS).find(k=>SK.CLS[k]===c.job)||CLS_HINT[c.job]||'war'};
+/* 반 명단: 친구가 고른 들판 직업(v1.pet.hr)을 캐릭터에 붙여요 */
+SK.clsRoster=function(M){Object.values(M||{}).forEach(p=>{const h=p&&p.char&&p.v1&&p.v1.pet&&p.v1.pet.hr;if(h&&SK.CLS[h[0]])p.char.cls=h[0]});return M};
+const HI={},HD={};
+/* 옷의 파란 점(색상 .55~.71, 채도 .5 넘고 명도 .32 넘는 것)만 오라 색으로 */
+function dye(im,col){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);if(!/^#[0-9a-f]{6}$/i.test(col||''))return c;try{const D=g.getImageData(0,0,c.width,c.height),d=D.data,n=parseInt(col.slice(1),16),T=[n>>16,n>>8&255,n&255];
+  for(let i=0;i<d.length;i+=4){const r=d[i],G=d[i+1],b=d[i+2];if(!d[i+3])continue;const mx=Math.max(r,G,b),df=mx-Math.min(r,G,b);if(b!==mx||mx<=81.6||df<=mx*.5)continue;const hu=(4+(r-G)/df)/6;if(hu<.55||hu>.71)continue;const k=(.3*r+.59*G+.11*b)/106;for(let j=0;j<3;j++)d[i+j]=k<=1?T[j]*k:T[j]+(255-T[j])*Math.min(1,(k-1)*.7)}g.putImageData(D,0,0)}catch(e){}return c}
+function feet(c,w,h){try{const d=c.getContext('2d').getImageData(0,0,w,h).data;for(let y=h-1;y>0;y--)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40)return y+1}catch(e){}return h}
+/* 준비됐으면 {im,w,h,ft,sc}, 아니면 null (cb: 다 읽으면 cb(그림) · 못 읽으면 cb(null)) */
+SK.heroArt=function(c,cb){const an=SK.ANIMALS[c.animal]?c.animal:'rabbit',k=an+'-'+SK.clsOf(c),I=HI[k]||(HI[k]=Object.assign(new Image(),{src:SK.IMG+'hero/'+k+'.png'}));
+  const get=()=>{const q=k+c.color;if(!HD[q]){const w=Math.floor(I.naturalWidth/4),h=Math.floor(I.naturalHeight/5),im=dye(I,c.color);HD[q]={im,w,h,ft:feet(im,w,h),sc:.5}}return HD[q]};
+  if(I.complete&&I.naturalWidth){const r=get();cb&&cb(r);return r}if(cb){if(I.complete&&I.src&&!I.naturalWidth)cb(null);else{I.addEventListener('load',()=>cb(get()));I.addEventListener('error',()=>cb(null))}}return null};
+/* 화면 곳곳의 캐릭터 한 장: 예전 도트(15×16칸 × sc)와 같은 자리를 차지해요. 큰 그림(sc 4부터)은 숨 쉬듯 움직여요 */
+const FIG=new Set();let figT=0;
+function figDraw(o){const g=o.c.getContext('2d'),a=o.a,H=o.c.height;g.clearRect(0,0,o.c.width,H);g.drawImage(a.im,o.f*a.w,a.ft-H,a.w,H,0,0,a.w,H);g.save();g.translate(a.w/2,H);SK.wearDraw(g,o.ch,a,o.f,0,1);g.restore()}
+SK.heroFig=function(ch,sc){const c=document.createElement('canvas');c.className='px hfig';c.width=64;c.height=56;const k=sc/3;c.style.cssText=`display:block;width:${64*k}px;height:${56*k}px;margin:${-8*k}px ${-9.5*k}px 0;max-width:none`;
+  SK.heroArt(ch,a=>{if(!a){const old=SK.heroCanvas(ch.animal,ch.color,ch.job,sc,ch.w);c.replaceWith(old);return}const o={c,a,ch,f:0};c.width=a.w;c.height=Math.min(56,a.ft);figDraw(o);if(sc>=4){FIG.add(o);if(!figT)figT=setInterval(()=>{FIG.forEach(o=>{if(!o.c.isConnected){if(o.s)FIG.delete(o);return}o.s=1;o.f=(o.f+1)%2;figDraw(o)});if(!FIG.size){clearInterval(figT);figT=0}},520)}});return c};
+/* 옷장 장식: 모자는 머리 위, 팔찌는 손목 */
+const HEAD={croc:[32,13],lion:[31,15],rabbit:[29,21],squirrel:[32,18],bear:[29,17],dog:[32,17],cat:[31,18]};
+/* 칸마다 머리가 위아래로 움직인 만큼 (첫 칸과 견줘서) */
+function bobOf(a,f,row){a.bob=a.bob||{};const k=row+'_'+f;if(a.bob[k]!==undefined)return a.bob[k];const top=(f,row)=>{try{const x0=f*a.w+26,d=a.im.getContext('2d').getImageData(x0,row*a.h,10,a.h).data;for(let y=0;y<a.h;y++)for(let x=0;x<10;x++)if(d[(y*10+x)*4+3]>40)return y}catch(e){}return 0};const v=top(f,row)-top(0,0);return a.bob[k]=Math.abs(v)>8?0:v}
+/* g의 원점 = 발바닥 가운데, k = 그림 한 점의 크기 */
+SK.wearDraw=function(g,ch,a,f,row,k){const w=ch.wear&&typeof ch.wear==='object'?[ch.wear.hat,ch.wear.arm]:String(ch.w||'').split(',');const W=w.map(x=>SK.WEAR&&SK.WEAR[x]).filter(Boolean);if(!W.length)return;const by=bobOf(a,f,row);
+  W.forEach(x=>{if(x.k==='hat'){const H=HEAD[SK.ANIMALS[ch.animal]?ch.animal:'rabbit'],P={m:'#5B3B8C',M:'#8D6BD1',g:'#F7C531',Q:'#E26A9A'},n=x.rows[0].length,z=3,x0=H[0]-32-n*z/2,y0=H[1]-a.ft+by-x.rows.length*z,on=(i,j)=>x.rows[j]&&x.rows[j][i]&&x.rows[j][i]!=='.';
+      for(const o of[1,0])x.rows.forEach((r,j)=>{for(let i=0;i<n;i++)if(on(i,j)){g.fillStyle=o?'#140C28':P[r[i]]||'#fff';g.fillRect((x0+i*z-o)*k,(y0+j*z-o)*k,(z+2*o)*k,(z+2*o)*k)}})}
+    else{const c=SK.clsOf(ch),q={war:[-9,-14],pal:[9,-13],arc:[10,-15],mag:[10,-15]}[c];g.fillStyle='#140C28';g.fillRect((q[0]-1)*k,(q[1]+by-1)*k,7*k,5*k);g.fillStyle=x.c;g.fillRect(q[0]*k,(q[1]+by)*k,5*k,3*k)}})};
+
 /* 보스 그림: 과목 보스 6 + 레이드 6 + 히든보스 + 소품 */
 SK.SPR={
  m:{pal:{d:'#4B4F5C',G:'#A7ABB8',g:'#7D8290',o:'#FF8A2F',y:'#FFD84A'},rows:["....dddddddd....","...dGGGGGGGGd...","..dGGgGGGGgGGd..","..dGoogGGgooGd..","..dGGGGGGGGGGd..","..dGgddddddgGd..","...dGGGGGGGGd...",".dddddddddddddd.","dGGGdGGGyGGdGGGd","dGGGdGyyyyGdGGGd","dGGGdGGGyGGdGGGd","dgggdGGGGGGdgggd","....dGGGGGGd....","...dGGd..dGGd...","...dddd..dddd..."]},
@@ -358,10 +392,12 @@ SK.SPR={
 SK.sprCanvas=function(key,scale){const S=SK.SPR[key];if(!S)return document.createElement('span');const w=Math.max(...S.rows.map(r=>r.length));const g=grid(w,S.rows.length);stamp(g,S.rows,0,0);return toCanvas(g,S.pal,scale||3)};
 /* <span data-spr="m" data-sc="3"> 또는 <span data-hero data-a="rabbit" data-c="#EE7FAE" data-j="마법사" data-sc="4"> 를 그림으로 바꿈 */
 SK.hydrate=function(root){(root||document).querySelectorAll('[data-spr],[data-hero]').forEach(el=>{if(el.firstChild)return;const sc=+el.dataset.sc||3;
-  el.appendChild(el.hasAttribute('data-hero')?SK.heroCanvas(el.dataset.a,el.dataset.c,el.dataset.j,sc,el.dataset.w):SK.sprCanvas(el.dataset.spr,sc))})};
+  if(el.hasAttribute('data-hero')){if(el.dataset.a)el.appendChild(SK.heroFig({animal:el.dataset.a,color:el.dataset.c,job:el.dataset.j,cls:el.dataset.k,w:el.dataset.w},sc));return}
+  const pe=/^(pet|egg)_(\w+)$/.exec(el.dataset.spr);if(pe&&SK.PET_ART[pe[2]]){el.insertAdjacentHTML('beforeend',SK.petImg(pe[2],pe[1]==='egg'?0:el.dataset.st===undefined?3:Math.max(1,+el.dataset.st||1),14*sc,SK.IMG.slice(0,-4),'gspr'));el.lastChild.style.margin=`${-3*sc}px ${-sc}px 0`;return}
+  el.appendChild(SK.sprCanvas(el.dataset.spr,sc))})};
 SK.heroTag=function(c,sc,extra){c=c||{};const e=s=>String(s??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
   const w=c.wear&&typeof c.wear==='object'?[c.wear.hat,c.wear.arm].filter(x=>x&&SK.WEAR&&SK.WEAR[x]).join(','):'';
-  return `<span data-hero data-a="${e(c.animal||'rabbit')}" data-c="${e(c.color||'#EE7FAE')}" data-j="${e(c.job||'')}"${w?` data-w="${e(w)}"`:''} data-sc="${sc||3}" ${extra||''}></span>`};
+  return `<span data-hero data-a="${e(c.animal||'rabbit')}" data-c="${e(c.color||'#EE7FAE')}" data-j="${e(c.job||'')}"${SK.CLS[c.cls]?` data-k="${c.cls}"`:''}${w?` data-w="${e(w)}"`:''} data-sc="${sc||3}" ${extra||''}></span>`};
 
 /* ---------- 레이스: 길을 따라 스터디아 성으로 ----------
  * list: [{c:캐릭터, n:이름, v:점수, me:true?}] (점수 높은 순). opt: {h:높이px, medal:['🥇',...]}
@@ -634,7 +670,11 @@ SK.PS=(function(){const P=SK.P2;
 SK.PET_PX=1;
 SK.PET_ART={fire:1,volcano:1,leaf:1,acorn:1,sea:1,drop:1,rock:1,sand:1,cloud:1,zap:1,star:1,comet:1,moon:1,bolt:1,gem:1,gold:1,dew:1,pearl:1,crystal:1,ember:1,rainbow:1,bw:1,bm:1,df:1,sp:1};
 SK.petImg=function(id,st,px,base,cls){if(id==='book'){id='bw';st=0}if(!SK.PET_ART[id])return '';const c=[0,1,2,3,3,4,5][Math.max(0,Math.min(6,st|0))];px=px||64;
-  return `<span class="gpet ${cls||''}" style="display:inline-block;width:${px}px;height:${px}px;background:url(${base||''}img/${SK.PET_PX?'pets-px':'pets-gpt'}/${id}.png) no-repeat;background-size:${px*6}px ${px}px;background-position:-${c*px}px 0;image-rendering:${SK.PET_PX?'pixelated':'auto'}"></span>`};
+  return `<span class="gpet ${cls||''}" style="display:inline-block;width:${px}px;height:${px}px;background:url(${base||''}img/${SK.PET_PX?'pets-px':'pets-gpt'}/${id}.png) no-repeat;background-size:${px*6}px ${px}px;background-position:-${c*px}px 0;image-rendering:${SK.PET_PX&&px*(window.devicePixelRatio||1)>=60?'pixelated':'auto'}"></span>`};
+/* 따라다니는 펫 한 칸: img/pets-anim(4×4, 아기·2단계·다 자람 = 서기/뛰기/공격/잠, 4줄 = 걷기2·필살기·기쁨). 각성·신화는 빛 테두리가 있는 pets-px */
+const PA={};SK.petFrame=function(id,st,act,now){if(!SK.PET_ART[id])return null;const an=st<5,u=SK.IMG+(an?'pets-anim/':'pets-px/')+id+'.png',I=PA[u]||(PA[u]=Object.assign(new Image(),{src:u}));if(!I.complete||!I.naturalWidth)return null;
+  if(!an){const w=I.naturalWidth/6;return {im:I,x:(st>=6?5:4)*w,y:0,w,h:I.naturalHeight,hop:1}}
+  const w=I.naturalWidth/4,h=I.naturalHeight/4,r=st>=3?2:st>=2?1:0,t=Math.floor(now/160)%2;let c=0,y=r;if(act==='walk'){if(r===2){y=3;c=t}else c=t}else if(act==='atk')c=2;else if(act==='sleep')c=3;return {im:I,x:c*w,y:y*h,w,h}};
 /* ===== 숲속 책알 (달빛 숲속 도서관 → 스터디아 키즈, 기획서 2026-12-13) =====
  * 도서관 열람실 25분 완주 한 주 10번마다 조각 1개(하루 4번까지), 반 주간 완주 1~3등 조각 +1, 한 주 최대 2개, 조각 3개 = 책알 1개.
  * 책알은 [가방]으로 와서 품으면 레어 알처럼 자라고(4·6·8·10일), 부화하는 순간 서버가 아직 없는 책 펫 중에서 확률대로 뽑아요.
