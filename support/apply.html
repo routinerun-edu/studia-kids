@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>입장 신청 · 스터디아 왕국 키즈</title>
-<meta name="description" content="스터디아 왕국 키즈·달빛 숲속 도서관 입장 신청서. 보호자가 작성해 주세요.">
+<title>입장 신청 · 스터디아 히어로즈</title>
+<meta name="description" content="스터디아 히어로즈·달빛 숲속 도서관 입장 신청서. 보호자가 작성해 주세요.">
 <meta name="theme-color" content="#BFE6FF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.30-0946">
-<script src="../game-data.js?v=2026.12.30-0946"></script>
-<script src="../config.js?v=2026.12.30-0946"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.30-1552">
+<script src="../game-data.js?v=2026.12.30-1552"></script>
+<script src="../config.js?v=2026.12.30-1552"></script>
 <style>
 .apf{display:grid;gap:14px}
 .apf label{display:grid;gap:4px;font-weight:700;font-size:15px}
@@ -84,9 +84,9 @@
 <script>
 (function(){
   const $=s=>document.querySelector(s), API=(window.RR_CONFIG||{}).API_URL||'';
-  /* ?k=kids → 스터디아 키즈 신청서, ?k=lib → 달빛도서관 체험 신청서 (같은 신청서, 종류만 미리 골라 둬요) */
+  /* ?k=kids → 스터디아 히어로즈 신청서, ?k=lib → 달빛도서관 체험 신청서 (같은 신청서, 종류만 미리 골라 둬요) */
   const K=new URLSearchParams(location.search).get('k');
-  if(K==='kids'||K==='lib'){const v=K==='kids'?'member':'trial';const r=document.querySelector('[name=kind][value='+v+']');if(r)r.checked=true;$('#aph').textContent=K==='kids'?'🏰 스터디아 키즈 신청':'🌙 달빛도서관 무료 체험 신청';document.title=$('#aph').textContent+' · 스터디아 왕국 키즈'}
+  if(K==='kids'||K==='lib'){const v=K==='kids'?'member':'trial';const r=document.querySelector('[name=kind][value='+v+']');if(r)r.checked=true;$('#aph').textContent=K==='kids'?'🏰 스터디아 히어로즈 신청':'🌙 달빛도서관 무료 체험 신청';document.title=$('#aph').textContent+' · 스터디아 히어로즈'}
   $('#phone').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)});
   $('#apf').addEventListener('submit',async e=>{
     e.preventDefault();const err=$('#err');err.textContent='';
@@ -106,6 +106,6 @@
   });
 })();
 </script>
-<script src="site.js?v=2026.12.30-0946"></script>
+<script src="site.js?v=2026.12.30-1552"></script>
 </body>
 </html>

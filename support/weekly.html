@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>주간 랭킹 영상 · 스터디아 왕국 키즈</title>
-<meta name="description" content="지난주 스터디아 왕국 키즈 모험가들의 랭킹을 40초 영상으로 보여 드려요. TOP 3, 특별상, 이번 주 레이스.">
+<title>주간 랭킹 영상 · 스터디아 히어로즈</title>
+<meta name="description" content="지난주 스터디아 히어로즈 모험가들의 랭킹을 40초 영상으로 보여 드려요. TOP 3, 특별상, 이번 주 레이스.">
 <meta property="og:type" content="video.other">
-<meta property="og:title" content="🏆 스터디아 왕국 키즈 · 주간 랭킹 영상">
+<meta property="og:title" content="🏆 스터디아 히어로즈 · 주간 랭킹 영상">
 <meta property="og:description" content="지난주 TOP 3와 특별상, 이번 주 레이스까지 40초로 보여 드려요.">
 <meta property="og:image" content="https://routinerun-edu.github.io/studia-kids/support/media/weekly-rank.jpg">
 <meta property="og:url" content="https://routinerun-edu.github.io/studia-kids/support/weekly.html">
@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.30-0946">
-<script src="../game-data.js?v=2026.12.30-0946"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.30-1552">
+<script src="../game-data.js?v=2026.12.30-1552"></script>
 </head>
 <body data-page="weekly">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -46,12 +46,12 @@
   var v=document.getElementById('wv'),wk=document.getElementById('wk'),msg=document.getElementById('msg');
   fetch('media/weekly-rank.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     if(!j||!j.s)return;wk.innerHTML='<b>'+j.label+'</b> · '+j.range+' 랭킹이에요. 매주 새 영상으로 바뀌어요.';
-    v.src='media/weekly-rank.mp4?s='+j.s;v.poster='media/weekly-rank.jpg?s='+j.s;document.getElementById('dl').href='media/weekly-rank.mp4?s='+j.s;document.title=j.label+' 주간 랭킹 영상 · 스터디아 왕국 키즈'}).catch(function(){});
-  document.getElementById('share').onclick=function(){var u=location.href.split('#')[0].split('?')[0],t='🏆 스터디아 왕국 키즈 주간 랭킹 영상';
+    v.src='media/weekly-rank.mp4?s='+j.s;v.poster='media/weekly-rank.jpg?s='+j.s;document.getElementById('dl').href='media/weekly-rank.mp4?s='+j.s;document.title=j.label+' 주간 랭킹 영상 · 스터디아 히어로즈'}).catch(function(){});
+  document.getElementById('share').onclick=function(){var u=location.href.split('#')[0].split('?')[0],t='🏆 스터디아 히어로즈 주간 랭킹 영상';
     if(navigator.share){navigator.share({title:t,text:t,url:u}).catch(function(){});return}
     (navigator.clipboard?navigator.clipboard.writeText(t+'\n'+u):Promise.reject()).then(function(){msg.textContent='링크를 복사했어요. 카톡 대화방에 붙여 넣어 주세요.'},function(){msg.textContent=u})};
 })();
 </script>
-<script src="site.js?v=2026.12.30-0946"></script>
+<script src="site.js?v=2026.12.30-1552"></script>
 </body>
 </html>
