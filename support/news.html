@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-1719">
-<link rel="stylesheet" href="style.css?v=2026.12.30-1719">
-<script src="../game-data.js?v=2026.12.30-1719"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-1724">
+<link rel="stylesheet" href="style.css?v=2026.12.30-1724">
+<script src="../game-data.js?v=2026.12.30-1724"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -31,6 +31,8 @@ var NEWS=[
   body:'<ul><li>하늘에서 떨어진 덜렁이 마녀 <b>별빛 마스터</b>와 함께하는 새 이야기 <b>12장</b>이에요.</li><li>전에 읽은 쪽도 🏰 망루 성 → <b>📖 히어로 일지</b>에서 새 글로 다시 볼 수 있어요.</li><li>걸어온 칸, 열린 쪽, 보상은 <b>그대로</b>예요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🧙‍♀️ 별빛 마스터와 몬스터가 새 모습으로 바뀌었어요',
   body:'<ul><li><b>별빛 마스터</b>가 은보라색 머리의 마녀 선생님이 됐어요. 마을 광장에서 만나 보세요.</li><li><b>모험 들판</b>: 몬스터 13종과 1~12장 대장, 보물 상자, 이야기 돌이 새 그림이에요.</li><li><b>보스</b>: 과목 보스 6마리와 계절 보스, 꿈의 문 수문장도 바뀌었어요. 주간·월간 보스와 던전에서도 새 모습으로 나와요.</li><li>체력, 공격, 보상은 <b>그대로</b>예요.</li></ul>'},
+{type:'notice',date:'2026-12-30',title:'🐾 펫 25마리가 새 모습으로 바뀌었어요',
+  body:'<ul><li>펫을 모두 새로 그렸어요. 이제 캐릭터와 같은 도트로 옆에 딱 붙어 서요.</li><li>[오늘], 마을, 내 집, 모험 들판에서 <b>떠 보이던 것</b>을 고쳤어요. 왕관도 머리 위에 써요.</li><li><b>각성·신화 펫</b>도 마을과 들판에서 걷고, 자고, 공격해요.</li><li>키우던 펫의 단계와 레벨은 그대로예요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'📋 [오늘] 화면이 보기 편해졌어요',
   body:'<ul><li>공부 칸 이름이 <b>📋 오늘 공부 체크</b>가 됐어요.</li><li><b>🌑 월말 보스 레이드</b>와 <b>🌙 공부하러 가기(달빛도서관)</b>는 화면 <b>맨 아래</b>로 옮겼어요. 끝까지 내리면 있어요.</li><li><b>PC·가로로 둔 태블릿</b>: 왼쪽에 보스, 오른쪽에 공부 체크가 나란히 보여요.</li><li><b>폰</b>: 화면을 양옆 끝까지 쓰고, [했어요] 버튼이 커졌어요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🧙 나무에 가려졌던 별빛 마스터가 잘 보여요',
@@ -327,6 +329,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-1719"></script>
+<script src="site.js?v=2026.12.30-1724"></script>
 </body>
 </html>
