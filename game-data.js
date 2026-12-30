@@ -394,11 +394,20 @@ SK.SPR={
  sword:{pal:{w:'#FFFFFF',y:'#F7C531',t:'#7A4A2B'},rows:["......w",".....ww","....ww.","y..ww..",".yww...",".ty....","t.y...."]}
 };
 SK.sprCanvas=function(key,scale){const S=SK.SPR[key];if(!S)return document.createElement('span');const w=Math.max(...S.rows.map(r=>r.length));const g=grid(w,S.rows.length);stamp(g,S.rows,0,0);return toCanvas(g,S.pal,scale||3)};
+/* 새 그림 (img/mon/<이름>.png, 사용자가 GPT로 제작, 2026-12-30): 이름 = SK.SPR 이름, stone·fb1~fb12(들판 1~12장 대장)는 그림만 있어요. 값 = 높이÷너비.
+ * 그림을 바꾸려면 파일을 바꾸고 이 값만 고치면 모든 화면에 반영돼요. 못 불러오면 예전 점 그림(SK.SPR)이 나와요. */
+SK.ART={autumn:1.098,b:1.047,chest:0.805,e:0.911,f_bee:0.773,f_bomb:1.174,f_fairy:0.953,f_frog:0.93,f_ghost:1.024,f_hog:0.852,f_knight:1.024,f_mage:1.028,f_twin:0.855,fb1:0.572,fb10:1.139,fb11:0.6,fb12:1.141,fb2:1.165,fb3:0.9,fb4:0.9,fb5:1.055,fb6:0.556,fb7:1.052,fb8:1.055,fb9:1.237,hidden:0.919,icedragon:0.931,k:0.747,logo:1.005,m:0.997,master:1.261,owl:1.076,r:0.964,sleepy:0.953,spring:0.989,stone:0.832,summer:1.084,v_bat:0.586,v_imp:1.225,v_mush:0.918,v_slime:1.094,w:1.003,winter:1.173};
+SK.artURL=k=>SK.IMG+'mon/'+k+'.png';
+/* 캔버스용: 긴 쪽이 side픽셀인 그림. 아직 읽는 중이면 null */
+{const AI={},AC={};SK.artIm=function(k,side){if(!SK.ART[k])return null;const I=AI[k]||(AI[k]=Object.assign(new Image(),{src:SK.artURL(k)}));if(!I.complete||!I.naturalWidth)return null;
+  const id=k+'|'+side;if(AC[id])return AC[id];const q=side/Math.max(I.naturalWidth,I.naturalHeight),c=document.createElement('canvas');c.width=Math.round(I.naturalWidth*q);c.height=Math.round(I.naturalHeight*q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(I,0,0,c.width,c.height);return AC[id]=c}}
+/* 화면용: 예전 점 그림의 긴 쪽 길이에 맞춘 <img> */
+SK.artImg=function(k,sc){const S=SK.SPR[k],a=SK.ART[k],n=Math.max(S.rows.length,...S.rows.map(r=>r.length))*sc,im=new Image();im.width=Math.round(a>1?n/a:n);im.height=Math.round(a>1?n:n*a);im.alt='';im.className='mon';im.draggable=false;im.onerror=()=>im.replaceWith(SK.sprCanvas(k,sc));im.src=SK.artURL(k);return im};
 /* <span data-spr="m" data-sc="3"> 또는 <span data-hero data-a="rabbit" data-c="#EE7FAE" data-j="마법사" data-sc="4"> 를 그림으로 바꿈 */
 SK.hydrate=function(root){(root||document).querySelectorAll('[data-spr],[data-hero]').forEach(el=>{if(el.firstChild)return;const sc=+el.dataset.sc||3;
   if(el.hasAttribute('data-hero')){if(el.dataset.a)el.appendChild(SK.heroFig({animal:el.dataset.a,color:el.dataset.c,job:el.dataset.j,cls:el.dataset.k,w:el.dataset.w},sc));return}
   const pe=/^(pet|egg)_(\w+)$/.exec(el.dataset.spr);if(pe&&SK.PET_ART[pe[2]]){if(el.dataset.hs&&pe[1]==='pet'){const cr=el.previousElementSibling;SK.petBuddy(el,pe[2],+el.dataset.st||3,+el.dataset.hs,cr&&cr.classList.contains('pcrown')?cr:null);return}el.insertAdjacentHTML('beforeend',SK.petImg(pe[2],pe[1]==='egg'?0:el.dataset.st===undefined?3:Math.max(1,+el.dataset.st||1),14*sc,SK.IMG.slice(0,-4),'gspr'));el.lastChild.style.margin=`${-3*sc}px ${-sc}px 0`;return}
-  el.appendChild(SK.sprCanvas(el.dataset.spr,sc))})};
+  const sk=el.dataset.spr;el.appendChild(SK.ART[sk]&&SK.SPR[sk]?SK.artImg(sk,sc):SK.sprCanvas(sk,sc))})};
 SK.heroTag=function(c,sc,extra){c=c||{};const e=s=>String(s??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
   const w=c.wear&&typeof c.wear==='object'?[c.wear.hat,c.wear.arm].filter(x=>x&&SK.WEAR&&SK.WEAR[x]).join(','):'';
   return `<span data-hero data-a="${e(c.animal||'rabbit')}" data-c="${e(c.color||'#EE7FAE')}" data-j="${e(c.job||'')}"${SK.CLS[c.cls]?` data-k="${c.cls}"`:''}${w?` data-w="${e(w)}"`:''} data-sc="${sc||3}" ${extra||''}></span>`};
