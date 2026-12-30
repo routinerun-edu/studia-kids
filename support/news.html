@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-1903">
-<link rel="stylesheet" href="style.css?v=2026.12.30-1903">
-<script src="../game-data.js?v=2026.12.30-1903"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-2039">
+<link rel="stylesheet" href="style.css?v=2026.12.30-2039">
+<script src="../game-data.js?v=2026.12.30-2039"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,6 +27,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-30',title:'🔊 모험 들판 소리가 더 크고 신나게 들려요',
+  body:'<ul><li>들판에서 <b>음악이 안 나오던 문제</b>를 고치고, 때리는 소리와 음악을 더 크게 했어요.</li><li>들판 오른쪽 위 버튼에 <b>🔊 소리 켜짐 / 🔇 소리 꺼짐</b>이라고 나와요. 누르면 바뀌고, 🎒 출발 준비 위쪽에도 같은 버튼이 있어요.</li><li>[떠나기] 버튼은 <b>[모험하러 가기]</b>로 이름이 바뀌었어요. 앱을 끄는 버튼이 아니에요!</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🏘️ 마을 아래 버튼 다섯 개가 폰에서도 다 보여요',
   body:'<p>폰에서 마을을 열면 <b>게시판 · 망루 성 · 도서관 · 펫 둥지 · 내 집</b> 버튼이 아래 메뉴에 가려질 때가 있었어요. 이제 화면이 낮은 폰이나 눕힌 폰에서도 다 보여요.</p>'},
 {type:'notice',date:'2026-12-30',title:'📋 들판이 잠겨 있으면 공부 체크 버튼까지 데려다줘요',
@@ -35,8 +37,8 @@ var NEWS=[
   body:'<ul><li>들판 오른쪽 위 <b>🔊</b>를 누르면 소리와 진동을 바로 끄고 켤 수 있어요.</li><li>작은 ✕ 대신 왼쪽 위에 큰 <b>◀ 마을로</b> 버튼이 생겨서 돌아오기 쉬워졌어요. 걸어온 칸과 받은 🍪는 그대로 남아요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'⏭ 읽은 이야기는 건너뛸 수 있어요',
   body:'<ul><li>히어로 일지에서 <b>한 번 끝까지 읽은 쪽</b>을 다시 열면 오른쪽 위에 <b>건너뛰기</b> 버튼이 나와요.</li><li>읽은 표시는 오늘부터 남아요. 전에 읽은 쪽은 한 번 더 읽으면 버튼이 생겨요.</li></ul>'},
-{type:'notice',date:'2026-12-30',title:'🗺️ 히어로 일지에서 바로 모험 들판으로 떠나요',
-  body:'<ul><li>📖 히어로 일지를 열린 곳까지 다 읽으면 <b>모험 들판으로 떠나기</b> 버튼이 나와요.</li><li>모험 들판은 <b>[오늘]의 공부 체크 아래</b>와 <b>🏰 망루 성 맨 위</b>, 두 곳에서 떠날 수 있어요. 일지도 두 곳에서 모두 열려요.</li><li>공부 체크와 🎁 마무리 상자를 끝내면 떠날 수 있는 규칙과 보상은 <b>그대로</b>예요.</li></ul>'},
+{type:'notice',date:'2026-12-30',title:'🗺️ 히어로 일지에서 바로 모험 들판으로 가요',
+  body:'<ul><li>📖 히어로 일지를 열린 곳까지 다 읽으면 <b>모험하러 가기</b> 버튼이 나와요.</li><li>모험 들판은 <b>[오늘]의 공부 체크 아래</b>와 <b>🏰 망루 성 맨 위</b>, 두 곳에서 떠날 수 있어요. 일지도 두 곳에서 모두 열려요.</li><li>공부 체크와 🎁 마무리 상자를 끝내면 떠날 수 있는 규칙과 보상은 <b>그대로</b>예요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'⚔️ 주간 보스 20마리와 이야기 친구들이 새 그림이 됐어요',
   body:'<ul><li><b>주간 보스 20마리</b>가 저마다 자기 모습으로 나와요. 힘을 모을 때, 공격할 때, 쓰러질 때 자세도 바뀌어요.</li><li><b>히어로 일지</b>: 부엉 사서 보리, 꾸벅 나무, 후드 쓴 아이, 포근이 새 그림으로 나와요.</li><li>쿠키, 별, 알 조각 같은 <b>작은 그림</b>과 <b>앱 아이콘</b>도 바뀌었어요. 홈 화면 아이콘이 예전 그림이면 지우고 다시 추가하면 돼요. 그대로 써도 괜찮아요.</li><li>체력, 공격, 보상은 <b>그대로</b>예요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'⚔️ 스킬과 궁극기가 새 그림으로 바뀌었어요',
@@ -343,6 +345,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-1903"></script>
+<script src="site.js?v=2026.12.30-2039"></script>
 </body>
 </html>

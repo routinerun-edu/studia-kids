@@ -4,13 +4,14 @@
  * 진동: SKSound.buzz(패턴) — 안드로이드 크롬만 되고 아이폰은 브라우저가 막아요. 소리를 끄면 진동도 꺼져요. */
 (function(){
   const KEY='sk-sound';let on=true;try{on=localStorage.getItem(KEY)!=='off'}catch(e){}
+  const BV=[[0.55,0.5],[1.5,1.15]];let bst=0;/* [효과음, 음악] 크기: 보통 · 모험 들판 */
   let ctx=null,master=null,sfxBus=null,bgmBus=null,noiseBuf=null;
   function ac(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();
-      master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
-      sfxBus=ctx.createGain();sfxBus.gain.value=0.55;sfxBus.connect(master);
+      master=ctx.createGain();master.gain.value=0.9;/* 소리가 겹쳐도 찢어지지 않게 눌러 주는 칸 */const lim=ctx.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=4;lim.ratio.value=14;lim.attack.value=0.003;lim.release.value=0.16;master.connect(lim);lim.connect(ctx.destination);
+      sfxBus=ctx.createGain();sfxBus.gain.value=BV[bst][0];sfxBus.connect(master);
       bgmBus=ctx.createGain();bgmBus.gain.value=0.0;bgmBus.connect(master);
       noiseBuf=ctx.createBuffer(1,ctx.sampleRate*0.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-    if(ctx.state==='suspended')ctx.resume();return ctx}
+    if(ctx.state!=='running'&&!document.hidden){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}return ctx}
   // 첫 터치 때 오디오를 깨워요 (브라우저 규칙)
   const wake=()=>{if(!on)return;const c=ac();if(c&&!wake.done){try{const b=c.createBuffer(1,1,22050),src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0);wake.done=true}catch(e){}}};['pointerdown','keydown','touchstart','touchend','click'].forEach(ev=>document.addEventListener(ev,wake,{capture:true,passive:true}));
 
@@ -147,12 +148,14 @@
       if(S.arp||lv>=1){const c=S.chords[bar%S.chords.length];tone(t+sp/2,N(S.root+36+c[(step)%c.length]),0,sp*0.4,'square',0.018,bgmBus)}
       nextT+=sp;step++}}
   function bgm(name){if(name===cur)return;if(!name||!on){stopBgm();return}if(!ac())return;
-    makeSong(name);stopBgm(true);cur=name;lv=0;step=0;nextT=ctx.currentTime+0.1;bgmBus.gain.cancelScheduledValues(ctx.currentTime);bgmBus.gain.setValueAtTime(0.0001,ctx.currentTime);bgmBus.gain.exponentialRampToValueAtTime(0.5,ctx.currentTime+1.2);
+    makeSong(name);stopBgm(true);cur=name;lv=0;step=0;nextT=ctx.currentTime+0.1;bgmBus.gain.cancelScheduledValues(ctx.currentTime);bgmBus.gain.setValueAtTime(0.0001,ctx.currentTime);bgmBus.gain.exponentialRampToValueAtTime(BV[bst][1],ctx.currentTime+1.2);
     timer=setInterval(sched,60);sched()}
+  /* 들판은 효과음과 음악을 더 크게 */
+  function boost(v){bst=v?1:0;if(sfxBus)sfxBus.gain.value=BV[bst][0]}
   function level(n){lv=Math.max(0,Math.min(2,n|0))}
   function stopBgm(quick){cur=null;if(timer){clearInterval(timer);timer=null}if(ctx&&bgmBus){bgmBus.gain.cancelScheduledValues(ctx.currentTime);bgmBus.gain.setValueAtTime(bgmBus.gain.value,ctx.currentTime);bgmBus.gain.linearRampToValueAtTime(0,ctx.currentTime+(quick?0.05:0.4))}}
   document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on)ctx.resume()});
 
   function set(v){on=!!v;try{localStorage.setItem(KEY,on?'on':'off')}catch(e){}if(!on){stopBgm()}else{ac()}}
-  window.SKSound={play,buzz,bgm,level,songOf:makeSong,get on(){return on},set,toggle(){set(!on);return on},get bgmName(){return cur}};
+  window.SKSound={play,buzz,bgm,level,boost,songOf:makeSong,get on(){return on},set,toggle(){set(!on);return on},get bgmName(){return cur}};
 })();

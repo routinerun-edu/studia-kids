@@ -64,8 +64,8 @@ N.toTodo=function(){const a=A(),st=N.F.state();a.phone.querySelectorAll('.sheet'
 /* 열린 데까지 다 읽으면: 일지 → 모험 들판. 아직 못 나가면 먼저 할 일(공부 체크·마무리 상자)로 데려다줘요 */
 N.toField=function(){const a=A(),st=N.F.state(),fin=N.F.at(N.F.adv(a.S).pos).lap>0,m=document.createElement('div');m.className='modal';
   const shut=()=>{m.remove();a.phone.querySelectorAll('.sheet').forEach(x=>x.remove())},todo=()=>{shut();N.toTodo()};
-  const go={go:['⚔️ 모험 들판으로 떠나기',()=>{shut();N.H.prep()}],lock:['📋 공부 체크하러 가기',todo],box:['🎁 마무리 상자 열러 가기',todo]};go.again=go.go;const g=go[st];
-  const msg={go:fin?'이야기는 끝까지 봤지만 들판은 계속 달릴 수 있어요!':'다음 이야기는 <b>모험 들판</b>에 있어요. 이야기 돌까지 가면 한 쪽이 열려요!',lock:'다음 이야기는 <b>모험 들판</b>에 있어요. 오늘 공부를 체크하고 🎁 마무리 상자를 열면 떠날 수 있어요.',box:'공부 체크 완료! 🎁 마무리 상자만 열면 <b>모험 들판</b>으로 떠날 수 있어요.',done:'오늘 모험은 벌써 끝냈어요. 내일 공부하고 다음 이야기를 열러 가요!',tired:'오늘 도전은 끝! 내일 남은 칸부터 이어서 가요.'};msg.again=msg.go;
+  const go={go:['⚔️ 모험하러 가기',()=>{shut();N.H.prep()}],lock:['📋 공부 체크하러 가기',todo],box:['🎁 마무리 상자 열러 가기',todo]};go.again=go.go;const g=go[st];
+  const msg={go:fin?'이야기는 끝까지 봤지만 들판은 계속 달릴 수 있어요!':'다음 이야기는 <b>모험 들판</b>에 있어요. 이야기 돌까지 가면 한 쪽이 열려요!',lock:'다음 이야기는 <b>모험 들판</b>에 있어요. 오늘 공부를 체크하고 🎁 마무리 상자를 열면 모험할 수 있어요.',box:'공부 체크 완료! 🎁 마무리 상자만 열면 <b>모험 들판</b>에서 모험할 수 있어요.',done:'오늘 모험은 벌써 끝냈어요. 내일 공부하고 다음 이야기를 열러 가요!',tired:'오늘 도전은 끝! 내일 남은 칸부터 이어서 가요.'};msg.again=msg.go;
   m.innerHTML=`<div class="card" role="dialog" aria-label="모험 들판으로" style="max-width:340px;text-align:center;align-items:center"><div class="ngbig">🗺️</div><h3>여기까지 읽었어요!</h3><p class="small">${msg[st]}</p>${g?`<button class="btn" type="button" data-go>${g[0]}</button>`:''}<button class="btn ghost" type="button" data-x>${g?'일지 더 보기':'좋아요'}</button></div>`;
   a.phone.appendChild(m);m.querySelector('[data-x]').onclick=()=>{V.snd('click');m.remove()};if(g)m.querySelector('[data-go]').onclick=()=>{V.snd('click');g[1]()}};
 
@@ -91,7 +91,7 @@ N.castle=function(){const a=A(),sh=document.createElement('div');sh.className='s
 /* ---------- 오늘 할 일 (3단계: 공부 체크 → 마무리 상자 → 모험 들판) ---------- */
 N.course=function(old){const a=A(),t=a.TODAY(),emoOK=!!(a.S.emo&&a.S.emo[t]&&!a.S.emo[t].demo);
   const steps=[{k:'check',ic:'📋',n:'공부 체크하기',sub:'한 번 체크하면 보스 한 대!',ok:a.hasStudy(a.S.logs[t]),go:()=>{a.UI.tab='today'}},
-   {k:'emo',ic:'🎁',n:'마무리 상자 열기',sub:'마음 체크하고 🍪 받기',ok:emoOK,go:()=>{a.UI.tab='emo'}}].concat(N.F&&N.F.state?[{k:'field',ic:'⚔️',n:'모험 들판 나가기',sub:'몬스터를 물리치고 🍪 받기',ok:/^(done|tired)$/.test(N.F.state()),go:()=>{a.UI.tab='today'}}]:[]);
+   {k:'emo',ic:'🎁',n:'마무리 상자 열기',sub:'마음 체크하고 🍪 받기',ok:emoOK,go:()=>{a.UI.tab='emo'}}].concat(N.F&&N.F.state?[{k:'field',ic:'⚔️',n:'모험 들판에서 모험하기',sub:'몬스터를 물리치고 🍪 받기',ok:/^(done|tired)$/.test(N.F.state()),go:()=>{a.UI.tab='today'}}]:[]);
   return {on:false,why:old.why,away:old.away,steps,next:steps.find(x=>!x.ok)}};
 
 /* ---------- 모험 들판 (field2.js): 공부 체크 + 마무리 상자 뒤에 나가요 ---------- */
