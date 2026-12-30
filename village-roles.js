@@ -55,7 +55,7 @@ V.arena=function(){if(P2())return arena2();const a=A(),me=myPet(),r=ast(),t=a.TO
    <div class="vastat"><span>🏆 훈련 점수 <b>${r.pt}</b></span><span>✅ ${r.w}승 ${r.l}패</span><span>🎟️ 오늘 남은 판 <b>${left}</b></span></div>
    ${me?`<div class="vame"><span data-spr="pet_${me.id}" data-sc="4"></span><b>${E(eggName(me))}</b><small>Lv${me.lv} · 체력 ${stat(me).hp} · 힘 ${Math.round(stat(me).atk)}</small></div>`:'<p class="small muted">파트너 펫이 있어야 나갈 수 있어요. 펫 둥지에서 알을 키워 봐요!</p>'}
    <h4 style="margin:10px 0 4px">누구랑 겨룰까?</h4>
-   <div class="varl">${L.map((x,i)=>`<button type="button" class="varv" data-i="${i}"><span data-spr="pet_${x.pet.id}" data-sc="3"></span><b>${E(x.n)}의 ${E(eggName(x.pet))}</b><small>Lv${x.pet.lv||1}</small></button>`).join('')||'<p class="small muted">아직 펫을 키운 친구가 없어요.</p>'}</div></div>`;
+   <div class="varl">${L.map((x,i)=>`<button type="button" class="varv" data-i="${i}"><span data-spr="pet_${x.pet.id}" data-st="${x.pet.es||x.pet.st}" data-sc="3"></span><b>${E(x.n)}의 ${E(eggName(x.pet))}</b><small>Lv${x.pet.lv||1}</small></button>`).join('')||'<p class="small muted">아직 펫을 키운 친구가 없어요.</p>'}</div></div>`;
   a.phone.appendChild(sh);a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();{const gn=sh.querySelector('.vgonest');if(gn)gn.onclick=()=>{sh.remove();a.UI.tab='pet';a.render();window.scrollTo&&window.scrollTo(0,0)}}
   sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!me){a.toast('파트너 펫이 필요해요');return}if(left<=0&&!V.DEMO){a.toast('오늘 훈련은 끝! 내일 또 와요');return}sh.remove();fight(me,L[+b.dataset.i])})};
 /* 펫 2.0 펫 배틀 경기장: 능력치·상성으로 계산, 추천 상대, 이번 주 점수·순위 */

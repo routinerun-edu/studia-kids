@@ -67,7 +67,7 @@ function openRaid(I,test){const S=SKAPP.S,c=S.char||{},now=Date.now(),me=SKAPP.U
     if(en<=0){snd('error');toast2('이번 달 공부 에너지가 없어요. 오늘 공부 체크를 하면 바로 생겨요!');return false}
     if(!raidLeft(I)){toast2('오늘 도전 '+RD().tries+'번을 다 했어요');return false}
     S.mraid=S.mraid||{};const o=S.mraid[I.id]=S.mraid[I.id]||{win:0,pct:0,dm:0,title:''};o.n=(+o.n||0)+1;o.days=o.days||{};o.days[SK.dayKey()]=(+o.days[SK.dayKey()]||0)+1;try{SKAPP.save()}catch(e){}}
-  const R=MR.mraidCreate(I,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:c.job,en,fav:E.fav},now);if(raidMoonOn())MR.moon(R);
+  const R=MR.mraidCreate(I,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:SK.CLS[c.cls]||c.job,en,fav:E.fav},now);if(raidMoonOn())MR.moon(R);
   base('bot',{id:R.id,lb:R.lb,be:R.be,boss:R.boss},true,{kind:'r',practice:!!test,pid:I.id});M.R=R;M.me=me;M.mr={I,test:!!test,saved:false};
   toast2(test&&E.en<150?`테스트: 내 에너지 ⚡${E.en} → 테스트용으로 150`:'월말 레이드! 3초 뒤 시작');
   M.bot=setInterval(botTick,250);botTick();return true}
@@ -146,7 +146,7 @@ function helpPickHTML(kind){const F=helpFriends(),n=helpGotN(),L=helpOut();
   return `<div class="mrhelp"><b>🤝 친구 데려가기</b><div class="tiny">친구가 접속해 있지 않아도 같이 싸워 줘요. 정식 도전에 데려가면 <b>친구에게 🍪 ${HP.ck}개</b>!</div>
   ${F.length?`<div class="mrhl"><button type="button" data-fr="" aria-pressed="true"><span class="solo">🙋</span><i>혼자</i></button>${F.map(f=>`<button type="button" data-fr="${e_(f.id)}" aria-pressed="false">${SK.heroTag(f.c,2)}<i>${e_(f.c.name)}</i>${L.includes(helpKey(kind,f.id))?'<small>오늘 🍪 줬어요</small>':''}</button>`).join('')}</div>`:'<p class="tiny muted" style="margin:4px 0 0">친구 명단을 아직 못 받았어요. 인터넷을 확인하고 잠시 뒤 다시 열어 주세요.</p>'}
   ${n?`<div class="tiny">친구들이 나를 데려간 횟수 <b>${n}번</b></div>`:''}</div>`}
-function helpJoin(R,f,en,now){const id='f:'+f.id;MR.join(R,{id,n:f.c.name,c:f.c.color,a:f.c.animal,j:f.c.job,en:Math.max(1,Math.round(en*HP.pw)),fav:'',bot:1},now);R.P[id].sh=99;M.fr={id,uid:f.id,n:f.c.name,ck:0}}
+function helpJoin(R,f,en,now){const id='f:'+f.id;MR.join(R,{id,n:f.c.name,c:f.c.color,a:f.c.animal,j:SK.CLS[f.c.cls]||f.c.job,en:Math.max(1,Math.round(en*HP.pw)),fav:'',bot:1},now);R.P[id].sh=99;M.fr={id,uid:f.id,n:f.c.name,ck:0}}
 /* 도우미 행동: 화살·회오리·필살기를 준비되는 대로. 내 하트가 1개가 되면 한 판에 한 번 💖 응원으로 하트 +1 */
 function helpTick(R,t){const F=M&&M.fr,p=F&&R.P[F.id];if(!p)return;p.sh=99;if(R.ph!=='battle'||M.frz0)return;const me=R.P[M.me];
   if(!F.heal&&me&&me.h===1&&!me.ko&&MR.act(R,F.id,{k:'emo',e:5,to:M.me,t},t)){if(me.h>1)F.heal=1;return}
@@ -157,7 +157,7 @@ function helpTick(R,t){const F=M&&M.fr,p=F&&R.P[F.id];if(!p)return;p.sh=99;if(R.
 const BOTN=['토리','모모','하늘','콩이','루루','별이','다온','시우','하린','도담','유나','지호'];
 function openBot(){const now=Date.now(),day=SK.dayKey();const I=MR.info(day,now,true);I.id='bot-'+now;I.lb=now+20000;I.be=I.lb+MR.C.battleMin*60000;I.close=I.be+600000;
   base('bot',I,true);const R=M.R=MR.create(I);R.v2=1;const S=SKAPP.S;const me=M.me=SKAPP.UID||'me';const c=S.char||{},E=myEnergy(day);
-  MR.join(R,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:c.job,en:Math.max(E.en,150),fav:E.fav},now);
+  MR.join(R,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:SK.CLS[c.cls]||c.job,en:Math.max(E.en,150),fav:E.fav},now);
   const an=Object.keys(SK.ANIMALS);BOTN.forEach((n,i)=>MR.join(R,{id:'bot'+i,n,c:SK.COLORS[i%SK.COLORS.length][1],a:an[i%an.length],j:'',en:60+Math.floor(Math.random()*320),fav:['m','e','k','r','w','b'][i%6],bot:1},now));
   toast2(E.en<150?`혼자 테스트: 내 에너지 ⚡${E.en} → 테스트용으로 150`:'혼자 테스트 레이드! 20초 뒤 시작');
   M.bot=setInterval(botTick,250);botTick()}
@@ -404,7 +404,7 @@ function openSolo(kind,practice,frId){const now=Date.now(),day=SK.dayKey(),P=MR.
     if(E.pct<(MR.C.solo.gate||70)){if(window.SKSound){try{SKSound.play('warn')}catch(e){}}toast2('⚠️ 아직은 정식 도전할 수 없어요! 공부 달성률 '+(MR.C.solo.gate||70)+'%부터');return}
     ms.days[day]=(+ms.days[day]||0)+1;try{SKAPP.save()}catch(e){}}}
   else{const PT=MR.C.solo.pracTries||2;ms.prac=ms.prac||{};if((+ms.prac[day]||0)>=PT){if(!(AG&&AG.p>0)){toast2('오늘 연습 '+PT+'번을 다 했어요. 내일 또 해요!');return}bonus=1;ms.bp=(+ms.bp||0)+1}else ms.prac[day]=(+ms.prac[day]||0)+1;try{SKAPP.save()}catch(e){}}
-  const R=MR.soloCreate(kind,P,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:c.job,en:E.en,fav:E.fav},now);
+  const R=MR.soloCreate(kind,P,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:SK.CLS[c.cls]||c.job,en:E.en,fav:E.fav},now);
   base('bot',{id:R.id,lb:R.lb,be:R.be,boss:R.boss},true,{kind,practice,pid:P.pid,en:E.en,raw:E.raw});M.R=R;M.me=me;
   const F=frId?helpFriends().find(x=>x.id===frId):null;if(F){helpJoin(R,F,E.en,now);if(!practice){M.fr.ck=helpGive(kind,F.id);try{SKAPP.save()}catch(e){}}}
   toast2((bonus?'🎁 다시 도전 기회! ':'')+(practice?'연습 모드! 기록은 남지 않아요':'정식 도전! 3초 뒤 시작')+(F?' · 🤝 '+F.c.name+gwa(F.c.name)+' 함께':''));
@@ -482,7 +482,7 @@ window.dgOpen=function(o){const S=SKAPP.S,c=S.char||{},day=SK.dayKey(),me=SKAPP.
   const used=(S.dgn||[]).some(x=>x.inst===o.inst&&x.day===day);let practice=!!o.practice||used;if(used&&!o.practice)toast2('오늘 던전은 이미 다녀왔어요. 연습으로 들어가요');
   const P=MR.soloPeriod('w',day),E=MR.soloEnergy(S.daily||(SKAPP.computeDaily?SKAPP.computeDaily(S):{}),P,day);
   const names=[o.name+'의 졸개들',o.name+'의 부하 대장',o.name];const now=Date.now();
-  const R=MR.dgCreate(o.rid,names[0],o.spr,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:c.job,en:E.en,fav:E.fav},now);
+  const R=MR.dgCreate(o.rid,names[0],o.spr,{id:me,n:c.name||'나',c:c.color,a:c.animal,j:SK.CLS[c.cls]||c.job,en:E.en,fav:E.fav},now);
   base('bot',{id:R.id,lb:R.lb,be:R.be,boss:R.boss},true,{kind:'d',practice,pid:'dg-'+o.rid,en:E.en,raw:E.raw});M.R=R;M.me=me;
   try{const A_=$m('#mra'),bg=SK.VIL&&SK.VIL.caveBg&&SK.VIL.PX?SK.VIL.caveBg():'';if(A_&&bg){A_.style.background=`linear-gradient(180deg,rgba(20,14,40,.15),rgba(20,14,40,.55)),url(${bg}) 0 0/64px 64px`;A_.style.imageRendering='pixelated'}}catch(e){}
   M.dg={rid:o.rid,inst:o.inst,o,names,floor:1,next:0,k:0,zones:[],zq:0,tap:null,stun:0,slip:0,push:0,ok:0,pct:E.pct};

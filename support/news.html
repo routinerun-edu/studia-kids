@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.30-0214">
-<script src="../game-data.js?v=2026.12.30-0214"></script>
+<link rel="stylesheet" href="style.css?v=2026.12.30-0909">
+<script src="../game-data.js?v=2026.12.30-0909"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -26,6 +26,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-30',title:'🧝 내 직업을 골라요! 전사 · 성기사 · 궁수 · 마법사',
+  body:'<p>모험 들판에 <b>직업과 레벨</b>이 생겼어요. [나] 화면의 <b>들판 영웅</b>에서 골라요.</p><ul><li><b>직업마다 평타 2개, 궁극기 2개</b>: 하나씩 골라 나만의 조합을 만들어요.</li><li><b>레벨 업</b>: 스탯(힘·지능·민첩·체력)과 스킬 점수를 찍어요. 전에 놀던 친구는 걸어온 칸만큼 레벨을 받고 시작해요.</li><li><b>몰아 때리기</b>: 궁극기는 몬스터를 모아서 쓸수록 세요. 꼬마 몬스터 떼를 노려요!</li><li><b>찰떡 펫</b>: 내 직업과 맞는 펫을 데리고 가요.</li><li><b>새 그림</b>: 캐릭터가 직업에 맞는 옷과 무기를 갖추고 움직여요. 펫 25마리도 새 모습이에요!</li><li>왕국 소속은 없어졌어요. 대신 연속 출석 데미지를 모두 받아요.</li></ul><p class="small"><a href="student.html?new=1#hero">직업 알아보기</a> · <a href="rules.html?new=1#hero">숫자 보기</a></p>'},
 {type:'notice',date:'2026-12-30',title:'🤝 보스전에 친구를 데려갈 수 있어요!',
   body:'<p><b>주간 보스</b>와 <b>월간 보스</b>에 친구 1명을 데려가요. 친구가 접속해 있지 않아도 친구 캐릭터가 같이 싸워 줘요.</p><ul><li>정식 도전에 데려가면 <b>친구가 🍪 3개</b>를 받아요.</li><li>누구를 데려가도 도와주는 힘은 똑같아요.</li><li>내 하트가 1개 남으면 친구가 💖로 응원해 줘요.</li></ul><p class="small"><a href="student.html?new=1#sboss">하는 법 보기</a> · <a href="rules.html?new=1#sboss">규칙 보기</a></p>'},
 {type:'notice',date:'2026-12-30',title:'⚔️ 새 모험 들판이 열렸어요!',
@@ -297,7 +299,7 @@ var NEWS=[
  {type:'notice',date:'2026-11-26',title:'보호자 리포트는 보호자 링크로만 볼 수 있어요',
   body:'<p>아이 앱의 [보호자 화면] 버튼이 없어졌어요. 보호자께서는 선생님이 보낸 <b>입장 안내문의 "보호자 리포트" 주소</b>로 우리 아이 기록을 보세요. 홈 화면에 추가해 두면 편해요.</p>'},
  {type:'notice',date:'2026-11-26',title:'스터디아 왕국 키즈가 11월 30일에 문을 열어요',
-  body:'<p>선생님께 받은 입장 안내문으로 들어와요. 처음 들어가면 성향 테스트로 왕국을 정하고 동물 캐릭터를 만들어요. <b>공부 체크는 매일 밤 12시까지</b>예요. 홈 화면에 추가해 두면 앱처럼 쓸 수 있어요.</p>'}
+  body:'<p>선생님께 받은 입장 안내문으로 들어와요. 처음 들어가면 동물 캐릭터를 만들어요. <b>공부 체크는 매일 밤 12시까지</b>예요. 홈 화면에 추가해 두면 앱처럼 쓸 수 있어요.</p>'}
 ];
 (function(){var T=new Date(),today=T.getFullYear()+'-'+String(T.getMonth()+1).padStart(2,'0')+'-'+String(T.getDate()).padStart(2,'0');
  var tab=(location.hash==='#notice')?'notice':'event';
@@ -308,6 +310,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-0214"></script>
+<script src="site.js?v=2026.12.30-0909"></script>
 </body>
 </html>

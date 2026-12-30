@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026.12.30-0214">
+<link rel="stylesheet" href="style.css?v=2026.12.30-0909">
 <script>(function(){var q=/[?&]new=([01])/.exec(location.search),live=q?q[1]==='1':new Date(Date.now()+9*36e5).toISOString().slice(0,10)>='2026-12-30';if(!live)location.replace('student-old.html'+location.search+location.hash)})()</script>
-<script src="../game-data.js?v=2026.12.30-0214"></script>
+<script src="../game-data.js?v=2026.12.30-0909"></script>
 </head>
 <body data-page="student">
 
@@ -60,15 +60,29 @@
       <p>오늘 공부를 체크하고 <b>🎁 마무리 상자</b>까지 열면 [오늘]이나 🏰 망루 성에서 들판으로 나갈 수 있어요. <b>📜 이야기 돌</b>까지 가면 오늘 모험 완료! 걸어온 칸, 읽은 이야기, 장비는 예전 들판에서 그대로 이어져요.</p>
       <div class="tbl"><table><thead><tr><th>버튼</th><th>하는 일</th></tr></thead><tbody>
         <tr><td>왼쪽 동그라미</td><td>움직이기 (컴퓨터는 방향키)</td></tr>
-        <tr><td>⚔️ 공격</td><td>누르고 있으면 계속 공격. 세 번째는 더 크게!</td></tr>
+        <tr><td>⚔️ 공격</td><td>누르고 있으면 내 직업의 평타로 계속 공격. 세 번째는 더 크게!</td></tr>
         <tr><td>💨 구르기</td><td>빨간 바닥이 보이면 굴러서 피해요. 딱 맞춰 피하면 잠깐 느려져요</td></tr>
-        <tr><td>⚡ 궁극기</td><td>때릴 때마다 차요. 가득 차면 내 캐릭터가 화면에 나타나 크게 공격해요</td></tr>
+        <tr><td>⚡ 궁극기</td><td>때릴 때마다 차요. 가득 차면 <b>노란 표시</b>로 맞는 자리가 보이고, 버튼에 몇 마리가 맞는지 나와요. <b>몬스터를 모아서 쓰면 훨씬 세요!</b></td></tr>
       </tbody></table></div>
       <ul><li><b>몬스터는 13종</b>이에요. 폭탄 씨앗은 터지기 전에, 방패 졸개는 세 번째 큰 공격으로, 요정은 가장 먼저! 다음 장으로 갈수록 새 몬스터가 나오고 더 세져요.</li>
         <li><b>공부한 만큼 세져요.</b> 오늘 체크 하나마다 힘 +5(최대 +40), 궁극기도 10%씩 찬 채로 시작해요.</li>
         <li><b>30칸마다 큰 보스</b>가 기다려요. 이기면 그 장이 끝나고 🏇 칭호를 받아요.</li>
         <li><b>하트를 다 잃어도 괜찮아요.</b> 하루 3번까지 남은 칸부터 다시 하고, 다음엔 ❤️를 하나 더 가지고 시작해요.</li>
-        <li><b>🗡️ 장비 강화</b>는 들판 카드 아래에서 🍪 쿠키로 해요.</li></ul></section>
+        <li><b>꼬마 몬스터 떼</b>가 우르르 몰려오면 기회예요. 한곳으로 모은 다음 궁극기!</li></ul></section>
+    <section id="hero"><h2>🧝 직업과 레벨</h2>
+      <p>[나] 화면의 <b>들판 영웅</b> 칸에서 직업을 고르고 키워요. 들판에 처음 나갈 때도 고를 수 있어요. 전에 놀던 친구는 걸어온 칸만큼 레벨을 받고 시작해요.</p>
+      <div class="tbl"><table><thead><tr><th>직업</th><th>평타 (하나 고르기)</th><th>궁극기 (하나 고르기)</th></tr></thead><tbody>
+        <tr><td>🗡️ 전사 · 힘</td><td>세 번 베기 / 회오리 베기</td><td>천둥 난무 / 대지 가르기</td></tr>
+        <tr><td>🛡️ 성기사 · 체력</td><td>빛의 검 / 방패 밀치기</td><td>심판의 빛 / 수호의 성벽</td></tr>
+        <tr><td>🏹 궁수 · 민첩</td><td>세 갈래 화살 / 꿰뚫는 화살</td><td>별똥별 화살비 / 폭풍의 한 발</td></tr>
+        <tr><td>🪄 마법사 · 지능</td><td>불덩이 / 번개 사슬</td><td>별 소용돌이 / 얼음 폭풍</td></tr>
+      </tbody></table></div>
+      <ul><li><b>레벨</b>: 몬스터를 잡고 길을 걸으면 경험치를 받아요. 그날 공부를 많이 체크했으면 경험치도 더 받아요.</li>
+        <li><b>💪 스탯</b>: 레벨이 오를 때마다 3점. 힘, 지능, 민첩, 체력 중에 찍어요. 어려우면 <b>[🌟 추천대로 찍기]</b>를 눌러요.</li>
+        <li><b>✨ 스킬</b>: 레벨이 2 오를 때마다 1점. 좋아하는 스킬을 Lv5까지 키워요.</li>
+        <li><b>🐾 펫</b>: 들판에 같이 갈 펫을 골라요. 내 직업과 잘 맞는 <b>찰떡 펫</b>은 더 세게, 더 자주 도와줘요. 공부할 때 파트너는 안 바뀌어요.</li>
+        <li><b>🗡️ 장비</b>: 🍪 쿠키로 강화해요. 모든 직업이 같이 써요.</li>
+        <li><b>직업은 언제든 바꿀 수 있어요.</b> 직업마다 찍은 점수는 그대로 남아요.</li></ul></section>
     <section id="login"><h2>입장하기</h2>
       <ol class="steps">
         <li><b>선생님께 받은 안내문 열기</b>주소, 아이디, 비밀번호가 와요. 친구에게 보내지 마세요.</li>
@@ -79,9 +93,8 @@
     <section id="make"><h2>캐릭터 만들기</h2>
       <ol class="steps">
         <li><b>스터디아 약속</b>"정말 한 공부만 체크할게요"에 체크해요.</li>
-        <li><b>성향 테스트 10문항</b>나와 맞는 왕국이 정해져요. 테스트 없이 직접 골라도 돼요. 글이 어려우면 보호자와 같이 읽어요.</li>
         <li><b>캐릭터 이름</b>랭킹에 보이는 이름이에요. <b>진짜 이름은 쓰지 마세요.</b> 만든 뒤에 바꾸고 싶으면 마스터(선생님)에게 이야기해요. 마스터가 바꿔 주면 다음에 앱을 열 때 새 이름이 돼요.</li>
-        <li><b>동물 · 오라 색 · 직업</b>악어, 사자, 토끼, 다람쥐, 곰, 강아지, 고양이 중 하나. 같은 동물 + 같은 색은 반에서 한 명만 쓸 수 있어요.</li>
+        <li><b>동물 · 오라 색 · 직업</b>악어, 사자, 토끼, 다람쥐, 곰, 강아지, 고양이 중 하나. 직업은 전사, 성기사, 궁수, 마법사이고 직업마다 옷과 무기가 달라요. 나중에 바꿀 수 있어요. 같은 동물 + 같은 색은 반에서 한 명만 쓸 수 있어요.</li>
         <li><b>성격 · 좋아하는 음식 · 취미</b>좋아하는 음식은 <b>힘내기 물약</b>(30분 동안 데미지 +15%)이 돼요.</li>
         <li><b>모험의 목표 · 나의 꿈 (30자)</b>예: "우리 동네 동물병원 수의사". 꿈 카드는 [나]에 있어요.</li>
       </ol></section>
@@ -89,7 +102,7 @@
       <div class="tbl"><table><thead><tr><th>아래 버튼</th><th>여기서 하는 일</th></tr></thead><tbody>
         <tr><td><b>오늘</b></td><td>공부 체크, 과목 보스, 이번 주 보스, 출석 도장, 🎁 마무리 상자</td></tr>
         <tr><td><b>마을</b></td><td>내 캐릭터가 걸어 다니는 햇살 마을. 건물 5곳에 들어가요</td></tr>
-        <tr><td><b>나</b></td><td>내 카드, ⭐ 점수와 🍪 쿠키, 랭킹, 기록 달력, 칭호, 고장 알리기</td></tr>
+        <tr><td><b>나</b></td><td>들판 영웅 키우기, 내 카드, ⭐ 점수와 🍪 쿠키, 랭킹, 기록 달력, 칭호, 고장 알리기</td></tr>
       </tbody></table></div></section>
     <section id="day"><h2>하루 루틴</h2>
       <ol class="steps">
@@ -119,9 +132,9 @@
         <li>매달 1일에 새로 나타나요. 잡으면 칭호를 받고, 한 달이 끝나면 <b>1마리마다 🍪 5</b>, 300점을 채웠으면 <b>🍪 15</b>도 받아요.</li>
         <li><b>CRITICAL!</b> 15% 확률로 ×1.5, <b>MEGA HIT!</b> 3% 확률로 ×2. 하루 2번째 체크부터 콤보 +10~30%.</li>
         <li><b>⚡ 궁극기</b>가 100%가 되면 다음 공격이 ×3! 출석 상자, 마무리 상자, 청소, 도서관 25분 집중으로 채워요.</li>
-        <li><b>힘내기 물약</b>(하루 2번, 30분 +15%)과 <b>15분 집중 타이머</b>(⚡ 20%)는 [오늘]의 <b>과목 보스 6마리 ›</b>를 누르면 있어요.</li>
+        <li><b>힘내기 물약</b>(하루 2번, 30분 +15%)과 <b>15분 집중 타이머</b>(⚡ 40%)는 [오늘]의 <b>과목 보스 6마리 ›</b>를 누르면 있어요.</li>
         <li><b>보스 반격</b>: 하루를 통째로 쉬면 보스가 체력을 3% 회복해요. 책읽기 하나만 해도 막을 수 있어요. 내 점수는 깎이지 않아요.</li>
-        <li><b>새 달 첫 화면</b>에서 이번 달 왕국을 골라요. 캐릭터 이름은 그대로예요. 이름을 바꾸고 싶으면 마스터(선생님)에게 이야기해요.</li></ul></section>
+        <li><b>새 달 첫 화면</b>에서 지난달 결과와 선물을 봐요. 캐릭터 이름은 그대로예요. 이름을 바꾸고 싶으면 마스터(선생님)에게 이야기해요.</li></ul></section>
     <section id="village"><h2>🏘️ 햇살 마을 5곳</h2>
       <p>조이스틱으로 걷거나 땅을 톡 눌러 가요. 아래 그림 버튼 5개를 누르면 <b>걷지 않고 바로</b> 들어가요.</p>
       <div class="tbl"><table><thead><tr><th>건물</th><th>하는 일</th></tr></thead><tbody>
@@ -129,7 +142,7 @@
         <tr><td>🏰 망루 성</td><td>주간 보스 · 월간 보스 · 월말 레이드 · 이야기책 · 명예의 전당</td></tr>
         <tr><td>🌙 달빛도서관</td><td>25분 집중, 배움터, 퀴즈. 🌸 꽃을 모아 🍪로 바꿔요</td></tr>
         <tr><td>🐾 펫 둥지</td><td>알 품기, 히든 알 조각, 도감, 펫 돌보기, 방 꾸미기</td></tr>
-        <tr><td>🏠 내 집</td><td>[나] 화면과 같아요. 내 카드, 기록 달력, 칭호, 랭킹</td></tr>
+        <tr><td>🏠 내 집</td><td>[나] 화면과 같아요. 들판 영웅 키우기(직업·스탯·스킬·펫·장비), 내 카드, 기록 달력, 칭호, 랭킹</td></tr>
       </tbody></table></div>
       <p class="small">공부를 며칠 쉬면 숲 끝에 그늘이 져요. 오늘 1개만 체크해도 걷히기 시작해요.</p></section>
     <section id="sboss"><h2>⚔️ 주간 보스 · 월간 보스</h2>
@@ -244,8 +257,8 @@ if(SK.HID_KEYS){const sil=(k,txt)=>'<div class="eg"><div class="egp"><span data-
   const L=SK.EGGS[SK.LEGEND_KEY];if(L)h+='<p><b>🌈 전설 알 1종</b> '+e(L.hint)+'.</p><div class="eggrow nosq"><div class="egl">'+sil(SK.LEGEND_KEY,'1월 · 도감 펫이 많을수록 세져요')+'</div></div>'}
 D.innerHTML=h})();
 </script>
-<script src="site.js?v=2026.12.30-0214"></script>
-<script src="doc-ui.js?v=2026.12.30-0214"></script>
+<script src="site.js?v=2026.12.30-0909"></script>
+<script src="doc-ui.js?v=2026.12.30-0909"></script>
 
 </body>
 </html>
