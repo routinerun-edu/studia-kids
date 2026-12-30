@@ -9,7 +9,7 @@ NOTE="${1:-업데이트}"
 printf '{"version":"%s","note":"%s"}\n' "$V" "$NOTE" > version.json
 sed -i "s/RR_VERSION='[^']*'/RR_VERSION='$V'/" index.html
 sed -i "s/PAGE_VERSION='[^']*'/PAGE_VERSION='$V'/" admin.html rank.html library/index.html
-for f in *.html support/*.html library/*.html; do
-  sed -i -E "s#((src|href)=\"(\.\./)?[A-Za-z0-9_./-]+\.(js|css))(\?v=[^\"]*)?\"#\1?v=$V\"#g" "$f"
+for f in *.html support/*.html library/*.html home/*.html home/*/*.html; do
+  sed -i -E "s#((src|href)=\"(\.\./)*[A-Za-z0-9_./-]+\.(js|css))(\?v=[^\"]*)?\"#\1?v=$V\"#g" "$f"
 done
 echo "새 버전: $V"
