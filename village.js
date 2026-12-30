@@ -1020,13 +1020,14 @@ function vnWho(k){const P=A.partner&&A.partner();
 function vnPose(w,t){if(w==='tree'){if(/쿨|zz|하암|하아암|음냐|졸려/.test(t))return [0,0];if(/^(앗|엇|헉|으악|어라)|!\?|\?!/.test(t))return [2,2];return [1,/하하|헤헤|고마|반가|좋/.test(t)?3:1]}
   if(w==='pogeun'&&/자장|♪|🎵|잘 자/.test(t))return [3,3];if(/^(앗|엇|헉|으악|어라)|!\?|\?!/.test(t))return [2,2];if((w==='bori'||w==='miru'||w==='hood')&&/미안|슬퍼|훌쩍|외로|무서|혼자/.test(t))return [3,3];return [1,0]}
 let VNBG={};
-function vnScene(ch,k,opt){opt=opt||{};return new Promise(res=>{const L=(V.vn[ch.ch]&&V.vn[ch.ch][k])||[['n',ch.pages[k]||'']];
+/* 끝까지 읽은 쪽은 S.adv.rd[장]=[쪽]에 적어 두고, 다시 볼 때 [건너뛰기]를 보여 줘요 */
+function vnScene(ch,k,opt){opt=opt||{};const num=typeof ch.ch==='number',ad=num&&A.S?(A.S.adv=A.S.adv||{}):null,seen=!!(ad&&ad.rd&&(ad.rd[ch.ch]||[]).indexOf(k)>=0);return new Promise(res=>{const L=(V.vn[ch.ch]&&V.vn[ch.ch][k])||[['n',ch.pages[k]||'']];
   const z=ch.zone||1,eff=z===2?2:z===4?3:(ch.ch>=2&&k<2?2:0);if(!(eff in VNBG)&&V._overview)try{VNBG[eff]=V._overview(eff)}catch(e){VNBG[eff]=''}
   const m=document.createElement('div');m.className='modal vnv';let i=0,typing=null,full='',ready=0;
-  m.innerHTML=`<div class="vnst z${z}"${VNBG[eff]?` style="background-image:url(${VNBG[eff]})"`:''}><b class="vnpg">${E(ch.t)}${opt.noPg?'':` · ${k+1}쪽`}</b><div class="vnart"></div></div>
+  m.innerHTML=`<div class="vnst z${z}"${VNBG[eff]?` style="background-image:url(${VNBG[eff]})"`:''}><b class="vnpg">${E(ch.t)}${opt.noPg?'':` · ${k+1}쪽`}</b>${seen?'<button class="vnskip" type="button">건너뛰기 ⏭</button>':''}<div class="vnart"></div></div>
    <div class="vnbox"><b class="vnnm"></b><p class="vntx"></p><div class="vnfoot"><span class="vnrew"></span><i class="vnarr">▼</i></div></div>`;
   A.phone.appendChild(m);const art=m.querySelector('.vnart'),nm=m.querySelector('.vnnm'),tx=m.querySelector('.vntx'),arr=m.querySelector('.vnarr');
-  const end=()=>{clearInterval(typing);m.remove();res()};
+  const end=()=>{clearInterval(typing);m.remove();if(ad&&!seen){const r=ad.rd=ad.rd||{};(r[ch.ch]=r[ch.ch]||[]).push(k);A.save()}res()};{const sk=m.querySelector('.vnskip');if(sk)sk.onclick=e=>{e.stopPropagation();snd('click');end()}}
   const show=()=>{const [w,t]=L[i],W=vnWho(w);full=fill(t);
     if(W.art){art.innerHTML=W.art;art.className='vnart on'+(w==='me'?' me':'');A.hydrate(art)}else art.className='vnart';const po=vnPose(w,full);SK.pose(art,po[0]);
     nm.textContent=W.nm;nm.hidden=!W.nm;tx.className='vntx'+(w==='n'?' nar':w==='note'?' note':'');
@@ -1118,6 +1119,7 @@ const css=`.vtown,.vadv{display:flex;flex-direction:column;gap:8px}
 .vnst{position:relative;flex:1 1 auto;min-height:0;background:#9BD27A center 45%/170% auto no-repeat;image-rendering:pixelated;border-bottom:4px solid #22183A;overflow:hidden}
 .vnst.z2:after{background:linear-gradient(rgba(20,60,30,.35),rgba(10,40,20,.5))!important}.vnst.z3:after{background:linear-gradient(rgba(150,200,255,.45),rgba(60,80,140,.45))!important}.vnst.z4:after{background:linear-gradient(rgba(70,40,120,.5),rgba(30,15,60,.6))!important}
 .vnst:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 45% 38% at 50% 88%,rgba(255,240,200,.55),rgba(255,240,200,0) 70%),linear-gradient(rgba(20,10,40,.15),rgba(20,10,40,.45))}
+.vnskip{position:absolute;right:10px;top:10px;z-index:3;min-height:44px;padding:8px 16px;border:2px solid #FFE49A;border-radius:14px;background:rgba(34,24,58,.9);color:#FFE49A;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .vnpg{position:absolute;left:10px;top:10px;z-index:2;background:rgba(34,24,58,.85);color:#FFE49A;font-size:12px;padding:4px 10px;border-radius:10px}
 .vnskip{position:absolute;right:10px;top:10px;z-index:2;border:0;background:rgba(34,24,58,.85);color:#fff;font:inherit;font-size:12px;padding:5px 10px;border-radius:10px;cursor:pointer}
 .vnart{position:absolute;left:50%;bottom:-6px;z-index:3;transform:translateX(-50%) translateY(30px);opacity:0;transition:.25s;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
