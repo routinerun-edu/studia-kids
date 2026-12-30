@@ -121,6 +121,8 @@ function road(M,nodes){const {g,H,rx,P}=M,px=(x,y,col)=>{g.fillStyle=col;g.fillR
   for(let ty=0;ty<=H/T;ty++)for(let tx=0;tx<15;tx++){const x=tx*T+8+R()*4-2,y=ty*T+14;const edge=tx<1||tx>13;if(!free(x,y-6,edge?5:13))continue;const k=R();if(k<(edge?.9:.42))pr.push({im:tr(R()<.25?(M.pal==='bloom'?'pinePink':'round'):'pine'),x,y,tree:1});else if(k<.62)pr.push({im:tr(['bush','flowers','rock'][Math.floor(R()*3)]),x,y:y-2})}
   M.props=pr.filter(p=>p.im)}
 
+V._fmap={field,road};/* 이야기 장면(story-scene.js)이 같은 땅을 써요 */
+
 /* ---------- 싸움 판 ---------- */
 /* o={ch,lap,i0,evs:[{ty,i}],pow,ult0,onNode(ev),onEnd({done,ko})} */
 V.field2=function(o){return new Promise(fin=>{
