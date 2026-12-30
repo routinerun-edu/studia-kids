@@ -261,12 +261,12 @@ function onFeed(f,quiet){const box=$m('#mrf');const near=box.scrollHeight-box.sc
   if(f.k==='moon'){setBan('🌙 달빛 응원! 공격 +5%','good');setTimeout(()=>setBan(''),2200)}
   if(f.k==='atk'&&f.w!==M.me)fxAtk(f.w,f.s,f.d,f.c,false);
   if(f.k==='hit'||f.k==='block')fxHit(f.w,f.h,f.k==='block');
-  if(f.k==='say'){const s=$m('#mrsay');s.textContent=f.x;s.classList.add('on');clearTimeout(M.sayT);M.sayT=setTimeout(()=>s&&s.classList.remove('on'),3500)}
+  if(f.k==='say'){const s=$m('#mrsay');s.textContent=f.x;s.classList.add('on');SK.pose($m('#mrbs'),1,900);clearTimeout(M.sayT);M.sayT=setTimeout(()=>s&&s.classList.remove('on'),3500)}
   if(f.k==='ko'&&f.w===M.me){setBan(M.solo?'기절! 20초 뒤에 다시 일어나요':'기절! 친구가 💖로 일으켜 줄 거예요','bad');setTimeout(()=>setBan(''),2200)}
   if((f.k==='save'||f.k==='heal')){bubble(f.x,'💖');if(f.x===M.me){snd('heal');setBan(f.n+'의 응원! 힘이 나요','good');setTimeout(()=>setBan(''),1600)}}
   if(f.k==='atk'&&f.b){starFx(f.n)}
   if(f.k==='charge'&&f.w===M.me){setBan('공부 에너지 충전! ⚡+'+f.d,'good');setTimeout(()=>setBan(''),1600)}
-  if(f.k==='end'){snd(f.d?'kill':'error');if(f.d)buzz([60,40,140])}
+  if(f.k==='end'){if(f.d)SK.pose($m('#mrbs'),3);snd(f.d?'kill':'error');if(f.d)buzz([60,40,140])}
   if(f.k==='phase'&&M.dg){dgFloor(f.d);return}
   if(f.k==='phase'){try{window.SKSound&&SKSound.level(f.d>=4?2:f.d>=2?1:0)}catch(e){}setBan('⚠️ '+f.d+'단계: '+MR.C.v2.names[f.d-1]+'!','big');snd('crit');buzz([40,30,40]);setTimeout(()=>setBan(''),2600);const b=$m('#mrb');b.classList.add('morph');setTimeout(()=>b&&b.classList.remove('morph'),MR.C.v2.morph)}
   if((f.k==='burn'||f.k==='goo')&&f.w!==M.me){const c=M.chars[f.w];if(c){c.classList.remove('hurt');void c.offsetWidth;c.classList.add('hurt')}}}
@@ -285,7 +285,7 @@ function moveTick(){if(!M||!M.v)return;const v=M.v,t=sNow(),me=v.me;const c=M.ch
   const zL=$m('#mrzL'),zR=$m('#mrzR');let wL=0,wR=0,bL=0,bR=0;
   (v.fires||[]).forEach(f=>{if(t>=f.w&&t<f.b){if(f.s==='L')wL=1;else wR=1}
     if(t>=f.b&&t<f.b+VV().burn){if(f.s==='L')bL=1;else bR=1}
-    if(t>=f.w&&!M.fx['w'+f.id]){M.fx['w'+f.id]=1;const b=$m('#mrb');b.classList.remove('gL','gR');void b.offsetWidth;b.classList.add(f.s==='L'?'gL':'gR');snd('error');
+    if(t>=f.w&&!M.fx['w'+f.id]){M.fx['w'+f.id]=1;const b=$m('#mrb');b.classList.remove('gL','gR');void b.offsetWidth;b.classList.add(f.s==='L'?'gL':'gR');SK.pose($m('#mrbs'),1,700);snd('error');
       if(M.kind==='bot')Object.keys(M.chars).forEach(id=>{if(id===M.me)return;const cc=M.chars[id];if(Math.random()<.75){const nx=f.s==='L'?55+Math.random()*35:8+Math.random()*35;cc.style.left=nx+'%';M.bs[id]=f.b+800}})}
     if(t>=f.b&&!M.fx['b'+f.id]){M.fx['b'+f.id]=1;const cc=M.chars[M.me];
       if(me&&!(me.ko>t)&&cc){const [x,y]=center(cc);if(side(M.x)===f.s){const r=doAct({k:'burn',d:f.d});pop(r&&r.block?'🛡 막음!':'🔥❤️-'+f.d,x,y-34,'bad');if(!(r&&r.block)){M.el.classList.remove('shk');void M.el.offsetWidth;M.el.classList.add('shk');buzz([90]);snd('error')}}
@@ -321,7 +321,7 @@ function fxAtk(id,i,dmg,crit,mine){const c=M.chars[id],b=$m('#mrbs');if(!c||!b)r
     if(!M)return;const n=document.createElement('div');n.className='mrn'+(crit?' crit':'')+(mine?' mine':'');n.textContent='-'+dmg+(crit?'!':'');n.style.left=(x1+(Math.random()*80-40))+'px';n.style.top=(y1-20+(Math.random()*30-15))+'px';$m('#mrfx').appendChild(n);setTimeout(()=>n.remove(),1000);
     const bb=$m('#mrb');bb.classList.remove('hit');void bb.offsetWidth;bb.classList.add('hit')};
   if(mine){snd(crit?'crit':'attack')}}
-function fxHit(id,h,blocked){const c=M.chars[id],b=$m('#mrbs');if(!c||!b)return;const [x0,y0]=center(b),[x1,y1]=center(c);const p=document.createElement('div');p.className='mrp boss';p.textContent=HIT_IC[h]||'💣';p.style.left=x0+'px';p.style.top=y0+'px';$m('#mrfx').appendChild(p);
+function fxHit(id,h,blocked){const c=M.chars[id],b=$m('#mrbs');if(!c||!b)return;const [x0,y0]=center(b),[x1,y1]=center(c);const p=document.createElement('div');p.className='mrp boss';SK.pose(b,2,650);p.textContent=HIT_IC[h]||'💣';p.style.left=x0+'px';p.style.top=y0+'px';$m('#mrfx').appendChild(p);
   p.animate([{transform:'translate(-50%,-50%) scale(1.4)'},{transform:`translate(calc(-50% + ${x1-x0}px),calc(-50% + ${y1-y0}px)) scale(.9)`}],{duration:520,easing:'ease-in'}).onfinish=()=>{p.remove();if(!M)return;
     c.classList.remove('hurt','block');void c.offsetWidth;c.classList.add(blocked?'block':'hurt');
     const n=document.createElement('div');n.className='mrn bad';n.textContent=blocked?'🛡 막음!':'❤️-1';n.style.left=x1+'px';n.style.top=(y1-30)+'px';$m('#mrfx').appendChild(n);setTimeout(()=>n.remove(),1000);

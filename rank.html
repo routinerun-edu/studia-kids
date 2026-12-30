@@ -8,12 +8,12 @@
 <title>스터디아 히어로즈 랭킹</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fonts/fonts.css?v=2026.12.30-1724">
-<script>window.PAGE_VERSION='2026.12.30-1724';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<link rel="stylesheet" href="fonts/fonts.css?v=2026.12.30-1739">
+<script>window.PAGE_VERSION='2026.12.30-1739';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.30-1724"></script>
-<script src="game-data.js?v=2026.12.30-1724"></script>
-<script src="raid-engine.js?v=2026.12.30-1724"></script>
+<script src="config.js?v=2026.12.30-1739"></script>
+<script src="game-data.js?v=2026.12.30-1739"></script>
+<script src="raid-engine.js?v=2026.12.30-1739"></script>
 <style>
 :root{--sky:#46B1D8;--sky2:#86D9F0;--paper:#FFF4D6;--paper2:#FFFBEA;--ink:#2B1D16;--muted:#6E5844;--red:#E2453C;--gold:#F7C531;--night:#2E2440;--night2:#3A2A20;--blue:#5BC0EB;--purple:#8C5BD6;--green:#3E9B4B;
   --px:0 -3px 0 0 #2B1D16,0 3px 0 0 #2B1D16,-3px 0 0 0 #2B1D16,3px 0 0 0 #2B1D16,0 7px 0 0 rgba(43,29,22,.3);--px2:0 -2px 0 #2B1D16,0 2px 0 #2B1D16,-2px 0 0 #2B1D16,2px 0 0 #2B1D16;
@@ -129,7 +129,7 @@ function dmSum(p,from,to){const d=p.daily||{};return Object.keys(d).reduce((a,k)
 function players(){const mk=keysOf('month'),lk=keysOf('lastmonth');return Object.keys(D||{}).map(id=>({id,...D[id]})).filter(p=>p.char&&(sum(p,mk)>0||sum(p,lk)>0))}/* 새 달 초에도 지난달 순위가 보이게 지난달 친구까지 */
 function av(p,sc){return `<span class="av">${SK.heroTag(p.char,sc||2)}</span>`}
 function board(p){const mk=dayKey().slice(0,7);return p.board&&p.board.mk===mk?p.board:{boss:{},season:p.board?p.board.season:0}}
-const MEDAL=['🥇','🥈','🥉'];
+const MEDAL=['🥇','🥈','🥉'];if(SK.emojiOn)SK.emojiOn();
 function render(){
   if(!API){app.innerHTML=`<div class="card login"><h1 class="title" style="font-size:28px">스터디아 랭킹</h1><p class="small">config.js 에 서버 주소가 아직 없어요. 설치 안내서를 봐 주세요.</p><a class="small" href="./">학생 앱으로 가기</a></div>`;return}
   if(!TOK){app.innerHTML=`<div class="card login"><h1 class="title" style="font-size:28px">스터디아 랭킹</h1><p class="small">학생 아이디나 선생님 아이디로 들어와요. 같은 기기에서 학생 앱에 로그인돼 있으면 바로 열려요.</p>

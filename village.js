@@ -746,7 +746,7 @@ Object.assign(SK.SPR,{
  v_gem:{pal:{o:'#7A4A12',y:'#FFE066',Y:'#F7A531',w:'#FFFFFF'},rows:["..oooo..",".oyyyyo.","oywyyyYo","oyyyyYYo",".oyYYYo.","..oYYo..","...oo..."]}
 });
 
-SK.SPR.v_mush=SK.SPR.mush;/* 몬스터 버섯. mush는 길가 장식 버섯 */
+SK.SPR.fb9=SK.SPR.fb10=SK.SPR.fb12=SK.SPR.hidden;SK.SPR.v_mush=SK.SPR.mush;/* 몬스터 버섯. mush는 길가 장식 버섯 */
 
 /* ---------- 공개 여부 ---------- */
 function testId(id){id=String(id||'');return id==='kidstest'||/^test/.test(id)}
@@ -1012,10 +1012,13 @@ async function nodeEvent(ty,i,o){const a=adv();
 function vnWho(k){const P=A.partner&&A.partner();
   return {n:{nm:'',art:''},m:{nm:SK.MASTER.name,art:`<span data-spr="${SK.MASTER.spr||'master'}" data-sc="9"></span>`},
    me:{nm:(A.S.char&&A.S.char.name)||'나',art:SK.heroTag(A.S.char,8)},pet:{nm:chName(),art:P?`<span data-spr="pet_${P.id}" data-sc="8"></span>`:'<i>🐾</i>'},
-   slime:{nm:'얼음 슬라임',art:'<span data-spr="v_slime" data-sc="9"></span>'},batk:{nm:'눈보라 박쥐 대장',art:'<span data-spr="v_bat" data-sc="11"></span>'},bat:{nm:'눈보라 박쥐',art:'<span data-spr="v_bat" data-sc="9"></span>'},note:{nm:'쪽지',art:'<i>📜</i>'},tree:{nm:'꾸벅 나무',art:'<i>🌳</i>'},
-   bori:{nm:'부엉 사서 보리',art:'<i>🦉</i>'},hood:{nm:'후드 쓴 아이',art:'<span data-spr="v_imp" data-sc="9"></span>'},slk:{nm:'녹아내린 왕 슬라임',art:'<span data-spr="v_slime" data-sc="11"></span>'},lbat:{nm:'자장가 박쥐',art:'<span data-spr="v_bat" data-sc="11"></span>'},miru:{nm:'미루',art:'<span data-spr="v_imp" data-sc="9"></span>'},
+   slime:{nm:'얼음 슬라임',art:'<span data-spr="v_slime" data-sc="9"></span>'},batk:{nm:'눈보라 박쥐 대장',art:'<span data-spr="v_bat" data-sc="11"></span>'},bat:{nm:'눈보라 박쥐',art:'<span data-spr="v_bat" data-sc="9"></span>'},note:{nm:'쪽지',art:'<i>📜</i>'},tree:{nm:'꾸벅 나무',art:'<span data-spr="p_tree" data-sc="9"></span>'},
+   bori:{nm:'부엉 사서 보리',art:'<span data-spr="p_bori" data-sc="9"></span>'},hood:{nm:'후드 쓴 아이',art:'<span data-spr="p_miru" data-sc="9"></span>'},slk:{nm:'녹아내린 왕 슬라임',art:'<span data-spr="v_slime" data-sc="11"></span>'},lbat:{nm:'자장가 박쥐',art:'<span data-spr="v_bat" data-sc="11"></span>'},miru:{nm:'미루',art:'<span data-spr="p_miru" data-sc="9"></span>'},
    guard:{nm:'가시덩굴 수호자',art:'<i>🌿</i>'},mush:{nm:'글자먹보 버섯',art:'<span data-spr="v_mush" data-sc="9"></span>'},witch:{nm:'꽃샘바람 마녀',art:'<i>🌬️</i>'},giant:{nm:'구름봉우리 거인',art:'<i>🗿</i>'},
-   jambo:{nm:'늦잠 괴물 잠보',art:'<i>😴</i>'},keeper:{nm:'성채 문지기',art:'<i>🛡️</i>'},king:{nm:'이따 대왕',art:'<i>👑</i>'},pogeun:{nm:'포근',art:'<i>🌙</i>'}}[k]||{nm:'',art:''}}
+   jambo:{nm:'늦잠 괴물 잠보',art:'<span data-spr="fb9" data-sc="11"></span>'},keeper:{nm:'성채 문지기',art:'<span data-spr="fb10" data-sc="11"></span>'},king:{nm:'이따 대왕',art:'<span data-spr="fb12" data-sc="11"></span>'},pogeun:{nm:'포근',art:'<span data-spr="p_pogeun" data-sc="9"></span>'}}[k]||{nm:'',art:''}}
+/* 이야기 인물의 자세 [말하는 동안, 말이 끝난 뒤] : 대사를 보고 골라요 */
+function vnPose(w,t){if(w==='tree'){if(/쿨|zz|하암|하아암|음냐|졸려/.test(t))return [0,0];if(/^(앗|엇|헉|으악|어라)|!\?|\?!/.test(t))return [2,2];return [1,/하하|헤헤|고마|반가|좋/.test(t)?3:1]}
+  if(w==='pogeun'&&/자장|♪|🎵|잘 자/.test(t))return [3,3];if(/^(앗|엇|헉|으악|어라)|!\?|\?!/.test(t))return [2,2];if((w==='bori'||w==='miru'||w==='hood')&&/미안|슬퍼|훌쩍|외로|무서|혼자/.test(t))return [3,3];return [1,0]}
 let VNBG={};
 function vnScene(ch,k,opt){opt=opt||{};return new Promise(res=>{const L=(V.vn[ch.ch]&&V.vn[ch.ch][k])||[['n',ch.pages[k]||'']];
   const z=ch.zone||1,eff=z===2?2:z===4?3:(ch.ch>=2&&k<2?2:0);if(!(eff in VNBG)&&V._overview)try{VNBG[eff]=V._overview(eff)}catch(e){VNBG[eff]=''}
@@ -1025,10 +1028,10 @@ function vnScene(ch,k,opt){opt=opt||{};return new Promise(res=>{const L=(V.vn[ch
   A.phone.appendChild(m);const art=m.querySelector('.vnart'),nm=m.querySelector('.vnnm'),tx=m.querySelector('.vntx'),arr=m.querySelector('.vnarr');
   const end=()=>{clearInterval(typing);m.remove();res()};
   const show=()=>{const [w,t]=L[i],W=vnWho(w);full=fill(t);
-    if(W.art){art.innerHTML=W.art;art.className='vnart on'+(w==='me'?' me':'');A.hydrate(art)}else art.className='vnart';
+    if(W.art){art.innerHTML=W.art;art.className='vnart on'+(w==='me'?' me':'');A.hydrate(art)}else art.className='vnart';const po=vnPose(w,full);SK.pose(art,po[0]);
     nm.textContent=W.nm;nm.hidden=!W.nm;tx.className='vntx'+(w==='n'?' nar':w==='note'?' note':'');
     const last=i===L.length-1;m.querySelector('.vnrew').textContent=last&&opt.rew?opt.rew:'';arr.textContent=last?(opt.btn||'닫기 ▶'):'▼';arr.classList.toggle('lastb',last);arr.style.visibility='hidden';
-    clearInterval(typing);let n=0;tx.textContent='';typing=setInterval(()=>{n+=1;tx.textContent=full.slice(0,n);if(n>=full.length){clearInterval(typing);typing=null;ready=Date.now()+350;arr.style.visibility=''}},45)};
+    clearInterval(typing);let n=0;tx.textContent='';typing=setInterval(()=>{n+=1;tx.textContent=full.slice(0,n);if(po[0]===1&&n%4===0)SK.pose(art,n%8?1:po[1]===1?1:0);if(n>=full.length){clearInterval(typing);typing=null;SK.pose(art,po[1]);ready=Date.now()+350;arr.style.visibility=''}},45)};
   const next=()=>{if(typing||Date.now()<ready)return;snd('click');if(i<L.length-1){i++;show()}else end()};
   m.addEventListener('click',()=>next());show()})}
 V.vnScene=vnScene;
