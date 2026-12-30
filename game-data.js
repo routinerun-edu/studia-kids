@@ -397,7 +397,7 @@ SK.sprCanvas=function(key,scale){const S=SK.SPR[key];if(!S)return document.creat
 /* <span data-spr="m" data-sc="3"> 또는 <span data-hero data-a="rabbit" data-c="#EE7FAE" data-j="마법사" data-sc="4"> 를 그림으로 바꿈 */
 SK.hydrate=function(root){(root||document).querySelectorAll('[data-spr],[data-hero]').forEach(el=>{if(el.firstChild)return;const sc=+el.dataset.sc||3;
   if(el.hasAttribute('data-hero')){if(el.dataset.a)el.appendChild(SK.heroFig({animal:el.dataset.a,color:el.dataset.c,job:el.dataset.j,cls:el.dataset.k,w:el.dataset.w},sc));return}
-  const pe=/^(pet|egg)_(\w+)$/.exec(el.dataset.spr);if(pe&&SK.PET_ART[pe[2]]){el.insertAdjacentHTML('beforeend',SK.petImg(pe[2],pe[1]==='egg'?0:el.dataset.st===undefined?3:Math.max(1,+el.dataset.st||1),14*sc,SK.IMG.slice(0,-4),'gspr'));/* 발이 바닥 줄에 닿게: 칸 아래 빈 줄(4점, 각성·신화 2점)과 글줄 틈을 없애요 */const pa=el.lastChild,px=14*sc;pa.style.margin=`${-3*sc}px ${-sc}px ${-px*((+el.dataset.st||0)>=5?2:4)/64}px`;pa.style.verticalAlign='bottom';if(el.previousElementSibling&&el.previousElementSibling.classList.contains('pcrown'))SK.petCrown(el.previousElementSibling,pe[2],+el.dataset.st||3,px,sc);return}
+  const pe=/^(pet|egg)_(\w+)$/.exec(el.dataset.spr);if(pe&&SK.PET_ART[pe[2]]){if(el.dataset.hs&&pe[1]==='pet'){const cr=el.previousElementSibling;SK.petBuddy(el,pe[2],+el.dataset.st||3,+el.dataset.hs,cr&&cr.classList.contains('pcrown')?cr:null);return}el.insertAdjacentHTML('beforeend',SK.petImg(pe[2],pe[1]==='egg'?0:el.dataset.st===undefined?3:Math.max(1,+el.dataset.st||1),14*sc,SK.IMG.slice(0,-4),'gspr'));el.lastChild.style.margin=`${-3*sc}px ${-sc}px 0`;return}
   el.appendChild(SK.sprCanvas(el.dataset.spr,sc))})};
 SK.heroTag=function(c,sc,extra){c=c||{};const e=s=>String(s??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
   const w=c.wear&&typeof c.wear==='object'?[c.wear.hat,c.wear.arm].filter(x=>x&&SK.WEAR&&SK.WEAR[x]).join(','):'';
@@ -675,13 +675,16 @@ SK.PET_PX=1;
 SK.PET_ART={fire:1,volcano:1,leaf:1,acorn:1,sea:1,drop:1,rock:1,sand:1,cloud:1,zap:1,star:1,comet:1,moon:1,bolt:1,gem:1,gold:1,dew:1,pearl:1,crystal:1,ember:1,rainbow:1,bw:1,bm:1,df:1,sp:1};
 SK.petImg=function(id,st,px,base,cls){if(id==='book'){id='bw';st=0}if(!SK.PET_ART[id])return '';const c=[0,1,2,3,3,4,5][Math.max(0,Math.min(6,st|0))];px=px||64;
   return `<span class="gpet ${cls||''}" style="display:inline-block;width:${px}px;height:${px}px;background:url(${base||''}img/${SK.PET_PX?'pets-px':'pets-gpt'}/${id}.png) no-repeat;background-size:${px*6}px ${px}px;background-position:-${c*px}px 0;image-rendering:${SK.PET_PX&&px*(window.devicePixelRatio||1)>=60?'pixelated':'auto'}"></span>`};
-/* 따라다니는 펫 한 칸: img/pets-anim(4×4, 아기·2단계·다 자람 = 서기/뛰기/공격/잠, 4줄 = 걷기2·필살기·기쁨). 각성·신화는 빛 테두리가 있는 pets-px */
-const PA={};SK.petFrame=function(id,st,act,now){if(!SK.PET_ART[id])return null;const an=st<5,u=SK.IMG+(an?'pets-anim/':'pets-px/')+id+'.png',I=PA[u]||(PA[u]=Object.assign(new Image(),{src:u}));if(!I.complete||!I.naturalWidth)return null;
-  if(!an){const w=I.naturalWidth/6;return {im:I,x:(st>=6?5:4)*w,y:0,w,h:I.naturalHeight,ft:62*w/64,hop:1}}
-  const w=I.naturalWidth/4,h=I.naturalHeight/4,r=st>=3?2:st>=2?1:0,t=Math.floor(now/160)%2;let c=0,y=r;if(act==='walk'){if(r===2){y=3;c=t}else c=t}else if(act==='atk')c=2;else if(act==='sleep')c=3;return {im:I,x:c*w,y:y*h,w,h,ft:59*h/64}};/* ft = 발바닥 높이. 그릴 때 이 줄을 바닥에 맞춰요 */
-/* 왕관을 머리 꼭대기에 얹기: 머리(위 14줄) 가운데를 찾고, 그 자리에서 가장 높은 점 바로 위에 놓아요 */
-SK.petCrown=function(cr,id,st,px,sc){const I=new Image();I.onload=()=>{try{const w=I.naturalWidth/6,h=I.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(I,-[0,1,2,3,3,4,5][Math.min(6,st)]*w,0);const d=g.getImageData(0,0,w,h).data,on=(x,y)=>x>=0&&x<w&&d[(y*w+x)*4+3]>60;let t=0;for(;t<h;t++){let k=0;for(let x=0;x<w;x++)k+=on(x,t);if(k)break}
-  let a=w,b=0;for(let y=t;y<Math.min(h,t+14);y++)for(let x=0;x<w;x++)if(on(x,y)){a=Math.min(a,x);b=Math.max(b,x)}const m=Math.round((a+b)/2),cw=cr.offsetWidth||15,r=Math.ceil(cw/2/px*w)-1;let y=t;top:for(;y<h;y++)for(let x=m-r;x<=m+r;x++)if(on(x,y))break top;const k=px/w;cr.style.left=(m*k-sc)+'px';cr.style.top=(y*k-3*sc-(cr.offsetHeight||9)+2)+'px'}catch(e){}};I.src=SK.IMG+'pets-px/'+id+'.png'};
+/* 따라다니는 펫 한 칸: img/pets-anim(48점 칸 4×8. 아기·2단계·다 자람 = 서기/뛰기/공격/잠, 4줄 = 걷기1·걷기2·필살기·기쁨, 5~6줄 각성, 7~8줄 신화)
+ * 도트 크기가 캐릭터(64점 칸)와 같아서, 캐릭터 한 점 크기로 그리면 돼요. 칸 모양을 바꾸면 ?2도 올려요(옛 그림 캐시). n = 칸 점 수, ft = 발바닥 높이(이 줄을 바닥에 맞춰요) */
+const PA={},PC=48;SK.petFrame=function(id,st,act,now){if(!SK.PET_ART[id])return null;const u=SK.IMG+'pets-anim/'+id+'.png?2',I=PA[u]||(PA[u]=Object.assign(new Image(),{src:u}));if(!I.complete||!I.naturalWidth)return null;
+  const b=st>=6?6:st>=5?4:st>=3?2:st>=2?1:0,t=Math.floor(now/160)%2;let c=0,y=b;if(act==='walk'){if(b>1)y=b+1;c=t}else if(act==='atk')c=2;else if(act==='sleep')c=3;return {im:I,x:c*PC,y:y*PC,w:PC,h:PC,n:PC,ft:45}};
+/* 캐릭터 옆에 서는 펫: hs = 옆 캐릭터의 data-sc. 도트 크기와 발 높이가 캐릭터와 같아요. cr = 왕관(머리 꼭대기에 얹음) */
+SK.petBuddy=function(el,id,st,hs,cr){const k=hs/3,px=PC*k,b=st>=6?6:st>=5?4:st>=3?2:st>=2?1:0,mt=[20,13,5][Math.min(2,b)],ml=2,s=document.createElement('span');
+  s.className='gpet gspr';s.style.cssText=`display:block;width:${px}px;height:${px}px;margin:${-mt*k}px ${-ml*k}px ${-3*k}px;background:url(${SK.IMG}pets-anim/${id}.png?2) 0 ${-b*px}px/${px*4}px ${px*8}px no-repeat;image-rendering:pixelated`;el.style.display='block';el.appendChild(s);
+  if(!cr)return;const I=new Image();I.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=PC;const g=c.getContext('2d');g.drawImage(I,0,-b*PC);const d=g.getImageData(0,0,PC,PC).data,on=(x,y)=>x>=0&&x<PC&&d[(y*PC+x)*4+3]>60;
+    let t=0;top:for(;t<PC;t++)for(let x=0;x<PC;x++)if(on(x,t))break top;let l=PC,r=0;for(let y=t;y<Math.min(PC,t+10);y++)for(let x=0;x<PC;x++)if(on(x,y)){l=Math.min(l,x);r=Math.max(r,x)}
+    const m=(l+r)/2,w=Math.ceil((cr.offsetWidth||15)/2/k)-1;let y=t;q:for(;y<PC;y++)for(let x=Math.round(m-w);x<=m+w;x++)if(on(x,y))break q;cr.style.left=(m-ml+.5)*k+'px';cr.style.top=(y-mt)*k-(cr.offsetHeight||9)+2+'px'}catch(e){}};I.src=SK.IMG+'pets-anim/'+id+'.png?2'};
 /* ===== 숲속 책알 (달빛 숲속 도서관 → 스터디아 히어로즈, 기획서 2026-12-13) =====
  * 도서관 열람실 25분 완주 한 주 10번마다 조각 1개(하루 4번까지), 반 주간 완주 1~3등 조각 +1, 한 주 최대 2개, 조각 3개 = 책알 1개.
  * 책알은 [가방]으로 와서 품으면 레어 알처럼 자라고(4·6·8·10일), 부화하는 순간 서버가 아직 없는 책 펫 중에서 확률대로 뽑아요.

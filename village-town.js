@@ -252,6 +252,7 @@ function theme(c,hex,lo,hi,src){lo=lo||325;hi=hi||357;src=src||340;const t=theme
 /* ---------- 땅 (한 번 그려 둠) ---------- */
 const ROADS=[[3,10,24,2],[2,21,26,2],[4,31,22,2],[14,10,2,25],[24,6,2,4]];
 const PLAZA=[15,16,4.2];      /* 가운데 광장 (타일 좌표, 반지름) */
+const MASTER=[18.6,18.2];    /* 별빛 마스터가 서 있는 자리 */
 const POND=[9,26.5,2.6,1.5];
 const BUILD=[
  {k:'adv', n:'모험 길',    spr:'adv', x:6,  y:9,   foot:[0,0,0,0],door:[6,9.6]},
@@ -339,6 +340,8 @@ function buildWorld(){BLOCK=Array.from({length:ROWS},()=>Array(COLS).fill(0));co
   for(let ty=1;ty<ROWS-1;ty++){tree(0,ty,'pine');tree(COLS-1,ty,'pine')}
   for(let ty=1;ty<ROWS-1;ty++)for(let tx=1;tx<COLS-1;tx++){if(busy(tx,ty))continue;/* 심플: 가장자리 한 줄 + 안쪽엔 드문드문 */const near=PX?(tx<3||tx>26||ty<3||ty>ROWS-4):tx<2||tx>27||ty<2;if(R()<(near?(PX?.7:.35):(PX?.05:.035))){const k=R();tree(tx,ty,near?(PX&&R()<.25?'pinePink':'pine'):k<.6?'round':'roundPink')}
     else if(R()<.012)PROPS.push({s:R()<.6?'flowers':'bush',x:tx*T+8,y:ty*T+12})}
+  /* 별빛 마스터 앞은 비워 둬요: 마스터를 덮는 나무·덤불은 빼고 그 칸은 걸을 수 있게 */
+  PROPS=PROPS.filter(p=>{if(Math.abs(p.x-MASTER[0]*T)>=30||p.y<MASTER[1]*T||p.y>=MASTER[1]*T+44)return true;if(p.tree)BLOCK[Math.floor(p.y/T)][Math.floor(p.x/T)]=0;return false});
   [[13,12],[17,12],[13,20],[17,20]].forEach(([x,y])=>{PROPS.push({s:'lamp',x:x*T+8,y:y*T+14,lamp:1});BLOCK[y][x]=1});
   [[10,18]].forEach(([x,y])=>{PROPS.push({s:'bench',x:x*T+8,y:y*T+10})});
   if(!NGT)for(let i=19;i<27;i++)if(!BLOCK[29][i]&&i!==23){PROPS.push({s:'fence',x:i*T+8,y:29*T+13})}
@@ -434,7 +437,7 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
   const imp=SHV.eff>=3?{x:26.4*T,y:22.6*T}:null;
   /* 반 친구 (캐릭터 이름만) */
   const friends=[];try{(a.roster?a.roster():[]).filter(p=>p.id!==a.UID&&p.id!=='me'&&p.d&&p.d.char).slice(0,6).forEach((p,i)=>{const sp=(NGT?[[8,22],[22,22],[15,25],[19,22],[15,23],[16,11]]:[[6,22],[24,22],[10,32],[20,32],[15,24],[15,11]])[i];friends.push({c:p.d.char,n:p.d.char.name,x:sp[0]*T+8,y:sp[1]*T+8,dir:0,f:0,ft:0,path:null,wait:1+Math.random()*3,sh:charSheet(p.d.char)})})}catch(e){}
-  const master={x:18.6*T,y:18.2*T,n:SK.MASTER.name};
+  const master={x:MASTER[0]*T,y:MASTER[1]*T,n:SK.MASTER.name};
   const arrowK=!NGT&&course.next?stepBuilding(course.next.k):null;
   let camF=null,tourOn=false,tourK=null,W=0,H=0,Z=2,DPR=1,camX=0,camY=0,near=null,run=true,last=performance.now(),jv=null,talkT=0;
   let SC=1;function size(){const r=wrap.getBoundingClientRect();W=wrap.clientWidth||r.width;H=wrap.clientHeight||r.height;SC=(r.width/W)||1;DPR=Math.min(2,window.devicePixelRatio||1)*Math.max(1,SC);c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.style.width=W+'px';c.style.height=H+'px';Z=Math.max(1.6,Math.min(H/13,W/11)/T)}
@@ -491,13 +494,13 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
     g.drawImage(GROUND,Math.round(camX)*gk,Math.round(camY)*gk,(Math.ceil(W/Z)+1)*gk,(Math.ceil(H/Z)+1)*gk,0,0,(Math.ceil(W/Z)+1)*s,(Math.ceil(H/Z)+1)*s);g.imageSmoothingEnabled=false;
     const list=PROPS.filter(p=>p.x>camX-80&&p.x<camX+W/Z+80&&p.y>camY-20&&p.y<camY+H/Z+130).map(p=>({y:p.y,p}));
     list.push({y:me.y,me:1});friends.forEach(f=>list.push({y:f.y,fr:f}));list.push({y:master.y,ma:1});
-    if(P){const tr=me.trail[0]||[me.x,me.y];list.push({y:tr[1]-1,pet:[tr[0]+(me.fl?17:-17),tr[1]-1]})}
+    if(P){const tr=me.trail[0]||[me.x,me.y];list.push({y:tr[1]-1,pet:[tr[0]+(me.fl?1:-1)*[19,22,25][Math.min(3,Math.max(1,petSt(P)))-1],tr[1]-1]})}
     if(imp)list.push({y:imp.y,imp:1});list.sort((a,b)=>a.y-b.y);
     list.forEach(it=>{if(it.p){const im=SLEEP.has(it.p)?sleepy(it.p.s):SHEET[it.p.s];if(!im)return;g.imageSmoothingEnabled=!!im.hi;g.drawImage(im,Math.round((it.p.x-camX-WI(im)/2)*s),Math.round((it.p.y-camY-HI(im))*s),WI(im)*s,HI(im)*s);g.imageSmoothingEnabled=false}
       else if(it.imp){const im=sprC('v_imp');const k=s*1.3;g.drawImage(im,Math.round((imp.x-camX)*s-im.width*k/2),Math.round((imp.y-camY)*s-im.height*k+Math.sin(now/600)*2*DPR),im.width*k,im.height*k)}
       else if(it.me)drawChar(me,sheet);else if(it.fr)drawChar(it.fr,it.fr.sh);
       else if(it.ma){const im=sprC(SK.MASTER.spr||'master');const k=s*1.2;g.drawImage(im,Math.round((master.x-camX)*s-im.width*k/2),Math.round((master.y-camY)*s-im.height*k+Math.sin(now/400)*DPR),im.width*k,im.height*k)}
-      else if(it.pet){g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse((it.pet[0]-camX)*s,(it.pet[1]-camY)*s,5*s,1.9*s,0,0,7);g.fill();const fr=SK.petFrame(P.id,petSt(P),me.f?'walk':HR>=22||HR<6?'sleep':'idle',now);if(fr){const k=s*24/fr.w,x=Math.round((it.pet[0]-camX)*s),y=Math.round((it.pet[1]-camY)*s);g.save();g.translate(x,y-(fr.hop?Math.abs(Math.sin(now/180))*2*DPR:0));if(me.x<it.pet[0])g.scale(-1,1);g.drawImage(fr.im,fr.x,fr.y,fr.w,fr.h,-fr.w*k/2,-fr.ft*k,fr.w*k,fr.h*k);g.restore();return}const im=petSheet(P.id).c;const k=s*.9;g.drawImage(im,Math.round((it.pet[0]-camX)*s-im.width*k/2),Math.round((it.pet[1]-camY)*s-im.height*k+Math.abs(Math.sin(now/180))*-2*DPR),im.width*k,im.height*k)}});
+      else if(it.pet){g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse((it.pet[0]-camX)*s,(it.pet[1]-camY)*s,5*s,1.9*s,0,0,7);g.fill();const fr=SK.petFrame(P.id,petSt(P),me.f?'walk':HR>=22||HR<6?'sleep':'idle',now);if(fr){const k=s*.62,x=Math.round((it.pet[0]-camX)*s),y=Math.round((it.pet[1]-camY)*s);g.save();g.translate(x,y);if(me.x<it.pet[0])g.scale(-1,1);g.drawImage(fr.im,fr.x,fr.y,fr.w,fr.h,-fr.w*k/2,-fr.ft*k,fr.w*k,fr.h*k);g.restore();return}const im=petSheet(P.id).c;const k=s*.9;g.drawImage(im,Math.round((it.pet[0]-camX)*s-im.width*k/2),Math.round((it.pet[1]-camY)*s-im.height*k+Math.abs(Math.sin(now/180))*-2*DPR),im.width*k,im.height*k)}});
     /* 그늘 안개 (마을 가장자리에서 안쪽으로) · 꾸벅 나무 z */
     {const fa=[SHV.light===0?.07:0,.05,.15,.22,.32][SHV.eff],fw=[26,26,34,52,90][SHV.eff];if(fa>0){const x0=-camX*s,y0=-camY*s,ww=WW*s,hh=WH*s,f=fw*s,col=SHV.eff?'150,140,175':'245,245,255';
       [[x0,y0,x0+f,y0,x0,y0,f,hh],[x0+ww,y0,x0+ww-f,y0,x0+ww-f,y0,f,hh],[x0,y0,x0,y0+f,x0,y0,ww,f],[x0,y0+hh,x0,y0+hh-f,x0,y0+hh-f,ww,f]].forEach(([a1,b1,a2,b2,rx,ry,rw,rh])=>{const gr=g.createLinearGradient(a1,b1,a2,b2);gr.addColorStop(0,`rgba(${col},${fa})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(rx,ry,rw,rh)})}
