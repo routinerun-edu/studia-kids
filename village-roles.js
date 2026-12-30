@@ -136,28 +136,54 @@ V.castle=function(){if((SK.NG&&SK.NG.on()))return SK.NG.castle();const a=A(),t=a
    <p class="tiny muted">25일에 종이 울리면 아래 버튼으로 들어가 [입장하기]를 눌러요.</p>
    <button class="btn" id="go">🏰 레이드 화면 보기</button></div>`;
   a.phone.appendChild(sh);if(a.hydrate)a.hydrate(sh);if(a.evBind)a.evBind(sh);sh.querySelector('#x').onclick=()=>sh.remove();sh.querySelector('#go').onclick=()=>{sh.remove();a.UI.tab='raid';a.render()}};
+/* ---------- 📬 마을 우편함 (12/30): 마을 오른쪽 위. 안 읽은 친구 쪽지·마스터 편지가 있으면 딸랑거리며 빛나고, 누르면 바로 읽어요 ----------
+ * 읽음 기준은 게시판 [편지·쪽지]와 같은 S.notes.seen(마지막으로 본 쪽지 시각). 서버에는 마을에 들어올 때·앱으로 돌아올 때만, 1분에 한 번까지 물어봐요 */
+const MB={uid:null,list:[],at:0,rang:''};
+const mailNew=()=>{const S=A().S,seen=S.notes&&S.notes.seen||'';return MB.uid===A().UID?MB.list.filter(x=>x.at>seen):[]};
+const mailSeen=L=>{const a=A(),S=a.S,N=S.notes=S.notes||{},top=L.reduce((m,x)=>x.at>m?x.at:m,'');if(top>(N.seen||'')){N.seen=top;a.save()}};
+function mailDraw(){const b=document.getElementById('vmail');if(!b)return;const a=A(),n=mailNew().length,m=a.mlUnread?a.mlUnread().length:0,all=n+m,L=mailNew();
+  b.classList.toggle('on',all>0);b.setAttribute('aria-label',all?`우편함, 새 편지 ${all}통`:'우편함');
+  b.innerHTML=`<i>${all?'📬':'📪'}</i>${all?`<em>${all>9?'9+':all}</em>`:''}<small>${n?'친구 쪽지!':m?'편지 왔어!':'우편함'}</small>`;
+  const key=(n?L[0].at:'')+'|'+m;if(all&&MB.rang!==key){MB.rang=key;V.snd&&V.snd('bell')}}
+function mailLoad(){const a=A();if(MB.uid!==a.UID){MB.uid=a.UID;MB.list=[];MB.at=0;MB.rang=''}
+  if(V.DEMO&&!(a.online&&a.online())){if(!MB.at){MB.at=1;const T=h=>new Date(Date.now()-h*36e5).toISOString();MB.list=[{f:'하늘이',m:NOTES[0],s:'⭐',at:T(2)},{f:'콩이',m:NOTES[3],s:'🔥',at:T(26)}]}return}
+  if(a.READONLY||!(a.api&&a.online&&a.online())||Date.now()-MB.at<6e4)return;const uid=a.UID;MB.at=Date.now();
+  a.api('kidNotes').then(j=>{if(MB.uid!==uid||A().UID!==uid)return;MB.list=j.list||[];mailDraw()}).catch(()=>{})}
+V.mail=function(){const b=document.getElementById('vmail');if(!b)return;mailLoad();mailDraw();b.onclick=()=>{V.snd&&V.snd('click');mailOpen()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('vmail')){mailLoad();mailDraw()}});
+function mailOpen(){const a=A(),L=mailNew(),m=a.mlUnread?a.mlUnread().length:0;
+  if(!L.length)return m?a.mlOpen():V.post2('in');
+  const d=document.createElement('div');d.className='modal vmailm';
+  d.innerHTML=`<div class="card" role="dialog" aria-label="친구 쪽지"><h2>📬 친구 쪽지 ${L.length}통이 왔어요!</h2>
+   <div class="vmls">${L.map((x,i)=>`<div class="vml" style="animation-delay:${Math.min(i,6)*.09}s"><span class="stk">${E(x.s)}</span><div><b>${E(x.f)}</b><p>${E(x.m)}</p><small>${noteDay(x.at)}</small></div><button type="button" class="chip" data-re="${i}">답장</button></div>`).join('')}</div>
+   ${m?`<button class="btn ghost" type="button" data-ml>📜 별빛 마스터의 편지 ${m}통도 열기</button>`:''}<button class="btn" type="button" data-x>다 읽었어요!</button></div>`;
+  a.phone.appendChild(d);mailSeen(L);mailDraw();V.snd&&V.snd('item');
+  d.querySelector('[data-x]').onclick=()=>{V.snd&&V.snd('click');d.remove()};d.onclick=e=>{if(e.target===d)d.remove()};
+  const ml=d.querySelector('[data-ml]');if(ml)ml.onclick=()=>{d.remove();a.mlOpen()};
+  d.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{V.snd&&V.snd('click');d.remove();V.post2('out',L[+b.dataset.re].f)})}
+const noteDay=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',weekday:'short'})};
 /* ---------- 📮 깃털 우체국 ---------- */
 /* 서버(k28) kidNotes로 받은 쪽지를 불러오고, kidNote로 보내요. 서버가 아직 옛 버전이면 받은 쪽지 없음 + 보내기 안내만 */
-V.post2=function(tab){const NG_=!!(SK.NG&&SK.NG.on()),a=A(),S=a.S,t=a.TODAY();tab=tab||'in';const L=rivals();
+/* to = 답장할 친구 이름 (같은 이름이 둘이면 직접 고르게 비워 둬요) */
+V.post2=function(tab,to){const NG_=!!(SK.NG&&SK.NG.on()),a=A(),S=a.S,t=a.TODAY();tab=tab||'in';const L=rivals();
   let srv=null,busy=false;const on=!!(a.api&&a.online&&a.online());
   const local=()=>(S.notes&&S.notes.out||[]).filter(x=>x.d===t).length;
   const PT=typeof a.partyHTML==='function'&&a.partyHTML()?()=>a.partyHTML():null;/* 와글와글 왕국 파티 친구 (12/14 [나]에서 옮김) */
-  const sh=document.createElement('div');sh.className='sheet vpost';let pick=null,msg=null,stk=0;
+  const sh=document.createElement('div');sh.className='sheet vpost';let pick=null,msg=null,stk=0;if(to){const f=L.map((x,i)=>i).filter(i=>L[i].n===to);if(f.length===1)pick=f[0]}
   const inbox=()=>srv&&srv.list?srv.list:(V.DEMO?[{f:'하늘이',m:NOTES[0],s:'⭐'},{f:'콩이',m:NOTES[3],s:'🔥'}]:[]);
   const leftN=()=>srv&&srv.left!=null?srv.left:Math.max(0,3-local());
-  const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',weekday:'short'})};
   const draw=()=>{const IN=inbox();sh.innerHTML=`<div class="in"><div class="row between"><h2>${NG_?'🪧 햇살 게시판':'📮 깃털 우체국'}</h2><button class="chip" id="x">나가기</button></div>${NG_?'<div class="vbtabs"><button type="button" id="ngnews">📜 소식</button><button type="button" class="on">💌 편지·쪽지</button></div>':''}
    <div class="vhtabs">${[['in','📬 받은 편지'+(IN.length?' '+IN.length:'')],['out','✉️ 쪽지 보내기']].concat(PT?[['party','👫 파티 친구']]:[]).map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>
    ${tab==='party'?PT()+'<p class="tiny muted">와글와글 왕국은 파티 친구를 한 명 고를 수 있어요. 다시 누르면 풀려요.</p>':tab==='in'?`<button class="vpl master" id="ml">📜 <b>별빛 마스터의 편지</b><small>${a.mlAll&&a.mlAll().length?a.mlAll().length+'통':'아직 없어요'}</small></button>
      ${on&&!srv?'<p class="small muted">🕊️ 깃털 쪽지를 가져오는 중…</p>':''}
-     ${IN.map(x=>`<div class="vpl"><span class="stk">${E(x.s)}</span><b>${E(x.f)}</b><span>${E(x.m)}</span>${x.at?`<small>${when(x.at)}</small>`:''}</div>`).join('')||(on&&!srv?'':'<p class="small muted">친구 쪽지가 오면 여기 보여요. (최근 2주)</p>')}`
+     ${IN.map(x=>`<div class="vpl"><span class="stk">${E(x.s)}</span><b>${E(x.f)}</b><span>${E(x.m)}</span>${x.at?`<small>${noteDay(x.at)}</small>`:''}</div>`).join('')||(on&&!srv?'':'<p class="small muted">친구 쪽지가 오면 여기 보여요. (최근 2주)</p>')}`
    :`<p class="small">친구를 고르고, 응원 문장과 스티커를 골라 보내요. 하루 3통 · 정해진 문장만 보낼 수 있어요(선생님도 볼 수 있어요).</p>
      <h4>1. 누구에게?</h4><div class="vpf">${L.map((x,i)=>`<button type="button" data-f="${i}" class="${pick===i?'on':''}">${SK.heroTag(x.c,2)}<b>${E(x.n)}</b></button>`).join('')||'<p class="small muted">아직 친구 목록이 없어요.</p>'}</div>
      <h4>2. 뭐라고?</h4><div class="vpm">${NOTES.map((n,i)=>`<button type="button" data-m="${i}" class="${msg===i?'on':''}">${E(n)}</button>`).join('')}</div>
      <h4>3. 스티커</h4><div class="vps">${STK.map((s,i)=>`<button type="button" data-s="${i}" class="${stk===i?'on':''}">${s}</button>`).join('')}</div>
      <button class="btn" id="send" ${pick==null||msg==null||busy?'disabled':''}>${busy?'날아가는 중…':`🕊️ 깃털 쪽지 보내기 (오늘 남은 ${leftN()}통)`}</button>`}</div>`;
     a.hydrate(sh);sh.querySelector('#x').onclick=()=>sh.remove();{const nn=sh.querySelector('#ngnews');if(nn)nn.onclick=()=>{sh.remove();V.news()}}
-    sh.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
+    sh.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;if(tab==='in'&&srv){mailSeen(srv.list);mailDraw()}draw()});
     sh.querySelectorAll('[data-party]').forEach(b=>b.onclick=()=>{a.setParty(b.dataset.party);draw()});
     const ml=sh.querySelector('#ml');if(ml)ml.onclick=()=>{if(a.mlAll().length){sh.remove();a.mlOpen(true)}else a.toast('아직 마스터 편지가 없어요')};
     sh.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{pick=+b.dataset.f;draw()});sh.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{msg=+b.dataset.m;draw()});sh.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{stk=+b.dataset.s;draw()});
@@ -167,7 +193,7 @@ V.post2=function(tab){const NG_=!!(SK.NG&&SK.NG.on()),a=A(),S=a.S,t=a.TODAY();ta
         catch(e){a.toast(e.code==='bad_action'?'쪽지함을 여는 중이에요. 곧 보낼 수 있어요!':(e.message||'못 보냈어요'))}busy=false;draw();return}
       keep();V.snd&&V.snd('magic');a.toast(`🕊️ ${f.n}에게 쪽지를 보냈어요!`);pick=null;msg=null;draw()}};
   a.phone.appendChild(sh);draw();
-  if(on)a.api('kidNotes').then(j=>{srv={list:j.list||[],left:j.left};const seen=(S.notes=S.notes||{}).seen||'';if(srv.list[0]&&srv.list[0].at>seen){S.notes.seen=srv.list[0].at;a.save()}if(sh.isConnected)draw()}).catch(()=>{srv={list:[],left:null};if(sh.isConnected)draw()})};
+  if(on)a.api('kidNotes').then(j=>{srv={list:j.list||[],left:j.left};if(tab==='in'){mailSeen(srv.list);mailDraw()}if(sh.isConnected)draw()}).catch(()=>{srv={list:[],left:null};if(sh.isConnected)draw()})};
 /* ---------- 🌀 보스 문 (지도) ---------- */
 V.gates=function(){const a=A(),t=a.TODAY();let wOpen=false,mOpen=false,wTxt='금요일에 열려요',mTxt='다음 달 1일에 열려요';
   try{if(window.MR&&MR.soloPeriod){const W=MR.soloPeriod('w',t);wOpen=t>=W.go&&t<=W.to;const M=MR.soloPeriod('m',t);mOpen=!!M.open;if(!mOpen&&t.slice(0,7)>=MR.C.solo.mFrom.slice(0,7))mTxt='월말 레이드가 끝나면 다음 달 1일에 열려요'}
@@ -212,5 +238,14 @@ const css2=`.vaty{display:inline-block;font-style:normal;font-weight:800;font-si
 .vahpn{font-size:11px;font-weight:900;color:#3A2418}.vast{font-size:10px;line-height:1.3;color:#5b4a3a}.vadm.miss{color:#BFE3FF;font-size:15px}
 .vavs small{display:block;font-size:10px;color:#7A2E20;white-space:nowrap}
 .vapet .gpet{display:block}`;
-const st=document.createElement('style');st.textContent=css+css2;document.head.appendChild(st);
+const css3=`.vmail{position:absolute;right:8px;top:calc(66px + env(safe-area-inset-top,0px));min-width:62px;border:2px solid #3A2418;border-radius:14px;background:rgba(255,247,224,.86);box-shadow:0 3px 0 rgba(58,36,24,.5);padding:4px 7px 5px;font:inherit;color:#3A2418;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.vmail i{font-style:normal;font-size:27px;line-height:1.15;transform-origin:50% 90%}.vmail small{font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap}
+.vmail em{position:absolute;right:-5px;top:-8px;min-width:21px;height:21px;line-height:17px;border:2px solid #fff;border-radius:99px;background:#E2453C;color:#fff;font-style:normal;font-size:12px;font-weight:900;text-align:center;padding:0 3px;box-sizing:border-box}
+.vmail.on{background:linear-gradient(#FFF6C9,#FFD84A);animation:vmGlow 1.5s ease-in-out infinite}.vmail.on i{animation:vmRing 2.2s ease-in-out infinite}
+@keyframes vmGlow{0%,100%{box-shadow:0 3px 0 #3A2418,0 0 6px 2px rgba(255,226,122,.7)}50%{box-shadow:0 3px 0 #3A2418,0 0 20px 9px rgba(255,236,150,.95)}}
+@keyframes vmRing{0%,45%,100%{transform:rotate(0)}6%,18%,30%{transform:rotate(-16deg)}12%,24%,36%{transform:rotate(16deg)}}
+.vmailm .card{max-width:420px;display:flex;flex-direction:column;gap:10px}.vmailm h2{text-align:center;font-size:19px}.vmls{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto}
+.vml{display:flex;align-items:center;gap:10px;background:#FFFDF4;border:2px solid #E7D2A4;border-radius:14px;padding:10px 12px;animation:vmIn .35s backwards}.vml .stk{font-size:30px}.vml div{flex:1;min-width:0}.vml p{margin:2px 0;font-size:15px;color:#3A2418}.vml small{color:#7A5A44;font-size:12px}.vml .chip{flex:none}
+@keyframes vmIn{from{transform:translateY(14px) scale(.94);opacity:0}}@media (prefers-reduced-motion:reduce){.vmail.on i,.vml{animation:none}}`;
+const st=document.createElement('style');st.textContent=css+css2+css3;document.head.appendChild(st);
 })();

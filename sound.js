@@ -29,6 +29,7 @@
     kill(t){[72,76,79,84].forEach((n,i)=>tone(t+i*0.09,N(n),0,0.16,'square',0.13));[60,64,67,72].forEach(n=>tone(t+0.4,N(n),0,0.7,'triangle',0.12));noise(t+0.4,0.5,0.12,6000,0.5)},
     heal(t){[76,72,69,64].forEach((n,i)=>tone(t+i*0.07,N(n),N(n)*0.97,0.12,'triangle',0.13))},
     item(t){[84,88,91].forEach((n,i)=>tone(t+i*0.06,N(n),0,0.1,'square',0.09))},
+    bell(t){[0,0.16,0.32,0.62,0.78].forEach((d,i)=>{const f=i%2?2093:2637;tone(t+d,f,0,0.3,'sine',0.14);tone(t+d,f*2.4,0,0.12,'triangle',0.04)})},/* 우편함 딸랑딸랑 */
     error(t){tone(t,220,180,0.16,'square',0.12)},
     /* 던전 보스 대표 기술 효과음 */
     warn(t){[0,0.16,0.32].forEach(d=>tone(t+d,1320,0,0.08,'square',0.09))},

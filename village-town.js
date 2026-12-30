@@ -374,14 +374,14 @@ V.renderTown=function(){ngTown();if(V.loadNews)V.loadNews();const a=A(),S=a.S,v=
   a.scr.innerHTML=`<div class="vtown"><div class="vhud"><div class="vnm">${E(S.char.name)}<small>햇살 마을 · ${Number(t.slice(5,7))}월 ${ms}점</small></div>
     <div class="vres"><span title="궁극기 게이지">⚡${S.gauge||0}%</span><span>🍪 ${typeof a.cookies==='function'?a.cookies():''}</span></div></div>
    <div class="vworld" id="vworld"><canvas id="vcv"></canvas><div class="vtalk" id="vtalk" hidden></div>
-    <div class="vjoy" id="vjoy"><i></i></div><button class="venter${PX?' px':''}" id="venter" type="button" hidden><b>들어가기</b><small></small></button>${PX?`<div class="vstat2"><b>${E(S.char.name)}</b>${NGT?`<br>⭐ ${ms}`:` · ${Number(t.slice(5,7))}월 ${ms}점<br>⚡ ${S.gauge||0}%`} · 🍪 ${typeof a.cookies==='function'?a.cookies():''}</div>`:''}</div>
+    <div class="vjoy" id="vjoy"><i></i></div><button class="venter${PX?' px':''}" id="venter" type="button" hidden><b>들어가기</b><small></small></button>${PX?`<div class="vstat2"><b>${E(S.char.name)}</b>${NGT?`<br>⭐ ${ms}`:` · ${Number(t.slice(5,7))}월 ${ms}점<br>⚡ ${S.gauge||0}%`} · 🍪 ${typeof a.cookies==='function'?a.cookies():''}</div>`:''}${V.mail?'<button class="vmail" id="vmail" type="button"></button>':''}</div>
    ${NGT?`<div class="ngquick vnext0">${SK.NG.quick.map(([k,ic,n])=>`<button type="button" data-q="${k}"><i>${ic}</i>${n}</button>`).join('')}</div>`:c.on?(nx?`<button class="vnext" type="button" id="vnext"><small>${c.why==='new'?'처음 며칠은 이 버튼만 따라와요':'다시 왔구나! 버튼만 따라와요'} · ${c.steps.filter(x=>x.ok).length}/${c.steps.filter(x=>!x.skip).length}</small><b>다음 ▶ ${nx.ic} ${E(nx.n)}</b></button>`:`<div class="vnext done"><b>🎉 오늘 할 일 끝! 내일 또 만나</b></div>`)
      :`<button class="vnext lite" type="button" id="vboard"><b>🪧 오늘 할 일 ${c.steps.filter(x=>x.ok).length}/${c.steps.filter(x=>!x.skip).length}</b><small>${nx?'다음: '+nx.ic+' '+E(nx.n)+((nx.k==='check'||nx.k==='emo'||nx.k==='adv')?' · 누르면 바로 열려요 ▶':' · 노란 화살표를 따라가요'):'다 했어요! 모험 길에서 더 놀 수 있어요'}</small></button>`}</div>`;
   if(PX){const was=document.body.classList.contains('vfull');document.body.classList.add('vfull');if(!was&&window.SK_FIT)window.SK_FIT()}
   /* 화면 높이에 맞춰 마을 창을 꽉 채워요 (아래 버튼·탭은 보이게). 픽셀 모드는 CSS(body.vfull)가 늘 맞춰요: 한 번 재는 방식은 주소창이 나타나면 아래 버튼이 가려졌어요 (12/30) */
   if(!PX){const w=a.scr.querySelector('#vworld'),nb=a.scr.querySelector('.vnext,.ngquick'),nav=document.querySelector('.nav,.tabs');if(w){const top=w.getBoundingClientRect().top,bot=nav&&nav.getBoundingClientRect().top>top?nav.getBoundingClientRect().top:window.innerHeight;const sc=(w.getBoundingClientRect().width/(w.offsetWidth||1))||1,h=Math.round((bot-top-(nb?nb.getBoundingClientRect().height+16*sc:12*sc))/sc);if(h>380)w.style.height=Math.min(h,1100)+'px'}}
   {const q=a.scr.querySelector('#vquest');if(q)q.onclick=()=>q.classList.toggle('open')}
-  start(c);
+  start(c);if(V.mail)V.mail();
   a.scr.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>enter(b.dataset.q));
   const nb=a.scr.querySelector('#vnext');if(nb&&nx)nb.onclick=()=>{V.snd('confirm');const k=stepBuilding(nx.k);goTo(k,true)};
   const bb=a.scr.querySelector('#vboard');if(bb)bb.onclick=()=>{V.snd('confirm');if(nx&&(nx.k==='check'||nx.k==='emo'||nx.k==='adv')){V.lastAt='board';nx.go();a.render();window.scrollTo&&window.scrollTo(0,0)}else goTo('board',true)};
