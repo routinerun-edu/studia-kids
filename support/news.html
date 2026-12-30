@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-1739">
-<link rel="stylesheet" href="style.css?v=2026.12.30-1739">
-<script src="../game-data.js?v=2026.12.30-1739"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-1743">
+<link rel="stylesheet" href="style.css?v=2026.12.30-1743">
+<script src="../game-data.js?v=2026.12.30-1743"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -29,6 +29,8 @@
 var NEWS=[
 {type:'notice',date:'2026-12-30',title:'⚔️ 주간 보스 20마리와 이야기 친구들이 새 그림이 됐어요',
   body:'<ul><li><b>주간 보스 20마리</b>가 저마다 자기 모습으로 나와요. 힘을 모을 때, 공격할 때, 쓰러질 때 자세도 바뀌어요.</li><li><b>히어로 일지</b>: 부엉 사서 보리, 꾸벅 나무, 후드 쓴 아이, 포근이 새 그림으로 나와요.</li><li>쿠키, 별, 알 조각 같은 <b>작은 그림</b>과 <b>앱 아이콘</b>도 바뀌었어요. 홈 화면 아이콘이 예전 그림이면 지우고 다시 추가하면 돼요. 그대로 써도 괜찮아요.</li><li>체력, 공격, 보상은 <b>그대로</b>예요.</li></ul>'},
+{type:'notice',date:'2026-12-30',title:'⚔️ 스킬과 궁극기가 새 그림으로 바뀌었어요',
+  body:'<ul><li>모험 들판에서 쓰는 <b>스킬 12가지</b>와 <b>궁극기 8가지</b>의 효과를 모두 새로 그렸어요. 블랙홀, 덩굴 덫, 번개, 얼음 폭풍을 직접 써 봐요!</li><li>출발 준비, 내 집, 들판 버튼에 스킬마다 <b>그림 아이콘</b>이 생겼어요.</li><li>세기와 다시 쓰는 시간은 그대로예요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'📖 히어로 일지 이야기를 모두 새로 썼어요',
   body:'<ul><li>하늘에서 떨어진 덜렁이 마녀 <b>별빛 마스터</b>와 함께하는 새 이야기 <b>12장</b>이에요.</li><li>전에 읽은 쪽도 🏰 망루 성 → <b>📖 히어로 일지</b>에서 새 글로 다시 볼 수 있어요.</li><li>걸어온 칸, 열린 쪽, 보상은 <b>그대로</b>예요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🧙‍♀️ 별빛 마스터와 몬스터가 새 모습으로 바뀌었어요',
@@ -331,6 +333,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-1739"></script>
+<script src="site.js?v=2026.12.30-1743"></script>
 </body>
 </html>
