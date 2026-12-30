@@ -174,3 +174,5 @@ footer{padding-bottom:110px}body{font-size:16.5px}.top>div{padding:0 14px;gap:4p
 @media(max-width:700px){.sc{min-height:80svh}.sky{--sea:67.2svh}.last{min-height:460px}}
 /* 영상 */
 video{display:block;width:100%;height:auto;background:#10162f}.film video{border-radius:18px;margin-top:28px;aspect-ratio:16/9}
+
+@media(min-width:701px){.places.three{grid-template-columns:repeat(3,1fr)}}.places a{text-decoration:none}

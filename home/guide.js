@@ -55,4 +55,16 @@
       p.innerHTML='<div class="quizr"><i class="hr" style="background-image:url('+Q.dataset.art+r[3]+'.png)"></i><div><h3>'+r[0]+' 어때?</h3><p>'+r[1]+'</p><p><b>먼저 써 볼 조합</b> '+r[2]+'</p></div></div><div class="pk"><button type="button">다시 해 보기</button></div>';
       $('.pk button',p).onclick=start}
     start()})();
+
+  /* 도서관 지도: 이름을 누르면 사진과 하는 일 */
+  var L=$('#lmap');
+  if(L)(function(){var D=JSON.parse($('#lmapd').textContent),c=$('#lmapc'),b=$$('button',L),im=$('img',c),base=im.getAttribute('src').replace('room.webp','');
+    b.forEach(function(x){x.onclick=function(){var d=D[+x.dataset.m];b.forEach(function(y){y.setAttribute('aria-pressed',y===x)});im.src=base+d.i+'.webp';$('h3',c).textContent=d.n;$('p',c).textContent=d.d;$('a',c).setAttribute('href',d.u)}})})();
+
+  /* 꽃 계산: 25분 횟수와 건물 미션으로 며칠 걸리나 */
+  var F=$('#flowc');
+  if(F)(function(){var r=$('input[type=range]',F),k=$('.ck input',F),o=$('.out',F),b=$$('.pk button',F),t=b.filter(function(x){return x.getAttribute('aria-pressed')==='true'})[0];
+    function draw(){var n=+r.value,d=n+(k.checked?5:0),nm=t.textContent.replace(/ \d+$/,''),f=+t.dataset.f;
+      o.textContent=d?'하루에 '+d+'송이, '+nm+' '+f+'송이는 '+(Math.ceil(f/d)===1?'하루면':Math.ceil(f/d)+'일이면')+' 모여요.':'25분을 한 번만 해도 꽃이 피기 시작해요.'}
+    r.oninput=k.onchange=draw;b.forEach(function(x){x.onclick=function(){t=x;b.forEach(function(y){y.setAttribute('aria-pressed',y===x)});draw()}});draw()})();
 })();
