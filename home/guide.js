@@ -52,7 +52,7 @@
     function ask(){var q=D.q[n];p.innerHTML='<h3>'+q[0]+'</h3><p class="note">'+(n+1)+' / '+D.q.length+'</p><div class="pk col">'+q[1].map(function(a){return '<button type="button">'+a[0]+'</button>'}).join('')+'</div>';
       $$('button',p).forEach(function(b,i){b.onclick=function(){var j=q[1][i][1];sc[j]=(sc[j]||0)+1+n*.1;++n<D.q.length?ask():done()}})}
     function done(){var j=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]})[0],r=D.r[j];
-      p.innerHTML='<div class="quizr"><i class="hr" style="background-image:url('+Q.dataset.art+r[3]+'.png)"></i><div><h3>'+r[0]+' 어때?</h3><p>'+r[1]+'</p><p><b>먼저 써 볼 조합</b> '+r[2]+'</p></div></div><div class="pk"><button type="button">다시 해 보기</button></div>';
+      p.innerHTML='<div class="quizr">'+(D.k?'<img src="'+r[3]+'" alt="">':'<i class="hr" style="background-image:url('+Q.dataset.art+r[3]+'.png)"></i>')+'<div><h3>'+r[0]+(D.k?D.k:' 어때?')+'</h3><p>'+r[1]+'</p><p>'+(D.k?r[2]:'<b>먼저 써 볼 조합</b> '+r[2])+'</p></div></div><div class="pk"><button type="button">다시 해 보기</button></div>';
       $('.pk button',p).onclick=start}
     start()})();
 
@@ -67,4 +67,29 @@
     function draw(){var n=+r.value,d=n+(k.checked?5:0),nm=t.textContent.replace(/ \d+$/,''),f=+t.dataset.f;
       o.textContent=d?'하루에 '+d+'송이, '+nm+' '+f+'송이는 '+(Math.ceil(f/d)===1?'하루면':Math.ceil(f/d)+'일이면')+' 모여요.':'25분을 한 번만 해도 꽃이 피기 시작해요.'}
     r.oninput=k.onchange=draw;b.forEach(function(x){x.onclick=function(){t=x;b.forEach(function(y){y.setAttribute('aria-pressed',y===x)});draw()}});draw()})();
+
+  /* 문명: 하루 몇 과목이면 며칠 만에 다음 시대 */
+  var E=$('#erac');
+  if(E)(function(){var r=$('input',E),o=$('.out',E),A=E.dataset.at.split('|').map(function(x){x=x.split(',');return [x[0],+x[1]]});
+    function draw(){var n=+r.value*30,mx=Math.ceil(A[4][1]/30);o.textContent='하루 '+r.value+'과목이면 '+n+'P씩 자라요.';
+      $('.days',E).innerHTML=A.map(function(a){var d=Math.ceil(a[1]/n);return '<li><b>'+a[0]+'</b><i style="width:'+Math.max(4,d/mx*100)+'%"></i><span>'+d+'일째</span></li>'}).join('')}
+    r.oninput=draw;draw()})();
+
+  /* 문명: 시대로 건물 골라 보기 */
+  var K=$('#erapick');
+  if(K)$$('button',K).forEach(function(b,i,all){b.onclick=function(){var e=b.dataset.e;all.forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+    $$('.zone').forEach(function(z){var n=0;$$('li[data-e]',z).forEach(function(l){var on=e==='-1'||l.dataset.e===e;l.hidden=!on;n+=on});z.hidden=!n})}});
+
+  /* 문명: 연구 길 그림 */
+  var X=$('#techt');
+  if(X)(function(){var D=JSON.parse($('#techd').textContent),c=$('.card',X),b=$$('[data-t]',X);
+    function chain(id,out){D[id].p.forEach(function(p){chain(p,out)});if(out.indexOf(id)<0)out.push(id);return out}
+    function show(id){var t=D[id],w=chain(id,[]),sum=w.reduce(function(a,x){return a+D[x].c},0);
+      b.forEach(function(x){x.classList.toggle('way',w.indexOf(x.dataset.t)>=0);x.setAttribute('aria-pressed',x.dataset.t===id)});
+      c.innerHTML='<h3>'+t.n+'</h3><p>'+t.d+'</p><p><b>'+t.e+', '+t.c+'P</b>'+(t.o.length?'<br>열리는 건물: '+t.o.join(', '):'')+'</p>'+(w.length>1?'<ol class="seq">'+w.map(function(x){return '<li>'+D[x].n+'</li>'}).join('')+'</ol><p>처음부터 모두 합쳐 <b>'+sum.toLocaleString()+'P</b></p>':'<p>먼저 할 연구 없이 바로 할 수 있어요.</p>')}
+    b.forEach(function(x){x.onclick=function(){show(x.dataset.t)}});show('writing')})();
+
+  /* 문명: 오늘의 미니게임 (한국 시간) */
+  var Y=$('#todaymg');
+  if(Y){var w=new Date(Date.now()+9*36e5).getUTCDay();Y.innerHTML='오늘은 '+'일월화수목금토'[w]+'요일, <b>'+Y.dataset.m.split('|')[w]+'</b> 날이에요.';var li=$('.week7 [data-w="'+w+'"]');if(li)li.classList.add('on')}
 })();

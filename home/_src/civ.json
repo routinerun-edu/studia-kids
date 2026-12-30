@@ -1,0 +1,1446 @@
+{
+ "ERAS": [
+  {
+   "name": "석기시대",
+   "at": 0,
+   "hall": "stone",
+   "guard": "village"
+  },
+  {
+   "name": "고대 문명",
+   "at": 240,
+   "hall": "ancient",
+   "guard": "shield"
+  },
+  {
+   "name": "중세시대",
+   "at": 500,
+   "hall": "medieval",
+   "guard": "castle"
+  },
+  {
+   "name": "산업시대",
+   "at": 850,
+   "hall": "industrial",
+   "guard": "engineer"
+  },
+  {
+   "name": "현대시대",
+   "at": 1250,
+   "hall": "modern",
+   "guard": "radar"
+  },
+  {
+   "name": "미래시대",
+   "at": 1800,
+   "hall": "future",
+   "guard": "robot"
+  }
+ ],
+ "MISSIONS": [
+  {
+   "id": "attend",
+   "name": "출석하기",
+   "p": 10,
+   "kind": "attend",
+   "art": "decor/flag"
+  },
+  {
+   "id": "math",
+   "name": "수학",
+   "p": 30,
+   "kind": "study",
+   "by": "me",
+   "art": "tech/gear"
+  },
+  {
+   "id": "english",
+   "name": "영어",
+   "p": 30,
+   "kind": "study",
+   "by": "me",
+   "art": "tech/worldlib"
+  },
+  {
+   "id": "korean",
+   "name": "국어",
+   "p": 30,
+   "kind": "study",
+   "by": "me",
+   "art": "tech/writing"
+  },
+  {
+   "id": "ebs",
+   "name": "EBS 및 탐구",
+   "p": 30,
+   "kind": "study",
+   "by": "teacher",
+   "art": "tech/compass"
+  },
+  {
+   "id": "reading",
+   "name": "독서",
+   "p": 20,
+   "kind": "study",
+   "art": "building/library"
+  },
+  {
+   "id": "review",
+   "name": "숙제·오답 복습",
+   "p": 20,
+   "kind": "study",
+   "by": "teacher",
+   "art": "tech/paper"
+  },
+  {
+   "id": "wake",
+   "name": "스스로 일어나기",
+   "p": 10,
+   "kind": "habit",
+   "art": "tech/signal"
+  },
+  {
+   "id": "desk",
+   "name": "책상 정리",
+   "p": 10,
+   "kind": "habit",
+   "art": "tech/gather"
+  },
+  {
+   "id": "pack",
+   "name": "내일 준비물 챙기기",
+   "p": 10,
+   "kind": "habit",
+   "art": "tech/rescue"
+  }
+ ],
+ "TRIBES": [
+  {
+   "id": "solar",
+   "name": "솔라족",
+   "title": "태양의 건축가",
+   "buddy": "해롱이",
+   "land": "사막과 오아시스",
+   "good": [
+    "건축",
+    "수학",
+    "자원 생산"
+   ],
+   "line": "한 번 시작한 일은 끝까지! 커다란 피라미드도 벽돌 하나부터 쌓아요.",
+   "model": "고대 이집트"
+  },
+  {
+   "id": "athena",
+   "name": "아테나족",
+   "title": "지혜의 탐구자",
+   "buddy": "루",
+   "land": "푸른 지중해 해안",
+   "good": [
+    "독서",
+    "철학",
+    "연구"
+   ],
+   "line": "왜 그럴까? 궁금한 게 생기면 책을 펴고 끝까지 알아봐요.",
+   "model": "고대 그리스"
+  },
+  {
+   "id": "hanul",
+   "name": "한울족",
+   "title": "창조의 발명가",
+   "buddy": "봄이",
+   "land": "산과 폭포, 벚꽃 계곡",
+   "good": [
+    "언어",
+    "발명",
+    "문화"
+   ],
+   "line": "한글도 측우기도 우리가! 모두에게 도움이 되는 것을 만들어요.",
+   "model": "우리나라 조선"
+  },
+  {
+   "id": "nordic",
+   "name": "노르딕족",
+   "title": "개척의 탐험가",
+   "buddy": "설이",
+   "land": "설산과 오로라",
+   "good": [
+    "탐험",
+    "개척",
+    "도전"
+   ],
+   "line": "눈보라가 불어도 괜찮아! 아무도 가 보지 않은 바다로 떠나요.",
+   "model": "북유럽"
+  },
+  {
+   "id": "terra",
+   "name": "테라족",
+   "title": "미래의 과학자",
+   "buddy": "토리",
+   "land": "수정 광산과 빛나는 숲",
+   "good": [
+    "과학",
+    "공학",
+    "기술 연구"
+   ],
+   "line": "실험은 틀려도 재미있어! 신비한 수정으로 새 기술을 찾아요.",
+   "model": "미래 과학 문명"
+  }
+ ],
+ "BUILDINGS": [
+  {
+   "id": "farm",
+   "max": 3,
+   "zone": "farm",
+   "era": 0,
+   "cost": 90,
+   "desc": "농부가 곡식을 길러요.",
+   "pair": "우물이 있으면 수비대 체력 +3"
+  },
+  {
+   "id": "fire",
+   "max": 2,
+   "zone": "life",
+   "era": 0,
+   "cost": 40,
+   "desc": "주민들이 불가에 모여 이야기를 나눠요."
+  },
+  {
+   "id": "hut",
+   "max": 3,
+   "zone": "life",
+   "era": 0,
+   "cost": 60,
+   "desc": "주민들이 모여 사는 집이에요."
+  },
+  {
+   "id": "well",
+   "max": 2,
+   "zone": "farm",
+   "era": 0,
+   "cost": 110,
+   "desc": "농장에 맑은 물을 대요.",
+   "pair": "농장이 있으면 수비대 체력 +3"
+  },
+  {
+   "id": "library",
+   "max": 2,
+   "zone": "study",
+   "era": 1,
+   "cost": 150,
+   "need": "writing",
+   "desc": "연구원이 책을 읽고 기록해요."
+  },
+  {
+   "id": "temple",
+   "max": 1,
+   "zone": "study",
+   "era": 1,
+   "cost": 180,
+   "desc": "마을의 역사를 기리는 신전이에요."
+  },
+  {
+   "id": "wall",
+   "max": 1,
+   "zone": "guard",
+   "era": 1,
+   "cost": 220,
+   "need": "metal",
+   "desc": "수비대가 머물며 마을을 지켜요.",
+   "effect": "방어 +2",
+   "pair": "연구소가 있으면 공격 +1"
+  },
+  {
+   "id": "mill",
+   "max": 2,
+   "zone": "farm",
+   "era": 2,
+   "cost": 240,
+   "need": "metal",
+   "desc": "바람의 힘으로 곡식을 빻아요."
+  },
+  {
+   "id": "lab",
+   "max": 2,
+   "zone": "study",
+   "era": 2,
+   "cost": 300,
+   "need": "compass",
+   "desc": "연구원이 새로운 것을 발명해요.",
+   "pair": "수호 요새가 있으면 공격 +1"
+  },
+  {
+   "id": "train",
+   "max": 2,
+   "zone": "out",
+   "era": 3,
+   "cost": 370,
+   "need": "steam",
+   "desc": "먼 마을까지 물건을 실어 날라요."
+  },
+  {
+   "id": "power",
+   "max": 1,
+   "zone": "out",
+   "era": 4,
+   "cost": 480,
+   "need": "energy",
+   "desc": "온 마을에 밤낮으로 전기를 보내요."
+  },
+  {
+   "id": "rocket",
+   "max": 1,
+   "zone": "out",
+   "era": 5,
+   "cost": 650,
+   "need": "ai",
+   "desc": "우주에서 지구를 관찰해요."
+  },
+  {
+   "id": "beacon",
+   "max": 1,
+   "zone": "guard",
+   "era": 0,
+   "cost": 70,
+   "need": "signal",
+   "name": "봉화대",
+   "desc": "불빛으로 위험을 미리 알려요.",
+   "effect": "체력 +2"
+  },
+  {
+   "id": "smith",
+   "max": 1,
+   "zone": "guard",
+   "era": 1,
+   "cost": 160,
+   "need": "metal",
+   "name": "대장간",
+   "desc": "도구를 단단하게 두드려요.",
+   "effect": "공격 +1"
+  },
+  {
+   "id": "stable",
+   "max": 1,
+   "zone": "guard",
+   "era": 1,
+   "cost": 150,
+   "need": "horse",
+   "name": "기마 훈련소",
+   "desc": "말과 함께 빠르게 달려요.",
+   "effect": "특수 공격 +1"
+  },
+  {
+   "id": "rampart",
+   "max": 1,
+   "zone": "guard",
+   "era": 2,
+   "cost": 220,
+   "need": "fort",
+   "name": "성벽 망루",
+   "desc": "높은 곳에서 마을을 살펴요.",
+   "effect": "방어 +1"
+  },
+  {
+   "id": "depot",
+   "max": 1,
+   "zone": "guard",
+   "era": 3,
+   "cost": 260,
+   "need": "supply",
+   "name": "보급소",
+   "desc": "필요한 물건을 가득 쌓아 둬요.",
+   "effect": "체력 +3"
+  },
+  {
+   "id": "tower",
+   "max": 1,
+   "zone": "guard",
+   "era": 4,
+   "cost": 320,
+   "need": "radio",
+   "name": "통신탑",
+   "desc": "수비대가 서로 바로 연락해요.",
+   "effect": "체력 +4"
+  },
+  {
+   "id": "hangar",
+   "max": 1,
+   "zone": "guard",
+   "era": 5,
+   "cost": 450,
+   "need": "robot",
+   "name": "로봇 격납고",
+   "desc": "로봇 친구들이 쉬고 정비해요.",
+   "effect": "공격 +1"
+  }
+ ],
+ "JOBS": [
+  {
+   "id": "guard",
+   "name": "수비대",
+   "line": "마을을 지켜요",
+   "from": [
+    "wall"
+   ],
+   "techs": [
+    "guard",
+    "fort",
+    "engineer",
+    "radar",
+    "robot"
+   ],
+   "looks": [
+    "guard1",
+    "guard2",
+    "guard3",
+    "guard4",
+    "guard5"
+   ]
+  },
+  {
+   "id": "rush",
+   "name": "돌격대",
+   "line": "앞으로 나가 공격해요",
+   "from": [
+    "stable"
+   ],
+   "techs": [
+    "horse",
+    "supply",
+    "rescue",
+    "air",
+    "shield"
+   ],
+   "looks": [
+    "rush1",
+    "rush2",
+    "rush3",
+    "rush4",
+    "rush5"
+   ]
+  },
+  {
+   "id": "bow",
+   "name": "궁수대",
+   "line": "멀리서 공격해요",
+   "from": [
+    "rampart"
+   ],
+   "techs": [
+    "horse",
+    "supply",
+    "rescue",
+    "air",
+    "shield"
+   ],
+   "looks": [
+    "bow1",
+    "bow2",
+    "bow3",
+    "bow4",
+    "bow5"
+   ]
+  },
+  {
+   "id": "farmer",
+   "name": "농부",
+   "line": "곡식을 길러요",
+   "from": [
+    "farm",
+    "mill"
+   ],
+   "techs": [
+    "water",
+    "gear",
+    "steam",
+    "energy",
+    "ai"
+   ],
+   "looks": [
+    "farmer",
+    "farmer",
+    "farmer3",
+    "farmer3",
+    "farmer5"
+   ]
+  },
+  {
+   "id": "scholar",
+   "name": "연구원",
+   "line": "새 기술을 찾아요",
+   "from": [
+    "library",
+    "lab"
+   ],
+   "techs": [
+    "writing",
+    "print",
+    "school",
+    "net",
+    "ai"
+   ],
+   "looks": [
+    "scholar",
+    "scholar",
+    "scholar3",
+    "scholar3",
+    "scholar5"
+   ]
+  },
+  {
+   "id": "tech",
+   "name": "기술자",
+   "line": "기계를 고쳐요",
+   "from": [
+    "train",
+    "power",
+    "rocket"
+   ],
+   "techs": [
+    null,
+    null,
+    "steam",
+    "energy",
+    "ai"
+   ],
+   "looks": [
+    null,
+    null,
+    "tech3",
+    "tech3",
+    "tech5"
+   ]
+  }
+ ],
+ "GEARS": [
+  {
+   "id": "axe",
+   "look": [
+    [
+     "튼튼 도끼",
+     "gear/axe"
+    ],
+    [
+     "강철 도끼",
+     "gear/atk2"
+    ],
+    [
+     "톱니 망치",
+     "gear/atk3"
+    ],
+    [
+     "튼튼 망치",
+     "gear/atk4"
+    ],
+    [
+     "별빛 망치",
+     "gear/atk5"
+    ]
+   ],
+   "stat": "atk",
+   "add": 1,
+   "effect": "공격 +1",
+   "lv": [
+    [
+     0,
+     60
+    ],
+    [
+     2,
+     150
+    ],
+    [
+     4,
+     280
+    ]
+   ]
+  },
+  {
+   "id": "buckler",
+   "look": [
+    [
+     "둥근 방패",
+     "gear/buckler"
+    ],
+    [
+     "기사 방패",
+     "gear/def2"
+    ],
+    [
+     "톱니 방패",
+     "gear/def3"
+    ],
+    [
+     "투명 방패",
+     "gear/def4"
+    ],
+    [
+     "별빛 방패",
+     "gear/def5"
+    ]
+   ],
+   "stat": "def",
+   "add": 1,
+   "effect": "방어 +1",
+   "lv": [
+    [
+     0,
+     60
+    ],
+    [
+     2,
+     150
+    ],
+    [
+     4,
+     280
+    ]
+   ]
+  },
+  {
+   "id": "lunch",
+   "name": "든든 도시락",
+   "art": "gear/lunch",
+   "stat": "hp",
+   "add": 1,
+   "effect": "체력 +1",
+   "lv": [
+    [
+     0,
+     30
+    ],
+    [
+     1,
+     60
+    ],
+    [
+     2,
+     100
+    ]
+   ]
+  },
+  {
+   "id": "helmet",
+   "name": "안전모",
+   "art": "gear/helmet",
+   "stat": "hp",
+   "add": 2,
+   "effect": "체력 +2",
+   "lv": [
+    [
+     1,
+     80
+    ],
+    [
+     3,
+     160
+    ],
+    [
+     5,
+     280
+    ]
+   ]
+  },
+  {
+   "id": "banner",
+   "name": "응원 깃발",
+   "art": "gear/banner",
+   "stat": "special",
+   "add": 1,
+   "effect": "특수 공격 +1",
+   "lv": [
+    [
+     1,
+     80
+    ],
+    [
+     3,
+     160
+    ],
+    [
+     5,
+     280
+    ]
+   ]
+  },
+  {
+   "id": "scope",
+   "name": "망원경",
+   "art": "gear/scope",
+   "stat": "dodge",
+   "add": 2,
+   "effect": "처음 맞는 피해 -2",
+   "lv": [
+    [
+     1,
+     70
+    ],
+    [
+     2,
+     120
+    ],
+    [
+     3,
+     180
+    ]
+   ]
+  },
+  {
+   "id": "bag",
+   "name": "구급 가방",
+   "art": "gear/bag",
+   "stat": "heal",
+   "add": 1,
+   "effect": "방어할 때 체력 1 회복",
+   "lv": [
+    [
+     2,
+     140
+    ],
+    [
+     4,
+     260
+    ]
+   ]
+  }
+ ],
+ "TECHS": [
+  {
+   "id": "gather",
+   "era": 0,
+   "area": 0,
+   "cost": 20,
+   "desc": "숲에서 먹을거리를 찾아 모아요."
+  },
+  {
+   "id": "field",
+   "era": 0,
+   "area": 0,
+   "cost": 35,
+   "pre": [
+    "gather"
+   ],
+   "desc": "씨앗을 심고 가꿔서 거둬요."
+  },
+  {
+   "id": "stone",
+   "era": 0,
+   "area": 1,
+   "cost": 25,
+   "desc": "돌을 다듬어 도구를 만들어요."
+  },
+  {
+   "id": "wheel",
+   "era": 0,
+   "area": 1,
+   "cost": 60,
+   "desc": "무거운 짐을 굴려서 옮겨요."
+  },
+  {
+   "id": "scout",
+   "era": 0,
+   "area": 2,
+   "cost": 30,
+   "desc": "주변을 살펴 안전한 길을 찾아요.",
+   "effect": "방패 대형을 여는 연구"
+  },
+  {
+   "id": "signal",
+   "era": 0,
+   "area": 2,
+   "cost": 40,
+   "desc": "불과 연기로 멀리 소식을 보내요.",
+   "effect": "기마 정찰을 여는 연구"
+  },
+  {
+   "id": "writing",
+   "era": 1,
+   "area": 0,
+   "cost": 80,
+   "pre": [
+    "field"
+   ],
+   "desc": "생각과 약속을 글로 남겨요."
+  },
+  {
+   "id": "law",
+   "era": 1,
+   "area": 0,
+   "cost": 60,
+   "pre": [
+    "writing"
+   ],
+   "desc": "함께 지킬 규칙을 정해요."
+  },
+  {
+   "id": "metal",
+   "era": 1,
+   "area": 1,
+   "cost": 100,
+   "pre": [
+    "wheel"
+   ],
+   "desc": "금속을 달구어 단단한 도구를 만들어요."
+  },
+  {
+   "id": "water",
+   "era": 1,
+   "area": 1,
+   "cost": 65,
+   "pre": [
+    "field",
+    "wheel"
+   ],
+   "desc": "먼 곳의 물을 마을까지 끌어와요."
+  },
+  {
+   "id": "guard",
+   "era": 1,
+   "area": 2,
+   "cost": 50,
+   "pre": [
+    "scout"
+   ],
+   "desc": "방패를 나란히 맞대어 서로 지켜요.",
+   "effect": "방어 +1"
+  },
+  {
+   "id": "horse",
+   "era": 1,
+   "area": 2,
+   "cost": 60,
+   "pre": [
+    "signal"
+   ],
+   "desc": "말을 타고 빠르게 소식을 전해요.",
+   "effect": "일반 공격 +1"
+  },
+  {
+   "id": "paper",
+   "era": 2,
+   "area": 0,
+   "cost": 80,
+   "pre": [
+    "writing"
+   ],
+   "desc": "가볍고 오래가는 종이를 만들어요."
+  },
+  {
+   "id": "print",
+   "era": 2,
+   "area": 0,
+   "cost": 100,
+   "pre": [
+    "paper"
+   ],
+   "desc": "같은 책을 여러 권 찍어 나눠요."
+  },
+  {
+   "id": "gear",
+   "era": 2,
+   "area": 1,
+   "cost": 90,
+   "pre": [
+    "metal"
+   ],
+   "desc": "톱니가 맞물려 힘을 전해요."
+  },
+  {
+   "id": "compass",
+   "era": 2,
+   "area": 1,
+   "cost": 90,
+   "pre": [
+    "water"
+   ],
+   "desc": "바다에서도 방향을 알 수 있어요."
+  },
+  {
+   "id": "fort",
+   "era": 2,
+   "area": 2,
+   "cost": 90,
+   "pre": [
+    "guard",
+    "metal"
+   ],
+   "desc": "튼튼한 성벽을 쌓는 방법이에요.",
+   "effect": "최대 체력 +4"
+  },
+  {
+   "id": "supply",
+   "era": 2,
+   "area": 2,
+   "cost": 95,
+   "pre": [
+    "horse",
+    "compass"
+   ],
+   "desc": "필요한 물건을 제때 날라요.",
+   "effect": "시작 기력 +1"
+  },
+  {
+   "id": "post",
+   "era": 3,
+   "area": 0,
+   "cost": 100,
+   "pre": [
+    "print"
+   ],
+   "desc": "편지로 먼 마을과 이어져요."
+  },
+  {
+   "id": "school",
+   "era": 3,
+   "area": 0,
+   "cost": 125,
+   "pre": [
+    "post",
+    "law"
+   ],
+   "desc": "누구나 다닐 수 있는 학교예요."
+  },
+  {
+   "id": "steam",
+   "era": 3,
+   "area": 1,
+   "cost": 160,
+   "pre": [
+    "gear"
+   ],
+   "desc": "끓는 물의 힘으로 기계를 움직여요."
+  },
+  {
+   "id": "dynamite",
+   "era": 3,
+   "area": 1,
+   "cost": 180,
+   "pre": [
+    "steam"
+   ],
+   "desc": "산을 뚫어 길과 터널을 만들어요."
+  },
+  {
+   "id": "engineer",
+   "era": 3,
+   "area": 2,
+   "cost": 120,
+   "pre": [
+    "fort",
+    "steam"
+   ],
+   "desc": "다리와 길을 고치는 전문가들이에요.",
+   "effect": "공격 +1"
+  },
+  {
+   "id": "rescue",
+   "era": 3,
+   "area": 2,
+   "cost": 130,
+   "pre": [
+    "supply"
+   ],
+   "desc": "다친 친구를 빠르게 도와요.",
+   "effect": "방어할 때 체력 1 회복"
+  },
+  {
+   "id": "radio",
+   "era": 4,
+   "area": 0,
+   "cost": 145,
+   "pre": [
+    "post"
+   ],
+   "desc": "선 없이도 목소리를 보내요."
+  },
+  {
+   "id": "net",
+   "era": 4,
+   "area": 0,
+   "cost": 170,
+   "pre": [
+    "radio",
+    "chip"
+   ],
+   "desc": "전 세계의 지식이 이어져요."
+  },
+  {
+   "id": "energy",
+   "era": 4,
+   "area": 1,
+   "cost": 230,
+   "pre": [
+    "steam"
+   ],
+   "desc": "큰 에너지를 안전하게 다뤄요."
+  },
+  {
+   "id": "chip",
+   "era": 4,
+   "area": 1,
+   "cost": 185,
+   "pre": [
+    "energy"
+   ],
+   "desc": "작은 칩이 빠르게 계산해요."
+  },
+  {
+   "id": "radar",
+   "era": 4,
+   "area": 2,
+   "cost": 165,
+   "pre": [
+    "engineer",
+    "radio"
+   ],
+   "desc": "전파로 멀리 있는 것을 찾아요.",
+   "effect": "최대 체력 +4"
+  },
+  {
+   "id": "air",
+   "era": 4,
+   "area": 2,
+   "cost": 185,
+   "pre": [
+    "rescue",
+    "energy"
+   ],
+   "desc": "하늘에서 구조와 수비를 도와요.",
+   "effect": "특수 공격 +2"
+  },
+  {
+   "id": "archive",
+   "era": 5,
+   "area": 0,
+   "cost": 195,
+   "pre": [
+    "net",
+    "school"
+   ],
+   "desc": "모든 배움을 안전하게 보관해요."
+  },
+  {
+   "id": "worldlib",
+   "era": 5,
+   "area": 0,
+   "cost": 230,
+   "pre": [
+    "archive"
+   ],
+   "desc": "세계의 책을 함께 읽어요."
+  },
+  {
+   "id": "ai",
+   "era": 5,
+   "area": 1,
+   "cost": 300,
+   "pre": [
+    "chip",
+    "net"
+   ],
+   "desc": "똑똑한 로봇과 우주를 탐험해요."
+  },
+  {
+   "id": "orbit",
+   "era": 5,
+   "area": 1,
+   "cost": 260,
+   "pre": [
+    "ai"
+   ],
+   "desc": "우주에 떠 있는 도시를 세워요."
+  },
+  {
+   "id": "robot",
+   "era": 5,
+   "area": 2,
+   "cost": 230,
+   "pre": [
+    "radar",
+    "ai"
+   ],
+   "desc": "로봇 친구가 마을을 지켜요.",
+   "effect": "공격 +1"
+  },
+  {
+   "id": "shield",
+   "era": 5,
+   "area": 2,
+   "cost": 260,
+   "pre": [
+    "air",
+    "archive"
+   ],
+   "desc": "별빛으로 온 마을을 감싸요.",
+   "effect": "방어 +1"
+  }
+ ],
+ "AREAS": [
+  "생활·문화",
+  "과학·산업",
+  "군사·방어"
+ ],
+ "QUIZ": [
+  {
+   "q": "새 땅에 막 도착했어요. 무엇부터 할까요?",
+   "a": [
+    [
+     "튼튼한 집을 지을 자리를 고른다",
+     "solar"
+    ],
+    [
+     "땅의 가장 먼 곳까지 걸어가 본다",
+     "nordic"
+    ],
+    [
+     "반짝이는 돌을 주워 관찰한다",
+     "terra"
+    ]
+   ]
+  },
+  {
+   "q": "마을에 새 건물을 하나 선물 받는다면?",
+   "a": [
+    [
+     "모든 책이 모인 대도서관",
+     "athena"
+    ],
+    [
+     "하늘에 닿을 듯한 피라미드",
+     "solar"
+    ],
+    [
+     "글자와 발명품을 만드는 집현전",
+     "hanul"
+    ]
+   ]
+  },
+  {
+   "q": "어려운 문제를 만나면 나는?",
+   "a": [
+    [
+     "책이나 자료에서 단서를 찾는다",
+     "athena"
+    ],
+    [
+     "안 해 본 방법으로 일단 도전한다",
+     "nordic"
+    ],
+    [
+     "여러 가지로 실험해 본다",
+     "terra"
+    ]
+   ]
+  },
+  {
+   "q": "친구들과 놀 때 나는 주로?",
+   "a": [
+    [
+     "새로운 놀이나 이야기를 만든다",
+     "hanul"
+    ],
+    [
+     "가 보지 않은 길로 친구들을 이끈다",
+     "nordic"
+    ],
+    [
+     "블록과 모래로 크게 쌓아 올린다",
+     "solar"
+    ]
+   ]
+  },
+  {
+   "q": "먼 훗날, 내 문명은 어떻게 기억될까요?",
+   "a": [
+    [
+     "우주까지 날아간 문명",
+     "terra"
+    ],
+    [
+     "가장 지혜로운 문명",
+     "athena"
+    ],
+    [
+     "아름다운 문화를 꽃피운 문명",
+     "hanul"
+    ]
+   ]
+  }
+ ],
+ "ABILITIES": [
+  {
+   "id": "math",
+   "name": "수리력",
+   "from": "수학",
+   "use": "건축과 생산"
+  },
+  {
+   "id": "korean",
+   "name": "문해력",
+   "from": "국어",
+   "use": "교육과 기록"
+  },
+  {
+   "id": "english",
+   "name": "외교력",
+   "from": "영어",
+   "use": "교역과 교류"
+  },
+  {
+   "id": "ebs",
+   "name": "기술력",
+   "from": "EBS 및 탐구",
+   "use": "발명과 에너지"
+  },
+  {
+   "id": "reading",
+   "name": "문화력",
+   "from": "독서",
+   "use": "문화유산"
+  },
+  {
+   "id": "review",
+   "name": "전략력",
+   "from": "숙제·오답 복습",
+   "use": "위기 대응"
+  }
+ ],
+ "ZONES": [
+  {
+   "id": "study",
+   "name": "연구 구역",
+   "at": [
+    5,
+    5
+   ],
+   "lots": [
+    [
+     6.4,
+     3
+    ],
+    [
+     3,
+     6.4
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     9.7,
+     3.2
+    ],
+    [
+     3.2,
+     9.7
+    ]
+   ]
+  },
+  {
+   "id": "guard",
+   "name": "훈련 구역",
+   "at": [
+    19.6,
+    10
+   ],
+   "lots": [
+    [
+     13.9,
+     3.4
+    ],
+    [
+     16.4,
+     3.4
+    ],
+    [
+     18.9,
+     3.4
+    ],
+    [
+     21.4,
+     3.4
+    ],
+    [
+     24.1,
+     2.9
+    ],
+    [
+     24.1,
+     5.3
+    ],
+    [
+     24.1,
+     7.7
+    ],
+    [
+     24.1,
+     10.1
+    ]
+   ]
+  },
+  {
+   "id": "life",
+   "name": "생활 구역",
+   "at": [
+    5.2,
+    24.4
+   ],
+   "lots": [
+    [
+     7,
+     15
+    ],
+    [
+     3.4,
+     15
+    ],
+    [
+     7,
+     18.6
+    ],
+    [
+     3.4,
+     18.6
+    ],
+    [
+     3.4,
+     22
+    ]
+   ]
+  },
+  {
+   "id": "farm",
+   "name": "농사 구역",
+   "at": [
+    20.4,
+    20.4
+   ],
+   "lots": [
+    [
+     18.4,
+     15
+    ],
+    [
+     15,
+     18.4
+    ],
+    [
+     18.4,
+     18.4
+    ],
+    [
+     22,
+     15
+    ],
+    [
+     15,
+     22
+    ],
+    [
+     22,
+     18.4
+    ],
+    [
+     18.4,
+     22
+    ]
+   ]
+  },
+  {
+   "id": "out",
+   "name": "성문 밖",
+   "at": [
+    29,
+    12
+   ],
+   "era": 3,
+   "lots": [
+    [
+     27.6,
+     8.2
+    ],
+    [
+     27.6,
+     16
+    ],
+    [
+     27.6,
+     4
+    ],
+    [
+     27.6,
+     20.2
+    ]
+   ]
+  }
+ ],
+ "names": {
+  "building/hut": "오두막",
+  "building/farm": "농장",
+  "building/fire": "모닥불",
+  "building/well": "우물",
+  "building/library": "도서관",
+  "building/temple": "기념 신전",
+  "building/wall": "수호 요새",
+  "building/mill": "풍차",
+  "building/lab": "연구소",
+  "building/train": "증기 철도",
+  "building/power": "원자력 발전소",
+  "building/rocket": "우주센터",
+  "tech/gather": "채집",
+  "tech/field": "농경",
+  "tech/stone": "석기 도구",
+  "tech/wheel": "바퀴",
+  "tech/scout": "정찰",
+  "tech/signal": "봉화",
+  "tech/writing": "문자",
+  "tech/law": "법과 제도",
+  "tech/metal": "금속 가공",
+  "tech/water": "수로",
+  "tech/guard": "방패 대형",
+  "tech/horse": "기마 정찰",
+  "tech/paper": "종이",
+  "tech/print": "인쇄술",
+  "tech/gear": "톱니바퀴",
+  "tech/compass": "나침반",
+  "tech/fort": "성벽 공학",
+  "tech/supply": "보급망",
+  "tech/post": "우편망",
+  "tech/school": "공립학교",
+  "tech/steam": "증기기관",
+  "tech/dynamite": "다이너마이트",
+  "tech/engineer": "공병대",
+  "tech/rescue": "구조대",
+  "tech/radio": "무선 통신",
+  "tech/net": "인터넷",
+  "tech/energy": "전기와 원자력",
+  "tech/chip": "반도체",
+  "tech/radar": "레이더",
+  "tech/air": "항공 지원",
+  "tech/archive": "지식 은행",
+  "tech/worldlib": "세계 도서관",
+  "tech/ai": "인공지능·우주",
+  "tech/orbit": "궤도 도시",
+  "tech/robot": "로봇 수비대",
+  "tech/shield": "별빛 보호막",
+  "guard/village": "마을경비대",
+  "guard/shield": "방패수비대",
+  "guard/castle": "성벽수비대",
+  "guard/engineer": "공병수비대",
+  "guard/radar": "레이더수비대",
+  "guard/robot": "로봇수비대",
+  "hall/stone": "족장천막",
+  "hall/ancient": "황금피라미드",
+  "hall/medieval": "푸른성",
+  "hall/industrial": "시계탑",
+  "hall/modern": "중앙청사",
+  "hall/future": "별빛궁궐",
+  "building/beacon": "봉화대",
+  "building/smith": "대장간",
+  "building/stable": "기마 훈련소",
+  "building/rampart": "성벽 망루",
+  "building/depot": "보급소",
+  "building/tower": "통신탑",
+  "building/hangar": "로봇 격납고",
+  "building/hq": "수비대 본부"
+ }
+}
