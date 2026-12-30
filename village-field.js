@@ -89,7 +89,7 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
   let SC=1;function size(){const r=wrap.getBoundingClientRect();W=wrap.clientWidth||r.width;H=wrap.clientHeight||r.height;SC=(r.width/W)||1;DPR=Math.min(2,window.devicePixelRatio||1)*Math.max(1,SC);c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.style.width=W+'px';c.style.height=H+'px';Z=Math.max(1.6,Math.min(H/13,W/11)/T)}
   size();const ro=window.ResizeObserver?new ResizeObserver(size):null;if(ro)ro.observe(wrap);
   function say(txt,ms,who){talk.innerHTML=`<b>${E(who||SK.MASTER.name)}</b>${E(txt)}`;talk.hidden=false;talkT=performance.now()+(ms||3800)}
-  say(opt.hello||`${S.char.name}, 숲 가장자리에 그늘 군단이 나타났대! 길을 따라 가 보렴. 땅을 톡 누르면 걸어가.`,4500);
+  say(opt.hello||`${S.char.name}, 숲 가장자리에 그늘 군단이 나타났대! 길을 따라 가 보자. 땅을 톡 누르면 걸어가.`,4500);
   const pop=(x,y,txt,col,big)=>fx.push({x,y,txt,col:col||'#fff',big,t:0,life:1.1});
   const burst=(x,y,col,nn)=>{for(let i=0;i<(nn||10);i++){const an=Math.random()*7,sp=20+Math.random()*40;fx.push({x,y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-20,col,dot:1,t:0,life:.6+Math.random()*.4})}};
   /* 길 따라 걷기 */
@@ -107,7 +107,7 @@ V.fieldRun=function(evs,onNode,opt){opt=opt||{};return new Promise(done=>{
   async function reward(en){const r=await onNode(en.ty,en.i,{field:1,name:en.name,el:en.el});if(r){(r.fl||[]).forEach((t,j)=>setTimeout(()=>pop(me.x,me.y-34-j*2,t,'#FFE27A'),j*280))}
     en.st='done';dot(en.k).classList.add('ok');cur++;mode='walk';
     if(cur>=ents.length){finished=true;setTimeout(()=>{say('그늘 군단이 물러갔어! 이제 마을로 돌아가자.',6000);act.textContent='🏘️ 마을로 돌아가기';act.hidden=false;act.onclick=()=>end()},700)}
-    else say(['좋아! 다음 길로 가 보자.','잘했어! 노란 화살표를 따라가렴.','멋져! 조금만 더 가면 돼.'][cur%3],2500)}
+    else say(['좋아! 다음 길로 가 보자.','잘했어! 노란 화살표를 따라가.','멋져! 조금만 더 가면 돼.'][cur%3],2500)}
   /* 만나기 */
   async function meet(en){mode='busy';me.route=null;V.snd('click');
     if(en.ty==='mob'){mode='fight';me.dir=en.x<me.x-4?1:en.x>me.x+4?2:3;say(en.el?`${en.name}이(가) 나타났어! 더 단단하고 반격도 세. 조심해!`:`${en.name}이(가) 길을 막았어! ⚔️ 공격을 톡톡!`,3000);

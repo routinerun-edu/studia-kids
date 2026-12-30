@@ -282,7 +282,7 @@ function ngTown(){if(NGT||!(SK.NG&&SK.NG.on()))return;NGT=true;const K=SK.NG.TOW
   ROADS.splice(0,ROADS.length,[14,10,12,2],[4,21,22,2],[14,10,2,16],[24,6,2,4]);POND[1]=25.6;ROWS=29;WH=ROWS*T;V.tourLines=SK.NG.tour;V.storyName=SK.NG.names;GROUND=null;SHEET=null}
 /* 별빛 마스터의 마을 안내 (처음 한 번, [나]에서 다시 보기) */
 /* 첫 시작 마을 안내(튜토리얼): 건물마다 "무엇을 하는 곳인지 · 무엇을 얻는지" (지도에 있는 건물만 차례로) */
-V.tourLines=[['board','🪧 햇살 임무 게시판이야. 오늘 할 공부와 달빛도서관 임무가 여기 있어. 공부를 체크하면 점수가 오르고 ⚡궁극기 게이지가 차고, 마을 등불이 하나씩 켜진단다.'],
+V.tourLines=[['board','🪧 햇살 임무 게시판이야. 오늘 할 공부와 달빛도서관 임무가 여기 있어. 공부를 체크하면 점수가 오르고 ⚡궁극기 게이지가 차고, 마을 등불이 하나씩 켜져.'],
  ['news','📜 기사단 소식판이야. 새 업데이트·공지·이벤트, 반 친구가 찾은 히든 알 소식이 붙어. 빨간 숫자가 보이면 새 소식!'],
  ['adv','🗺️ 모험 길(등불 꼬불길)이야. ⚡게이지 30%로 3칸씩, 하루 3번 나가서 몬스터·상자를 만나. 🔩 장비 조각을 모으고, 6칸마다 이야기가 한 쪽씩 열려. 1쪽은 처음 들어가면 바로 읽을 수 있어!'],
  ['home','🏠 너의 집이야. 모험 길에서 모은 🔩로 ⚔️ 검 · 🛡️ 방패 · 📿 부적을 강화하면 몬스터를 더 쉽게 물리쳐. 펫 바꾸기·랭킹·내 정보도 여기서 볼 수 있고, 하루 공부를 다 하면 금빛 수호의 빛이 퍼져.'],
@@ -447,10 +447,10 @@ function start(course){const a=A(),S=a.S;if(RUN)RUN.stop();
     const show=()=>{const [k,txt]=L[i],b=BUILD.find(x=>x.k===k),im=SHEET[b.spr];camF=[b.x*T,b.y*T-HI(im)/2+10];tourK=k;V.snd('click');
       talk.innerHTML=`<b>${E(SK.MASTER.name)} · ${E(b.n)} <span style="float:right;color:#A08C7A">${i+1}/${L.length}</span></b>${E(V.fill(txt))}<div class="vtnav"><button type="button" data-x>그만 보기</button><button type="button" data-n>${i===L.length-1?'끝! 🏮':'다음 ▶'}</button></div>`;
       talk.hidden=false;talkT=0;talk.querySelector('[data-n]').onclick=()=>{i++;if(i<L.length)show();else fin()};talk.querySelector('[data-x]').onclick=fin};
-    const fin=()=>{camF=null;tourK=null;joy.style.visibility='';talk.hidden=true;say(NGT?'자, 이제 아래 🌟 오늘에서 첫 체크를 해 보자!':course.next?`자, 이제 노란 화살표를 따라 첫 등불을 켜 보자! 다음은 "${course.next.n}"!`:'오늘도 멋졌어! 마을을 마음껏 둘러보렴.',6000)};show()};
+    const fin=()=>{camF=null;tourK=null;joy.style.visibility='';talk.hidden=true;say(NGT?'자, 이제 아래 🌟 오늘에서 첫 체크를 해 보자!':course.next?`자, 이제 노란 화살표를 따라 첫 등불을 켜 보자! 다음은 "${course.next.n}"!`:'오늘도 멋졌어! 마을을 마음껏 둘러봐.',6000)};show()};
   goTo=function(k,auto){const b=BUILD.find(x=>x.k===k);if(!b)return;const p=path(me.x,me.y,b.door[0]*T,b.door[1]*T+4);if(p){me.path=p;me.goal=k;me.auto=!!auto}else{me.goal=k}};
   /* 첫 인사 */
-  {const nx=course.next,ST=V.shadeTalk||{stage:[],light:[]};const l1=nx&&NGT?`오늘은 "${nx.n}"가 남았어. 아래 🌟 오늘에서 바로 할 수 있단다.`:nx?(course.on?`${a.S.char.name}, 노란 화살표를 따라가 보렴. 다음은 "${nx.n}"!`:`오늘은 "${nx.n}"부터 해 볼까? 노란 화살표가 있는 곳이야.`):NGT?'오늘 할 일을 다 했구나! 펫 둥지나 망루 성에 들러 볼까?':'오늘 할 일을 다 했구나! 모험 길에서 더 놀아도 좋아.';
+  {const nx=course.next,ST=V.shadeTalk||{stage:[],light:[]};const l1=nx&&NGT?`오늘은 "${nx.n}"가 남았어. 아래 🌟 오늘에서 바로 할 수 있어.`:nx?(course.on?`${a.S.char.name}, 노란 화살표를 따라가 봐. 다음은 "${nx.n}"!`:`오늘은 "${nx.n}"부터 해 볼까? 노란 화살표가 있는 곳이야.`):NGT?'오늘 할 일을 다 했네! 최고야! 펫 둥지나 망루 성에 들러 볼까?':'오늘 할 일을 다 했네! 최고야! 모험 길에서 더 놀아도 좋아.';
     /* 그늘·빛 한마디 (밤 11시~새벽 5시엔 쉼 시간 문구만) */
     let l0='';if(rest)l0=ST.rest||'';else if(SHV.light===3)l0=ST.light[3];else if(SHV.light>=1&&SHV.n>=3&&SHV.c===1)l0=ST.back;else if(SHV.light>=1&&SHV.stage>0)l0=ST.light[SHV.light];else if(SHV.light===0)l0=ST.stage[SHV.stage]||'';
     l0=l0?V.fill(l0):'';if(l0){setTimeout(()=>say(l0,4500),400);setTimeout(()=>say(l1,6000),5200)}else setTimeout(()=>say(l1,6000),400)}

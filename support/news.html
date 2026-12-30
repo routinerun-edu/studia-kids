@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-1714">
-<link rel="stylesheet" href="style.css?v=2026.12.30-1714">
-<script src="../game-data.js?v=2026.12.30-1714"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-1719">
+<link rel="stylesheet" href="style.css?v=2026.12.30-1719">
+<script src="../game-data.js?v=2026.12.30-1719"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,6 +27,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-30',title:'📖 히어로 일지 이야기를 모두 새로 썼어요',
+  body:'<ul><li>하늘에서 떨어진 덜렁이 마녀 <b>별빛 마스터</b>와 함께하는 새 이야기 <b>12장</b>이에요.</li><li>전에 읽은 쪽도 🏰 망루 성 → <b>📖 히어로 일지</b>에서 새 글로 다시 볼 수 있어요.</li><li>걸어온 칸, 열린 쪽, 보상은 <b>그대로</b>예요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🧙‍♀️ 별빛 마스터와 몬스터가 새 모습으로 바뀌었어요',
   body:'<ul><li><b>별빛 마스터</b>가 은보라색 머리의 마녀 선생님이 됐어요. 마을 광장에서 만나 보세요.</li><li><b>모험 들판</b>: 몬스터 13종과 1~12장 대장, 보물 상자, 이야기 돌이 새 그림이에요.</li><li><b>보스</b>: 과목 보스 6마리와 계절 보스, 꿈의 문 수문장도 바뀌었어요. 주간·월간 보스와 던전에서도 새 모습으로 나와요.</li><li>체력, 공격, 보상은 <b>그대로</b>예요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'📋 [오늘] 화면이 보기 편해졌어요',
@@ -325,6 +327,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-1714"></script>
+<script src="site.js?v=2026.12.30-1719"></script>
 </body>
 </html>
