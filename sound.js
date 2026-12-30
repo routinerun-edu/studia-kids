@@ -40,18 +40,32 @@
     roll(t){tone(t,90,60,0.7,'sawtooth',0.06);noise(t,0.7,0.15,400,0.8)},
     /* 모험 들판: 베기 3단 · 묵직한 타격 · 구르기 · 회피 · 궁극기 */
     swing(t){noise(t,0.09,0.16,3400,1.2)},
+    c_war(t){noise(t,0.12,0.24,1900,0.9);tone(t,260,120,0.10,'sawtooth',0.05)},/* 붕 */
+    c_pal(t){noise(t,0.09,0.15,3000,1.2);tone(t,1319,1568,0.12,'triangle',0.06)},/* 챙 */
+    c_arc(t){tone(t,520,150,0.09,'triangle',0.2);noise(t+0.02,0.10,0.13,4600,1.5)},/* 핑 */
+    c_mag(t){tone(t,240,720,0.14,'sawtooth',0.05);noise(t,0.16,0.18,1200,0.8)},/* 화르륵 */
+    /* 스킬: 준비 소리와 마무리 소리 */
+    suck(t){tone(t,70,190,0.42,'sawtooth',0.12);tone(t,140,420,0.42,'sine',0.18);noise(t,0.42,0.18,600,1.2)},/* 우웅 */
+    thud(t){tone(t,130,32,0.34,'sine',0.7);noise(t,0.2,0.5,480,0.7);noise(t+0.02,0.1,0.22,2600,0.8)},/* 쿵 */
+    charge(t){tone(t,320,1900,0.2,'sawtooth',0.08);tone(t,640,3200,0.2,'sine',0.07)},/* 지잉 */
+    beam(t){[0,0.07,0.14].forEach((d,i)=>{noise(t+d,0.1,0.42,2300+i*500,0.7);tone(t+d,300-i*40,60,0.12,'sine',0.42)});tone(t,1500,180,0.4,'sawtooth',0.09)},/* 파바박 */
+    gust(t){noise(t,0.34,0.3,1300,1.1);noise(t+0.06,0.3,0.2,3300,1.4);tone(t,500,1100,0.22,'sine',0.05)},/* 휘익 */
+    pang(t){tone(t,520,150,0.12,'triangle',0.3);noise(t,0.09,0.36,3600,0.8)},/* 팡 */
+    gulp(t){[0,0.13].forEach(d=>tone(t+d,260,520,0.09,'sine',0.32));[76,79,84].forEach((n,i)=>tone(t+0.3+i*0.06,N(n),0,0.18,'triangle',0.09))},/* 꿀꺽 */
     hit1(t){tone(t,210,70,0.10,'sine',0.42);noise(t,0.07,0.4,2600,0.8)},
     hit2(t){tone(t,240,80,0.10,'sine',0.42);noise(t,0.07,0.4,3200,0.8)},
-    hit3(t){tone(t,150,38,0.26,'sine',0.6);noise(t,0.16,0.5,1500,0.6);tone(t+0.01,700,180,0.12,'sawtooth',0.10)},
+    hit3(t){tone(t,150,36,0.3,'sine',0.68);noise(t,0.18,0.52,1100,0.6);noise(t,0.05,0.4,3800,0.8);tone(t+0.01,700,180,0.12,'sawtooth',0.10)},
     dash(t){noise(t,0.16,0.2,1500,0.7);tone(t,300,620,0.12,'sine',0.07)},
     dodge(t){[1568,2093,2637].forEach((f,i)=>tone(t+i*0.04,f,0,0.12,'triangle',0.09))},
     hurt(t){tone(t,320,110,0.22,'square',0.14);noise(t,0.12,0.25,900,0.7)},
     pop(t){tone(t,420,1250,0.12,'triangle',0.14);noise(t,0.1,0.18,4200,1)},
     full(t){[784,988,1175,1568].forEach((f,i)=>tone(t+i*0.06,f,0,0.16,'square',0.08))},
     cutin(t){noise(t,0.35,0.35,2400,0.5);tone(t,110,880,0.4,'sawtooth',0.12);tone(t+0.4,1760,0,0.5,'triangle',0.10);tone(t+0.4,2217,0,0.5,'triangle',0.07)},
-    blast(t){tone(t,120,28,0.9,'sine',0.7);noise(t,0.8,0.55,500,0.5);noise(t+0.05,0.5,0.25,3000,0.6);[523,659,784,1047].forEach(f=>tone(t+0.12,f,0,0.8,'triangle',0.06))}
+    blast(t){tone(t,120,26,1.1,'sine',0.75);tone(t+0.16,80,24,0.9,'sine',0.4);noise(t,0.8,0.55,500,0.5);noise(t+0.05,0.5,0.25,3000,0.6);[523,659,784,1047].forEach(f=>tone(t+0.12,f,0,0.8,'triangle',0.06))}
   };
-  function play(name){if(!on||!SFX[name])return;if(!ac())return;try{SFX[name](ctx.currentTime+0.005)}catch(e){}}
+  /* 때리는 소리는 한꺼번에 3개까지만 (여럿이 맞아도 시끄럽지 않게) */
+  const HITS=/^(hit[123]|crit|pop|pang)$/;let hitT=[];
+  function play(name){if(!on||!SFX[name])return;if(!ac())return;if(HITS.test(name)){const n=ctx.currentTime;hitT=hitT.filter(t=>n-t<0.12);if(hitT.length>=3)return;hitT.push(n)}try{SFX[name](ctx.currentTime+0.005)}catch(e){}}
   function buzz(p){if(!on)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
   /* ---- 보스 BGM: 보스마다 곡이 달라요 ----

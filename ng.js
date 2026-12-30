@@ -90,7 +90,7 @@ N.tour=[['board','🪧 햇살 게시판이야. 새 소식과 이벤트가 붙고
  ['raid','🏰 망루 성이야. 주간 보스와 월간 보스, 월말 레이드에 도전해. 공부한 만큼 공격력이 세져! 월간 보스를 잡으면 이야기책이 한 장 열려.'],
  ['moon','🌙 달빛도서관이야. 문제를 풀고 책을 읽고 25분 집중도 할 수 있어. 꽃을 모아 🍪로 바꿔 봐.'],
  ['pet','🐾 펫 둥지야. 공부한 날만큼 알이 자라고, 🍪로 먹이를 주고 방을 꾸며. 🧩 조각 3개면 히든 알!'],
- ['home','🏠 너의 집이야. 직업과 스탯, 스킬을 키우고, 내 카드, 칭호, 기록 달력, 랭킹을 볼 수 있어.']];
+ ['home','🏠 너의 집이야. 스탯과 스킬, 장비를 키워서 더 강해지고, 내 카드, 칭호, 기록 달력, 랭킹을 볼 수 있어.']];
 N.badge=function(k,old){const a=A();if(k==='board'){const n=(+old('news')||0)+(a.mlUnread?a.mlUnread().length:0);return n?String(n):''}
   if(k==='raid'){try{const t=a.TODAY(),R=old('raid');if(R)return R;const P=MR.soloPeriod('w',t),B=a.S.badges||{};if(P.open&&t>=(P.go||P.from)&&!B[P.pid])return '⚔️'}catch(e){}return ''}
   if(k==='pet')return old('pet');return ''};
