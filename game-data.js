@@ -326,6 +326,10 @@ function feet(c,w,h){try{const d=c.getContext('2d').getImageData(0,0,w,h).data;f
 SK.heroArt=function(c,cb){const an=SK.ANIMALS[c.animal]?c.animal:'rabbit',k=an+'-'+SK.clsOf(c),I=HI[k]||(HI[k]=Object.assign(new Image(),{src:SK.IMG+'hero/'+k+'.png'}));
   const get=()=>{const q=k+c.color;if(!HD[q]){const w=Math.floor(I.naturalWidth/4),h=Math.floor(I.naturalHeight/5),im=dye(I,c.color);HD[q]={im,w,h,ft:feet(im,w,h),sc:.5}}return HD[q]};
   if(I.complete&&I.naturalWidth){const r=get();cb&&cb(r);return r}if(cb){if(I.complete&&I.src&&!I.naturalWidth)cb(null);else{I.addEventListener('load',()=>cb(get()));I.addEventListener('error',()=>cb(null))}}return null};
+/* 궁극기 얼굴 (사용자가 GPT로 만든 그림, 2026-12-30): img/face/<동물>.png (640×427, 네 직업이 같이 씀). 파란 스카프는 아이가 고른 색으로 바뀌어요.
+ * 직업별 얼굴이 오면 img/face/<동물>-<직업>.png 로 넣고 그 직업을 FACES에 적어요 (예: cat:['war']). 아직 못 읽었으면 null → 들판 캐릭터를 크게 */
+SK.FACES={cat:[],dog:[],rabbit:[],bear:[],lion:[],squirrel:[],croc:[]};const FI={},FD={};
+SK.heroFace=function(c){const L=SK.FACES[c.animal],cl=SK.clsOf(c);if(!L)return null;const k=c.animal+(L.indexOf(cl)>=0?'-'+cl:''),I=FI[k]||(FI[k]=Object.assign(new Image(),{src:SK.IMG+'face/'+k+'.png'}));if(!I.complete||!I.naturalWidth)return null;return FD[k+c.color]||(FD[k+c.color]=dye(I,c.color))};
 /* 화면 곳곳의 캐릭터 한 장: 예전 도트(15×16칸 × sc)와 같은 자리를 차지해요. 큰 그림(sc 4부터)은 숨 쉬듯 움직여요 */
 const FIG=new Set();let figT=0;
 function figDraw(o){const g=o.c.getContext('2d'),a=o.a,H=o.c.height;g.clearRect(0,0,o.c.width,H);g.drawImage(a.im,o.f*a.w,a.ft-H,a.w,H,0,0,a.w,H);g.save();g.translate(a.w/2,H);SK.wearDraw(g,o.ch,a,o.f,0,1);g.restore()}
