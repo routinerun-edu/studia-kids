@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-2138">
-<link rel="stylesheet" href="style.css?v=2026.12.30-2138">
-<script src="../game-data.js?v=2026.12.30-2138"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-2143">
+<link rel="stylesheet" href="style.css?v=2026.12.30-2143">
+<script src="../game-data.js?v=2026.12.30-2143"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -34,7 +34,7 @@ var NEWS=[
 {type:'notice',date:'2026-12-30',title:'🔍 화면이 잘리던 곳과 작은 글씨를 고쳤어요',
   body:'<ul><li>모험 들판에 다녀온 뒤 <b>내 집</b>이나 <b>[나]</b> 화면이 아래로 안 내려가고 캐릭터 카드가 잘리던 문제를 고쳤어요.</li><li>과목 보스 말풍선이 보스 얼굴을 가리지 않아요.</li><li>아주 작던 글씨를 키우고, 낱말이 줄 가운데서 끊기지 않게 했어요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🎬 히어로 일지 이야기가 게임 장면처럼 움직여요',
-  body:'<ul><li>이야기가 시작되면 <b>들판 위에</b> 나와 펫, 몬스터가 마주 서서 이야기해요. 걸어 나오고, 하늘에서 떨어지고, 데굴데굴 도망가기도 해요.</li><li>말하는 친구의 <b>큰 얼굴과 이름</b>이 대사 창 위에 나와요.</li><li>당황하면 💧 물방울, 화나면 💢 빠직, 졸리면 💤처럼 <b>머리 위에 기분</b>이 떠요.</li><li>대사 <b>글씨가 더 커지고 또렷</b>해졌어요.</li><li>이야기 글, 열리는 규칙, 보상은 그대로예요. 전에 읽은 쪽도 새 장면으로 다시 볼 수 있어요.</li></ul>'},
+  body:'<ul><li>이야기가 시작되면 <b>들판 위에</b> 나와 펫, 몬스터가 마주 서서 이야기해요. 걸어 나오고, 하늘에서 떨어지고, 데굴데굴 도망가기도 해요.</li><li>말하는 친구의 <b>큰 얼굴</b>이 이름표에 가려지지 않게 대사 창 위에 나와요. 서 있는 자리도 화면 가운데로 올렸어요.</li><li>당황하면 💧 물방울, 화나면 💢 빠직, 졸리면 💤처럼 <b>머리 위에 기분</b>이 떠요.</li><li>대사 <b>글씨가 더 커지고 또렷</b>해졌어요.</li><li>이야기 글, 열리는 규칙, 보상은 그대로예요. 전에 읽은 쪽도 새 장면으로 다시 볼 수 있어요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🔊 모험 들판 소리가 더 크고 신나게 들려요',
   body:'<ul><li>들판에서 <b>음악이 안 나오던 문제</b>를 고치고, 때리는 소리와 음악을 더 크게 했어요.</li><li>들판 오른쪽 위 버튼에 <b>🔊 소리 켜짐 / 🔇 소리 꺼짐</b>이라고 나와요. 누르면 바뀌고, 🎒 출발 준비 위쪽에도 같은 버튼이 있어요.</li><li>[떠나기] 버튼은 <b>[모험하러 가기]</b>로 이름이 바뀌었어요. 앱을 끄는 버튼이 아니에요!</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🏘️ 마을 아래 버튼 다섯 개가 폰에서도 다 보여요',
@@ -353,6 +353,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-2138"></script>
+<script src="site.js?v=2026.12.30-2143"></script>
 </body>
 </html>
