@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-1903">
-<link rel="stylesheet" href="style.css?v=2026.12.30-1903">
-<script src="../game-data.js?v=2026.12.30-1903"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.30-2043">
+<link rel="stylesheet" href="style.css?v=2026.12.30-2043">
+<script src="../game-data.js?v=2026.12.30-2043"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,6 +27,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-30',title:'🔍 화면이 잘리던 곳과 작은 글씨를 고쳤어요',
+  body:'<ul><li>모험 들판에 다녀온 뒤 <b>내 집</b>이나 <b>[나]</b> 화면이 아래로 안 내려가고 캐릭터 카드가 잘리던 문제를 고쳤어요.</li><li>과목 보스 말풍선이 보스 얼굴을 가리지 않아요.</li><li>아주 작던 글씨를 키우고, 낱말이 줄 가운데서 끊기지 않게 했어요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🏘️ 마을 아래 버튼 다섯 개가 폰에서도 다 보여요',
   body:'<p>폰에서 마을을 열면 <b>게시판 · 망루 성 · 도서관 · 펫 둥지 · 내 집</b> 버튼이 아래 메뉴에 가려질 때가 있었어요. 이제 화면이 낮은 폰이나 눕힌 폰에서도 다 보여요.</p>'},
 {type:'notice',date:'2026-12-30',title:'📋 들판이 잠겨 있으면 공부 체크 버튼까지 데려다줘요',
@@ -343,6 +345,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.30-1903"></script>
+<script src="site.js?v=2026.12.30-2043"></script>
 </body>
 </html>
