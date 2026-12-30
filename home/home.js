@@ -77,4 +77,24 @@
     start();
     var a=$('#ageimg'),bs=$$('[data-age]');bs.forEach(function(b){b.onclick=function(){bs.forEach(function(x){x.setAttribute('aria-pressed',x===b);x.classList.toggle('line',x!==b)});a.src=H+'img/'+b.dataset.age+'.jpg';a.alt=b.dataset.alt}});
   })();
+
+  /* ---------- 궁금한 것 찾기 ---------- */
+  var ask=$('.ask');
+  if(ask&&ask.dataset.go)ask.onsubmit=function(e){e.preventDefault();location.href=$('#fall').href+'?q='+encodeURIComponent(ask.q.value.trim())};
+  if(ask&&ask.id==='find')(function(){
+    var li=$$('.fs li'),fn=$('.fn'),fs=$$('.fs');
+    li.forEach(function(l){l.q=$('b',l).textContent.replace(/\s/g,'');l.t=(l.dataset.k+$('span',l).textContent).replace(/\s/g,'')});
+    function rate(l,x){var y=x.length>2?x.slice(0,-1):x,z=x.length>3?x.slice(0,2):x;
+      if(l.q.indexOf(x)>=0)return 6;if(l.q.indexOf(y)>=0)return 5;if(l.q.indexOf(z)>=0)return 3;return l.t.indexOf(y)>=0?2:0}
+    function run(){
+      var v=ask.q.value.replace(/[?!.,]/g,' ').trim(),w=v.split(/\s+/).filter(Boolean),hit=0;
+      li.forEach(function(l){l.s=w.reduce(function(a,x){return a+rate(l,x)},0)});
+      var top=Math.max.apply(0,li.map(function(l){return l.s})),cut=w.length?Math.max(1,top*.6):0;
+      fs.forEach(function(f){
+        var a=$$('li',f).filter(function(l){l.hidden=l.s<cut;return !l.hidden});
+        hit+=a.length;f.hidden=!a.length;f.style.order=-Math.max.apply(0,a.map(function(l){return l.s}).concat(0));
+        if(w.length)a.sort(function(p,q){return q.s-p.s}).forEach(function(l){l.parentNode.appendChild(l)})});
+      fn.textContent=!w.length?'':hit?'“'+v+'” 답을 '+hit+'개 찾았어요.':'“'+v+'” 답을 못 찾았어요. 짧은 낱말로 다시 적어 보세요.'}
+    ask.oninput=run;ask.onsubmit=function(e){e.preventDefault();run()};
+    var q=new URLSearchParams(location.search).get('q');if(q){ask.q.value=q;run()}})();
 })();

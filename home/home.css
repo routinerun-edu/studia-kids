@@ -179,3 +179,22 @@ video{display:block;width:100%;height:auto;background:#10162f}.film video{border
 
 .gk{list-style:none;margin:28px 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.gk a{display:grid;justify-items:center;align-content:end;gap:12px;height:100%;padding:22px 12px;border-radius:20px;background:#fff;color:inherit;text-decoration:none;text-align:center}.gk img{height:96px;width:auto;max-width:100%;object-fit:contain}.gk b{font:700 18px/1.35 Paperlogy,SUIT,sans-serif}
 @media(max-width:760px){.gk{grid-template-columns:1fr 1fr}}
+
+.places.three video{border-radius:16px;margin-top:0}
+.ask{display:flex;gap:10px;margin-top:26px;max-width:640px}
+.ask input{flex:1;min-width:0;height:56px;border:2px solid var(--ink);border-radius:16px;padding:0 18px;font:600 18px SUIT,sans-serif;background:#fff;color:var(--ink)}
+.ask input::placeholder{color:#68718a}
+.ask .btn{height:56px;cursor:pointer}
+.qs{list-style:none;margin:20px 0 26px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.qs a{display:block;background:#fff;border-radius:14px;padding:12px 18px;color:var(--ink);text-decoration:none;font-weight:600}
+.qs a:hover{text-decoration:underline}
+.fn{margin-top:20px;font-weight:700}
+.fr{display:flex;flex-direction:column}
+.fs{margin-top:34px}.fs h2{font-size:26px}
+.fs ul{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
+.fs li{border-bottom:1px solid var(--line)}
+.fs a{display:block;padding:15px 4px;color:var(--ink);text-decoration:none}
+.fs a:hover b{text-decoration:underline}
+.fs b{display:block;font-size:18px}
+.fs span{color:var(--soft)}
+.fs[hidden],.fs li[hidden]{display:none}
