@@ -1751,19 +1751,19 @@ if(LINK){ const b=document.createElement('a'); b.className='chip'; b.href='../';
 const SD_KEY=LINK?'lib3d-sk:'+SK_AUTH.id:'lib3d-solo';
 /* 무료 체험 안내 (혼자 모드·체험 아이디): 나가면 처음으로, 랭킹에는 안 올라가요 */
 if(window.LIB_TRIAL) setTimeout(()=>flash('🎟️ 무료 체험 중이에요. 나가면 기록이 처음으로 돌아가고, 랭킹에는 올라가지 않아요'),2500);
-const RULE={start:3,earnDay:8,bm:5,gDay:4,ck:3,egg:10,acc:{none:0,flower:5,ribbon:5,crown:8}};
+const RULE={start:3,furn:LINK?0:15/* 🛋️ 가구 선물 꽃(12-30 사용자): 집 가구에만 쓰는 꽃. 로그인 학생은 서버 값(libLoad rule.furn)을 써서 서버를 바꾼 뒤에 켜져요 */,earnDay:8,bm:5,gDay:4,ck:3,egg:10,acc:{none:0,flower:5,ribbon:5,crown:8}};
 /* 꽃집에서 꽃으로 사는 것 (12-13 사용자: 처음엔 기본 꾸미기, 공부해서 모은 꽃으로 아이템). 값은 서버 Code.gs LIB.item과 같아야 해요 */
 const ITEMS={headphone:['acc','🎧 헤드폰',6],moonband:['acc','🌙 달 머리띠',6],strawhat:['acc','👒 밀짚모자',8],leaf:['acc','🍃 나뭇잎 모자',4],starpin:['acc','⭐ 별 핀',5],scarf:['acc','🧣 목도리',7],
  bed:['home','🛏️ 포근 침대',8],shelf:['home','📚 책장',6],plant:['home','🪴 화분',3],rug:['home','🧶 동그란 러그',4],lamp:['home','🌙 달 스탠드',5],sofa:['home','🛋️ 소파',8],desk:['home','✏️ 공부 책상',6],scope:['home','🔭 망원경',10],bowl:['home','🐟 어항',7],piano:['home','🎹 피아노',12]};
 const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 let LB={earn:{},bm:{},ck:0,egg:[],acc:'none',accOwn:{},own:{},g:{},given:0,sn:{}}, LBdirty=false, LBcls=0;
-try{ const c=JSON.parse(localStorage.getItem(SD_KEY)||'null'); if(c&&c.lib){ Object.assign(LB,c.lib); LBdirty=!!c.dirty; LBcls=+c.cls||0; } }catch(e){}
-function lbSum(){ let e=RULE.start; Object.values(LB.earn).forEach(v=>e+=+v||0); Object.values(LB.bm||{}).forEach(v=>e+=Math.min(RULE.bm,+v||0)); let sp=LB.ck*RULE.ck+LB.egg.length*RULE.egg+LB.given; Object.keys(LB.accOwn).forEach(k=>sp+=RULE.acc[k]||0); Object.keys(LB.own||{}).forEach(k=>sp+=ITEMS[k]?ITEMS[k][2]:0); Object.values(LB.sn||{}).forEach(v=>sp+=Math.min(2,+v||0)); /* ❄️ 눈싸움 충전(하루 2송이까지) */ let g=0; Object.values(LB.g).forEach(v=>g+=+v||0); return {fl:e-sp,g}; }
+try{ const c=JSON.parse(localStorage.getItem(SD_KEY)||'null'); if(c&&c.lib){ Object.assign(LB,c.lib); LBdirty=!!c.dirty; LBcls=+c.cls||0; if(LINK) RULE.furn=+c.furn||0; } }catch(e){}
+function lbSum(){ let e=RULE.start; Object.values(LB.earn).forEach(v=>e+=+v||0); Object.values(LB.bm||{}).forEach(v=>e+=Math.min(RULE.bm,+v||0)); let sp=LB.ck*RULE.ck+LB.egg.length*RULE.egg+LB.given; Object.keys(LB.accOwn).forEach(k=>sp+=RULE.acc[k]||0); let hs=0; Object.keys(LB.own||{}).forEach(k=>{ const I=ITEMS[k]; if(I){ if(I[0]==='home') hs+=I[2]; else sp+=I[2]; } }); sp+=Math.max(0,hs-RULE.furn); Object.values(LB.sn||{}).forEach(v=>sp+=Math.min(2,+v||0)); /* ❄️ 눈싸움 충전(하루 2송이까지) */ let g=0; Object.values(LB.g).forEach(v=>g+=+v||0); return {fl:e-sp,g,fg:Math.max(0,RULE.furn-hs)}; }
 let SA={};
-function lbView(){ const S=lbSum(); SA={fl:S.fl,ck:LB.ck,eggDay:LB.egg.length,petAcc:LB.acc,gaugeN:S.g,classFl:LINK?Math.max(0,LBcls-LB.given):0,given:LB.given}; st.flowers=S.fl; }
+function lbView(){ const S=lbSum(); SA={fl:S.fl,fg:S.fg,ck:LB.ck,eggDay:LB.egg.length,petAcc:LB.acc,gaugeN:S.g,classFl:LINK?Math.max(0,LBcls-LB.given):0,given:LB.given}; st.flowers=S.fl; }
 lbView();
 let lbT=0, lbBusy=false, lbSeq=0;
-function lbStore(){ try{ localStorage.setItem(SD_KEY,JSON.stringify({lib:LB,dirty:LBdirty,cls:LBcls})); }catch(e){} }
+function lbStore(){ try{ localStorage.setItem(SD_KEY,JSON.stringify({lib:LB,dirty:LBdirty,cls:LBcls,furn:RULE.furn})); }catch(e){} }
 function saveSA(){ lbStore(); lbView(); drawFlowers(); petSync(); if(LINK){ LBdirty=true; lbStore(); clearTimeout(lbT); lbT=setTimeout(lbPush,1500); } }
 async function lbCall(action,data){ const r=await fetch(SK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,token:SK_AUTH.token},data||{}))}); const j=await r.json(); if(!j.ok){ const e=new Error(j.error||'오류'); e.code=j.code; throw e; }
   if(j.app&&j.time){ const e=new Error('답이 잘못 왔어요. 잠시 후 다시 해 주세요'); e.code='net'; throw e; } /* 12-28: 요청 대신 서버 첫 화면(doGet) 답이 오면 기록으로 쓰지 않아요 */ return j; }
@@ -1771,7 +1771,7 @@ async function lbPush(){ if(!LINK||lbBusy) return; lbBusy=true; const seq=++lbSe
   try{ const j=await lbCall('libSave',{lib:LB}); LBcls=+j.cls||LBcls; if(seq===lbSeq){ LB=j.lib; LBdirty=false; } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbStore(); lbView(); drawFlowers(); petSync(); if($('#info').classList.contains('on')&&$('#infoT').textContent.includes('꽃집')) shopDraw(); }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); else if(e.code==='lib_short'){ LBdirty=false; lbPull(); } }
   finally{ lbBusy=false; if(LBdirty&&seq!==lbSeq) lbPush(); } }
-async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad'); if(j.trial&&!SK_AUTH.trial){ try{ SK_AUTH.trial=1; localStorage.setItem('sk-auth-v1',JSON.stringify(SK_AUTH)); sessionStorage.setItem('lib3d-trial','t:'+SK_AUTH.id); }catch(x){} } LBcls=+j.cls||0; if(j.plan&&typeof skqSet==='function') skqSet(j.plan); if(LBdirty){ lbPush(); } else { LB=j.lib; lbStore(); } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbView(); drawFlowers(); petSync(); /* 12-14: 이름은 스터디아 캐릭터 이름(skNameLock)으로만 — 계정 관리용 이름은 쓰지 않아요 */
+async function lbPull(){ if(!LINK) return; try{ const j=await lbCall('libLoad'); if(j.rule) RULE.furn=+j.rule.furn||0; if(j.trial&&!SK_AUTH.trial){ try{ SK_AUTH.trial=1; localStorage.setItem('sk-auth-v1',JSON.stringify(SK_AUTH)); sessionStorage.setItem('lib3d-trial','t:'+SK_AUTH.id); }catch(x){} } LBcls=+j.cls||0; if(j.plan&&typeof skqSet==='function') skqSet(j.plan); if(LBdirty){ lbPush(); } else { LB=j.lib; lbStore(); } if(j.bkEv&&typeof bkNotify==='function') bkNotify(j.bkEv); lbView(); drawFlowers(); petSync(); /* 12-14: 이름은 스터디아 캐릭터 이름(skNameLock)으로만 — 계정 관리용 이름은 쓰지 않아요 */
   /* 12-14: 선생님이 캐릭터 이름을 바꾸면(서버 k37 name = 선생님이 바꾼 이름 → 캐릭터 이름) 스터디아를 안 열어도 도서관 이름이 따라 바뀌어요 */
   { const n=String(j.name||'').trim().slice(0,8), c=skCharName(); if(c&&n&&n!=='친구'&&n!==c){ try{ localStorage.setItem('lib3d-cn:'+SK_AUTH.id,n); }catch(x){} skNameLock(n); } } }
   catch(e){ if(e.code==='auth'||e.code==='expired') lbLost(); } }
@@ -1795,8 +1795,8 @@ function shopDraw(){ const f=st.flowers, stg=eggStage(), cls=SA.classFl+SA.given
   const T=LINK?[['wear','🎀 내 꾸미기'],['furn','🏡 집 가구'],['ck','🍪 쿠키'],['egg','🥚 달빛알'],['pet','🐰 펫 꾸미기'],['class','🌙 반 꽃 목표'],['link','👑 스터디아']]:[['wear','🎀 내 꾸미기'],['furn','🏡 집 가구'],['ck','🍪 쿠키'],['egg','🥚 달빛알'],['pet','🐰 펫 꾸미기'],['link','👑 스터디아']]; if(!LINK&&shopTab==='class') shopTab='ck';
   let body='';
   if(shopTab==='wear'||shopTab==='furn'){ const ty=shopTab==='wear'?'acc':'home', ks=Object.keys(ITEMS).filter(k=>ITEMS[k][0]===ty);
-    body=`<div class="lesson">${ty==='acc'?'공부해서 모은 꽃으로 내 캐릭터 장식을 사요. 산 장식은 🎀 꾸미기와 나의 집 🪞 거울에서 언제든 바꿔 낄 수 있어요.':'꽃으로 가구를 사서 🏡 나의 집 빛나는 자리에 놓아요.'}</div>
-    <div class="grid2">${ks.map(k=>{ const [,t,c]=ITEMS[k], own=LB.own&&LB.own[k]; return `<button class="opt" data-buy="${k}" style="padding:12px;font-size:15px" ${!own&&f<c?'disabled':''}>${t}<br><small>${own?(ty==='acc'&&me.userData.look.acc===k?'✅ 쓰는 중':'✅ 가짐 · '+(ty==='acc'?'눌러서 쓰기':'집에 놓기')):'🌸 '+c}</small></button>`; }).join('')}</div>`; }
+    body=`<div class="lesson">${ty==='acc'?'공부해서 모은 꽃으로 내 캐릭터 장식을 사요. 산 장식은 🎀 꾸미기와 나의 집 🪞 거울에서 언제든 바꿔 낄 수 있어요.':'꽃으로 가구를 사서 🏡 나의 집 빛나는 자리에 놓아요.'}</div>${ty==='home'&&SA.fg>0?`<div class="exp" style="margin:8px 0">🎁 <b>가구 선물 꽃 ${SA.fg}송이</b>가 있어요! 가구를 살 때 먼저 써요.</div>`:''}
+    <div class="grid2">${ks.map(k=>{ const [,t,c]=ITEMS[k], own=LB.own&&LB.own[k], can=f+(ty==='home'?SA.fg:0); return `<button class="opt" data-buy="${k}" style="padding:12px;font-size:15px" ${!own&&can<c?'disabled':''}>${t}<br><small>${own?(ty==='acc'&&me.userData.look.acc===k?'✅ 쓰는 중':'✅ 가짐 · '+(ty==='acc'?'눌러서 쓰기':'집에 놓기')):'🌸 '+c}</small></button>`; }).join('')}</div>`; }
   if(shopTab==='ck') body=`<div class="lesson">꽃 3송이를 쿠키 1개로 바꿔요. ${LINK?'쿠키는 스터디아 펫 먹이(🍪3)와 운동(🍪5)에 바로 들어가요.':'스터디아로 로그인하면 쿠키가 스터디아 펫에게도 가요.'}</div>
     <div style="font-size:18px;margin:8px 0">내 쿠키 🍪 <b>${SA.ck}</b>개</div><div class="row" style="gap:8px"><button class="go" data-sx="ck1" ${f<3?'disabled':''}>🌸3 → 🍪1</button><button class="ghost" data-sx="ck5" ${f<15?'disabled':''}>🌸15 → 🍪5</button></div>`;
   if(shopTab==='egg') body=`<div class="lesson">꽃 10송이를 주면 달빛알이 하루 자라요${LINK?(today()>='2026-12-30'?' (스터디아 🍪 쿠키 3개도 받아요)':' (스터디아에서 키우는 알도 하루 더 자라요)'):''}. ${EGG_HATCH}일이면 <b>아기 달토끼</b>가 태어나고, ${EGG_GROW}일이면 <b>월광 토끼</b>가 돼요.</div>
@@ -1821,7 +1821,7 @@ function openShop(t){ if(t) shopTab=t; shopDraw(); $('#info').classList.add('on'
 $('#infoB').addEventListener('click',e=>{ const t=e.target;
   const tb=t.closest('[data-shop]'); if(tb){ shopTab=tb.dataset.shop; shopDraw(); return; }
   const bu=t.closest('[data-buy]'); if(bu){ if(bu.disabled) return; const k=bu.dataset.buy, I=ITEMS[k]; LB.own=LB.own||{};
-    if(!LB.own[k]){ if(st.flowers<I[2]) return flash(`꽃이 ${I[2]}송이 필요해요`); LB.own[k]=1; saveSA(); SFX.stamp&&SFX.stamp(); flash(`${I[1]}을(를) 샀어요! ${I[0]==='acc'?'바로 써 볼게요':'🏡 나의 집에 놓아 보세요'}`); }
+    if(!LB.own[k]){ if(st.flowers+(I[0]==='home'?SA.fg:0)<I[2]) return flash(`꽃이 ${I[2]}송이 필요해요`); LB.own[k]=1; saveSA(); SFX.stamp&&SFX.stamp(); flash(`${I[1]}을(를) 샀어요! ${I[0]==='acc'?'바로 써 볼게요':'🏡 나의 집에 놓아 보세요'}`); }
     if(I[0]==='acc'){ me.userData.look.acc=k; restyle(me); try{ const o=JSON.parse(localStorage.getItem('lib3d-look')||'{}'); o.acc=k; localStorage.setItem('lib3d-look',JSON.stringify(o)); }catch(e){} }
     shopDraw(); return; }
   const pa=t.closest('[data-pa]'); if(pa){ const k=pa.dataset.pa, c=+pa.dataset.c; if(k===SA.petAcc) return; if(!LB.accOwn[k]&&k!=='none'){ if(st.flowers<c) return flash(`꽃이 ${c}송이 필요해요`); LB.accOwn[k]=1; } LB.acc=k; saveSA(); shopDraw(); SFX.stamp(); return; }
@@ -3250,9 +3250,9 @@ function hmRank(){ const R=hmRanks(); $('#infoT').textContent='📊 내 랭킹';
   $('#infoB').innerHTML=`<div style="font-size:14px;color:var(--muted);margin-bottom:6px">도전한 곳의 내 순위예요. 1등이 되면 날개나 천사 링을 받아요!</div>${R.map(r=>`<div class="rk ${r.r===1?'me':''}"><span>${r.r?(['🥇','🥈','🥉'][r.r-1]||r.r+'등'):'·'} ${r.t}</span><b>${r.r?r.s+'점':'<span style="font-weight:400;color:var(--muted)">아직 도전 전</span>'}</b></div>`).join('')}`; $('#info').classList.add('on'); SFX.pop(); }
 function hmPick(i){ const own=Object.keys(ITEMS).filter(k=>ITEMS[k][0]==='home'&&LB.own&&LB.own[k]), cur=HM.st.slots[i]; $('#infoT').textContent='🛋️ 가구 놓기';
   $('#infoB').innerHTML=(own.length?`<div style="font-size:14px;color:var(--muted);margin-bottom:6px">이 자리에 놓을 가구를 골라요. 꽃집에서 산 가구만 보여요.</div><div class="cats">${[['', '비우기'],...own.map(k=>[k,ITEMS[k][1]])].map(([k,t])=>`<button class="opt" data-hslot="${i}" data-hk="${k}" aria-pressed="${(cur||'')===k}">${t}</button>`).join('')}</div>`
-    :`<div class="lesson">아직 가구가 없어요. 마당의 <b>🌸 달빛 꽃집</b> '🏡 집 가구'에서 꽃으로 살 수 있어요!</div>`)+`<div class="row"><button class="ghost" data-hshop="1">🌸 꽃집 가구 보기</button></div>`; $('#info').classList.add('on'); SFX.pop(); }
+    :`<div class="lesson">아직 가구가 없어요. 마당의 <b>🌸 달빛 꽃집</b> '🏡 집 가구'에서 꽃으로 살 수 있어요!${SA.fg>0?`<br>🎁 <b>가구 선물 꽃 ${SA.fg}송이</b>가 기다려요.`:''}</div>`)+`<div class="row"><button class="ghost" data-hshop="1">🌸 꽃집 가구 보기</button></div>`; $('#info').classList.add('on'); SFX.pop(); }
 $('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-hslot]'); if(b){ const i=+b.dataset.hslot, k=b.dataset.hk||null; HM.st.slots=HM.st.slots.map(x=>x===k&&k?null:x); HM.st.slots[i]=k; hmSave(); hmBuild(); hmPick(i); SFX.stamp&&SFX.stamp(); return; }
-  if(e.target.closest('[data-hshop]')){ $('#info').classList.remove('on'); flash('🌸 달빛 꽃집은 마당에 있어요. 나가서 꽃집으로 가 볼까요?'); } });
+  if(e.target.closest('[data-hshop]'))openShop('furn'); /* 12-30: 집에서 바로 가구를 사요 */ });
 PL.home={name:'🏡 나의 집',sc:home,fl:hmS.fl,picks:HMP,bounds:[-5.2,5.2,-3.4,7.6],spawn:[0,6.2],rot:Math.PI,view:{pitch:.5,dist:12.5},tg:[.5,1.3,2.6],yardDoor:BDOOR.home,hint:'🏆 진열장은 내 업적 · 왼쪽 액자는 내 랭킹 · 🪽 날개 옷장에서 날개 바꾸기 · 🪞 거울에서 꾸미기 · 빛나는 자리에 가구를 놓아요 · 집 옆은 나의 텃밭'};
 
 const view={yaw:0,pitch:.55,dist:14};
