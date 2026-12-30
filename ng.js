@@ -56,10 +56,15 @@ N.storyBook=function(openCh){const a=A(),K=N.kills(a.S),sh=document.createElemen
   a.phone.appendChild(sh);draw(openCh)};
 /* 지금 열린 이야기의 맨 끝 쪽인지 (바로 다음 쪽·다음 장이 아직 잠김) */
 N.lastPage=function(c,p){if(p+1<c.pages.length)return N.pages(c).indexOf(p+1)<0;const n=V.story.find(x=>x.ch===c.ch+1);return !n||!N.pages(n).length};
+/* 들판이 잠겼을 때: 창을 닫고 [오늘]의 [했어요] 버튼(또는 마무리 상자 버튼)을 보여 주고 짚어 줘요 */
+N.toTodo=function(){const a=A(),st=N.F.state();a.phone.querySelectorAll('.sheet').forEach(x=>x.remove());a.UI.tab='today';a.render();
+  const el=document.getElementById(st==='box'?'finish':'studyCard');if(!el)return;const t=document.createElement('div');t.className='ngpt';
+  t.innerHTML=st==='box'?'👇 공부를 다 했으면 이 버튼을 눌러요. 상자를 열면 <b>모험 들판</b>이 열려요!':'👇 공부한 과목의 <b>[했어요]</b>를 눌러요. 그다음 🎁 마무리 상자를 열면 <b>모험 들판</b>이 열려요!';
+  if(st==='box')el.before(t);else{const h=el.firstElementChild;h?h.after(t):el.prepend(t)}el.classList.add('ngptd');setTimeout(()=>(st==='box'?t:el).scrollIntoView({block:st==='box'?'center':'start',behavior:'smooth'}),60)};
 /* 열린 데까지 다 읽으면: 일지 → 모험 들판. 아직 못 나가면 먼저 할 일(공부 체크·마무리 상자)로 데려다줘요 */
 N.toField=function(){const a=A(),st=N.F.state(),fin=N.F.at(N.F.adv(a.S).pos).lap>0,m=document.createElement('div');m.className='modal';
-  const shut=()=>{m.remove();a.phone.querySelectorAll('.sheet').forEach(x=>x.remove())},step=k=>()=>{const s=N.course({}).steps.find(x=>x.k===k);shut();s.go();a.render()};
-  const go={go:['⚔️ 모험 들판으로 떠나기',()=>{shut();N.H.prep()}],lock:['📋 공부 체크하러 가기',step('check')],box:['🎁 마무리 상자 열러 가기',step('emo')]};go.again=go.go;const g=go[st];
+  const shut=()=>{m.remove();a.phone.querySelectorAll('.sheet').forEach(x=>x.remove())},todo=()=>{shut();N.toTodo()};
+  const go={go:['⚔️ 모험 들판으로 떠나기',()=>{shut();N.H.prep()}],lock:['📋 공부 체크하러 가기',todo],box:['🎁 마무리 상자 열러 가기',todo]};go.again=go.go;const g=go[st];
   const msg={go:fin?'이야기는 끝까지 봤지만 들판은 계속 달릴 수 있어요!':'다음 이야기는 <b>모험 들판</b>에 있어요. 이야기 돌까지 가면 한 쪽이 열려요!',lock:'다음 이야기는 <b>모험 들판</b>에 있어요. 오늘 공부를 체크하고 🎁 마무리 상자를 열면 떠날 수 있어요.',box:'공부 체크 완료! 🎁 마무리 상자만 열면 <b>모험 들판</b>으로 떠날 수 있어요.',done:'오늘 모험은 벌써 끝냈어요. 내일 공부하고 다음 이야기를 열러 가요!',tired:'오늘 도전은 끝! 내일 남은 칸부터 이어서 가요.'};msg.again=msg.go;
   m.innerHTML=`<div class="card" role="dialog" aria-label="모험 들판으로" style="max-width:340px;text-align:center;align-items:center"><div class="ngbig">🗺️</div><h3>여기까지 읽었어요!</h3><p class="small">${msg[st]}</p>${g?`<button class="btn" type="button" data-go>${g[0]}</button>`:''}<button class="btn ghost" type="button" data-x>${g?'일지 더 보기':'좋아요'}</button></div>`;
   a.phone.appendChild(m);m.querySelector('[data-x]').onclick=()=>{V.snd('click');m.remove()};if(g)m.querySelector('[data-go]').onclick=()=>{V.snd('click');g[1]()}};
@@ -118,7 +123,8 @@ N.guide=function(done){const a=A(),S=a.S,G=S.ng&&S.ng.gift||{},it=N.itemsCk(S),t
   a.phone.appendChild(m);draw()};
 
 /* ---------- 모양 ---------- */
-const css=`.ngbig{font-size:54px;text-align:center;line-height:1.1}.ngg .card{max-width:360px;text-align:center;align-items:center}.ngg h2,.ngg p{text-align:center;margin:4px 0}.ngg .btn{width:100%}
+const css=`.ngpt{background:#FFE27A;border:3px solid #3A2418;border-radius:12px;padding:9px 12px;font-size:14.5px;line-height:1.45;color:#2B1D16;animation:ngpt .7s 4 alternate}@keyframes ngpt{to{transform:translateY(-4px)}}.ngptd .check:not(:disabled),#finish.ngptd{animation:ngptd .7s 8 alternate}#studyCard.ngptd{scroll-margin-top:10px}.ngptd .done .check{animation:none}@keyframes ngptd{to{box-shadow:0 0 0 5px #FFD84A,0 0 18px 6px rgba(255,190,40,.8)}}@media (prefers-reduced-motion:reduce){.ngpt,.ngptd .check,#finish.ngptd{animation:none!important}}
+.ngbig{font-size:54px;text-align:center;line-height:1.1}.ngg .card{max-width:360px;text-align:center;align-items:center}.ngg h2,.ngg p{text-align:center;margin:4px 0}.ngg .btn{width:100%}
 .ng5{display:flex;justify-content:center;gap:8px;font-size:28px}.ng5 span{display:flex;flex-direction:column;align-items:center}.ng5 small{font-size:12px}
 .ngift{display:grid;grid-template-columns:1fr auto;gap:6px 14px;width:100%;background:#FFF7E0;border:2px solid #E7D2A4;border-radius:12px;padding:10px 14px;text-align:left}
 .ngquick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 10px}.ngquick button{border:2px solid #3A2418;border-radius:14px;background:linear-gradient(#FFF7E0,#FFE3A3);padding:6px 2px;font:inherit;font-size:12px;font-weight:800;color:#3A2418;cursor:pointer;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 0 #3A2418}

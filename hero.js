@@ -124,7 +124,7 @@ H.prep=function(){const a=A(),S=a.S,x=H.st(S);if(!x.job)return H.pick(ok=>{if(ok
      <h3>⚡ 궁극기 <small>2개 중 1개</small></h3><div class="pgrid t2">${['u1','u2'].map(k=>sc(k,o.eq.u===k,'data-u')).join('')}</div>
      <p class="pdesc">${(k=>`${H.icon(o.job,k,22)} <b>${o.J[k].n}</b> ${o.J[k].d}`)(pick||o.eq.s[0])}</p></div>
     <div class="psec"><h3>${H.icon('','pot',26)} HP 포션 <small>하나에 ❤️ ${B.heal}개 · 남으면 다음에 써요</small></h3><div class="pbag">${Array(B.max).fill(0).map((_,i)=>`<i class="${i<x.bag?'on':''}">${H.icon('',i<x.bag?'pot':'none',30)}</i>`).join('')}<button type="button" id="buy" class="vhup${x.bag>=B.max||ck<B.ck?' off':''}">${x.bag>=B.max?'가득!':`+1<br><small>🍪 ${B.ck}</small>`}</button></div><small class="muted">내 쿠키 🍪 ${ck} · 포션 없이도 이길 수 있어요</small></div>
-    <div class="pgo"><button class="btn ${on?'gold':'ghost'}" type="button" id="go">${on?(st==='again'?'⚔️ 다시 도전':'⚔️ 출발!'):'🔒 '+F.why(st)}</button></div></div>`;
+    <div class="pgo"><button class="btn ${on?'gold':/^(lock|box)$/.test(st)?'':'ghost'}" type="button" id="go">${on?(st==='again'?'⚔️ 다시 도전':'⚔️ 출발!'):st==='lock'?'📋 공부 체크하러 가기':st==='box'?'🎁 마무리 상자 열러 가기':'🔒 '+F.why(st)}</button>${/^(lock|box)$/.test(st)?`<small style="display:block;text-align:center;margin-top:4px">🔒 ${st==='lock'?'공부를 체크하고 마무리 상자를 열면 출발할 수 있어요':'마무리 상자만 열면 출발할 수 있어요'}</small>`:''}</div></div>`;
    a.hydrate(sh);const re=()=>{const q=sh.querySelector('.in'),y=q.scrollTop,z=sh.querySelector('.ppets'),w=z?z.scrollLeft:0;draw();sh.querySelector('.in').scrollTop=y;const z2=sh.querySelector('.ppets');if(z2)z2.scrollLeft=w},$=q=>sh.querySelector(q),each=(q,f)=>sh.querySelectorAll(q).forEach(f);
    const setEq=v=>{x.eq[o.job]=Object.assign({},o.eq,v);a.save();V.snd('confirm');re()};
    $('#x').onclick=close;each('[data-job]',b=>b.onclick=()=>{x.job=S.char.cls=b.dataset.job;pick=0;a.save();V.snd('magic');re()});
@@ -133,7 +133,7 @@ H.prep=function(){const a=A(),S=a.S,x=H.st(S);if(!x.job)return H.pick(ok=>{if(ok
    each('[data-s]',b=>b.onclick=()=>{const k=pick=b.dataset.s;if(o.eq.s.indexOf(k)>=0){V.snd('click');re()}else setEq({s:[o.eq.s[1],k].sort()})});/* 하나를 더 고르면 앞의 것이 빠져요 */
    each('[data-u]',b=>b.onclick=()=>{pick=b.dataset.u;setEq({u:pick})});
    $('#buy').onclick=()=>{if(x.bag>=B.max){V.snd('warn');a.toast(`가방에는 ${B.max}개까지 넣을 수 있어요`);return}if(a.cookies()<B.ck){V.snd('warn');a.toast(`🍪 쿠키가 ${B.ck-a.cookies()}개 더 필요해요`);return}a.spend(B.ck);x.bag++;a.save();V.snd('gulp');re()};
-   $('#go').onclick=()=>{const s2=F.state();if(s2!=='go'&&s2!=='again'){V.snd('warn');a.toast(F.why(s2));return}V.snd('confirm');close();F.start()}};
+   $('#go').onclick=()=>{const s2=F.state();if(s2==='lock'||s2==='box'){V.snd('click');close();N.toTodo();return}if(s2!=='go'&&s2!=='again'){V.snd('warn');a.toast(F.why(s2));return}V.snd('confirm');close();F.start()}};
   a.phone.appendChild(sh);draw()};
 
 /* ---------- 점수 찍기·장비 창 (내 집에서 열어요) ---------- */
