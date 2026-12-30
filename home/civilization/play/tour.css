@@ -1,0 +1,26 @@
+/* 튜토리얼 안내판과 눌러 볼 곳 표시 */
+#tour{position:fixed;left:12px;top:92px;width:min(350px,calc(100% - 24px));background:#fff;border-radius:22px;padding:14px 16px 14px 12px;box-shadow:0 5px 0 #b9d5e2;z-index:4;display:grid;grid-template-columns:64px 1fr;gap:4px 10px;align-items:start}
+#tour>img{width:64px;height:64px;object-fit:contain;grid-row:span 2}
+#tour b{font:400 20px/1.25 var(--title);display:block}
+#tour p{margin:4px 0 0;font-size:16px;line-height:1.45}
+#tour .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#tour .go .btn,.intro-card a.btn{text-decoration:none;display:inline-grid;place-items:center}
+#tour .dots{display:flex;gap:5px;margin-top:10px;align-items:center;font-size:13px;color:var(--soft)}
+#tour .dots i{width:20px;height:6px;border-radius:3px;background:#d3e2ea}#tour .dots .on{background:var(--leaf)}
+#tour .dots a{margin-left:auto;color:var(--navy);min-height:32px;display:inline-flex;align-items:center}
+.tour-on{outline:4px solid #ef5b2a!important;outline-offset:2px;animation:tourOn 1.1s infinite}
+@keyframes tourOn{50%{outline-offset:6px}}
+[data-act=settings],[data-act=people]{display:none!important}
+.intro-card .link{display:inline-flex;align-items:center;justify-self:center}
+.intro-card ol{margin:0;padding-left:1.3em;display:grid;gap:4px}
+#sheet .tabs{display:none}
+@media (max-width:760px){
+  #tour{left:8px;top:70px;width:auto;right:64px;grid-template-columns:44px 1fr;padding:10px 12px 10px 8px;border-radius:18px}
+  #tour>img{width:44px;height:44px}#tour b{font-size:18px}#tour p{font-size:15px;line-height:1.4}
+  #tour .dots{margin-top:6px}
+  body.sheet #tour{right:8px;top:66px}body.sheet #sheet{height:min(64%,560px)}
+}
+@media (prefers-reduced-motion:reduce){.tour-on{animation:none}}
+/* 알림은 안내판을 가리지 않게 아래쪽에 */
+#toast{top:auto;bottom:118px;transform:translate(-50%,20px)}#toast.on{transform:translate(-50%,0)}
+#modal:not([hidden])~#toast{opacity:0}

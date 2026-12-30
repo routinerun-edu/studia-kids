@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>문명의 시작 튜토리얼 | 스터디아</title>
+<meta name="description" content="첫 농장을 짓고 고대 문명에 도착하기까지, 스터디아 문명의 시작을 2분 동안 체험해 봐요. 출시 준비 중인 게임이에요.">
+<meta property="og:title" content="문명의 시작 튜토리얼 | 스터디아">
+<meta property="og:description" content="첫 농장을 짓고 고대 문명에 도착하기까지 2분 체험.">
+<meta property="og:image" content="https://routinerun-edu.github.io/studia-kids/home/img/og-civilization.jpg">
+<meta name="theme-color" content="#258fc4">
+<link rel="icon" href="../../img/logo.png">
+<link rel="stylesheet" href="../../../fonts/fonts.css">
+<link rel="stylesheet" href="civ.css">
+<link rel="stylesheet" href="tour.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="stage" role="img" aria-label="내 문명의 도시"></canvas>
+  <section id="world" hidden></section>
+  <header id="top" hidden></header>
+  <div id="side" hidden></div>
+  <button id="say" type="button" hidden></button>
+  <div id="banner" hidden></div>
+  <nav id="menu" aria-label="게임 메뉴" hidden></nav>
+  <section id="sheet" role="dialog" aria-labelledby="sheet-title" hidden></section>
+</main>
+<aside id="tour" aria-label="튜토리얼 안내" hidden></aside>
+<section id="intro"><div class="intro-card"><h1>문명의 시작<small>2분 튜토리얼</small></h1><p id="load-text">마을을 불러오고 있어요</p><div class="bar"><i id="load-bar" style="width:0"></i></div><a class="link" href="../">소개 화면으로 돌아가기</a></div></section>
+<section id="scene" role="dialog" aria-modal="true" hidden></section>
+<section id="modal" role="dialog" aria-modal="true" hidden></section>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="civ.js"></script>
+<script src="tour.js"></script>
+</body>
+</html>

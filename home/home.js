@@ -2,10 +2,10 @@
    미리보기는 이 화면 안에서만 움직이고 서버나 기기에 아무것도 저장하지 않아요. */
 (function(){
   var H=document.currentScript.src.replace(/home\.js.*$/,''), R=window.STUDIA_ROOT||H.replace(/home\/$/,''), IX=window.STUDIA_IX||'';
-  var L={game:R,lib:R+'library/',sup:R+'support/',kids:R+'support/apply.html?k=kids',trial:R+'support/apply.html?k=lib',priv:R+'support/privacy.html'};
+  var L={game:R,lib:R+'library/',sup:R+'support/',kids:R+'support/apply.html?k=kids',trial:R+'support/apply.html?k=lib',priv:R+'support/privacy.html',tour:H+'civilization/play/'+IX};
   var page=document.body.dataset.page, $=function(s,e){return (e||document).querySelector(s)}, $$=function(s,e){return [].slice.call((e||document).querySelectorAll(s))};
   var to=function(p){return H+(p?p+'/':'')+IX||'./'}, slow=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var M=[['heroes','히어로즈'],['library','달빛도서관'],['civilization','문명의 시작'],['together','스터디아의 하루'],['parents','보호자']];
+  var M=[['story','이야기'],['heroes','히어로즈'],['library','달빛도서관'],['civilization','문명의 시작'],['together','스터디아의 하루'],['parents','보호자']];
 
   document.body.insertAdjacentHTML('afterbegin','<header class="top"><div><a class="logo" href="'+to('')+'"><img src="'+H+'img/logo.png" alt="">스터디아</a>'+
     '<nav id="nav" aria-label="주 메뉴">'+M.map(function(m){return '<a href="'+to(m[0])+'"'+(m[0]===page?' aria-current="page"':'')+'>'+m[1]+'</a>'}).join('')+'<a href="'+L.sup+'">고객지원</a></nav>'+
@@ -15,13 +15,17 @@
     '<div class="two"><div><h3>보호자 아이디 신청</h3><p>아이디 하나로 히어로즈와 달빛도서관을 함께 쓰고 기록을 이어 가요.</p><a class="btn" href="'+L.kids+'">아이디 신청하기</a></div>'+
     '<div><h3>도서관만 먼저 체험</h3><p>체험 기록은 도서관에서 나가면 처음으로 돌아가요.</p><a class="btn line" href="'+L.trial+'">도서관 체험 신청하기</a></div></div></div></section>'+
     '<footer><div class="in"><div class="links">'+M.map(function(m){return '<a href="'+to(m[0])+'">'+m[1]+(m[0]==='civilization'?' 미리보기':'')+'</a>'}).join('')+'<a href="'+L.sup+'">고객지원</a><a href="'+L.priv+'">개인정보 처리방침</a></div><span>루틴런에듀 · 스터디아</span></div></footer>'+
-    '<dialog id="gate" aria-labelledby="gateT"><h2 id="gateT" style="font-size:27px">어디로 들어갈까요?</h2><a class="pick h" href="'+L.game+'"><span>스터디아 히어로즈<small>오늘 한 공부 체크하기</small></span></a><a class="pick l" href="'+L.lib+'"><span>달빛도서관<small>자리에 앉아 집중하기</small></span></a><form method="dialog"><button>닫기</button></form></dialog>');
+    '<dialog id="gate" aria-labelledby="gateT"><h2 id="gateT" style="font-size:27px">어디로 들어갈까요?</h2><a class="pick h" href="'+L.game+'"><span>스터디아 히어로즈<small>오늘 한 공부 체크하기</small></span></a><a class="pick l" href="'+L.lib+'"><span>달빛도서관<small>자리에 앉아 집중하기</small></span></a><a class="pick c" href="'+L.tour+'"><span>문명의 시작 튜토리얼<small>2분 체험하기 · 게임은 출시 준비 중</small></span></a><form method="dialog"><button>닫기</button></form></dialog>');
   var d=(document.body.dataset.dock||'').split('|');
   if(d[1])document.body.insertAdjacentHTML('beforeend','<div class="dock"><a class="btn" href="'+(d[1]==='kids'?L.kids:d[1])+'">'+d[0]+'</a></div>');
   var gate=$('#gate'),nav=$('#nav'),bg=$('#burger');
   $('#enter').onclick=function(){gate.showModal?gate.showModal():location.assign(L.game)};
   gate.onclick=function(e){if(e.target===gate)gate.close()};
   bg.onclick=function(){bg.setAttribute('aria-expanded',nav.classList.toggle('on'))};
+
+  /* ---------- 이야기: 화면에 들어온 장면에 불이 켜져요 ---------- */
+  var sc=$$('.lamp');
+  if(sc.length&&!slow&&window.IntersectionObserver){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.remove('off');io.unobserve(e.target)}})},{threshold:.45});sc.forEach(function(s){s.classList.add('off');io.observe(s)})}
 
   /* ---------- 히어로즈: 첫 공격 ---------- */
   var fp=$('#fight');
