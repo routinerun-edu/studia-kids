@@ -1,4 +1,4 @@
-/* 스터디아 왕국 키즈 지원센터: 공통 헤더·푸터·메뉴·테마 */
+/* 스터디아 히어로즈 지원센터: 공통 헤더·푸터·메뉴·테마 */
 (function(){
   var APP = '../';                 // 학생 앱 (루트 index.html)
   var page = document.body.getAttribute('data-page') || 'home';
@@ -7,7 +7,7 @@
     ['student','student.html','학생 가이드'],
     ['rules','rules.html','규칙 도감'],
     ['parent','parent.html','보호자 안내'],
-    ['kidsguide','kids-guide.html','🏰 키즈 안내'],
+    ['kidsguide','kids-guide.html','🏰 히어로즈 안내'],
     ['libguide','https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT','🌙 도서관 안내'],
     ['news','news.html','공지·이벤트'],
     ['weekly','weekly.html','주간 랭킹 영상'],
@@ -25,15 +25,15 @@
 
   var head = document.createElement('header');
   head.className = 'top';
-  head.innerHTML = '<div class="wrap"><a class="logo" href="index.html">'+(window.SK?'<span class="mk" data-spr="logo" data-sc="2"></span>':mark)+'<span>스터디아 왕국 키즈<small>HELP</small></span></a>'+
+  head.innerHTML = '<div class="wrap"><a class="logo" href="index.html">'+(window.SK?'<span class="mk" data-spr="logo" data-sc="2"></span>':mark)+'<span>스터디아 히어로즈<small>HELP</small></span></a>'+
     '<nav class="menu" id="menu" aria-label="주 메뉴">'+MENU.map(function(m){return '<a href="'+m[1]+'"'+(m[0]===page?' aria-current="page"':'')+'>'+m[2]+'</a>'}).join('')+'</nav>'+
     '<button class="iconbtn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">'+burger+'</button>'+
     '<button class="iconbtn" id="themeBtn" aria-label="밝게·어둡게 바꾸기"></button></div>';
   document.body.insertBefore(head, document.body.firstChild);
 
   var foot = document.createElement('footer');
-  foot.innerHTML = '<div class="wrap"><div><b>스터디아 왕국 키즈 지원센터</b><br>초등 1~6학년 · 공부가 모험이 되는 곳</div>'+
-    '<nav aria-label="바로 가기"><a href="'+APP+'">스터디아 입장</a><a href="'+APP+'rank.html">랭킹</a><a href="student.html">학생 가이드</a><a href="parent.html">보호자 안내</a><a href="kids-guide.html">스터디아 키즈 안내</a><a href="https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT" target="_blank" rel="noopener">달빛도서관 안내</a><a href="news.html">공지·이벤트</a><a href="faq.html">자주 묻는 질문</a><a href="privacy.html"><b>개인정보 처리방침</b></a></nav>'+
+  foot.innerHTML = '<div class="wrap"><div><b>스터디아 히어로즈 지원센터</b><br>초등 1~6학년 · 공부가 모험이 되는 곳</div>'+
+    '<nav aria-label="바로 가기"><a href="'+APP+'">스터디아 입장</a><a href="'+APP+'rank.html">랭킹</a><a href="student.html">학생 가이드</a><a href="parent.html">보호자 안내</a><a href="kids-guide.html">스터디아 히어로즈 안내</a><a href="https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT" target="_blank" rel="noopener">달빛도서관 안내</a><a href="news.html">공지·이벤트</a><a href="faq.html">자주 묻는 질문</a><a href="privacy.html"><b>개인정보 처리방침</b></a></nav>'+
     '<div class="tiny" style="flex-basis:100%">아이디·비밀번호·보호자 링크는 이 사이트에 없어요. 선생님께 직접 받아 주세요. 다른 사람에게 보내지 마세요.</div></div>';
   document.body.appendChild(foot);
 

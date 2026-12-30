@@ -1,6 +1,6 @@
 {
-  "name": "스터디아 왕국 키즈",
-  "short_name": "스터디아 키즈",
+  "name": "스터디아 히어로즈",
+  "short_name": "히어로즈",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -389,7 +389,7 @@ $('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-sng]')
 /* 로비 창 */
 function openLobby(src){ if(G) return; if(snLeft()<=0) return snOut(); if(src==='pad'&&linked()) return padOpen(); const s=sLoad(), n=left(), bt=boughtToday();
   info(src==='pad'?'👫 모이는 판':'🤖 AI랑 바로 하기',`
-  ${src==='pad'?`<div class="lesson" style="text-align:left;font-size:14px;margin:0 0 8px">친구들이 이 판 위에 함께 서면 같이 눈싸움을 해요 (최대 6명). <b>친구와 함께하기는 스터디아 왕국 통행증(로그인)으로 들어왔을 때 열려요.</b> 지금은 AI 눈요정들과 해요.</div>`:''}
+  ${src==='pad'?`<div class="lesson" style="text-align:left;font-size:14px;margin:0 0 8px">친구들이 이 판 위에 함께 서면 같이 눈싸움을 해요 (최대 6명). <b>친구와 함께하기는 스터디아 통행증(로그인)으로 들어왔을 때 열려요.</b> 지금은 AI 눈요정들과 해요.</div>`:''}
   <div class="snTk"><span>❄️ ${n?'남은 판':leftTxt()}</span>${n?`<b>${n}판</b>`:''}<button class="opt" id="snCharge" ${bt>=DAYMAX||(st.flowers||0)<1?'disabled':''} style="min-height:44px">🌸 꽃 1송이 → ${PER}판</button></div>
   <div style="font-size:13px;color:var(--muted);margin:4px 2px 8px">⏰ 오늘 골짜기 시간 ${snMin()}분 남음 (하루 30분) · 내 꽃 ${st.flowers||0}송이 · 오늘 충전 ${bt}/${DAYMAX}번 · 남은 판은 이벤트 기간(2월 14일까지) 동안 그대로 있어요</div>
   <div class="snMode"><button data-snm="ffa" aria-pressed="${pick.mode==='ffa'}">🧍 개인전<small>나 + 눈요정 7마리, 모두가 상대</small></button><button data-snm="team" aria-pressed="${pick.mode==='team'}">🤝 팀전<small>달빛팀(나+눈요정 2) 대 별빛팀 눈요정 3</small></button></div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>달빛도서관 · 스터디아 왕국 키즈</title>
+<title>달빛도서관 · 스터디아 히어로즈</title>
 <!-- 🏠 홈 화면 아이콘(12-14 사용자): 아이폰 '공유 → 홈 화면에 추가'하면 이 도서관만 '달빛도서관' 아이콘으로 -->
 <script>/* 🏠 홈 화면 시작 주소(12-14 사용자 '아이콘으로 열 때마다 링크 붙이라고 해'):
    아이폰은 매니페스트가 있으면 start_url(./, 열쇠 없음)로 열려서 로그인이 안 이어져요.
@@ -299,7 +299,7 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.30-0946"></script>
+<script src="../config.js?v=2026.12.30-1552"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -400,22 +400,22 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.30-0946';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.30-1552';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.30-0946"></script>
-<script src="world/w4-terrain.js?v=2026.12.30-0946"></script>
-<script src="world/w4-build.js?v=2026.12.30-0946"></script>
-<script src="world/w4-assets.js?v=2026.12.30-0946"></script>
-<script src="world/w4-stickers.js?v=2026.12.30-0946"></script>
-<script src="world/w4-scilab.js?v=2026.12.30-0946"></script>
-<script src="world/w4-snowfb.js?v=2026.12.30-0946"></script>
-<script src="world/w4-snow.js?v=2026.12.30-0946"></script>
-<script src="world/w4-carol.js?v=2026.12.30-0946"></script>
-<script src="world/w4-focus.js?v=2026.12.30-0946"></script>
-<script src="world/w4-board.js?v=2026.12.30-0946"></script>
-<script src="world/w4-fast.js?v=2026.12.30-0946"></script>
+<script src="world/w4-palette.js?v=2026.12.30-1552"></script>
+<script src="world/w4-terrain.js?v=2026.12.30-1552"></script>
+<script src="world/w4-build.js?v=2026.12.30-1552"></script>
+<script src="world/w4-assets.js?v=2026.12.30-1552"></script>
+<script src="world/w4-stickers.js?v=2026.12.30-1552"></script>
+<script src="world/w4-scilab.js?v=2026.12.30-1552"></script>
+<script src="world/w4-snowfb.js?v=2026.12.30-1552"></script>
+<script src="world/w4-snow.js?v=2026.12.30-1552"></script>
+<script src="world/w4-carol.js?v=2026.12.30-1552"></script>
+<script src="world/w4-focus.js?v=2026.12.30-1552"></script>
+<script src="world/w4-board.js?v=2026.12.30-1552"></script>
+<script src="world/w4-fast.js?v=2026.12.30-1552"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -587,7 +587,7 @@ const doorTag=label('문을 누르면 열람실로!',{bg:'#F2B544',fg:'#2B2A33',
 const stoneM=M('#6f7787');
 /* 가운데 디딤돌도 빼기로 함(사용자 12-12) */
 const TREE_NO=[[-9.6,9.5,5.2],[-17,-36,6],[-37,-25,7],[-21,-17,7],[-38,-9,7],[21,-17,7],[37,-25,7],[38,-9,7],[30,21,7],[13,12,5.5],[-30,20,5.5],[-12,24,5],[0,36,7],[0,-10,8],[-13,-43,7],[0,-26.6,3],[9.4,-28.4,3.2],[5.6,-32.2,2.6],[0,-34,8.5],[0,-10,4],[-9.6,-22.4,5],[9.6,-22.4,5],[19.2,-43.2,6],[11,-7,2.5]];
-const KGPOS=[-38.5,12.5]; TREE_NO.push([KGPOS[0],KGPOS[1],5.5]); /* 왕국 문(스터디아 키즈 가는 길) 자리 */
+const KGPOS=[-38.5,12.5]; TREE_NO.push([KGPOS[0],KGPOS[1],5.5]); /* 왕국 문(스터디아 히어로즈 가는 길) 자리 */
 /* 3.0 배치도: 길 위에는 나무를 심지 않음 */
 const LANES=[[[0,-10],[-11,-16],[-18,-22.5],[-28,-23.5],[-37,-25]],[[0,-10],[-18,-10.3],[-38,-9]],[[0,-10],[11,-16],[18,-22.5],[28,-23.5],[37,-25]],[[0,-10],[18,-10.3],[38,-9]],[[11,-16],[11,-22.5],[13.5,-30],[17.7,-40]],[[0,9],[6,11],[13,12]],[[0,18],[-10,16.5],[-20,19.5],[-30,20]],[[0,26],[-4,25.5],[-12,24]],[[0,20],[10,21.5],[20,21.5],[30,21]]];
 const segD=(x,z,a,b)=>{ const dx=b[0]-a[0], dz=b[1]-a[1], t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))); return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t); };
@@ -620,8 +620,8 @@ for(let i=0;i<5;i++) add(new THREE.CylinderGeometry(.06,.06,.04,10),M(i%2?'#F6EF
 const PAVDOOR=[pav.position.x+1.6,pav.position.z+2.3];
 const pavHit=new THREE.Mesh(B(3.8,3.5,3.8),new THREE.MeshBasicMaterial({visible:false})); pavHit.position.y=1.7; pav.add(pavHit);
 const pvL=label('⚫ 달빛 놀이터 · 들어가기',{size:44}); pvL.position.set(pav.position.x,4.6,pav.position.z); yard.add(pvL);
-/* ===== 🏰 왕국 문 (12-13 사용자): 달빛 놀이터 옆 작은 던전 입구. 2구역 속삭이는 숲 → 1구역 햇살 마을(본성, 스터디아 키즈)로 가는 길.
-   왕국 통행증(스터디아 키즈 로그인, sk-auth-v1)이 있으면 열리고, 없으면 잠긴 문이라고 알려 줘요. */
+/* ===== 🏰 왕국 문 (12-13 사용자): 달빛 놀이터 옆 작은 던전 입구. 2구역 속삭이는 숲 → 1구역 햇살 마을(본성, 스터디아 히어로즈)로 가는 길.
+   왕국 통행증(스터디아 히어로즈 로그인, sk-auth-v1)이 있으면 열리고, 없으면 잠긴 문이라고 알려 줘요. */
 const kg=new THREE.Group(); kg.position.set(KGPOS[0],HYP(KGPOS[0],KGPOS[1]),KGPOS[1]); kg.rotation.y=Math.atan2(-28-KGPOS[0],16-KGPOS[1]); /* 정자 쪽 길을 바라봐요 */ yard.add(kg);
 const KG={open:false,glow:null,swirl:null,lock:null,fl:[]};
 { const stM=M('#8C8A86'), dkM=M('#5F5D5A'), mossM=M('#5E7F4E');
@@ -633,7 +633,7 @@ const KG={open:false,glow:null,swirl:null,lock:null,fl:[]};
   const lin=add(B(3,.5,.8),stM,kg,0,2.17,.1); lin.rotation.z=.03;
   add(new THREE.ConeGeometry(.3,.55,4),dkM,kg,0,2.7,.1).rotation.y=Math.PI/4;
   /* 윗돌 현판: 왕국 문 */
-  { const pq=cplane(1.9,.42,512,112,.35); pq.g.fillStyle='#3B2F5C'; pq.g.fillRect(0,0,512,112); pq.g.strokeStyle='#C9A45C'; pq.g.lineWidth=8; pq.g.strokeRect(4,4,504,104); pq.g.fillStyle='#F3E9FF'; pq.g.font='700 56px "Gowun Batang", serif'; pq.g.textAlign='center'; pq.g.textBaseline='middle'; pq.g.fillText('스터디아 왕국',256,60); pq.t.needsUpdate=true; pq.m.position.set(0,2.17,.52); kg.add(pq.m); }
+  { const pq=cplane(1.9,.42,512,112,.35); pq.g.fillStyle='#3B2F5C'; pq.g.fillRect(0,0,512,112); pq.g.strokeStyle='#C9A45C'; pq.g.lineWidth=8; pq.g.strokeRect(4,4,504,104); pq.g.fillStyle='#F3E9FF'; pq.g.font='700 48px "Gowun Batang", serif'; pq.g.textAlign='center'; pq.g.textBaseline='middle'; pq.g.fillText('스터디아 히어로즈',256,60); pq.t.needsUpdate=true; pq.m.position.set(0,2.17,.52); kg.add(pq.m); }
   /* 문 안쪽: 어두운 입구 + 보랏빛 소용돌이(열린 문) */
   const hole=add(B(1.4,1.75,.3),M('#1A1626'),kg,0,.88,-.05); hole.castShadow=false;
   const sw=new THREE.Mesh(new THREE.CircleGeometry(.62,28),new THREE.MeshBasicMaterial({color:'#B5A5D9',transparent:true,opacity:.0,depthWrite:false})); sw.position.set(0,.95,.12); kg.add(sw); KG.swirl=sw;
@@ -653,7 +653,7 @@ const KG={open:false,glow:null,swirl:null,lock:null,fl:[]};
 }
 const kgHit=new THREE.Mesh(B(3.4,2.8,2.2),new THREE.MeshBasicMaterial({visible:false})); kgHit.position.set(0,1.3,.2); kg.add(kgHit);
 const KGDOOR=(()=>{ const v=new THREE.Vector3(0,0,2.1).applyAxisAngle(new THREE.Vector3(0,1,0),kg.rotation.y).add(kg.position); return [v.x,v.z]; })();
-const kgL=label('🏰 왕국 문 · 스터디아 키즈 가는 길',{size:40,bg:'#3B2F5C',fg:'#F3E9FF'}); kgL.position.set(KGPOS[0],kg.position.y+3.7,KGPOS[1]); yard.add(kgL);
+const kgL=label('🏰 왕국 문 · 스터디아 히어로즈 가는 길',{size:40,bg:'#3B2F5C',fg:'#F3E9FF'}); kgL.position.set(KGPOS[0],kg.position.y+3.7,KGPOS[1]); yard.add(kgL);
 /* 한자 게시판 */
 const hb=new THREE.Group(); hb.position.set(11,0,-7); hb.rotation.y=-1.2; yard.add(hb);
 for(const x of[-1,1]) add(B(.18,2.4,.18),woodM,hb,x,1.2,0);
@@ -1736,9 +1736,9 @@ function sitBench(b){ const sp=b.userData.spots, i=sp.findIndex(x=>!NPCS.some(n=
   const f=new THREE.Vector3(lx,0,1.1).applyAxisAngle(new THREE.Vector3(0,1,0),b.rotation.y).add(b.position);
   walkTo([[f.x,f.z]],()=>{ const s=new THREE.Vector3(lx,0,.05).applyAxisAngle(new THREE.Vector3(0,1,0),b.rotation.y).add(b.position); me.position.set(s.x,.58+HY(s.x,s.z),s.z); me.rotation.y=b.rotation.y; st.bench=true; flash('벤치에 앉았어요 · 친구를 누르면 응원 스티커를 보내요'); }); }
 
-/* ---------- 🌸 꽃 쓰기 + 스터디아 왕국 연결 ---------- */
+/* ---------- 🌸 꽃 쓰기 + 스터디아 히어로즈 연결 ---------- */
 // 꽃 주머니·쿠키·달빛알·게이지는 '게임 안'에서만 쓰여요. 랭킹 점수·보호자 리포트에는 들어가지 않아요.
-/* 스터디아 키즈로 로그인했으면 같은 아이디로 서버(앱스크립트 '도서관' 탭)에 저장하고,
+/* 스터디아 히어로즈로 로그인했으면 같은 아이디로 서버(앱스크립트 '도서관' 탭)에 저장하고,
    아니면 이 기기에만 저장해요 (스터디아를 쓰지 않아도 도서관은 그대로 쓸 수 있어요). */
 const SK_AUTH=(()=>{ try{ const a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null'); return a&&a.token&&a.id?a:null; }catch(e){ return null; } })();
 const SK_API=(window.RR_CONFIG&&window.RR_CONFIG.API_URL)||'';
@@ -1778,7 +1778,7 @@ const LB_MIN=25*60; function studySec(){ const g=TIMES[st.time][1]; return g?g-s
 /* 폰 화면이 꺼지면 타이머 숫자가 멈추므로, 꽃은 시작한 뒤 실제로 지난 시간으로도 인정해요 */
 function flowerSec(){ return Math.max(studySec(),Math.floor((Date.now()-(st.t0||Date.now()))/1000)); }
 function lbEarn(){ const d=today(), n=+LB.earn[d]||0; if(LINK&&n>=RULE.earnDay){ setTimeout(()=>flash(`오늘 받을 수 있는 꽃 ${RULE.earnDay}송이를 다 모았어요! 내일 또 만나요`),2600); return false; } LB.earn[d]=n+1; return true; }
-/* 키즈 학생: 궁극기 게이지(달빛 보상)는 밤 11시(23:00)까지만 인정해요. 23:00~새벽 5시는 공부 기록만 남아요 */
+/* 히어로즈 학생: 궁극기 게이지(달빛 보상)는 밤 11시(23:00)까지만 인정해요. 23:00~새벽 5시는 공부 기록만 남아요 */
 const LB_END=23; function lbLate(){ const h=new Date().getHours(); return LINK&&(h>=LB_END||h<5); }
 function lbLateMsg(){ setTimeout(()=>flash('🌙 밤 11시가 지나서 오늘 궁극기 게이지는 쉬어요. 공부 기록은 남아요!'),4200); }
 function lbGauge(){ const d=today(), n=+LB.g[d]||0; if(LINK&&n>=RULE.gDay) return false; if(lbLate()){ lbLateMsg(); return false; } LB.g[d]=n+1; return true; }
@@ -1805,11 +1805,11 @@ function shopDraw(){ const f=st.flowers, stg=eggStage(), cls=SA.classFl+SA.given
   if(shopTab==='class') body=`<div class="lesson">반 친구들 꽃을 모아 목표 ${CLASS_GOAL}송이를 채우면, 월말 레이드(매달 25일~말일)에서 <b>🌙 달빛 응원</b>으로 반 친구 모두 공격 +5%가 돼요. (게임 안 데미지에만 적용)</div>
     <div style="font-size:16px">우리 반 꽃 <b>${Math.min(cls,CLASS_GOAL)}</b> / ${CLASS_GOAL}</div>${bar(cls,CLASS_GOAL,'#F2B544')}
     ${cls>=CLASS_GOAL?'<div class="exp">🌙 달빛 응원 준비 완료! 레이드 날 자동으로 켜져요.</div>':''}<div class="row"><button class="go" data-sx="give" ${f<1||cls>=CLASS_GOAL?'disabled':''}>🌸 1송이 보태기</button><button class="ghost" data-sx="give5" ${f<5||cls>=CLASS_GOAL?'disabled':''}>🌸 5송이 보태기</button></div>`;
-  if(shopTab==='link') body=LINK?`<div class="lesson" style="text-align:left">✅ <b>스터디아 왕국 키즈</b>와 연결됐어요 (${esc(st.name||'나')}).<br>이 도서관은 <b>2구역 '속삭이는 숲'</b>의 <b>달빛도서관</b>이에요. ⭐ 열람실 앞자리는 <b>별빛 마스터</b>(선생님) 자리예요.</div>
+  if(shopTab==='link') body=LINK?`<div class="lesson" style="text-align:left">✅ <b>스터디아 히어로즈</b>와 연결됐어요 (${esc(st.name||'나')}).<br>이 도서관은 <b>2구역 '속삭이는 숲'</b>의 <b>달빛도서관</b>이에요. ⭐ 열람실 앞자리는 <b>별빛 마스터</b>(선생님) 자리예요.</div>
     <div style="font-size:14px;line-height:1.8"><b>스터디아로 가는 것</b><br>🍪 쿠키 ${SA.ck}개 → 펫 쿠키에 더해져요<br>🥚 달빛알 ${SA.eggDay}일 → ${today()>='2026-12-30'?'12월 30일부터는 하루마다 🍪 쿠키 3개를 받아요':'스터디아 알도 그만큼 더 자라요'}<br>⚡ 25분 집중 완주 ${SA.gaugeN}번 → 한 번에 궁극기 게이지 +20%<br>🌙 반 꽃 목표 ${cls>=CLASS_GOAL?'달성!':'모으는 중'}</div>
     <div style="font-size:13px;color:var(--muted);margin-top:6px">꽃은 열람실에서 25분을 채울 때마다 1송이씩 하루 ${RULE.earnDay}송이 + 오늘의 건물 미션 ${RULE.bm}송이, 게이지는 하루 ${RULE.gDay}번까지 모여요. 꽃과 아이템은 게임 안에서만 쓰이고, 랭킹 점수와 보호자 리포트는 실제 공부 체크로만 정해져요.</div>
     <div class="row"><a class="go" href="../" style="text-decoration:none;display:flex;align-items:center;justify-content:center">← 스터디아로 돌아가기</a></div>`
-    :`<div class="lesson" style="text-align:left">지금은 <b>이 기기에만</b> 저장돼요. 도서관은 혼자서도 마음껏 쓸 수 있어요.<br><br>🏰 <b>스터디아 왕국 키즈</b>를 쓰는 친구는 스터디아에 로그인한 뒤 <b>🌙 달빛도서관 가기</b>로 들어오면, 쿠키·알·궁극기 게이지가 스터디아와 이어져요.</div>
+    :`<div class="lesson" style="text-align:left">지금은 <b>이 기기에만</b> 저장돼요. 도서관은 혼자서도 마음껏 쓸 수 있어요.<br><br>🏰 <b>스터디아 히어로즈</b>를 쓰는 친구는 스터디아에 로그인한 뒤 <b>🌙 달빛도서관 가기</b>로 들어오면, 쿠키·알·궁극기 게이지가 스터디아와 이어져요.</div>
     <div style="font-size:14px">⏱️ 25분 집중 완주 <b>${SA.gaugeN}</b>번</div>`;
   $('#infoT').textContent='🌸 달빛 꽃집';
   $('#infoB').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span>내 꽃 주머니 🌸 <b>${f}</b>송이</span><span style="font-size:12px;color:var(--muted)">${LINK?'☁️ 스터디아에 저장':'📱 이 기기에 저장'}</span></div>${typeof bmHTML==='function'?bmHTML():''}
@@ -1849,7 +1849,7 @@ const shopHit=new THREE.Mesh(B(4.2,4,3.6),new THREE.MeshBasicMaterial({visible:f
 const SHOPSPOT=(()=>{ COLL.push({x:shop.position.x,z:shop.position.z,r:2}); const v=new THREE.Vector3(0,0,3).applyAxisAngle(new THREE.Vector3(0,1,0),1.4).add(shop.position); return [v.x,v.z]; })();
 shopHit.userData.go=()=>walkTo([SHOPSPOT],()=>{ meFace(shop.position.x,shop.position.z); openShop(); }); bldHits.push(shopHit);
 // 세계관 표지판(정문 옆)
-{ const l=label('👑 스터디아 왕국 · 2구역 속삭이는 숲 · 달빛도서관',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,6.2,36); yard.add(l); }
+{ const l=label('👑 스터디아 히어로즈 · 2구역 속삭이는 숲 · 달빛도서관',{bg:'#2C3140',fg:'#F7E7B4',size:36}); l.position.set(0,6.2,36); yard.add(l); }
 // 펫(아기 달토끼) 따라다니기
 let pet=null;
 function petSync(){ const stg=eggStage(); if(stg===0){ if(pet){ yard.remove(pet); pet=null; } return; }
@@ -3576,7 +3576,7 @@ async function rrOpen(){ await rrLoad(true); const D=RRK.d, me=D?D.me:{c:rrMyWee
 rrDraw(); setInterval(()=>{ if(st.place==='room'&&!document.hidden) rrLoad(false); },15000);
 /* ===== 🥚 숲속 책알 조각 (서버 k32 libBook_, 12-13 사용자 확정) =====
    열람실 25분 완주(하루 4번까지)를 한 주에 10번 하면 조각 1개, 지난주 집중 랭킹 1~3등이면 +1, 한 주 최대 2개, 조각 3개 = 책알 1개.
-   책알은 스터디아 키즈 [가방]으로 가서 품고 깨워요(무슨 펫인지는 키즈가 정해요). 혼자 모드는 조각까지만 모여요.
+   책알은 스터디아 히어로즈 [가방]으로 가서 품고 깨워요(무슨 펫인지는 키즈가 정해요). 혼자 모드는 조각까지만 모여요.
    그림은 이모지 대신 직접 그린 SVG(사용자: 너무 클로드스럽지 않게). */
 const BKR={per:10,wkMax:2,egg:3};
 function bkSvg(k,px){ px=px||28; const egg='M32 6C20 6 11 24 11 38c0 12 9 20 21 20s21-8 21-20C53 24 44 6 32 6z';
@@ -3600,7 +3600,7 @@ function bkOpen(){ const S=bkState(), full=S.wk>=BKR.wkMax, next=(S.wk+1)*BKR.pe
    +(full?'이번 주 조각은 다 모았어요! (한 주 최대 2개) 다음 주 월요일에 다시 시작해요.':`${next-S.c}번만 더 하면 조각 하나를 받아요.`)+`</div>`
    +`<div class="lesson" style="text-align:left;margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>모은 조각</b> ${bkSlots(S.pc,34)} <b>${S.pc}/${BKR.egg}</b></div>`;
   if(LINK) h+=`<div class="exp" style="margin-top:8px">${S.made?`지금까지 만든 책알 <b>${S.made}개</b>${S.made>S.sent?` · <b>${S.made-S.sent}개</b>가 스터디아 [가방]에서 기다려요`:''}<br>`:''}지난주 집중 랭킹 1~3등이면 월요일에 조각을 하나 더 받아요. 책알은 스터디아에서 품으면 깨어나요.</div>`;
-  else h+=`<div class="exp" style="margin-top:8px">혼자 모드라 조각까지만 모여요. <b>스터디아 왕국 통행증</b>으로 들어오면 조각 3개가 책알이 되고, 스터디아에서 깨워 숲속 친구를 만날 수 있어요.</div>`;
+  else h+=`<div class="exp" style="margin-top:8px">혼자 모드라 조각까지만 모여요. <b>스터디아 통행증</b>으로 들어오면 조각 3개가 책알이 되고, 스터디아에서 깨워 숲속 친구를 만날 수 있어요.</div>`;
   $('#infoT').textContent='숲속 책알'; $('#infoB').innerHTML=h; $('#info').classList.add('on'); }
 function bkNotify(ev){ if(!ev||!ev.length) return; const egg=ev.some(e=>e.t==='egg'), r=ev.some(e=>e.t==='pc'&&e.why==='r'), S=bkState();
   setTimeout(()=>{ const h=egg?`<div style="text-align:center">${bkSvg('egg',96)}</div><div class="lesson" style="margin-top:8px"><b>책알이 스터디아 가방으로 날아갔어요!</b><br>스터디아 [가방]에서 책알을 품어 주세요. 공부한 날이 쌓이면 숲속 친구가 깨어나요.</div>`
@@ -3608,7 +3608,7 @@ function bkNotify(ev){ if(!ev||!ev.length) return; const egg=ev.some(e=>e.t==='e
     $('#infoT').textContent='숲속 책알'; $('#infoB').innerHTML=h; $('#info').classList.add('on'); if(typeof sfx==='function') try{ sfx('ding'); }catch(e){} }, ev.some(e=>e.why==='c')?3800:600); }
 /* 혼자 모드: 조각이 늘면 이 기기에서 알려요 */
 function bkSoloCheck(){ if(LINK) return; const S=bkState(), k='lib3d-bk-seen', was=+(localStorage.getItem(k)||0); if(S.pc>was){ try{ localStorage.setItem(k,S.pc); }catch(e){}
-  setTimeout(()=>{ $('#infoT').textContent='숲속 책알'; $('#infoB').innerHTML=`<div style="text-align:center">${bkSvg('pc',84)}</div><div class="lesson" style="margin-top:8px"><b>숲이 책알 조각을 맡겼어요!</b> 조각 ${S.pc}/${BKR.egg}</div>${S.pc>=BKR.egg?'<div class="exp" style="margin-top:8px">조각 3개를 다 모았어요! <b>스터디아 왕국 통행증</b>으로 들어오면 책알로 깨울 수 있어요.</div>':''}`; $('#info').classList.add('on'); },3800); } }
+  setTimeout(()=>{ $('#infoT').textContent='숲속 책알'; $('#infoB').innerHTML=`<div style="text-align:center">${bkSvg('pc',84)}</div><div class="lesson" style="margin-top:8px"><b>숲이 책알 조각을 맡겼어요!</b> 조각 ${S.pc}/${BKR.egg}</div>${S.pc>=BKR.egg?'<div class="exp" style="margin-top:8px">조각 3개를 다 모았어요! <b>스터디아 통행증</b>으로 들어오면 책알로 깨울 수 있어요.</div>':''}`; $('#info').classList.add('on'); },3800); } }
 setInterval(bkChip,1000);
 /* ===== ⚫ 달빛 놀이터 사람끼리 대전 (서버 k27 libOm*) — 스터디아로 들어온 친구끼리, 상 4개 = 동시에 4판 =====
    혼자 모드는 지금처럼 AI·연습 친구와 둬요. 앉으면 그 상의 판에 들어가고, 친구가 반대편에 앉으면 시작(먼저 앉은 사람이 검은 돌). */
@@ -3827,15 +3827,15 @@ const SFX={
 $('#sfx').onclick=()=>{ st.sfx=!st.sfx; $('#sfx').setAttribute('aria-pressed',st.sfx); };
 
 /* ---------- 첫 화면 ---------- */
-/* 🏰 왕국 문 열기: 통행증 있으면 문이 열리고 스터디아 키즈(../)로, 없으면 잠긴 문 안내 */
+/* 🏰 왕국 문 열기: 통행증 있으면 문이 열리고 스터디아 히어로즈(../)로, 없으면 잠긴 문 안내 */
 COLL.push({x:KGPOS[0],z:KGPOS[1],r:1.9});
 KG.open=LINK; if(LINK){ KG.lock.visible=false; }
 function kgOpen(){ me.rotation.y=kg.rotation.y+Math.PI; $('#infoT').textContent=LINK?'🏰 왕국 문':'🔒 잠긴 왕국 문';
-  $('#infoB').innerHTML=LINK?`<div class="lesson" style="text-align:left;line-height:1.75">속삭이는 숲 깊은 곳, 오래된 돌문이 보랏빛으로 빛나고 있어요.<br>이 길을 따라가면 <b>1구역 햇살 마을</b>, <b>스터디아 왕국 본성</b>에 닿아요.<br><br>🎫 <b>왕국 통행증</b>이 있어서 문이 열렸어요!</div>
+  $('#infoB').innerHTML=LINK?`<div class="lesson" style="text-align:left;line-height:1.75">속삭이는 숲 깊은 곳, 오래된 돌문이 보랏빛으로 빛나고 있어요.<br>이 길을 따라가면 <b>1구역 햇살 마을</b>, <b>스터디아 본성</b>에 닿아요.<br><br>🎫 <b>왕국 통행증</b>이 있어서 문이 열렸어요!</div>
     <div style="font-size:13px;color:var(--muted);margin:6px 0">도서관에서 모은 것은 그대로 남아 있어요. 언제든 스터디아의 🌙 달빛도서관 가기로 다시 올 수 있어요.</div>
-    <button class="go" id="kgGo" style="width:100%;background:#3B2F5C;color:#F3E9FF">🏰 문 열고 스터디아 키즈로 가기</button>`
-   :`<div class="lesson" style="text-align:left;line-height:1.75">단단한 쇠사슬이 감긴 오래된 돌문이에요. 문틈으로 햇살 마을의 빛이 살짝 새어 나와요.<br><br>🔒 <b>스터디아 키즈 이용자만 열리는 문이에요.</b><br>왕국 통행증(스터디아 키즈 계정)이 있어야 본성으로 갈 수 있어요.</div>
-    <div style="font-size:13px;color:var(--muted);margin:6px 0">스터디아 키즈를 쓰는 친구는 스터디아에 로그인한 뒤 🌙 달빛도서관 가기로 들어오면 이 문이 열려요. 도서관은 지금처럼 혼자서도 마음껏 쓸 수 있어요.</div>`;
+    <button class="go" id="kgGo" style="width:100%;background:#3B2F5C;color:#F3E9FF">🏰 문 열고 스터디아 히어로즈로 가기</button>`
+   :`<div class="lesson" style="text-align:left;line-height:1.75">단단한 쇠사슬이 감긴 오래된 돌문이에요. 문틈으로 햇살 마을의 빛이 살짝 새어 나와요.<br><br>🔒 <b>스터디아 히어로즈 이용자만 열리는 문이에요.</b><br>왕국 통행증(스터디아 히어로즈 계정)이 있어야 본성으로 갈 수 있어요.</div>
+    <div style="font-size:13px;color:var(--muted);margin:6px 0">스터디아 히어로즈를 쓰는 친구는 스터디아에 로그인한 뒤 🌙 달빛도서관 가기로 들어오면 이 문이 열려요. 도서관은 지금처럼 혼자서도 마음껏 쓸 수 있어요.</div>`;
   $('#info').classList.add('on'); if(!LINK){ SFX.step&&SFX.step(); KG.shake=performance.now(); } }
 $('#infoB').addEventListener('click',e=>{ if(!e.target.closest('#kgGo')) return; $('#info').classList.remove('on'); try{ SFX.door&&SFX.door(); }catch(x){} KG.going=performance.now();
   const f=document.createElement('div'); f.style.cssText='position:fixed;inset:0;background:radial-gradient(circle,#F3E9FF 0%,#B5A5D9 45%,#18283F 100%);opacity:0;transition:opacity .9s;z-index:99;pointer-events:none'; document.body.appendChild(f); requestAnimationFrame(()=>f.style.opacity='1');
@@ -3900,7 +3900,7 @@ function skqLocal(){ if(!LINK) return; try{ const P=JSON.parse(localStorage.getI
 function skqOn(){ return LINK||SKQ_DEMO; }
 function skqChip(){ if(!SKQ||!skqOn()) return ''; skqRoll(); const L=SKQ.st.list; if(!L.length) return ''; return ` · 🌙 <b>${L.filter(q=>SKQ.st.done[q.id]).length}/${L.length}</b>`; }
 function skqHTML(){ if(!SKQ) return ''; skqRoll(); const S=SKQ.st, box='<div class="lesson" style="text-align:left;font-size:14px;margin:0 0 10px">';
-  if(!skqOn()) return `${box}🌙 <b>스터디아 퀘스트</b><br>스터디아 키즈 회원은 오늘 공부 계획이 여기 퀘스트로 떠요. 도서관은 지금처럼 누구나 무료로 쓸 수 있어요.</div>`;
+  if(!skqOn()) return `${box}🌙 <b>스터디아 퀘스트</b><br>스터디아 히어로즈 회원은 오늘 공부 계획이 여기 퀘스트로 떠요. 도서관은 지금처럼 누구나 무료로 쓸 수 있어요.</div>`;
   if(!S.list.length) return `${box}🌙 <b>스터디아 퀘스트</b><br>스터디아 [오늘]에서 '🌙 달빛도서관 가기'로 들어오면 오늘 공부 계획이 여기 퀘스트로 떠요.</div>`;
   return `<div style="font-weight:700">🌙 스터디아 퀘스트 <span style="font-size:13px;color:var(--muted);font-weight:400">· 오늘 공부 계획에서 왔어요</span></div>
    ${S.list.map(q=>{ const d=S.done[q.id]; return `<button class="exp" data-skq="${q.id}" style="display:flex;width:100%;align-items:center;gap:8px;text-align:left;font:inherit;font-size:15px;margin:4px 0;cursor:pointer;border:2px solid #B5A5D9;color:#3B2A1E;background:#FFFDF7;${d?'opacity:.65':''}"><span style="flex:1">${d?'✅':'🌙'} ${q.t}</span><span style="font-size:12px;color:var(--muted);white-space:nowrap">${d?'완료':'바로 가기 →'}</span></button>`; }).join('')}
@@ -3920,10 +3920,10 @@ function skqFocus(){ skqHit('room',''); }
 skqRoll(); skqLocal();
 if(SKQ_DEMO) skqSet({day:today(),acts:[{s:'m',done:0},{s:'k',done:0},{s:'w',done:0}],pick:{}});
 qDraw();
-/* 12-14 사용자: 스터디아 키즈 학생은 스터디아에서 정한 캐릭터 이름 그대로 들어오고(닉네임 칸 잠금), 반 코드는 SUN24 */
+/* 12-14 사용자: 스터디아 히어로즈 학생은 스터디아에서 정한 캐릭터 이름 그대로 들어오고(닉네임 칸 잠금), 반 코드는 SUN24 */
 const CLASS_CODE='SUN24';
 function skCharName(){ try{ const o=localStorage.getItem('lib3d-cn:'+SK_AUTH.id); if(o) return o.slice(0,8); }catch(e){} try{ const s=JSON.parse(localStorage.getItem('sk-state-v1:'+SK_AUTH.id)||'null'); return s&&s.char&&s.char.name?String(s.char.name).trim().slice(0,8):''; }catch(e){ return ''; } }
-function skNameLock(n){ if(!n) return; const i=$('#inName'); i.value=n; i.readOnly=true; i.title='스터디아 왕국에서 정한 이름이에요'; i.style.background='#EFE7D6';
+function skNameLock(n){ if(!n) return; const i=$('#inName'); i.value=n; i.readOnly=true; i.title='스터디아 히어로즈에서 정한 이름이에요'; i.style.background='#EFE7D6';
   const lb=i.closest('label'); if(lb&&lb.firstChild&&lb.firstChild.nodeType===3) lb.firstChild.nodeValue='내 이름 (스터디아 이름)';
   if(!intro.on&&st.name!==n){ st.name=n; setTag(); $('#meChip').textContent=`${st.name} · 스터디아 연결`; try{ const L=JSON.parse(localStorage.getItem('lib3d-look')||'{}'); L.name=n; localStorage.setItem('lib3d-look',JSON.stringify(L)); }catch(e){} } }
 $('#inName').value=LINK?skCharName():(saved.name||''); $('#inCode').value=LINK?CLASS_CODE:(saved.code||CLASS_CODE); if(LINK){ $('#inCode').closest('label').style.display='none'; skNameLock($('#inName').value); } drawIntro(); lbPull();
@@ -4361,7 +4361,7 @@ frame();
   var css=document.createElement('style'); css.textContent='#lgBox{position:fixed;inset:0;z-index:9999;background:rgba(14,20,36,.6);display:none;align-items:center;justify-content:center;padding:16px}#lgBox.on{display:flex}#lgBox form{background:#FFF8EC;color:#3A2C22;border-radius:18px;padding:22px;width:min(360px,100%);box-shadow:0 10px 40px rgba(0,0,0,.35);display:grid;gap:10px;font:16px/1.5 system-ui,sans-serif}#lgBox h3{margin:0;font-size:21px}#lgBox input{font:16px system-ui;padding:11px 12px;border:2px solid #D8C5A1;border-radius:10px;background:#fff;color:#3A2C22}#lgBox .r{display:flex;gap:8px}#lgBox button{flex:1;font:700 16px system-ui;padding:11px;border-radius:12px;border:0;cursor:pointer}#lgBox .go{background:#7A4FD0;color:#fff}#lgBox .no{background:#EADFCB;color:#3A2C22}#lgErr{color:#C0392B;font-size:14px;min-height:1.2em;margin:0}';
   document.head.appendChild(css);
   var box=document.createElement('div'); box.id='lgBox';
-  box.innerHTML='<form autocomplete="on"><h3>🔑 왕국 통행증으로 들어가기</h3><div style="font-size:14px;color:#7A6656">선생님께 받은 아이디와 비밀번호를 넣어 주세요. 스터디아 키즈에서 <b>🌙 달빛도서관 가기</b>로 오면 이 창 없이 바로 들어와요.</div><input id="lgId" autocapitalize="none" autocomplete="username" placeholder="아이디" required><input id="lgPw" type="password" autocomplete="current-password" placeholder="비밀번호" required><p id="lgErr" role="alert"></p><div class="r"><button type="button" class="no" id="lgNo">혼자 둘러보기</button><button class="go" id="lgGo">들어가기</button></div></form>';
+  box.innerHTML='<form autocomplete="on"><h3>🔑 왕국 통행증으로 들어가기</h3><div style="font-size:14px;color:#7A6656">선생님께 받은 아이디와 비밀번호를 넣어 주세요. 스터디아 히어로즈에서 <b>🌙 달빛도서관 가기</b>로 오면 이 창 없이 바로 들어와요.</div><input id="lgId" autocapitalize="none" autocomplete="username" placeholder="아이디" required><input id="lgPw" type="password" autocomplete="current-password" placeholder="비밀번호" required><p id="lgErr" role="alert"></p><div class="r"><button type="button" class="no" id="lgNo">혼자 둘러보기</button><button class="go" id="lgGo">들어가기</button></div></form>';
   document.body.appendChild(box);
   function open(){ box.classList.add('on'); setTimeout(function(){ try{ var l=localStorage.getItem('sk-last-id'); if(l&&!document.getElementById('lgId').value) document.getElementById('lgId').value=l; document.getElementById(document.getElementById('lgId').value?'lgPw':'lgId').focus(); }catch(e){} },50); }
   window.LIB_LOGIN=open;

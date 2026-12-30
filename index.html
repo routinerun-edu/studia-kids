@@ -14,22 +14,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="스터디아 키즈">
-<script src="config.js?v=2026.12.30-0946"></script>
-<script src="game-data.js?v=2026.12.30-0946"></script>
-<script src="sound.js?v=2026.12.30-0946"></script>
-<script src="raid-engine.js?v=2026.12.30-0946"></script>
-<script src="raid.js?v=2026.12.30-0946"></script>
-<script src="village.js?v=2026.12.30-0946"></script>
-<script src="village-roles.js?v=2026.12.30-0946"></script>
-<script src="village-town.js?v=2026.12.30-0946"></script>
-<script src="village-field.js?v=2026.12.30-0946"></script>
-<script src="race-live.js?v=2026.12.30-0946"></script>
-<script src="ng.js?v=2026.12.30-0946"></script>
-<script src="hero.js?v=2026.12.30-0946"></script>
-<script src="field2.js?v=2026.12.30-0946"></script>
+<meta name="apple-mobile-web-app-title" content="히어로즈">
+<script src="config.js?v=2026.12.30-1552"></script>
+<script src="game-data.js?v=2026.12.30-1552"></script>
+<script src="sound.js?v=2026.12.30-1552"></script>
+<script src="raid-engine.js?v=2026.12.30-1552"></script>
+<script src="raid.js?v=2026.12.30-1552"></script>
+<script src="village.js?v=2026.12.30-1552"></script>
+<script src="village-roles.js?v=2026.12.30-1552"></script>
+<script src="village-town.js?v=2026.12.30-1552"></script>
+<script src="village-field.js?v=2026.12.30-1552"></script>
+<script src="race-live.js?v=2026.12.30-1552"></script>
+<script src="ng.js?v=2026.12.30-1552"></script>
+<script src="hero.js?v=2026.12.30-1552"></script>
+<script src="field2.js?v=2026.12.30-1552"></script>
 <script>
-window.RR_VERSION='2026.12.30-0946';
+window.RR_VERSION='2026.12.30-1552';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -156,7 +156,7 @@ details.fold>summary{cursor:pointer;list-style:none}details.card.fold:not([open]
 .rcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.rcal div{border:2px solid #2B1D16;border-radius:8px;padding:4px 0;display:flex;flex-direction:column;font-size:11px;background:#fff}.rcal div.ok{background:#DFF3E4}.rcal div.no{background:#F4EDE2;opacity:.8}.rcal div.fut{opacity:.35}.rcal b{font-size:16px}.rcal i{font-style:normal;font-size:10px;min-height:12px}
 .cheer{background:linear-gradient(180deg,#FFF3D6,#fff)}.game .card.mqcard,.card.mqcard{background:linear-gradient(180deg,#EFE6FF,#fff)}.card.mqcard .pbub2{font-size:13px}.mqit{display:flex;flex-direction:column;gap:4px}.mqrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:#fff;border:2px solid #2B1D16;border-radius:10px;padding:6px 8px;font-size:14px;font-weight:700}.mqrow .st{letter-spacing:1px;color:#5B3B8C;font-size:12px}.mqrow.ok{background:#E5F4E4}.mlenv{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:linear-gradient(180deg,#FFF0F5,#fff);border:3px solid #E26A9A;border-radius:14px;padding:10px 12px;animation:mlWob 2.4s ease-in-out infinite}@keyframes mlWob{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-2deg)}96%{transform:rotate(2deg)}}.mlenv .big{font-size:32px}.mlitem{background:#fff;border:2px solid #2B1D16;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:flex-start}.mlitem .stp{font-size:34px;line-height:1}.mlitem.new{background:#FFF0F5}.mqmid{background:#FFF8DC;border:2px dashed #C99A12;border-radius:10px;padding:8px 10px;font-size:13px;display:flex;gap:8px;align-items:center}.mlrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}.mqmemo{background:#fff;border-left:4px solid #5B3B8C;border-radius:8px;padding:6px 10px;font-size:13px}.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.witem{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #2B1D16;border-radius:12px;padding:6px 4px;font-size:12px;text-align:center}.witem.on{background:#EFE6FF;border-color:#5B3B8C}.witem:disabled{opacity:.45;filter:grayscale(.8)}.witem b{font-size:12px;line-height:1.2}.pbub2{position:relative;background:#fff;border:2px solid #2B1D16;border-radius:14px;padding:8px 10px;font-weight:700;font-size:14px;flex:1}.ch3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px;text-align:center}.ch3 span{background:#fff;border:2px solid #E5D5B8;border-radius:10px;padding:4px 2px}
 </style>
-<title>스터디아 왕국 키즈</title>
+<title>스터디아 히어로즈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Do+Hyeon&family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -654,20 +654,20 @@ details summary{cursor:pointer;padding:4px 0}
 
 </head>
 <body>
-<div class="splash" id="splash" role="dialog" aria-label="스터디아 키즈 시작 화면" hidden>
+<div class="splash" id="splash" role="dialog" aria-label="스터디아 히어로즈 시작 화면" hidden>
   <span class="cl" style="top:9%;left:0" data-spr="cloud" data-sc="5"></span>
   <span class="cl c2" style="top:24%;left:0" data-spr="cloud" data-sc="3"></span>
   <div class="isl"><div class="glow"></div><span data-spr="logo" data-sc="7"></span></div>
   <p class="sub">공부가 모험이 되는 곳</p>
   <h1>스터디아</h1>
-  <span class="kids">KIDS</span>
+  <span class="kids">HEROES</span>
   <p class="slogan">매일 한 번 체크해서<br>괴물을 물리치고 꿈의 문을 열자!</p>
   <button class="btn go" id="splashGo" type="button">모험 시작!</button>
   <p class="hint">PRESS START</p>
 </div>
 <div class="shell">
   <div class="modebar" role="group" aria-label="화면 선택">
-    <span class="mbtitle">스터디아 왕국 키즈</span>
+    <span class="mbtitle">스터디아 히어로즈</span>
     <button id="sndBtn" type="button" aria-label="소리 켜고 끄기"></button>
   </div>
   <div class="phone" id="phone">
@@ -2284,7 +2284,7 @@ function checkDex(){if(!autoOK())return;const G=dexProg(),X=S.dexAt=S.dexAt||{},
     if(G.my&&!X.my){X.my=t;msg=`🌟 첫 신화 펫! 칭호 [${D.my.t}]`}}
   if(msg){save();setTimeout(()=>toast(msg),500)}}
 /* 부화·성장 순간 연출 (한 번만) */
-/* ---------- 숲속 책알 (달빛도서관 → 스터디아 키즈) ----------
+/* ---------- 숲속 책알 (달빛도서관 → 스터디아 히어로즈) ----------
  * 도서관이 만든 책알(S.libSrv.bkReady)을 알 고르기에서 받으면 서버 bookEggTake(번호), 부화할 때 bookEggHatch가 펫을 뽑아요.
  * 서버가 없는 테스트(?bk=1)는 이 기기에서 SK.BOOK.odds로 뽑아요. 랭킹 점수와는 상관없어요. */
 function bookLocal(){return !MODE_DB&&/[?&]bk=1/.test(location.search)}

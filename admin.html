@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>스터디아 키즈 선생님</title>
+<title>스터디아 히어로즈 선생님</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<script>window.PAGE_VERSION='2026.12.30-0946';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.30-1552';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.30-0946"></script>
-<script src="game-data.js?v=2026.12.30-0946"></script>
-<script src="raid-engine.js?v=2026.12.30-0946"></script>
-<script src="library/world/w4-stickers.js?v=2026.12.30-0946"></script>
+<script src="config.js?v=2026.12.30-1552"></script>
+<script src="game-data.js?v=2026.12.30-1552"></script>
+<script src="raid-engine.js?v=2026.12.30-1552"></script>
+<script src="library/world/w4-stickers.js?v=2026.12.30-1552"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Jua',system-ui,sans-serif;--f-body:'Noto Sans KR',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -135,7 +135,7 @@ function perRange(today){const t=PER.t;let from,to,label;
 function sumRange(daily,from,to,f){let s=0;Object.keys(daily||{}).forEach(k=>{if(k>=from&&k<=to)s+=(daily[k][f||'r']||0)});return s}
 
 function trialLinkText(s,pw){return `[스터디아 달빛 숲속 도서관] 무료 체험 안내\n\n도서관 주소(누르면 바로 들어가는 창이 떠요): ${BASE}library/?login=1\n이름: ${s.name||''}\n아이디: ${s.id}\n비밀번호: ${pw||'(선생님께 받은 비밀번호)'}\n\n주소를 열고 아이디·비밀번호를 넣으면 달빛 숲속 도서관에 들어가요. 컴퓨터는 WASD·마우스, 휴대폰은 조이스틱으로 걸어 다녀요.\n🎟️ 무료 체험이라 도서관에서 나가면 기록이 처음으로 돌아가고, 랭킹에는 올라가지 않아요. 정식 회원이 되면 그때부터 기록이 쌓여요.\n홈 화면에 추가해 두면 앱처럼 쓸 수 있어요: ${BASE}support/home-icon.html`}
-function studentLinkText(s,pw){return `[스터디아 왕국] 입장 안내\n\n접속 주소: ${BASE}\n이름: ${s.name||''}\n아이디: ${s.id}\n비밀번호: ${pw||'(선생님께 받은 비밀번호)'}\n사용 안내(지원센터): ${BASE}support/\n홈 화면 아이콘 만들기(영상): ${BASE}support/home-icon.html\n보호자 리포트(우리 아이 기록): ${s.parentCode?BASE+'#parent-'+s.parentCode:''}\n\n처음 들어가면 동물과 직업을 골라 내 캐릭터를 만들어요. 홈 화면에 추가해 두면 앱처럼 쓸 수 있어요.\n공부 체크는 매일 밤 12시까지예요.`}
+function studentLinkText(s,pw){return `[스터디아 히어로즈] 입장 안내\n\n접속 주소: ${BASE}\n이름: ${s.name||''}\n아이디: ${s.id}\n비밀번호: ${pw||'(선생님께 받은 비밀번호)'}\n사용 안내(지원센터): ${BASE}support/\n홈 화면 아이콘 만들기(영상): ${BASE}support/home-icon.html\n보호자 리포트(우리 아이 기록): ${s.parentCode?BASE+'#parent-'+s.parentCode:''}\n\n처음 들어가면 동물과 직업을 골라 내 캐릭터를 만들어요. 홈 화면에 추가해 두면 앱처럼 쓸 수 있어요.\n공부 체크는 매일 밤 12시까지예요.`}
 /* 왕국 4구역 (12/14부터 모두): 기준을 넘은 아이는 '해금 대기' → 골라서 열어 줘요. 기준을 못 넘어도 열 수 있어요 */
 function petCell(s){const P=s.v1&&s.v1.pet,E=P&&SK.EGGS[P.id];if(!E)return '<span class="muted">-</span>';const st=Math.max(1,Math.min(4,+P.st||1));return `${esc(st>=4?'전설의 '+E.n[2]:E.n[Math.min(3,st)-1])} <span class="muted">${st}단계${P.lv?' · Lv.'+P.lv:''}${s.v1.full?' · 다 자란 펫 '+s.v1.full:''}</span>`}
 function zoneCell(s){if(!SK.v1For(s.id)&&!(s.zone>1))return '<span class="tiny muted">곧</span>';const z=s.zone||1;return `${s.zr?'<span class="pill bad">해금 대기</span> ':''}<select data-zone="${esc(s.id)}" aria-label="${esc(s.name)} 구역" style="min-width:120px">${SK.AREAS.map(Z=>`<option value="${Z.z}" ${Z.z===z?'selected':''}>${Z.z}구역 ${esc(Z.n)}</option>`).join('')}</select>`}
@@ -196,7 +196,7 @@ function wrData(ws,today){const days=[...Array(7)].map((_,i)=>add(ws,i)),pdays=d
 const hm=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분';
 function wrAwardsOf(R,p){const a=[];if(R.A.top.includes(p))a.push(['🏆','공부 왕 '+p.rank+'등']);if(R.A.steady.includes(p))a.push(['📅','꾸준상']);if(R.A.grow.includes(p))a.push(['🚀','성장상 +'+(p.v-p.pv)+'점']);return a}
 function wrKakao(R,p){const rng=fmt(R.ws)+'~'+fmt(add(R.ws,6)),aw=wrAwardsOf(R,p);
-  return `[스터디아 왕국] ${p.s.name} 이번 주 공부 기록 (${rng})\n\n공부한 날 ${p.days}일 · 공부 시간 ${hm(p.mins)} · 공부 체크 ${p.n}개\n랭킹 점수 ${p.v}점${p.rank?` (반 ${p.rank}등)`:''}${p.pv?` · 지난주 ${p.pv}점`:''}\n${aw.length?'\n'+aw.map(x=>x[0]+' '+x[1]).join('\n')+'\n':''}\n${p.days>=5?'한 주 동안 꾸준히 공부했어요. 많이 칭찬해 주세요!':p.days>0?'다음 주에는 하루만 더 공부해 보기로 해요. 응원해 주세요!':'이번 주는 공부 기록이 없었어요. 다음 주에 다시 시작할 수 있게 응원해 주세요!'}${p.s.parentCode?'\n\n우리 아이 하루 기록 보기: '+parentLink(p.s):''}`}
+  return `[스터디아 히어로즈] ${p.s.name} 이번 주 공부 기록 (${rng})\n\n공부한 날 ${p.days}일 · 공부 시간 ${hm(p.mins)} · 공부 체크 ${p.n}개\n랭킹 점수 ${p.v}점${p.rank?` (반 ${p.rank}등)`:''}${p.pv?` · 지난주 ${p.pv}점`:''}\n${aw.length?'\n'+aw.map(x=>x[0]+' '+x[1]).join('\n')+'\n':''}\n${p.days>=5?'한 주 동안 꾸준히 공부했어요. 많이 칭찬해 주세요!':p.days>0?'다음 주에는 하루만 더 공부해 보기로 해요. 응원해 주세요!':'이번 주는 공부 기록이 없었어요. 다음 주에 다시 시작할 수 있게 응원해 주세요!'}${p.s.parentCode?'\n\n우리 아이 하루 기록 보기: '+parentLink(p.s):''}`}
 function wrDetail(R,p){const rows=R.days.map((k,i)=>{const e=p.E[i];if(k>D.today)return `<tr class="muted"><td>${fmt(k)}</td><td colspan="5" class="tiny">아직</td></tr>`;
     if(!studied(e))return `<tr class="muted"><td>${fmt(k)}</td><td colspan="4"><span class="pill off">쉼</span></td><td>${e&&e.cell?esc(e.cell):''}</td></tr>`;
     return `<tr><td>${fmt(k)}</td><td style="white-space:normal">${wrSubj(e).map(x=>`<span class="pill">${SUBJN[x]}</span>`).join(' ')||(e.fromRoster?'<span class="tiny muted">점수만 남아 있어요</span>':'')}</td><td class="r">${e.min!=null?hm(e.min):'-'}</td><td class="r">${e.n!=null?e.n+'개':'-'}</td><td class="r"><b>${e.r||0}</b>점</td><td>${e.cell?`<span class="pill ${['불안','무관심','걱정'].includes(e.cell)?'bad':''}">${esc(e.cell)}</span>`:''}</td></tr>`}).join('');
@@ -221,14 +221,14 @@ function wrHTML(today){const lastW=add(weekStart(today),-7);if(!WR.w)WR.w=lastW;
      <td>${p.E.map((e,i)=>`<span title="${fmt(R.days[i])}" style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:2px;background:${studied(e)?'var(--good)':R.days[i]>today?'transparent':'#E6DCCB'};border:1px solid ${studied(e)?'var(--good)':'#D5C7AE'}"></span>`).join('')} <span class="tiny">${p.days}일</span></td><td class="r">${hm(p.mins)}</td><td class="r">${p.n}</td><td>${wrAwardsOf(R,p).map(x=>`<span class="pill p" title="${x[1]}">${x[0]}</span>`).join(' ')}</td></tr>${on?wrDetail(R,p):''}`}).join('')}
    </tbody></table></div>${R.rest.length?`<p class="tiny muted">이번 주 아직 기록 없음: ${R.rest.map(p=>esc(p.s.name)).join(', ')} · 마지막 저장 시각은 [현황]에서 볼 수 있어요</p>`:''}</div>`;return h}
 /* 학부모 공유 이미지: 캔버스에 직접 그려 PNG로 (휴대폰에서도 됨) */
-async function wrImage(){const R=wrData(WR.w,D.today),A=R.A,W=1080,X=54,IW=W-2*X;{const T=A.list.map(p=>p.name).join('')+'0123456789스터디아왕국키즈주간랭킹월주차공부왕발표이번한친구다같이시간분개체크점수가장높은꾸준상동안했어요성장지난보다오른모두칭찬들음에는누될까요루까지름대신게임속캐릭터으로보여드려일화수목금토기록기준명';try{await Promise.all(['40px Jua','700 24px "Noto Sans KR"'].map(f=>document.fonts.load(f,T)))}catch(e){}}
+async function wrImage(){const R=wrData(WR.w,D.today),A=R.A,W=1080,X=54,IW=W-2*X;{const T=A.list.map(p=>p.name).join('')+'0123456789스터디아왕국키즈히어로즈주간랭킹월주차공부왕발표이번한친구다같이시간분개체크점수가장높은꾸준상동안했어요성장지난보다오른모두칭찬들음에는누될까요루까지름대신게임속캐릭터으로보여드려일화수목금토기록기준명';try{await Promise.all(['40px Jua','700 24px "Noto Sans KR"'].map(f=>document.fonts.load(f,T)))}catch(e){}}
   const cv=document.createElement('canvas');cv.width=W;cv.height=3400;const c=cv.getContext('2d');const INK='#3B2416',SUB='#7A5A40',F=(s,j)=>(j?s+'px Jua, sans-serif':'700 '+s+'px "Noto Sans KR", sans-serif');
   const rr=(x,y,w,h,r,fill,stroke,lw,shadow)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(shadow){c.save();c.translate(0,shadow);c.fillStyle='#E6C98A';c.fill();c.restore()}if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=lw||4;c.strokeStyle=stroke;c.stroke()}};
   const txt=(t,x,y,f,col,al)=>{c.font=f;c.fillStyle=col||INK;c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(t,x,y)};
   const hero=(ch,sc,x,y)=>{const A=SK.heroArt(ch);if(A){const k=sc/3;c.imageSmoothingEnabled=false;c.drawImage(A.im,0,0,A.w,A.ft,x-A.w*k/2,y-A.ft*k,A.w*k,A.ft*k);return {width:15*sc,height:16*sc}}const h=SK.heroCanvas(ch.animal,ch.color,ch.job,sc,ch.wear&&typeof ch.wear==='object'?[ch.wear.hat,ch.wear.arm].filter(Boolean).join(','):'');c.imageSmoothingEnabled=false;c.drawImage(h,x-h.width/2,y-h.height);return h};
   const nm=p=>wrMask(p.name);
   /* 배경 */const bg=c.createLinearGradient(0,0,0,3400);bg.addColorStop(0,'#FFF7E2');bg.addColorStop(1,'#FFEFC8');c.fillStyle=bg;c.fillRect(0,0,W,3400);c.fillStyle='rgba(242,212,143,.5)';for(let yy=22;yy<3400;yy+=44)for(let xx=22;xx<W;xx+=44){c.beginPath();c.arc(xx,yy,2.5,0,7);c.fill()}
-  let y=48;c.font=F(34,1);const tg='🏰 스터디아 왕국 키즈 · 주간 랭킹',tw=c.measureText(tg).width+56;rr(W/2-tw/2,y,tw,62,31,'#6B4FC8',INK,4,5);txt(tg,W/2,y+44,F(34,1),'#fff','center');y+=150;
+  let y=48;c.font=F(34,1);const tg='🏰 스터디아 히어로즈 · 주간 랭킹',tw=c.measureText(tg).width+56;rr(W/2-tw/2,y,tw,62,31,'#6B4FC8',INK,4,5);txt(tg,W/2,y+44,F(34,1),'#fff','center');y+=150;
   const wd=SK.parseDay(add(R.ws,3)),wl=(wd.getMonth()+1)+'월 '+(Math.floor((wd.getDate()-1)/7)+1)+'주차';c.font=F(84,1);const t1=wl+' ',t2='공부 왕',t3=' 발표!',w1=c.measureText(t1).width,w2=c.measureText(t2).width,w3=c.measureText(t3).width;let tx=W/2-(w1+w2+w3)/2;
   [[t1,INK],[t2,'#F47B20'],[t3,INK]].forEach(([t,col])=>{txt(t,tx,y+5,F(84,1),'#FFD45C');txt(t,tx,y,F(84,1),col);tx+=c.measureText(t).width});y+=52;
   txt(`${fmt(R.ws)} ~ ${fmt(add(R.ws,6))}${R.full?'':' · '+fmt(R.upto[R.upto.length-1])+'까지 기록 기준'}`,W/2,y,F(30),SUB,'center');y+=34;
@@ -373,7 +373,7 @@ function render(){
       ${L('support/rules.html','📏 규칙 도감','숫자·확률·체력·날짜 전부')}
       ${L('support/parent.html','👨‍👩‍👧 보호자 안내','동의서·리포트 읽는 법')}
       ${L('https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT','🌙 달빛도서관 이용 안내','도서관만 쓰는 학생·보호자용 3분 안내')}
-      ${L('support/kids-guide.html','🏰 스터디아 키즈 이용 안내','앱만 다룬 학생·보호자용 안내')}
+      ${L('support/kids-guide.html','🏰 스터디아 히어로즈 이용 안내','앱만 다룬 학생·보호자용 안내')}
       ${L('support/admin.html','🧑‍🏫 선생님 가이드','운영·이벤트·계정 흐름')}
       ${L('support/faq.html','❓ 자주 묻는 질문','헷갈릴 만한 것 Q&A')}
       ${L('support/news.html','📢 공지·이벤트','새 소식 게시판')}
@@ -527,7 +527,7 @@ function knaBind(){const g=id=>document.getElementById(id);
   if(g('knaD'))g('knaD').onchange=e=>{KNF.days=+e.target.value||30;knaLoad()};
   document.querySelectorAll('[data-knah]').forEach(b=>b.onclick=async()=>{const undo=!!b.dataset.undo;try{await api('adminKidNoteHide',{row:+b.dataset.knah,at:b.dataset.at,undo});const n=KNA.list.find(x=>x.row===+b.dataset.knah&&x.at===b.dataset.at);if(n)n.hide=undo?0:1;render()}catch(e){alert(e.message)}})}
 /* ---------- 📚 숲속 책알 (서버 k33: adminBookEggs) ----------
-   도서관 25분 완주 10번마다 조각 1개(지난주 집중 1~3등 +1, 한 주 최대 2개), 조각 3개 = 책알. 키즈 앱 알 고르기에서 받아 품고, 부화할 때 서버가 펫을 뽑아요. */
+   도서관 25분 완주 10번마다 조각 1개(지난주 집중 1~3등 +1, 한 주 최대 2개), 조각 3개 = 책알. 히어로즈 앱 알 고르기에서 받아 품고, 부화할 때 서버가 펫을 뽑아요. */
 /* ---------- 📝 신청자 (서버 k34: adminApplies·adminApplyIssue·adminApplySet) ----------
  * 보호자가 support/apply.html 신청서를 보내면 여기 쌓여요. [발급]을 누르면 학생 계정이 만들어지고(보호자 동의일 = 신청한 날) 카톡 안내문이 나와요. */
 /* ---------- 🔗 학생 전용 도서관 링크 (서버 k36: adminLibLinks·adminLibLinkReset) ----------
@@ -564,7 +564,7 @@ function lkBind(){const re=document.getElementById('lkRe');if(re)re.onclick=()=>
 let APL=null,APLF='wait';const APLST={wait:'대기',done:'발급',hold:'보류',cancel:'취소'};
 async function aplLoad(){APL={loading:true};render();try{const j=await api('adminApplies');APL={list:j.list}}catch(e){APL={list:[],err:e.code==='bad_action'?'need':e.message}}render()}
 function aplSuggest(a){const ids=new Set((D&&D.students||[]).map(x=>x.id));const b='sk'+String(a.no).padStart(3,'0');if(!ids.has(b))return b;for(const c of 'abcdefghjk')if(!ids.has(b+c))return b+c;return b+'x'}
-function aplText(j,a,trial){const t=trial?trialLinkText(j,j.pw):studentLinkText(j,j.pw)+`\n\n🌙 같은 아이디로 달빛 숲속 도서관도 써요 (25분 집중·배움터·단원 퀴즈, 도서관 공부는 보호자 리포트에도 나와요)\n도서관: ${BASE}library/\n🏰 스터디아 키즈 이용 안내: ${BASE}support/kids-guide.html\n🌙 달빛도서관 이용 안내: https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT`;const cd=String((j&&j.consent)||(a&&a.agree)||'').slice(0,10),m=cd.match(/^\d{4}-(\d{2})-(\d{2})$/);const ok=a?`\n\n✅ 보호자 동의 확인: ${m?(+m[1])+'월 '+(+m[2])+'일 ':''}신청서에서 개인정보 수집·이용(아이 이름·학년, 보호자 이름·연락처)에 동의해 주신 것을 확인했어요. 동의하신 적이 없거나 지워 주시길 원하시면 이 메시지에 답장 주세요.\n개인정보 처리방침: ${BASE}support/privacy.html`:'';return (a&&a.parent?a.parent+'님, 안녕하세요. 신청해 주셔서 고마워요.\n\n':'')+t+ok}
+function aplText(j,a,trial){const t=trial?trialLinkText(j,j.pw):studentLinkText(j,j.pw)+`\n\n🌙 같은 아이디로 달빛 숲속 도서관도 써요 (25분 집중·배움터·단원 퀴즈, 도서관 공부는 보호자 리포트에도 나와요)\n도서관: ${BASE}library/\n🏰 스터디아 히어로즈 이용 안내: ${BASE}support/kids-guide.html\n🌙 달빛도서관 이용 안내: https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT`;const cd=String((j&&j.consent)||(a&&a.agree)||'').slice(0,10),m=cd.match(/^\d{4}-(\d{2})-(\d{2})$/);const ok=a?`\n\n✅ 보호자 동의 확인: ${m?(+m[1])+'월 '+(+m[2])+'일 ':''}신청서에서 개인정보 수집·이용(아이 이름·학년, 보호자 이름·연락처)에 동의해 주신 것을 확인했어요. 동의하신 적이 없거나 지워 주시길 원하시면 이 메시지에 답장 주세요.\n개인정보 처리방침: ${BASE}support/privacy.html`:'';return (a&&a.parent?a.parent+'님, 안녕하세요. 신청해 주셔서 고마워요.\n\n':'')+t+ok}
 /* ===== 📋 안내 문구: 보호자·학생에게 보낼 문구를 PC에서 고쳐서 [복사] → 카톡 PC·문자·밴드에 붙여 넣기. 고친 글은 이 컴퓨터(localStorage)에 남아요 ===== */
 /* ✨ 새 스터디아(1/4) 한눈에 */
 /* 🗺️ 모험 들판 진도: 학생 앱이 v1.pet.fd=[장,칸,이야기 끝]로 보내요 (서버 변경 없음). 끝까지 본 학생이 있으면 새 이야기를 만들 때! */
@@ -587,7 +587,13 @@ function ngCard(today){const live=today>='2026-12-30';return `<details class="ca
       <li>점수표·랭킹 계산·보호자 리포트·서버는 그대로 (재배포 필요 없음)</li></ul>
       <p class="tiny muted">${live?'':'그 전에는 test 계정에서 미리 볼 수 있어요. '}<a href="support/student.html?new=1" target="_blank" rel="noopener">새 학생 가이드 ↗</a> · <a href="support/rules.html?new=1" target="_blank" rel="noopener">새 규칙 도감 ↗</a> · <a href="support/admin.html?new=1#ng" target="_blank" rel="noopener">선생님 안내 ↗</a></p></details>`}
 function msgList(){const S=BASE+'support/';return [
- ['ng','✨ 새 스터디아 오픈 안내 (12/30, 보호자용)',`안녕하세요! 스터디아 왕국 키즈가 새로워졌어요. ✨
+ ['rename','🦸 이름 변경 안내 (12/30, 보호자용)',`안녕하세요! 아이들이 쓰는 공부 앱 '스터디아 왕국 키즈'가 '스터디아 히어로즈'로 이름을 바꿨어요. 🦸
+
+접속 주소, 아이디와 비밀번호, 보호자 리포트 링크, 아이 기록은 모두 그대로예요. 따로 하실 일은 없어요.
+
+전에 만든 홈 화면 아이콘도 그대로 열려요. 아이콘 이름까지 바꾸고 싶으시면 지우고 새로 만들어 주세요.
+${S}home-icon.html`],
+ ['ng','✨ 새 스터디아 오픈 안내 (12/30, 보호자용)',`안녕하세요! 스터디아 히어로즈(전 이름: 스터디아 왕국 키즈)가 새로워졌어요. ✨
 
 한 달 동안 아이들이 쓴 모습을 보고 훨씬 쉽고 단순하게 다시 만들었어요.
 
@@ -617,27 +623,27 @@ https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT
 ${S}apply.html?k=lib
 
 아이디가 없어도 위 주소로 바로 무료 체험을 할 수 있어요. 무료 체험은 나가면 기록이 처음으로 돌아가요. 기록을 이어 가고 싶으시면 신청서에서 "스터디아 회원"을 골라 주세요. 궁금한 점은 언제든 말씀해 주세요 😊`],
- ['kids','🏰 스터디아 키즈 + 달빛도서관 함께 쓰시는 분께 (첫 안내)',`안녕하세요! 🏰 스터디아 왕국 키즈와 🌙 달빛 숲속 도서관을 함께 쓰는 방법을 알려 드려요.
+ ['kids','🏰 스터디아 히어로즈 + 달빛도서관 함께 쓰시는 분께 (첫 안내)',`안녕하세요! 🏰 스터디아 히어로즈와 🌙 달빛 숲속 도서관을 함께 쓰는 방법을 알려 드려요.
 
-스터디아 키즈는 집에서 한 공부를 체크하면 내 캐릭터가 괴물을 물리치고 펫이 자라는 공부 습관 앱이에요. 달빛 도서관은 친구들과 같이 공부하는 3D 도서관이에요. 아이디 하나로 두 곳을 다 쓰고, 도서관에서 한 공부(25분 집중·단원 도장·정답률)는 보호자 리포트에서 보실 수 있어요.
+스터디아 히어로즈는 집에서 한 공부를 체크하면 내 캐릭터가 괴물을 물리치고 펫이 자라는 공부 습관 앱이에요. 달빛 도서관은 친구들과 같이 공부하는 3D 도서관이에요. 아이디 하나로 두 곳을 다 쓰고, 도서관에서 한 공부(25분 집중·단원 도장·정답률)는 보호자 리포트에서 보실 수 있어요.
 
-🏰 스터디아 키즈 입장 (햇살 마을 🌙 도서관 건물로 도서관에도 바로 가요)
+🏰 스터디아 히어로즈 입장 (햇살 마을 🌙 도서관 건물로 도서관에도 바로 가요)
 ${BASE}
 
-📘 스터디아 키즈 안내
+📘 스터디아 히어로즈 안내
 ${S}kids-guide.html
 
 🌙 달빛도서관 안내
 https://claude.ai/artifact/LwNjKss3qsseYE7jstxwnT
 
-🎫 아직 아이디가 없으면 스터디아 키즈 신청 (보호자 작성)
+🎫 아직 아이디가 없으면 스터디아 히어로즈 신청 (보호자 작성)
 ${S}apply.html?k=kids
 
 📲 홈 화면 아이콘 만들기
 ${S}home-icon.html
 
 아이디·비밀번호와 보호자 리포트 링크는 따로 보내 드릴게요. 하루 한 번, 저녁에 앱을 열어 공부 체크만 해 주시면 돼요 😊`],
- ['id','🔑 아이디 발급 안내 (신청하신 분께, [ ] 칸을 채워서)',`안녕하세요, 스터디아 왕국 마스터입니다. 신청해 주셔서 고마워요!
+ ['id','🔑 아이디 발급 안내 (신청하신 분께, [ ] 칸을 채워서)',`안녕하세요, 스터디아 히어로즈 마스터입니다. 신청해 주셔서 고마워요!
 
 👤 아이디: [아이디]
 🔒 비밀번호: [비밀번호]
@@ -645,14 +651,14 @@ ${S}home-icon.html
 
 처음 들어가면 캐릭터를 만들어요. 캐릭터 이름엔 진짜 이름을 쓰지 않게 도와주세요. 비밀번호를 8번 틀리면 10분 동안 잠겨요.
 📲 홈 화면 아이콘 만들기 ${BASE}support/home-icon.html`],
- ['apply','🎫 신청서 링크만 보내기',`안녕하세요, 스터디아 왕국 마스터입니다. 아래 신청서를 보호자께서 써 주시면 확인하고 아이디·비밀번호를 보내 드릴게요.
-🏰 스터디아 키즈 (공부 체크 + 달빛도서관 함께): ${BASE}support/apply.html?k=kids
+ ['apply','🎫 신청서 링크만 보내기',`안녕하세요, 스터디아 히어로즈 마스터입니다. 아래 신청서를 보호자께서 써 주시면 확인하고 아이디·비밀번호를 보내 드릴게요.
+🏰 스터디아 히어로즈 (공부 체크 + 달빛도서관 함께): ${BASE}support/apply.html?k=kids
 🌙 달빛도서관 무료 체험만: ${BASE}support/apply.html?k=lib`],
  ['icon','📲 홈 화면 아이콘 만들기',`폰·태블릿 바탕화면에 앱처럼 아이콘을 만들어 두면 다음부터 아이콘만 누르면 돼요. 아이폰·갤럭시 따라 하기 영상이 있어요.
 📲 ${BASE}support/home-icon.html`],
  ['weekly','🏆 주간 랭킹 영상',`이번 주도 모험가들이 열심히 달렸어요! 지난주 TOP 3와 특별상을 40초 영상으로 모았어요. 이름은 캐릭터 이름만 나와요.
 🏆 ${BASE}support/weekly.html`],
- ['help','📘 지원센터 (가이드·자주 묻는 질문)',`스터디아 왕국 키즈 지원센터예요. 학생·보호자 가이드, 규칙, 자주 묻는 질문이 모여 있어요.
+ ['help','📘 지원센터 (가이드·자주 묻는 질문)',`스터디아 히어로즈 지원센터예요. 학생·보호자 가이드, 규칙, 자주 묻는 질문이 모여 있어요.
 📘 ${BASE}support/`]
 ]}
 const MSGK=KEY+':msg:';
@@ -668,7 +674,7 @@ function aplTr(a){const s=(D&&D.students||[]).find(x=>x.id===a.id);return s?!!s.
 function aplOut(j,a,trial,head){const t=aplText(j,a,trial);showOut(`<div class="card" style="border-color:var(--good)"><h3>✅ ${esc(j.name||a.child)} ${head} · 아이디 <b>${esc(j.id)}</b> · 비밀번호 <b>${esc(j.pw)}</b></h3><p class="small muted">${trial?'🎟️ 도서관 무료 체험 아이디예요: 안내문 주소를 열면 도서관에서 바로 로그인 창이 떠요. 랭킹에 안 올라가고, 기록은 나가면 처음으로 돌아가요. ':''}이 창을 닫으면 비밀번호를 다시 볼 수 없어요. 아래 안내문을 복사해서 ${esc(a.parent)}님(${esc(a.phone)})께 카톡·문자로 보내 주세요.</p><div class="note" style="white-space:pre-wrap">${esc(t)}</div><div class="row"><button class="btn sm" data-copy="${encodeURIComponent(t)}">안내문 복사</button></div></div>`)}
 function aplTab(){const H=`<div class="card"><div class="row"><h2 style="flex:1">📝 신청자</h2><button class="btn ghost sm" id="aplRe">새로 고침</button></div>
   <p class="small muted">보호자가 신청서를 보내면 여기 쌓여요. 아이디를 확인하고 <b>[발급]</b>을 누르면 학생 계정이 바로 만들어지고, 보호자에게 보낼 카톡 안내문이 나와요. 보호자 동의일은 신청서에서 동의한 날로 들어가요. 비밀번호는 발급한 그 화면에서만 보이니 꼭 복사해 두세요.</p>
-  <div class="row small" style="gap:6px;flex-wrap:wrap"><span>신청서 주소:</span><a href="${esc(BASE+'support/apply.html?k=kids')}" target="_blank" rel="noopener">🏰 스터디아 키즈</a><a href="${esc(BASE+'support/apply.html?k=lib')}" target="_blank" rel="noopener">🌙 도서관 체험</a><button class="btn ghost sm" data-copy="${encodeURIComponent('[스터디아 왕국 키즈] 신청서\n'+BASE+'support/apply.html?k=kids\n\n보호자가 작성해 주세요. 확인 후 아이디·비밀번호를 보내 드려요.')}">키즈 신청서 복사</button><button class="btn ghost sm" data-copy="${encodeURIComponent('[달빛 숲속 도서관] 무료 체험 신청서\n'+BASE+'support/apply.html?k=lib\n\n보호자가 작성해 주세요. 확인 후 아이디·비밀번호를 보내 드려요.')}">도서관 신청서 복사</button></div>`;
+  <div class="row small" style="gap:6px;flex-wrap:wrap"><span>신청서 주소:</span><a href="${esc(BASE+'support/apply.html?k=kids')}" target="_blank" rel="noopener">🏰 스터디아 히어로즈</a><a href="${esc(BASE+'support/apply.html?k=lib')}" target="_blank" rel="noopener">🌙 도서관 체험</a><button class="btn ghost sm" data-copy="${encodeURIComponent('[스터디아 히어로즈] 신청서\n'+BASE+'support/apply.html?k=kids\n\n보호자가 작성해 주세요. 확인 후 아이디·비밀번호를 보내 드려요.')}">히어로즈 신청서 복사</button><button class="btn ghost sm" data-copy="${encodeURIComponent('[달빛 숲속 도서관] 무료 체험 신청서\n'+BASE+'support/apply.html?k=lib\n\n보호자가 작성해 주세요. 확인 후 아이디·비밀번호를 보내 드려요.')}">도서관 신청서 복사</button></div>`;
   if(!APL){setTimeout(aplLoad,0);return H+'<p class="small muted">불러오는 중...</p></div>'}
   if(APL.loading)return H+'<p class="small muted">불러오는 중...</p></div>';
   if(APL.err==='need')return H+'<p class="small"><span class="pill bad">서버 업데이트 필요</span> 이 칸은 서버 k34부터 보여요. 앱스크립트에 새 Code.gs를 붙여 넣고 재배포해 주세요.</p></div>';
@@ -713,7 +719,7 @@ function bkeTab(){const H='<div class="card"><h2>📚 숲속 책알</h2>';
   const nm={};(D&&D.students||[]).forEach(x=>{nm[x.id]=x.name});const PN=k=>{const E=SK.EGGS[k];return E?(E.n[0]+(E.heal?' 💚':'')):'아직 알'};
   const L=BKE.list.slice().sort((a,b)=>(b.made+b.pc/3)-(a.made+a.pc/3));
   return `<div class="card"><div class="row"><h2 style="flex:1">📚 숲속 책알</h2><button class="btn ghost sm" id="bkeRe">새로 고침</button></div>
-   <p class="small muted">달빛 숲속 도서관 열람실 <b>25분 완주 10번마다 조각 1개</b>(지난주 반 집중 1~3등 +1, 한 주 최대 2개), <b>조각 3개 = 숲속 책알</b>. 학생이 스터디아 키즈 [알 고르기]에서 받아 품고, 부화할 때 서버가 책벌레 40% · 책갈피 요정 30% · 반딧불 사슴 20%(힐) · 나무 정령 10%(힐) 중 하나를 뽑아요. 랭킹 점수와는 상관없어요.</p>
+   <p class="small muted">달빛 숲속 도서관 열람실 <b>25분 완주 10번마다 조각 1개</b>(지난주 반 집중 1~3등 +1, 한 주 최대 2개), <b>조각 3개 = 숲속 책알</b>. 학생이 스터디아 히어로즈 [알 고르기]에서 받아 품고, 부화할 때 서버가 책벌레 40% · 책갈피 요정 30% · 반딧불 사슴 20%(힐) · 나무 정령 10%(힐) 중 하나를 뽑아요. 랭킹 점수와는 상관없어요.</p>
    <div class="tscroll"><table><tr><th>학생</th><th>조각</th><th>받을 책알</th><th>받은 책알 · 펫</th></tr>${L.length?L.map(x=>`<tr><td>${esc(nm[x.id]||x.id)}</td><td>${x.pc}/3</td><td>${x.ready||''}</td><td>${(x.eggs||[]).map(e=>`#${e.no} ${esc(PN(e.pet))}`).join(' · ')||'<span class="muted">-</span>'}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">아직 기록이 없어요</td></tr>'}</table></div></div>`}
 /* ---------- 💌 도서관 한마디 (서버 k25: adminNotes·adminNoteReply·adminNoteHide) ----------
    학생이 열람실 '별빛 마스터'에게 남긴 한마디(선생님만 봐요)에 답장하고, 열람실 방명록(친구들이 같이 봐요)을 살펴 숨겨요. */
@@ -950,7 +956,7 @@ function bind(){
   app.querySelectorAll('[data-mqdel]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더';return}b.disabled=true;try{await api('adminQuestDelete',{uid:b.dataset.mqdel});toast('지웠어요');refresh(true)}catch(x){toast(x.message);b.disabled=false}});
   app.querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{const s=find(b.dataset.rs);if(!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더 누르면 발급';return}b.disabled=true;
     try{const j=await api('adminReset',{id:s.id});const t=s.trial?trialLinkText(s,j.pw):studentLinkText(s,j.pw);showOut(`<div class="card"><h3>${esc(s.name)} 새 비밀번호: <b>${esc(j.pw)}</b></h3><p class="small muted">이 창을 닫으면 다시 볼 수 없어요. 예전 기기의 로그인은 풀려요.</p><div class="note">${esc(t)}</div><button class="btn sm" data-copy="${encodeURIComponent(t)}">안내문 복사</button></div>`);b.textContent='발급 완료'}catch(e){toast(e.message);b.disabled=false}});
-  app.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const s=find(b.dataset.pl);const t=`[스터디아 왕국] ${s.name} 보호자 리포트\n${parentLink(s)}\n\n로그인 없이 열리는 읽기 전용 화면이에요. 다른 아이와의 순위는 보이지 않아요.`;showOut(`<div class="card"><h3>${esc(s.name)} 보호자 링크</h3><div class="note">${esc(t)}</div><div class="row"><button class="btn sm" data-copy="${encodeURIComponent(t)}">복사</button><a class="btn ghost sm" href="${esc(parentLink(s))}" target="_blank" rel="noopener">열어 보기</a></div><p class="tiny muted">링크가 새어 나갔다면 시트 [계정] 탭의 학부모코드를 지우고 새로 넣으면 예전 링크는 막혀요.</p></div>`)});
+  app.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const s=find(b.dataset.pl);const t=`[스터디아 히어로즈] ${s.name} 보호자 리포트\n${parentLink(s)}\n\n로그인 없이 열리는 읽기 전용 화면이에요. 다른 아이와의 순위는 보이지 않아요.`;showOut(`<div class="card"><h3>${esc(s.name)} 보호자 링크</h3><div class="note">${esc(t)}</div><div class="row"><button class="btn sm" data-copy="${encodeURIComponent(t)}">복사</button><a class="btn ghost sm" href="${esc(parentLink(s))}" target="_blank" rel="noopener">열어 보기</a></div><p class="tiny muted">링크가 새어 나갔다면 시트 [계정] 탭의 학부모코드를 지우고 새로 넣으면 예전 링크는 막혀요.</p></div>`)});
   app.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{const s=find(b.dataset.in);const t=studentLinkText(s,'');showOut(`<div class="card"><h3>${esc(s.name)} 입장 안내</h3><div class="note">${esc(t)}</div><button class="btn sm" data-copy="${encodeURIComponent(t)}">복사</button></div>`)});
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const s=find(b.dataset.del);const t=prompt(`${s.name}(${s.id}) 계정을 완전히 지울까요?\n점수·체크 기록도 모두 지워지고 되돌릴 수 없어요.\n지우려면 아이디 ${s.id} 를 똑같이 입력하세요.`);if(t===null)return;if(t.trim().toLowerCase()!==s.id){toast('아이디가 달라서 지우지 않았어요');return}b.disabled=true;try{await api('adminDelete',{id:s.id,confirm:t.trim()});toast(`${s.id} 계정을 지웠어요`);refresh()}catch(e){toast(e.message);b.disabled=false}});
   app.querySelectorAll('[data-m1]').forEach(sel=>sel.onchange=async()=>{const s=find(sel.dataset.m1);sel.disabled=true;const [n,p]=sel.value.split('x').map(Number);try{await api('adminSetM1',{id:s.id,m1:p,m1w:n});s.m1=p;s.m1w=n;toast(`${s.name} 히든미션: 주 ${n}회 × ${p}점 (한 주 최대 ${n*p}점). 11/28부터 받은 숙제검사에 적용돼요`)}catch(e){toast(e.code==='bad_action'?'서버(Code.gs)를 최신으로 배포해야 바꿀 수 있어요':e.message);refresh()}finally{sel.disabled=false}});
