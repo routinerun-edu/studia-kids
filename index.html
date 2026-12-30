@@ -15,21 +15,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="히어로즈">
-<script src="config.js?v=2026.12.30-1557"></script>
-<script src="game-data.js?v=2026.12.30-1557"></script>
-<script src="sound.js?v=2026.12.30-1557"></script>
-<script src="raid-engine.js?v=2026.12.30-1557"></script>
-<script src="raid.js?v=2026.12.30-1557"></script>
-<script src="village.js?v=2026.12.30-1557"></script>
-<script src="village-roles.js?v=2026.12.30-1557"></script>
-<script src="village-town.js?v=2026.12.30-1557"></script>
-<script src="village-field.js?v=2026.12.30-1557"></script>
-<script src="race-live.js?v=2026.12.30-1557"></script>
-<script src="ng.js?v=2026.12.30-1557"></script>
-<script src="hero.js?v=2026.12.30-1557"></script>
-<script src="field2.js?v=2026.12.30-1557"></script>
+<script src="config.js?v=2026.12.30-1610"></script>
+<script src="game-data.js?v=2026.12.30-1610"></script>
+<script src="sound.js?v=2026.12.30-1610"></script>
+<script src="raid-engine.js?v=2026.12.30-1610"></script>
+<script src="raid.js?v=2026.12.30-1610"></script>
+<script src="village.js?v=2026.12.30-1610"></script>
+<script src="village-roles.js?v=2026.12.30-1610"></script>
+<script src="village-town.js?v=2026.12.30-1610"></script>
+<script src="village-field.js?v=2026.12.30-1610"></script>
+<script src="race-live.js?v=2026.12.30-1610"></script>
+<script src="ng.js?v=2026.12.30-1610"></script>
+<script src="hero.js?v=2026.12.30-1610"></script>
+<script src="field2.js?v=2026.12.30-1610"></script>
 <script>
-window.RR_VERSION='2026.12.30-1557';
+window.RR_VERSION='2026.12.30-1610';
 /* 실시간 오류 기록: 학생 폰에서 난 오류를 구글 시트 [오류] 탭으로 보냄 */
 (function(){var n=0;window.RR_REPORT=function(msg,stack,extra){try{var C=window.RR_CONFIG||{};if(!C.API_URL||n>=8)return;n++;var a=null;try{a=JSON.parse(localStorage.getItem('sk-auth-v1')||'null')}catch(e){}
 fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({action:'logError',token:a&&a.token||'',msg:String(msg||'').slice(0,1000),stack:String(stack||'').slice(0,3000),page:location.pathname+(location.hash.indexOf('#parent')===0?' (학부모)':''),tab:(window.RR_TAB||'')+(extra?' '+extra:''),ver:window.RR_VERSION||'',ua:navigator.userAgent.slice(0,300)})}).catch(function(){})}catch(e){}};
@@ -420,7 +420,7 @@ img.px,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 .dexc.on{background:#FFE9A8;box-shadow:inset 0 0 0 3px #F7C531}.dexc.off{background:#EFE7D6;cursor:default}
 .eggpick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.egp{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border:3px solid #2B1D16;background:#FFF6DC;font:inherit;color:#2B1D16;text-align:center;cursor:pointer}.egp.on{background:#FFE9A8;box-shadow:inset 0 0 0 3px #F26B1D}
 .eggwob{display:inline-block;animation:wobble 1.6s ease-in-out infinite;transform-origin:50% 100%}
-.petbuddy{position:absolute;bottom:58px;left:128px;z-index:2;animation:bob .7s steps(2) infinite}.petbuddy.st3{filter:drop-shadow(0 0 6px #FFE066)}
+.petbuddy{position:absolute;bottom:58px;left:128px;line-height:0;z-index:2;animation:bob .7s steps(2) infinite}.petbuddy.st3{filter:drop-shadow(0 0 6px #FFE066)}
 .petbuddy.pdash{animation:pdash .62s steps(6) 1}
 @keyframes pdash{40%{transform:translate(118px,-16px)}55%{transform:translate(124px,-10px)}}
 .dmg.pet{font-size:12px;color:#FFF3B0}
