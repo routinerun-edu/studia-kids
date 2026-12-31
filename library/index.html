@@ -293,13 +293,13 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
     <h2 id="mtitle">오늘은 무엇을 할까요?</h2>
     <div class="grid2" id="missions"></div>
     <label>오늘 목표 한 줄<input id="goal" value="수학 문제집 24~27쪽 풀기"></label>
-    <div><div style="font-weight:700;color:#4A4238;margin-bottom:6px">얼마나 할까요?</div><div class="row" id="times"></div></div>
+    <div><div style="font-weight:700;color:#4A4238;margin-bottom:6px">얼마나 할까요?</div><div class="row" id="times"></div><small id="awNote" style="display:block;margin-top:6px;color:#7A6E5C"></small></div>
     <div class="row"><button class="ghost" id="cancel">다음에 할래요</button><button class="go" id="start">공부 시작!</button></div>
   </div>
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2026.12.31-1026"></script>
+<script src="../config.js?v=2026.12.31-1050"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -400,26 +400,26 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2026.12.31-1026';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2026.12.31-1050';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2026.12.31-1026"></script>
-<script src="world/w4-terrain.js?v=2026.12.31-1026"></script>
-<script src="world/w4-build.js?v=2026.12.31-1026"></script>
-<script src="world/w4-assets.js?v=2026.12.31-1026"></script>
-<script src="world/w4-stickers.js?v=2026.12.31-1026"></script>
-<script src="world/w4-scilab.js?v=2026.12.31-1026"></script>
-<script src="world/w4-snowfb.js?v=2026.12.31-1026"></script>
-<script src="world/w4-snow.js?v=2026.12.31-1026"></script>
-<script src="world/w4-carol.js?v=2026.12.31-1026"></script>
-<script src="world/w4-focus.js?v=2026.12.31-1026"></script>
-<script src="world/w4-board.js?v=2026.12.31-1026"></script>
-<script src="world/w4-wings-b.js?v=2026.12.31-1026"></script>
-<script src="world/w4-wings.js?v=2026.12.31-1026"></script>
-<script src="world/w4-rooms-data.js?v=2026.12.31-1026"></script>
-<script src="world/w4-rooms.js?v=2026.12.31-1026"></script>
-<script src="world/w4-fast.js?v=2026.12.31-1026"></script>
+<script src="world/w4-palette.js?v=2026.12.31-1050"></script>
+<script src="world/w4-terrain.js?v=2026.12.31-1050"></script>
+<script src="world/w4-build.js?v=2026.12.31-1050"></script>
+<script src="world/w4-assets.js?v=2026.12.31-1050"></script>
+<script src="world/w4-stickers.js?v=2026.12.31-1050"></script>
+<script src="world/w4-scilab.js?v=2026.12.31-1050"></script>
+<script src="world/w4-snowfb.js?v=2026.12.31-1050"></script>
+<script src="world/w4-snow.js?v=2026.12.31-1050"></script>
+<script src="world/w4-carol.js?v=2026.12.31-1050"></script>
+<script src="world/w4-focus.js?v=2026.12.31-1050"></script>
+<script src="world/w4-board.js?v=2026.12.31-1050"></script>
+<script src="world/w4-wings-b.js?v=2026.12.31-1050"></script>
+<script src="world/w4-wings.js?v=2026.12.31-1050"></script>
+<script src="world/w4-rooms-data.js?v=2026.12.31-1050"></script>
+<script src="world/w4-rooms.js?v=2026.12.31-1050"></script>
+<script src="world/w4-fast.js?v=2026.12.31-1050"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -3699,16 +3699,18 @@ me.position.set(1.2,0,31.4); /* 3.0 배치도: 정문 바로 안쪽 */
 function renderModal(){
   $('#missions').innerHTML=MIS.map(([ic,l,h],i)=>`<button class="mis" data-i="${i}" aria-pressed="${i===st.mis}"><span class="ic">${ic}</span><span><b>${l}</b><span>${h}</span></span></button>`).join('');
   $('#times').innerHTML=TIMES.map(([l],i)=>`<button class="tm" data-t="${i}" aria-pressed="${i===st.time}">${l}</button>`).join('');
+  $('#awNote').textContent=TIMES[st.time][1]?(awOk()?'🌙 화면을 끄거나 인강을 보고 와도 하루 1번은 완주로 인정해요':'🌙 오늘은 화면 끈 시간 인정 1번을 썼어요. 도서관을 켜 둔 채 공부해요'):'';
 }
 $('#missions').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(b){ st.mis=+b.dataset.i; renderModal(); } });
 $('#times').addEventListener('click',e=>{ const b=e.target.closest('[data-t]'); if(b){ st.time=+b.dataset.t; renderModal(); } });
 $('#cancel').onclick=()=>{ $('#modal').classList.remove('on'); };
 $('#start').onclick=()=>{
-  $('#modal').classList.remove('on'); st.studying=true; st.left=TIMES[st.time][1]; st.up=0; st.t0=Date.now();
+  $('#modal').classList.remove('on'); st.studying=true; st.left=TIMES[st.time][1]; st.up=0; st.t0=st.tk=Date.now(); st.on=st.off=st.offSeen=0;
   setBubble(true);
   $('#tlabel').textContent=`${MIS[st.mis][0]} ${MIS[st.mis][1]} · ${TIMES[st.time][0]}`; tick(); $('#timer').classList.add('on');
 };
 $('#done').onclick=()=>{
+  if(st.studying){ studyTick(); if(TIMES[st.time][1]&&!st.left&&awNeed()) awUse(); }
   SFX.stamp(); if(typeof jnStudy==='function') jnStudy(Math.round(studySec()/60));
   st.studying=false; $('#timer').classList.remove('on'); setBubble(false); st.stamps++; setTag(); pop(me.position.clone().setY(2.9),'🎉');
   { const s=flowerSec(), ok=s>=LB_MIN, got=ok&&lbEarn(), left=Math.ceil((LB_MIN-s)/60);
@@ -3717,7 +3719,19 @@ $('#done').onclick=()=>{
   $('#toast').classList.add('on'); setTimeout(()=>$('#toast').classList.remove('on'),2200);
 };
 function tick(){ const s=st.left?st.left:st.up, m=String(Math.floor(s/60)).padStart(2,'0'), ss=String(s%60).padStart(2,'0'); $('#clock').textContent=(st.left||!TIMES[st.time][1])?`${m}:${ss}${st.left?'':' 지남'}`:'끝!'; }
-setInterval(()=>{ if(!st.studying) return; if(TIMES[st.time][1]) st.left=Math.max(0,st.left-1); else st.up++; tick(); if((st.left||st.up)%10===0) setBubble(true); },1000);
+/* 12-31 사용자: 화면을 끄거나 다른 탭(인강)에 있던 시간도 25분·50분 완주로 인정, 대신 하루 1번만.
+   on = 도서관을 켜 둔 시간, off = 꺼 둔 시간. 1분까지는 잠깐 본 것으로 보고 횟수를 안 써요. 기록 lib3d-away = {아이디: 날짜} (기기마다) */
+const AW_FREE=60, awKey=LINK?String(SK_AUTH.id):'solo'; function awGet(){ try{ return JSON.parse(localStorage.getItem('lib3d-away')||'{}')||{}; }catch(e){ return {}; } }
+function awOk(){ return awGet()[awKey]!==today(); }
+function awUse(){ const a=awGet(); a[awKey]=today(); try{ localStorage.setItem('lib3d-away',JSON.stringify(a)); }catch(e){} }
+function awNeed(){ return st.on+Math.min(st.off,AW_FREE)<TIMES[st.time][1]; } /* 꺼 둔 시간이 있어야만 다 채워지는지 */
+function studyTick(){ const G=TIMES[st.time][1]; if(!st.studying||!G) return; const n=Date.now(), g=Math.max(0,(n-st.tk)/1000); st.tk=n;
+  if(document.hidden||g>5) st.off+=g; else st.on+=g;
+  st.left=Math.max(0,Math.ceil(G-st.on-(awOk()?st.off:Math.min(st.off,AW_FREE)))); }
+document.addEventListener('visibilitychange',()=>{ if(!st.studying||!TIMES[st.time][1]) return; if(document.hidden){ st.offSeen=st.off; return; }
+  studyTick(); tick(); setBubble(true); const m=Math.floor((st.off-st.offSeen)/60); if(m<1) return;
+  flash(!awOk()?'🌙 화면 끈 시간은 하루 1번만 인정해요. 남은 시간은 여기서 이어서 해요':st.left?`🌙 화면을 끈 동안의 ${m}분도 인정했어요 (하루 1번)`:'🌙 시간을 다 채웠어요! 「다 했어요!」를 눌러요'); });
+setInterval(()=>{ if(!st.studying) return; if(TIMES[st.time][1]) studyTick(); else st.up++; tick(); if((st.left||st.up)%10===0) setBubble(true); },1000);
 $('#menuBtn').onclick=()=>{ const b=document.querySelector('.bar'), o=!b.classList.contains('open'); b.classList.toggle('open',o); document.body.classList.toggle('menuopen',o); $('#menuBtn').setAttribute('aria-expanded',o); $('#menuBtn').textContent=o?'✕ 닫기':'☰ 메뉴'; };
 $('#toYard').onclick=()=>st.place!=='yard'&&goPlace('yard');
 $('#toRoom').onclick=()=>st.place!=='room'&&goPlace('room');
