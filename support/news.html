@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.31-0927">
-<link rel="stylesheet" href="style.css?v=2026.12.31-0927">
-<script src="../game-data.js?v=2026.12.31-0927"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.31-1007">
+<link rel="stylesheet" href="style.css?v=2026.12.31-1007">
+<script src="../game-data.js?v=2026.12.31-1007"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,6 +27,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2026-12-31',title:'🛠️ 도서관 오류를 고쳤어요',
+  body:'<ul><li>📖 열람실에서 공부하다가 바닥이나 조이스틱을 잘못 건드려도 <b>바로 일어나지 않아요</b>. 정말 일어나려면 한 번 더 눌러요. 시간을 다 채웠다면 「다 했어요!」를 깜빡하고 일어나도 기록돼요.</li><li>🪑 방 안에서 책상이나 책장 속으로 파묻히지 않아요.</li><li>🤖 정답을 눌러도 틀렸다고 나오던 AI 방 문제와 오목 배움 문제를 고쳤어요. 영어 퀴즈에는 뜻이 같거나 소리가 같은 단어가 보기에 함께 나오지 않아요.</li><li>🌳 산책로를 걸을 때 화면이 덜 흔들려요.</li></ul>'},
 {type:'notice',date:'2026-12-31',title:'🏮 도서관 방이 새로 꾸며졌어요',
   body:'<p>달빛 숲속 도서관의 <b>방 11곳</b>이 새 벽과 바닥, 새 책상과 방석으로 바뀌었어요.</p><ul><li>🏡 나의 집에 놓은 침대·소파·책상·책장·달 스탠드·망원경도 새 모양이에요. 산 가구는 그대로 있어요.</li><li>⛲ 마당의 분수와 등불, 눈꽃 골짜기의 눈사람도 새 모양이에요.</li><li>앉는 자리와 퀴즈, 꽃 받는 방법은 그대로예요.</li></ul>'},
 {type:'notice',date:'2026-12-30',title:'🎁 나의 집 가구 선물 꽃 15송이!',
@@ -361,6 +363,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.31-0927"></script>
+<script src="site.js?v=2026.12.31-1007"></script>
 </body>
 </html>
