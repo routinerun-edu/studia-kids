@@ -34,6 +34,7 @@ const leftTxt=()=>{ const n=left(); return n?`남은 판 ${n}판`:boughtToday()>
 const boughtToday=()=>Math.min(DAYMAX,+((getLB().sn||{})[today()])||0);
 function charge(){ const L=getLB(); if(boughtToday()>=DAYMAX) return flash(`꽃 충전은 하루 ${DAYMAX}번까지예요. 내일 또 만나요!`), false;
   if((st.flowers||0)<1) return flash('🌸 꽃이 모자라요. 열람실 25분 집중이나 오늘의 건물 미션으로 꽃을 모아 봐요'), false;
+  { const s=sLoad(); if(s.used>bought()){ s.used=bought(); sSave(s); } } /* 판 수는 기기에 적혀서, 같은 기기를 다른 친구가 쓰면 충전해도 0판일 수 있었어요(12-31) */
   L.sn=L.sn||{}; L.sn[today()]=boughtToday()+1; saveSA(); SFX.stamp&&SFX.stamp(); flash(`🌸 꽃 1송이로 눈싸움 ${PER}판을 충전했어요!`); return true; }
 
 /* ⏰ 하루 30분 (12-19 사용자: "이것도 하루 30분 컷트", 오목처럼 기기마다 lib3d-snt)
@@ -194,6 +195,7 @@ body:not(.mob) #snGat::after{content:'F'} body:not(.mob) #snThr::after{content:'
 .snMode button small{display:block;font-weight:400;font-size:13px;color:#8A7A60;margin-top:4px}
 .snMode button[aria-pressed=true]{border-color:#3B2F5C;background:#EEE8FA}
 .snTk{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#EAF4FB;border-radius:14px;padding:10px 14px;font:700 16px "Gowun Dodum",sans-serif}
+.snTk button:disabled,#snPadStart:disabled{opacity:.5;filter:grayscale(1);cursor:default}
 .snTk b{font-size:24px;color:#2B3E5C}
 .snPod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:10px 0}
 .snPod div{width:30%;text-align:center;border-radius:12px 12px 0 0;background:#EAF4FB;padding:8px 4px;font:700 15px "Gowun Dodum",sans-serif}
@@ -387,6 +389,12 @@ $('#infoB').addEventListener('click',e=>{ const b=e.target.closest('[data-sng]')
   if(ok) SFX.stamp&&SFX.stamp(); setTimeout(infoClose,ok?1300:2200); });
 
 /* 로비 창 */
+/* 12-31 학생 제보 '싸움 시작 눌렀는데 아무것도 안 돼요': 남은 판이 0이면 시작 버튼이 꺼져 있었는데 켜진 것과 똑같이 보였어요.
+   → 0판이면 버튼이 '꽃 1송이로 충전하고 바로 시작'이 되고, 충전할 수 없으면 흐리게 보이고 누르면 까닭을 알려 줘요. */
+function startBtn(n,bt){ const S='width:100%;min-height:54px;font-size:18px';
+  if(n>=1) return `<button class="go" id="snStart" style="${S}">▶ 눈싸움 시작! (3분 · 1판 써요)</button>`;
+  if(bt<DAYMAX&&(st.flowers||0)>=1) return `<button class="go" id="snStart" data-chg="1" style="${S}">🌸 꽃 1송이로 ${PER}판 충전하고 바로 시작!</button>`;
+  return `<button class="go" id="snStart" data-why="1" style="${S};opacity:.5;filter:grayscale(1)">${bt>=DAYMAX?'오늘 판을 다 썼어요 · 내일 또 만나요':'🌸 꽃이 있어야 시작할 수 있어요'}</button>`; }
 function openLobby(src){ if(G) return; if(snLeft()<=0) return snOut(); if(src==='pad'&&linked()) return padOpen(); const s=sLoad(), n=left(), bt=boughtToday();
   info(src==='pad'?'👫 모이는 판':'🤖 AI랑 바로 하기',`
   ${src==='pad'?`<div class="lesson" style="text-align:left;font-size:14px;margin:0 0 8px">친구들이 이 판 위에 함께 서면 같이 눈싸움을 해요 (최대 6명). <b>친구와 함께하기는 스터디아 통행증(로그인)으로 들어왔을 때 열려요.</b> 지금은 AI 눈요정들과 해요.</div>`:''}
@@ -394,14 +402,14 @@ function openLobby(src){ if(G) return; if(snLeft()<=0) return snOut(); if(src===
   <div style="font-size:13px;color:var(--muted);margin:4px 2px 8px">⏰ 오늘 골짜기 시간 ${snMin()}분 남음 (하루 30분) · 내 꽃 ${st.flowers||0}송이 · 오늘 충전 ${bt}/${DAYMAX}번 · 남은 판은 이벤트 기간(2월 14일까지) 동안 그대로 있어요</div>
   <div class="snMode"><button data-snm="ffa" aria-pressed="${pick.mode==='ffa'}">🧍 개인전<small>나 + 눈요정 7마리, 모두가 상대</small></button><button data-snm="team" aria-pressed="${pick.mode==='team'}">🤝 팀전<small>달빛팀(나+눈요정 2) 대 별빛팀 눈요정 3</small></button></div>
   <div class="seg" style="display:flex;gap:8px;justify-content:center;margin:4px 0 10px"><button class="opt" data-snl="easy" aria-pressed="${pick.lv==='easy'}">🌱 쉬움</button><button class="opt" data-snl="normal" aria-pressed="${pick.lv==='normal'}">🔥 보통</button></div>
-  <button class="go" id="snStart" style="width:100%;min-height:54px;font-size:18px" ${n<1?'disabled':''}>▶ 눈싸움 시작! (3분 · 1판 써요)</button>
+  ${startBtn(n,bt)}
   <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6">❄️ 뭉치기로 눈덩이를 만들고(최대 3개) 🎯 던지기! 내 발밑에 눈꽃 원이 생기면 원 밖으로 피하거나 눈벽 뒤로 숨어요. 맞아도 탈락 없이 2초만 꽁꽁 얼어요.<br>👾 중간중간 <b>보너스 몬스터</b>가 나와요! 눈덩이로 맞히고 곱셈·나눗셈 문제를 풀면 +3점.<br>🪽 개인전 1등, 팀전은 이긴 팀의 최고 점수면 <b>눈꽃 날개</b>를 달아요.</div>`);
   SFX.pop(); }
 $('#infoB').addEventListener('click',e=>{ const t=e.target;
   const m=t.closest('[data-snm]'); if(m){ pick.mode=m.dataset.snm; document.querySelectorAll('[data-snm]').forEach(b=>b.setAttribute('aria-pressed',b===m)); return; }
   const l=t.closest('[data-snl]'); if(l){ pick.lv=l.dataset.snl; document.querySelectorAll('[data-snl]').forEach(b=>b.setAttribute('aria-pressed',b===l)); return; }
   if(t.closest('#snCharge')){ if(charge()) openLobby(PADS.on?'pad':'ai'); return; }
-  if(t.closest('#snStart')){ if(left()<1) return; if(snLeft()<=0) return snOut(); const s=sLoad(); s.used++; s.dn++; s.n++; sSave(s); infoClose(); walkTo([[0,AC.z+9]],null); setTimeout(()=>newGame(pick.mode,pick.lv),350); return; }
+  if(t.closest('#snStart')){ if(snLeft()<=0) return snOut(); if(left()<1){ if(!charge()) return; if(left()<1) return flash('충전한 판을 아직 못 불러왔어요. 잠깐 뒤에 다시 눌러 봐요'); } const s=sLoad(); s.used++; s.dn++; s.n++; sSave(s); infoClose(); walkTo([[0,AC.z+9]],null); setTimeout(()=>newGame(pick.mode,pick.lv),350); return; }
   if(t.closest('#snAgain')){ infoClose(); openLobby('ai'); return; }
   if(t.closest('#snPadGo')){ infoClose(); padIn=false; walkTo([[PADP.x,PADP.z]],null); return; }
   if(t.closest('#snPadStart')){ if(snLeft()<=0) return snOut(); padPoll('start',{mode:pick.mode,lv:pick.lv}); return; }

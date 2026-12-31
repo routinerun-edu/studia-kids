@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>스터디아 히어로즈 선생님</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=2026.12.31-1007">
-<script>window.PAGE_VERSION='2026.12.31-1007';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<link rel="stylesheet" href="fonts/fonts.css?v=2026.12.31-1026">
+<script>window.PAGE_VERSION='2026.12.31-1026';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2026.12.31-1007"></script>
-<script src="game-data.js?v=2026.12.31-1007"></script>
-<script src="raid-engine.js?v=2026.12.31-1007"></script>
-<script src="library/world/w4-stickers.js?v=2026.12.31-1007"></script>
+<script src="config.js?v=2026.12.31-1026"></script>
+<script src="game-data.js?v=2026.12.31-1026"></script>
+<script src="raid-engine.js?v=2026.12.31-1026"></script>
+<script src="library/world/w4-stickers.js?v=2026.12.31-1026"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Paperlogy','SUIT','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;--f-body:'SUIT','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -317,7 +317,7 @@ function render(){
       <li>♞ 달빛 놀이터 (12/28, 서버 변경 없음): 오목 정자의 새 이름. 체스·장기 상이 2개씩 생겼고 연습 친구와 둬요. 오목·체스·장기 합쳐 하루 30분</li>
       <li>⚫ 오목 33 금지 (12/27, 서버 k45): 열린 3이 한꺼번에 두 줄 생기는 자리는 검은 돌·흰 돌·연습 친구 모두 못 둬요. 다섯 완성과 43은 괜찮아요</li>
       <li>🌙 달빛 응원 (12/25, 서버 k43): 도서관 반 꽃 목표 150송이를 채우면 월말 레이드에서 모든 학생 공격 +5%가 저절로 켜져요. 열람실 꽃은 25분 넘게 공부했을 때만 1송이</li>
-      <li>❄️ 눈꽃 골짜기 눈싸움 (12/16~2/14, 서버 k42): 도서관 언 폭포 앞 눈꽃 문. 꽃 1송이 = 3판, 하루 꽃 2송이까지(서버가 '도서관' 탭 sn 칸에 날짜별로 기록, 꽃 합계에서 빼요). AI 눈요정과 개인전·팀전 3분, 몬스터 곱셈·나눗셈 문제, 1등 = 눈꽃 날개. 리포트·랭킹 제외. 👫 모이는 판 친구와 함께(서버 k42, 서버 전체 1판·최대 6명), 골짜기 시간 하루 30분</li>
+      <li>❄️ 눈꽃 골짜기 눈싸움 (12/16~2/14, 서버 k42): 도서관 언 폭포 앞 눈꽃 문. 꽃 1송이 = 3판, 하루 꽃 2송이까지(서버가 '도서관' 탭 sn 칸에 날짜별로 기록, 꽃 합계에서 빼요). AI 눈요정과 개인전·팀전 3분, 몬스터 곱셈·나눗셈 문제, 1등 = 눈꽃 날개. 리포트·랭킹 제외. 👫 모이는 판 친구와 함께(서버 k42, 서버 전체 1판·최대 6명), 골짜기 시간 하루 30분. 0판이면 시작 버튼이 '꽃 1송이로 충전하고 바로 시작'(12/31)</li>
       <li>🎵 집중 음악 5곡 랜덤: 비 오는 창가·달빛 왈츠·모닥불 곁에서·새벽 호수·별빛 기타. 한 곡 2~3분, 서버 변화 없음.</li>
       <li>🎄 겨울 오르골 캐롤 (12/16~2/14): 도서관 공원 음악이 옛 캐롤 9곡 랜덤으로 바뀌어요(나의 집은 잔잔한 곡만). 🌳 버튼으로 끄기, 서버 변화 없음.</li>
       <li>🧙 마스터의 의뢰(12/13 끝남, 학생 화면에서 뺐어요): [🧙 마스터 의뢰] 탭에서 코칭 요일·의뢰서(1~3개, 횟수 = 체크한 날 수). 다 채우면 기본 5점(랭킹 제외)·🍪60·칭호·모자/팔찌</li>
