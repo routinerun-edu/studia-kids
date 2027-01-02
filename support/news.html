@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2026.12.31-1026">
-<link rel="stylesheet" href="style.css?v=2026.12.31-1026">
-<script src="../game-data.js?v=2026.12.31-1026"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2027.01.02-2218">
+<link rel="stylesheet" href="style.css?v=2027.01.02-2218">
+<script src="../game-data.js?v=2027.01.02-2218"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,6 +27,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2027-01-02',title:'🎄 도서관 안에서도 캐롤이 나와요',
+  body:'<p>산책로와 눈꽃 골짜기에서 듣던 <b>오르골 캐롤</b>이 이제 열람실, 서당, 과학실 같은 <b>건물 안에서도</b> 나와요(2월 14일까지). 공부하는 📖 열람실에서는 잔잔한 곡만 나와요.</p><p>조용히 공부하고 싶으면 🌳 버튼으로 끄고, 🎵 집중 음악을 켜면 캐롤은 멈춰요.</p>'},
 {type:'notice',date:'2026-12-31',title:'❄️ 눈싸움 시작 버튼을 고쳤어요',
   body:'<p>남은 판이 0판일 때 <b>▶ 눈싸움 시작!</b>을 눌러도 아무 일도 안 일어나서 헷갈렸죠? 이제 0판이면 버튼이 <b>🌸 꽃 1송이로 3판 충전하고 바로 시작!</b>으로 바뀌어서 한 번에 눈싸움이 시작돼요.</p><ul><li>꽃이 없거나 오늘 충전(꽃 2송이)을 다 했으면 버튼이 흐려지고, 누르면 까닭을 알려 줘요.</li><li>같은 기기를 다른 친구와 같이 쓸 때 충전해도 0판으로 남던 일도 고쳤어요.</li></ul>'},
 {type:'notice',date:'2026-12-31',title:'🛠️ 도서관 오류를 고쳤어요',
@@ -365,6 +367,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2026.12.31-1026"></script>
+<script src="site.js?v=2027.01.02-2218"></script>
 </body>
 </html>
