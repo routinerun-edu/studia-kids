@@ -1,0 +1,124 @@
+// 안개 바다의 보물섬: 항해 쪽지와 나침반으로 진짜 섬을 찾기
+import * as T from 'three';
+import{PI,wrap,clamp,lerp,rnd,pick,el,load,save,sound,Shell,loop,post}from'./core.js';
+import{view,glowTex,textures,PaintSky,Sprites,Flakes,Sparks,piece}from'./world.js';
+import{A as AT}from'./atlas.js';
+import{RA}from'./raid.js';
+const D=['북쪽','동쪽','남쪽','서쪽'],R=620;
+// n: 쪽지에 적힌 쪽(0 북 1 동 2 남 3 서), sky: 하늘 모음
+const TRIP=[{n:1,lab:1,sky:0},{n:2,sky:0,fog:1},{n:3,sky:1,fog:1},{n:0,sky:2,fog:1,jam:1},{n:1,sky:3,fog:1,last:1}];
+const SKY=[{s:'s0',f:'#d6ecdc',w:'#2f9fc4',l:'#fff6d8',i:'#ffffff'},{s:'s1',f:'#fba58e',w:'#6b3f95',l:'#ffb98a',i:'#ffe3d2'},{s:'s2',f:'#cf85e2',w:'#3f2c96',l:'#f0a8ff',i:'#efd8ff'},{s:'s3',f:'#b489dc',w:'#26236f',l:'#c9b4ff',i:'#d9d2ff'}];
+export async function start(app,exit){
+  const tx=await textures(['sprites','raid','s0','s1','s2','s3']);
+  const S=Shell(app,{exit}),{r,sc,cam}=view(S);sc.fog=new T.Fog('#fff',50,430);
+  const sky=PaintSky(sc,tx.s0),hemi=new T.HemisphereLight('#fff','#99a',2.3),sun=new T.DirectionalLight('#fff',2.2);sc.add(hemi,sun,sun.target);const sp=Sparks(sc,260),mist=Flakes(sc,70,46,'#ffffff',150);mist.m.opacity=.1;
+  const far=Sprites(sc,tx.sprites,AT,40,{cut:true,order:1}),near=Sprites(sc,tx.sprites,AT,8,{order:4});
+  // 바다: 물결 높이를 점마다 계산
+  const SEG=70,CE=9,gg=new T.PlaneGeometry(SEG*CE,SEG*CE,SEG,SEG).rotateX(-PI/2),gp=gg.attributes.position,bx=[],bz=[];for(let i=0;i<gp.count;i++){bx.push(gp.getX(i));bz.push(gp.getZ(i))}
+  const seaM=new T.MeshPhongMaterial({flatShading:true,shininess:70,specular:'#ffe2a8'}),sea=new T.Mesh(gg,seaM);sea.frustumCulled=false;sc.add(sea);
+  const WV=(x,z,t)=>Math.sin(x*.06+t*1.1)*.75+Math.sin(z*.085-t*.9+x*.02)*.65+Math.sin((x+z)*.17+t*1.7)*.28;
+  // 배가 지나간 물길
+  const WN=46,wg=new T.BufferGeometry(),wp=new Float32Array(WN*6).fill(0),wc=new Float32Array(WN*8),ix=[];for(let i=0;i<WN-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}wg.setAttribute('position',new T.BufferAttribute(wp,3));wg.setAttribute('color',new T.BufferAttribute(wc,4));wg.setIndex(ix);const wake=new T.Mesh(wg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}));wake.frustumCulled=false;wake.renderOrder=2;sc.add(wake);let trail=[],tt=0;
+  const mk=n=>Array.from({length:n},()=>({position:new T.Vector3(),visible:true})),isl=mk(4).map((m,i)=>(m.position.set((i-1)*300+90,0,-R),m)),coins=mk(10),rocks=mk(7);coins.forEach(m=>m.visible=false);
+  const beams=isl.map(()=>{const m=new T.Sprite(new T.SpriteMaterial({map:glowTex('255,214,120'),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false}));m.scale.set(90,110,1);sc.add(m);return m});
+  const aura=new T.Sprite(new T.SpriteMaterial({map:glowTex('200,90,255'),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false}));aura.scale.setScalar(9);aura.renderOrder=3;sc.add(aura);
+  // 해적선: 검은 돛을 단 배. 부딪히면 금화를 빼앗고 배를 빙글 돌려놓음
+  const pir=Array.from({length:2},()=>({position:new T.Vector3(),visible:false,h:0,out:0,a:1})),raid=Sprites(sc,tx.raid,RA,12,{cut:true,order:1}),puff=Sprites(sc,tx.raid,RA,24,{order:5}),RT=Object.fromEntries(['bomb','hot','splash','blast','plank'].map(k=>[k,piece(tx.raid,RA[k])]));
+  // 연기와 대포 불꽃: 커지면서 사라짐
+  const fx1=[],addFx=(k,x,y,z,s0,s1,t,rot=0,vy=0,flip=false)=>{if(fx1.length<22)fx1.push({k,x,y,z,s0,s1,t,T:t,rot,vy,flip})};let smT=0;
+  // 배 튼튼함 게이지: 바위와 해적선에 부딪히면 줄고, 떠다니는 나무판을 주우면 차오름
+  const hpE=el('<div class="warm" role="img" aria-label="배 튼튼함 게이지"><svg viewBox="0 0 44 112"><path d="M22 2v20M22 4l14 9-14 6z" fill="#ffcf3b" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="24" width="28" height="84" rx="9" fill="#1b2658" stroke="#fff" stroke-width="3"/><rect class="l" x="13" width="18" rx="5"/></svg>튼튼함<b></b></div>');S.root.append(hpE);hpE.hidden=true;const hl=hpE.querySelector('.l'),ht=hpE.querySelector('b');
+  const hpUi=()=>{const h=74*s.hp/100;hl.setAttribute('y',103-h);hl.setAttribute('height',h);hl.setAttribute('fill',s.hp>55?'#63d27a':s.hp>28?'#ffcf3b':'#ff6a5a');ht.textContent=Math.round(s.hp);hpE.classList.toggle('low',s.hp<=28)};
+  const hud0=S.hud;S.hud=b=>{hud0(b);hpE.hidden=!b;if(b)hpUi()};
+  const plank=new T.Group();{const g=new T.Sprite(new T.SpriteMaterial({map:glowTex('255,236,150'),transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending,fog:false})),q=new T.Sprite(new T.SpriteMaterial({map:RT.plank,transparent:true,depthWrite:false,fog:false}));g.scale.setScalar(13);q.scale.setScalar(6.5);g.renderOrder=3;q.renderOrder=3;plank.add(g,q);plank.visible=false;sc.add(plank)}
+  const hurt=n=>{s.hn=Math.min(s.hn,1.5);s.hp=Math.max(0,s.hp-n);hpUi();if(s.hp<=28&&s.hp>0)setTimeout(()=>{if(!S.dead&&s.mode==='sail')S.say('배가 많이 부서졌어요! 나무판을 주워요.',{warn:true})},1800)};
+  async function fix(){s.mode='idle';s.fix++;S.hud(false);sound.bad();await S.card({title:'배에 물이 새요! 고치고 가요',text:['선원들이 힘을 모아 구멍을 막았어요.','바위와 해적선은 <b>왼쪽, 오른쪽으로 피하고</b>, 물에 뜬 나무판은 주워서 배를 고쳐요.'],btns:[['다시 출발',1]]});if(S.dead)return;s.hp=70;pir.forEach(m=>m.visible=false);noBombs();s.mode='sail';S.hud(true)}
+  const loadT=u=>new Promise(k=>new T.TextureLoader().load(u,t=>{t.colorSpace=T.SRGBColorSpace;k(t)},undefined,()=>k(null))),chT=await loadT('art/treasure.webp'),chest=new T.Sprite(new T.SpriteMaterial({map:chT,transparent:true,depthWrite:false,depthTest:false,fog:false})),chG=new T.Sprite(new T.SpriteMaterial({map:glowTex('255,214,110'),transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending,fog:false}));chest.renderOrder=7;chG.renderOrder=6;chest.visible=chG.visible=false;sc.add(chG,chest);const chR=chT?chT.image.width/chT.image.height:1;
+  // 폭탄: 빨간 동그라미가 뜬 자리에 떨어짐. 그 자리를 벗어나면 피함
+  const disk=f=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.translate(128,128);f(g);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t},
+    ringT=disk(g=>{g.fillStyle='rgba(255,50,40,.35)';g.beginPath();g.arc(0,0,112,0,7);g.fill();g.strokeStyle='#ff4a3a';g.lineWidth=14;g.beginPath();g.arc(0,0,112,0,7);g.stroke();g.strokeStyle='#fff';g.lineWidth=10;for(let i=0;i<4;i++){g.rotate(PI/2);g.beginPath();g.moveTo(58,0);g.lineTo(92,0);g.stroke()}});
+  const bombs=Array.from({length:3},()=>{const r=new T.Mesh(new T.PlaneGeometry(22,22).rotateX(-PI/2),new T.MeshBasicMaterial({map:ringT,transparent:true,depthWrite:false,depthTest:false,fog:false})),b=new T.Sprite(new T.SpriteMaterial({map:RT.bomb,transparent:true,depthWrite:false,fog:false})),f=new T.Sprite(new T.SpriteMaterial({map:RT.blast,transparent:true,depthWrite:false,depthTest:false,fog:false}));r.renderOrder=3;b.renderOrder=6;f.renderOrder=6;b.scale.setScalar(6.5);r.visible=b.visible=f.visible=false;sc.add(r,b,f);return{r,b,f,t:-1}});
+  const noBombs=()=>bombs.forEach(q=>{q.t=-1;q.r.visible=q.b.visible=q.f.visible=false}),FLY=2.3;
+  function throwBomb(m){const q=bombs.find(q=>q.t<0);if(!q)return;q.t=0;q.x0=m.position.x;q.z0=m.position.z;const v=s.sp*FLY*.95;q.x=s.x+Math.sin(s.h+s.w*.6)*v+rnd(-4,4);q.z=s.z-Math.cos(s.h+s.w*.6)*v+rnd(-4,4);q.r.visible=q.b.visible=true;sound.boom(.14);{const e=Math.sin(Math.atan2(s.x-q.x0,q.z0-s.z)-s.h)<0;addFx('shot',q.x0,11,q.z0,.05,.075,.55,e?-.7:.7,2,e)}q.b.material.map=RT.bomb;for(let i=0;i<14;i++)sp.add(q.x0+rnd(-2,2),9,q.z0+rnd(-2,2),'#ffd9a0',.8,7);if(!s.told){s.told=1;S.say('폭탄이 날아와요! 빨간 동그라미를 피해요!',{warn:true})}}
+  function bombStep(dt,now){for(const q of bombs){if(q.t<0)continue;q.t+=dt;const u=q.t/FLY;if(u<1){const X=lerp(q.x0,q.x,u),Z=lerp(q.z0,q.z,u),Y=9*(1-u)+Math.sin(u*PI)*11+1;q.b.position.set(X,Y,Z);q.b.material.rotation=Math.sin(now*7)*.35;q.b.material.map=u>.6?RT.hot:RT.bomb;q.b.scale.setScalar(u>.6?8+.9*Math.sin(now*30):7);q.r.position.set(q.x,1.5,q.z);q.r.scale.setScalar(1.25-.3*u+.06*Math.sin(now*(8+u*16)));q.r.material.opacity=.55+.45*Math.sin(now*(8+u*16))*.5+.2;if(Math.random()<dt*40)sp.add(X,Y+2,Z,'#ffb35c',.5,2)}
+      else if(q.b.visible){q.r.visible=q.b.visible=false;q.f.visible=true;q.f.position.set(q.x,5,q.z);sound.boom(.4);const d=Math.hypot(q.x-s.x,q.z-s.z);q.hit=d<10.5;q.f.material.map=q.hit?RT.blast:RT.splash;q.f.material.rotation=0;q.f.center.set(.5,q.hit?.5:.06);q.f.position.y=q.hit?7:0;if(q.hit){q.f.position.x=s.x+Math.sin(s.h)*5;q.f.position.z=s.z-Math.cos(s.h)*5}if(q.hit)for(let i=0;i<4;i++)addFx('smoke',s.x+Math.sin(s.h)*6+rnd(-4,4),9+rnd(3),s.z-Math.cos(s.h)*6+rnd(-4,4),.015,.045,1.5+rnd(.6),rnd(-.4,.4),7);for(let i=0;i<46;i++)sp.add(q.x+rnd(-4,4),3+rnd(5),q.z+rnd(-4,4),i%3?'#dff4ff':'#ffb35c',1.3,19);s.shake=Math.max(s.shake,d<40?1:.4);
+        if(s.mode==='sail'){if(d<10.5){s.hitB++;hurt(25);S.pop('쾅!','#ff8d80');if(s.hp>28)S.say('폭탄에 맞았어요! 나무판을 주워 배를 고쳐요.',{warn:true})}else if(d<45){s.miss++;S.pop('피했다!','#8cf0ff');sound.pick()}}}
+      else{const k=(q.t-FLY)/(q.hit?.6:.95),e=1-(1-k)**3;if(q.hit)q.f.scale.setScalar(7+11*e);else q.f.scale.set(15+5*k,Math.max(.1,25*Math.sin(Math.min(1,k*1.15+.12)*PI)),1);q.f.material.opacity=clamp((1-k)*3,0,1);if(k>=1){q.t=-1;q.f.visible=false}}}}
+  const s={shake:0,told:0,miss:0,beat:0,win:0,isle:0,hp:100,hn:5,fix:0,pt:0,pn:0,spin:0,spinV:0,stolen:0,dodge:0,x:0,z:0,h:0,w:0,sp:0,i:0,mode:'idle',cx:0,cz:0,t:0,off:0,good:0,lost:true,helped:false,own:0,wrong:0,coin:0,jam:0,bump:0,nc:2,sk:0,fog:0,lift:0,ask:false,turned:0};
+  const coinI='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffcf3b" stroke="#b9801f" stroke-width="2"/><path d="M12 6v12" stroke="#b9801f" stroke-width="3"/></svg>';
+  const cnt=()=>{S.cnt.innerHTML=`${coinI}<span>${s.coin}</span>`};
+  const note=()=>{S.mid.innerHTML=`<svg viewBox="0 0 400 46">${TRIP.map((q,i)=>`<path transform="translate(${80+i*60},23) rotate(${i*17-30})" d="M0 -19L17 -3L8 17L-12 16L-19 -4Z" fill="${i<s.i?'#ffcf3b':'#50609c'}" stroke="${i<s.i?'#b9801f':'#7f8ec4'}" stroke-width="2"/>`).join('')}</svg>`;S.mission.textContent=`${D[TRIP[s.i].n]} 섬으로 가자!`};
+  const goal=()=>TRIP[s.i].n*PI/2;
+  function place(first){const q=TRIP[s.i];s.cx=s.x;s.cz=s.z;isl.forEach((g,i)=>{const a=i*PI/2;g.position.set(s.cx+Math.sin(a)*R,0,s.cz-Math.cos(a)*R);beams[i].position.set(g.position.x,22,g.position.z);beams[i].material.opacity=0});
+    rocks.forEach((m,i)=>{const a=(i%4)*PI/2+(i<4?1:-1)*rnd(.1,.16)+(i>3?PI/4:0),d=rnd(150,480);m.position.set(s.cx+Math.sin(a)*d,-.5,s.cz-Math.cos(a)*d);m.k=rnd(.045,.065);m.f=Math.random()<.5});
+    coins.forEach(m=>m.visible=false);s.h=goal()+rnd(1.4,2.8)*pick([-1,1]);s.w=0;s.sp=4;s.t=s.off=s.good=0;s.lost=true;s.helped=false;const jm=q.jam&&s.solved!==s.i;s.jam=jm?1:0;s.ask=false;s.turned=0;s.box=!!jm;s.lift=0;trail=[];s.pt=2.5;s.pn=s.legI===s.i?Math.min(1,s.pn):[0,1,2,1,2][s.i];s.legI=s.i;s.spin=0;s.hp=100;s.hn=5;plank.visible=false;pir.forEach(m=>m.visible=false);noBombs();
+    S.cmp.dirs(!jm,s.i?-1:q.n);S.cmp.blink(false);S.hint(0);note();cnt();S.hud(true);sound.wind(.13,420);s.mode='sail'}
+  let done=null;const reach=()=>new Promise(k=>done=k);
+  const TXT=[['보물지도를 찾아라!',['지도 조각 다섯 개가 바다 위 섬에 숨어 있어요. 섬에는 모두 <b>똑같은 깃발</b>이 꽂혀 있어서 겉만 봐서는 몰라요.','믿을 건 <b>항해 쪽지와 나침반</b>뿐! 나침반 위의 <b>노란 표시</b>가 지금 배가 가는 쪽이에요. <b>동</b>이 노란 표시에 오도록 배를 돌려요.'],'닻을 올려라!'],
+   ['쪽지: 남쪽 섬으로',['이번에는 <b>남쪽</b>으로 가요. 빨간 끝이 북쪽을 가리키니까, 남쪽은 <b>파란 끝</b>이 가리키는 쪽이에요.','맞는 길로 가면 <b>금화</b>가 나와요. 금화를 노리는 <b>해적선</b>은 피해요!'],'출발!'],
+   ['쪽지: 서쪽 섬으로',['빨간 끝이 가리키는 북쪽을 보고 서면, <b>왼쪽이 서쪽, 오른쪽이 동쪽</b>이에요. 안개가 짙어졌으니 조심해요!'],'출발!'],
+   ['쪽지: 북쪽 섬으로',['보랏빛 바다예요. 섬에서 묵직한 <b>빨강 파랑 상자</b>를 선물로 받아 배에 실었어요. 그런데 바늘이 조금 이상해 보여요.'],'출발!'],
+   ['마지막 쪽지: 동쪽 섬으로',['별이 뜬 밤바다예요. 이 섬에 마지막 지도 조각이 있어요. 도움 없이 찾아볼까요?'],'출발!']];
+  const till=async v=>{while(!S.dead&&s.win<v)await new Promise(k=>setTimeout(k,60))};
+  async function play(){s.coin=s.own=s.wrong=s.dodge=s.miss=s.told=s.hitB=s.hitP=0;s.ownI=s.solved=s.legI=-1;for(s.i=0;s.i<TRIP.length;s.i++){s.mode='idle';S.hud(false);const q=TXT[s.i];await S.card({title:q[0],text:q[1],btns:[[q[2],1]]});if(S.dead)return;place();sound.speak(`${D[TRIP[s.i].n]} 섬으로 가자!`);
+      for(;;){const k=await reach();if(S.dead)return;if(k===TRIP[s.i].n)break;s.wrong++;s.mode='idle';S.hud(false);sound.bad();await S.card({title:`여기는 ${D[k]} 섬이에요`,text:[`보물 상자가 비어 있어요. 쪽지에는 <b>${D[TRIP[s.i].n]}</b>이라고 적혀 있어요.`,'처음 자리로 돌아가서 나침반을 다시 볼까요?'],btns:[['다시 찾기',1]]});if(S.dead)return;s.x=s.cx;s.z=s.cz;place();s.helped=true;S.cmp.dirs(true,TRIP[s.i].n)}
+      s.mode='idle';S.hud(false);pir.forEach(m=>m.visible=false);noBombs();plank.visible=false;s.isle=TRIP[s.i].n;s.win=.001;s.coin+=5;sound.seq([523,659,784,1047,1319],.11);S.pop('보물섬 도착!');sound.speak('보물섬 도착! 지도 조각을 찾았어요!');await till(1.1);if(S.dead)return;S.pop(`지도 조각 ${s.i+1}/${TRIP.length}`);await till(3.3);if(S.dead)return;s.win=0}
+    save('sailDone',1);const pts=s.own*100+s.coin*10+s.dodge*10;post('msail',pts,s.own,s.wrong);S.hud(false);const MAP='<img class="pic" src="art/treasure.webp" alt="열린 보물 상자">';
+    const k=await S.card({rank:'msail',pic:MAP,title:'보물지도를 완성했어요!',text:['옛날 뱃사람들도 땅이 안 보이는 바다에서 <b>나침반</b>으로 방향을 찾았어요. 나침반 가까이에 <b>자석을 두면 안 되는 까닭</b>도 이제 알겠지요?'],extra:`<div class="res"><div><b>${s.own}/${TRIP.length}</b>도움 없이 찾은 섬</div><div><b>${s.wrong}</b>다른 섬에 간 횟수</div><div><b>${s.dodge}</b>피한 해적선</div><div><b>${s.coin}</b>건진 금화</div><div><b>${pts}</b>점수</div></div>`,btns:[['다시 항해하기',1],['게임 고르기',0,'sub']],mid:true});if(S.dead)return;if(k)play();else{S.end();exit()}}
+  async function jamAsk(){s.ask=true;s.mode='idle';S.hud(false);let k;const T1='바늘이 왜 이상할까요?';
+    for(;;){k=await S.card({title:T1,text:['배를 돌려도 바늘이 <b>배의 한쪽만</b> 가리켜요. 배 뒤쪽을 잘 보세요. 무엇 때문일까요?'],btns:[['파도가 높아서','w','sub'],['안개가 짙어서','f','sub'],['배에 실은 상자 때문에','m','sub']]});if(S.dead)return;if(k==='m')break;sound.bad();await S.card({title:'그건 아니에요',text:[k==='w'?'파도에 배가 흔들려도 바늘은 다시 북쪽을 찾아가요.':'안개는 눈앞을 가릴 뿐, 바늘을 움직이지는 못해요.','나침반 바늘을 끌어당길 수 있는 물건은 무엇일까요?'],btns:[['다시 생각하기',1]]});if(S.dead)return}
+    sound.good();await S.card({title:'상자 속에 큰 자석이 있었어요!',text:['나침반 바늘도 자석이에요. 그래서 가까이에 <b>큰 자석</b>이 있으면 북쪽 대신 그 자석에 끌려가요.','상자를 작은 배에 옮겨 <b>멀리 보내면</b> 바늘이 다시 북쪽을 가리켜요.'],btns:[['상자 멀리 보내기',1]]});if(S.dead)return;s.solved=s.i;s.lift=.01;s.mode='sail';S.hud(true);S.say('바늘이 돌아왔어요! 이제 북쪽을 찾아요.');s.off=0}
+  const look=new T.Vector3(),cA=new T.Color();let camH=null;
+  const col={f:new T.Color(SKY[0].f),w:new T.Color(SKY[0].w),l:new T.Color(SKY[0].l),i:new T.Color(SKY[0].i)};let sk='s0',mixk=1;
+  // 바늘: 지구 자기장(북쪽)과 배에 실은 자석의 힘을 더한 방향
+  function needle(now){const k=s.jam*4;let x=Math.sin(-s.h),y=Math.cos(-s.h);if(k){const a=2.1+Math.sin(now*3.1)*.3+Math.sin(now*7.3)*.12;x+=Math.sin(a)*k;y+=Math.cos(a)*k}return Math.atan2(x,y)}
+  function step(dt,now){const act=s.mode==='sail';
+    if(act){s.t+=dt;if(s.spin>0)s.spin-=dt;s.w=lerp(s.w,s.spin>0?s.spinV:S.turn*.95,1-Math.exp(-3*dt));s.h=wrap(s.h+s.w*dt);if(!S.turn&&!s.jam)for(const g of isl){const X=g.position.x-s.x,Z=g.position.z-s.z,a=wrap(Math.atan2(X,-Z)-s.h);if(Math.hypot(X,Z)<300&&Math.abs(a)<.32)s.h=wrap(s.h+clamp(a,-.25,.25)*.6*dt)}s.turned+=Math.abs(s.w*dt);s.sp=lerp(s.sp,s.bump>0?-7:27,1-Math.exp(-(s.bump>0?6:.9)*dt));s.bump-=dt;
+      const e=wrap(s.h-goal()),ae=Math.abs(e);
+      if(s.jam&&!s.ask){if(s.t>1&&s.t-dt<=1)S.say('자기장이 이상해요! 나침반이 제대로 움직이지 않아요.',{warn:true});if(s.t>7.5||(s.turned>2.4&&s.t>4.5))jamAsk()}
+      else if(ae>.6){s.off+=dt;s.good=0;if(s.off>7&&s.off-dt<=7){s.helped=true;S.cmp.blink(true);S.cmp.dirs(true,TRIP[s.i].n);S.say(`나침반에서 ${D[TRIP[s.i].n]}을 찾아 맨 위로 오게 돌아요!`)}if(s.off>14)S.hint(-Math.sign(e))}
+      else if(ae<.3){s.good+=dt;s.off=0;S.hint(0);S.cmp.blink(false);if(s.lost&&s.good>1.2){s.lost=false;if(!s.helped&&s.ownI!==s.i){s.own++;s.ownI=s.i}}}
+      if(s.lift>0){s.lift+=dt;s.jam=Math.max(0,1-s.lift/1.8);if(s.lift>7){s.lift=0;s.jam=0;s.box=false}if(s.jam<.05)S.cmp.dirs(true)}
+      if((s.nc-=dt)<0){s.nc=1.7;const m=coins.find(m=>!m.visible);if(m&&ae<.5){const q=isl[TRIP[s.i].n].position,a=Math.atan2(q.x-s.x,s.z-q.z),l=rnd(-9,9),d=120;m.position.set(s.x+Math.sin(a)*d+Math.cos(a)*l,2,s.z-Math.cos(a)*d+Math.sin(a)*l);m.visible=true}}
+      for(const m of coins)if(m.visible){const d=Math.hypot(m.position.x-s.x,m.position.z-s.z);m.position.y=4+WV(m.position.x,m.position.z,now)*.6;if(d<7){m.visible=false;s.coin++;cnt();S.pop('+1');sound.pick();for(let i=0;i<14;i++)sp.add(m.position.x,3,m.position.z,'#ffd76a',.8,9)}else if(d>170)m.visible=false}
+      if(s.hp<80&&!plank.visible&&ae<.5&&!s.jam&&(s.hn-=dt)<0){s.hn=6;const q=isl[TRIP[s.i].n].position,a=Math.atan2(q.x-s.x,s.z-q.z),l=rnd(-12,12);plank.position.set(s.x+Math.sin(a)*115+Math.cos(a)*l,2,s.z-Math.cos(a)*115+Math.sin(a)*l);plank.visible=true}
+      if(plank.visible){const q=plank.position,d=Math.hypot(q.x-s.x,q.z-s.z);q.y=4.4+WV(q.x,q.z,now)*.7;if(d<8){plank.visible=false;s.hp=Math.min(100,s.hp+30);hpUi();S.pop('튼튼!','#8cf09c');sound.seq([392,523,659],.08,'triangle');for(let i=0;i<20;i++)sp.add(q.x,4,q.z,'#ffe98a',.8,10);S.say('나무판으로 배를 고쳤어요!',{sec:2})}else if(d>170)plank.visible=false}
+      if(s.hp<=0){fix();return}
+      // 해적선: 앞쪽에서 나타나 배가 갈 길로 천천히 다가옴
+      if(!s.jam&&!s.lift&&s.pn>0&&ae<.5&&(s.pt-=dt)<0){const m=pir.find(m=>!m.visible);const q=isl[TRIP[s.i].n].position;if(m&&Math.hypot(q.x-s.x,q.z-s.z)>210){s.pn--;s.pt=9;const l=pick([-1,1])*rnd(35,60),d=150;m.position.set(s.x+Math.sin(s.h)*d+Math.cos(s.h)*l,0,s.z-Math.cos(s.h)*d+Math.sin(s.h)*l);m.h=Math.atan2(s.x-m.position.x,m.position.z-s.z);m.out=0;m.a=1;m.t=0;m.bn=s.i<2?2:s.i<3?3:4;m.bt=1.3;m.visible=true;S.say('해적선이다! 부딪히지 않게 피해요!',{warn:true});sound.tone(140,.7,'sawtooth',.05,90)}}
+      bombStep(dt,now);if(pir.some(m=>m.visible&&!m.out)&&(s.beat-=dt)<0){s.beat=.62;sound.tone(68,.16,'sine',.2,48);setTimeout(()=>sound.tone(60,.14,'sine',.13,44),170)}
+      for(const m of pir)if(m.visible){m.t+=dt;const dx=s.x-m.position.x,dz=s.z-m.position.z,d=Math.hypot(dx,dz),k=dx*-Math.sin(s.h)+dz*Math.cos(s.h);if(!m.out&&!m.bn&&k<-4&&bombs.every(q=>q.t<0)){m.out=1;s.dodge++;S.say('해적선을 피했어요!',{sec:2});sound.good()}
+        const ch=!m.out&&k<-4;if(!m.out){const r=ch?1.1:.28;m.h+=clamp(wrap(Math.atan2(dx,-dz)-m.h),-r*dt,r*dt);if(m.bn&&d<150&&(m.bt-=dt)<0){m.bn--;m.bt=rnd(1.9,2.6);throwBomb(m)}}const pv=m.out?20:ch?(d>45?28:20):11;m.position.x+=Math.sin(m.h)*pv*dt;m.position.z-=Math.cos(m.h)*pv*dt;
+        if(d<10&&m.out!==2){m.out=2;m.h=wrap(m.h+PI*.6);const n=Math.min(3,s.coin);s.coin-=n;s.stolen+=n;cnt();if(n)S.pop('-'+n,'#ff8d80');s.hitP++;hurt(30);s.spin=1.3;s.spinV=pick([-1,1])*rnd(1.3,2);s.off=0;sound.bad();for(let i=0;i<26;i++)sp.add(s.x,5,s.z,'#ffd76a',1,13);S.say(n?`쿵! 금화 ${n}개를 빼앗겼어요. 방향을 다시 찾아요!`:'쿵! 배가 돌아갔어요. 방향을 다시 찾아요!',{warn:true})}
+        if(d>230||m.t>32)m.visible=false}
+      for(const m of rocks){const dx=s.x-m.position.x,dz=s.z-m.position.z,d=Math.hypot(dx,dz);if(d<10&&s.bump<=0){s.bump=.7;hurt(20);const g=dx*Math.cos(s.h)+dz*Math.sin(s.h)<0?-1:1;s.x+=dx/d*2+Math.cos(s.h)*g*6;s.z+=dz/d*2+Math.sin(s.h)*g*6;sound.bad();S.say('쿵! 바위를 피해서 가요.',{voice:false,sec:2})}}
+      // 피하느라 옆으로 밀려도 나침반 방향대로 가면 섬이 나오게, 안개 속 먼 섬은 배와 나란히 맞춤
+      isl.forEach((g,i)=>{const X=g.position.x-s.x,Z=g.position.z-s.z;if(Math.hypot(X,Z)>350){const k=1-Math.exp(-3*dt);if(i%2)g.position.z-=Z*k;else g.position.x-=X*k;beams[i].position.set(g.position.x,22,g.position.z)}});
+      isl.forEach((g,i)=>{const d=Math.hypot(g.position.x-s.x,g.position.z-s.z);beams[i].material.opacity=i===TRIP[s.i].n&&d<130?.28:0;if(d<46&&s.mode==='sail'){s.mode='idle';done?.(i)}});
+      if(Math.hypot(s.x-s.cx,s.z-s.cz)>R+150){s.mode='idle';S.say('너무 멀리 왔어요. 처음 자리로 돌아갈게요.');setTimeout(()=>{if(!S.dead){s.x=s.cx;s.z=s.cz;place()}},1300)}
+    }else if(s.win){s.win+=dt;const q=isl[s.isle].position,e=wrap(Math.atan2(q.x-s.x,s.z-q.z)-s.h);s.w=0;s.h=wrap(s.h+e*(1-Math.exp(-4*dt)));s.sp=lerp(s.sp,0,1-Math.exp(-3*dt))}else{s.w*=Math.exp(-2*dt);s.sp=lerp(s.sp,s.ask&&s.jam?6:2,1-Math.exp(-1.4*dt))}
+    s.x+=Math.sin(s.h)*s.sp*dt;s.z-=Math.cos(s.h)*s.sp*dt;
+    const q=SKY[TRIP[Math.min(s.i,4)].sky],k=1-Math.exp(-.9*dt);for(const n in col)col[n].lerp(cA.set(q[n]),k);s.fog=lerp(s.fog,TRIP[Math.min(s.i,4)].fog?1:0,k);if(q.s!==sk&&mixk>=1){sky.u.A.value=tx[sk];sky.u.B.value=tx[q.s];sk=q.s;mixk=0}mixk=Math.min(1,mixk+dt*.6);sky.u.k.value=mixk;
+    sc.fog.color.copy(col.f);sc.fog.near=lerp(90,40,s.fog);sc.fog.far=lerp(560,345,s.fog);mist.m.opacity=s.fog*.13;mist.m.color.copy(col.f);hemi.color.copy(col.i);hemi.groundColor.copy(col.w);sun.color.copy(col.l);seaM.color.copy(col.w);seaM.specular.copy(col.l).multiplyScalar(.1);
+    const nx=Math.round(s.x/CE)*CE,nz=Math.round(s.z/CE)*CE;for(let i=0;i<gp.count;i++){const X=bx[i]+nx,Z=bz[i]+nz;gp.setXYZ(i,X,WV(X,Z,now),Z)}gp.needsUpdate=true;
+    const fx=Math.sin(s.h),fz=-Math.cos(s.h),y=WV(s.x,s.z,now),yf=WV(s.x+fx*6,s.z+fz*6,now),yb=WV(s.x-fx*6,s.z-fz*6,now),yr=WV(s.x-fz*3,s.z+fx*3,now),yl=WV(s.x+fz*3,s.z-fx*3,now);
+    const roll=Math.atan2(yr-yl,6)*.5;far.clear();near.clear();for(const b of[far,near]){b.u.fc.value.copy(col.f);b.u.fn.value=sc.fog.near;b.u.ff.value=sc.fog.far*1.06;b.u.tint.value.copy(col.i)}
+    raid.clear();puff.clear();for(const b of[raid,puff]){b.u.fc.value.copy(col.f);b.u.fn.value=sc.fog.near;b.u.ff.value=sc.fog.far*1.06}raid.u.tint.value.copy(col.i);
+    pir.forEach((m,i)=>{if(!m.visible)return;const e=Math.sin(m.h-s.h);if(m.out===2){if(m.a===1)for(let j=0;j<4;j++)addFx('smoke',m.position.x+rnd(-7,7),5+rnd(14),m.position.z+rnd(-2,2),.02,.045,1.2+rnd(.5),rnd(-.5,.5),4);m.a-=dt*1.1;if(m.a<=0){m.visible=false;return}}m.position.y=WV(m.position.x,m.position.z,now)*.7+.2;raid.put(e>.28?'pirate_right':e<-.28?'pirate_left':'pirate_straight',m.position.x,m.position.y,m.position.z,.036,{rot:Math.sin(now*1.4+i*2)*.05,a:m.a})});raid.flush();
+    if(s.mode==='sail'&&s.hp<=28&&(smT-=dt)<0){smT=.28;addFx('smoke',s.x+rnd(-1.5,1.5),9,s.z+rnd(-1.5,1.5),.012,.04,1.5,rnd(-.4,.4),8)}
+    for(let i=fx1.length;i--;){const p=fx1[i];p.t-=dt;if(p.t<=0){fx1.splice(i,1);continue}const k=1-p.t/p.T;p.y+=p.vy*dt;puff.put(p.k,p.x,p.y,p.z,lerp(p.s0,p.s1,1-(1-k)**2),{rot:p.rot,a:Math.min(1,p.t/p.T*1.7)*(p.k==='smoke'?.5:1),flip:p.flip})}puff.flush();isl.forEach(g=>far.put('island',g.position.x,-1.5,g.position.z,.15));rocks.forEach(m=>far.put('reef',m.position.x,-1.5,m.position.z,m.k,{flip:m.f}));coins.forEach(m=>m.visible&&far.put('coin',m.position.x,m.position.y,m.position.z,.0135));far.flush();
+    const bx0=s.x-fx*1,bz0=s.z-fz*1,by0=y*.7+4.1,tl=s.w>.42?'boat_right':s.w<-.42?'boat_left':'boat_straight';near.put(tl,bx0,by0,bz0,.0225,{rot:roll+(tl==='boat_straight'?-s.w*.2:-(s.w-Math.sign(s.w)*.7)*.12)});
+    aura.material.opacity=s.box?(.45+.25*Math.sin(now*5))*s.jam:0;
+    if(s.box){const q=s.lift,rx=-fz,rz=fx,out=clamp(q/1.2,0,1)*9+Math.max(0,q-2.4)*5,back=Math.max(0,q-2.4)*3.5-q*.5,X=s.x-fx*(2+back)+rx*out,Z=s.z-fz*(2+back)+rz*out,wy=WV(X,Z,now)*.7;
+      if(q>0)near.put('rowboat',X,wy+1.3,Z,.0125,{rot:Math.sin(now*2)*.05});const hy=q>0?lerp(by0-.1,wy+2.6,clamp(q/1.2,0,1))+Math.sin(clamp(q/1.2,0,1)*PI)*4:by0-.1;near.put('magnet_box',X,hy,Z,.0068,{rot:q>0?0:roll});aura.position.set(X,hy,Z)}near.flush();
+    // 도착: 섬 앞에 보물 상자가 튀어나와 금화를 뿜음
+    chest.visible=chG.visible=s.win>.25;if(chest.visible){const u=clamp((s.win-.25)/.5,0,1),q=1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2),H=11*q,d=-8,X=s.x+fx*d,Z=s.z+fz*d,Y=2.2+Math.sin(now*3)*.25;chest.position.set(X,Y,Z);chest.scale.set(H*chR,H,1);chG.position.set(X,Y,Z);chG.scale.setScalar(H*(1.9+.12*Math.sin(now*6)));if(s.win<2.6)for(let i=0;i<3;i++)if(Math.random()<dt*40)sp.add(X+rnd(-3,3),Y+2,Z+rnd(-3,3),Math.random()<.7?'#ffd76a':'#fff3c0',1.5,15)}
+    // 물길
+    if((tt-=dt)<0&&s.sp>3){tt=.085;trail.unshift([s.x-fx*4,s.z-fz*4,-fz,fx]);if(trail.length>WN)trail.pop()}
+    for(let i=0;i<WN;i++){const a=trail[Math.min(i,trail.length-1)]||[s.x,s.z,0,0],w=i<trail.length?1.2+i*.16:0,A=i<trail.length?Math.pow(1-i/WN,1.5)*.62:0;for(const[j,g]of[[0,-1],[1,1]]){const X=a[0]+a[2]*w*g,Z=a[1]+a[3]*w*g;wp.set([X,WV(X,Z,now)+.45,Z],(i*2+j)*3);wc.set([.93,.97,1,A],(i*2+j)*4)}}wg.attributes.position.needsUpdate=wg.attributes.color.needsUpdate=true;
+    if(s.sp>12)for(const g of[-1,1])if(Math.random()<dt*22)sp.add(s.x+fx*5-fz*g*1.2,1.2+y,s.z+fz*5+fx*g*1.2,'#cfe8ff',.6,3);
+    if(s.jam&&Math.random()<dt*30)sp.add(s.x-fx*2+rnd(-3,3),5+rnd(4),s.z-fz*2+rnd(-3,3),'#b25cff',1.1,2);
+    camH=camH===null?s.h:camH+wrap(s.h-camH)*(1-Math.exp(-2.6*dt));const pt=cam.aspect<1,cd=pt?33:28;cam.position.set(s.x-Math.sin(camH)*cd,pt?17:13.5,s.z+Math.cos(camH)*cd);look.set(s.x+Math.sin(camH)*14,pt?-3.5:-2.6,s.z-Math.cos(camH)*14);cam.lookAt(look);if(s.shake>.01){s.shake*=Math.exp(-4*dt);cam.position.x+=rnd(-1,1)*s.shake;cam.position.y+=rnd(-1,1)*s.shake}
+    sky.m.position.copy(cam.position);sun.position.set(s.x+60,45,s.z-50);sun.target.position.set(s.x,0,s.z);mist.step(dt,cam.position,0,5);sp.step(dt);S.cmp.set(needle(now),dt);r.render(sc,cam)}
+  loop(S,step);S.hud(false);play();return{s,S,isl,pir,bombs,throwBomb,place,step,r,goal,needle,done:k=>done?.(k)};
+}
