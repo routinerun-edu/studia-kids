@@ -186,7 +186,12 @@ const LIST=[
  know:'극을 알고 있는 자석을 가까이 대 보면 돼요. 밀어내면 같은 극이고, 끌어당기면 다른 극이에요. 눈에 보이지 않아도 힘을 보고 알아낼 수 있어요.',
  words:[['추리','알고 있는 단서로 모르는 것을 알아내는 것이에요.']],
  q:'자석의 N극을 댔더니 물체가 끌려왔어요. 그 물체는 꼭 자석일까요?',a:'꼭 그렇지는 않아요. 그냥 철이어도 끌려와요. 서로 밀어낼 때에만 둘 다 자석이라고 자신 있게 말할 수 있어요.',
- home:'극 표시가 없는 냉장고 자석에 극을 아는 자석을 대 봐요. 밀어내는 면을 찾아 스티커로 표시해요.'}
+ home:'극 표시가 없는 냉장고 자석에 극을 아는 자석을 대 봐요. 밀어내는 면을 찾아 스티커로 표시해요.'},
+{k:'adventure',n:'나침반 모험 게임 소개',ask:'나침반으로 북극까지 갈 수 있을까요?',go:'../adventure/',gt:'나침반 모험 하러 가기',
+ know:'나침반 바늘의 N극은 북쪽을 가리켜요. 북쪽을 알면 동쪽, 서쪽, 남쪽도 찾을 수 있어요. 자석 둘레에 나침반을 놓으면 바늘이 자석의 힘을 받아 자리마다 다른 쪽을 가리켜요.',
+ words:[['나침반','바늘이 북쪽과 남쪽을 가리켜 방향을 알려 주는 물건이에요.'],['자기장','자석의 힘이 미치는 곳이에요. 눈에는 보이지 않아요.']],
+ q:'북쪽을 보고 서면 동쪽은 어느 손 쪽일까요?',a:'오른손 쪽이 동쪽이에요. 왼손 쪽은 서쪽, 등 뒤는 남쪽이에요.',
+ home:'나침반이나 휴대 전화의 나침반 기능으로 우리 집 창문이 어느 쪽을 보는지 찾아봐요. 가까이에 자석이 있으면 바늘이 틀릴 수 있으니 멀리 치워요.'}
 ];
 /* 2단원 물의 상태 변화 */
 const LIST2=[
@@ -349,7 +354,7 @@ else{
     if(e>=0) return {u:e,kind:'',i:SETS[e].L.findIndex(x=>x.k===h)};
     const m=h.match(/^u([1-4])(-note|-book|-sim|-test|-safe)?$/); return m?{u:m[1]-1,kind:m[2]==='-sim'&&!BOOKS[m[1]-1].sim||m[2]==='-note'&&!BOOKS[m[1]-1].notes?'':m[2]||'',i:-1}:{u:0,kind:h==='books'?'-book':'',i:-1}; };
   const on=c=>c?' aria-current="true"':'';
-  const listView=s=>`<h2 tabindex="-1">실험 영상 ${s.L.length}개</h2><p class="lead">보고 싶은 실험을 골라요. 영상은 1분 남짓이에요.</p><ul class="cards">${s.L.map(e=>`<li><a href="#${e.k}"><img src="video/${e.k}.jpg" width="640" height="360" alt=""><div><b>${e.n}</b><span>${e.ask}</span></div></a></li>`).join('')}</ul>`;
+  const listView=s=>`<h2 tabindex="-1">${s.L.some(e=>e.go)?"영상":"실험 영상"} ${s.L.length}개</h2><p class="lead">보고 싶은 영상을 골라요. 영상은 1분 남짓이에요.</p><ul class="cards">${s.L.map(e=>`<li><a href="#${e.k}"><img src="video/${e.k}.jpg" width="640" height="360" alt=""><div><b>${e.n}</b><span>${e.ask}</span></div></a></li>`).join('')}</ul>`;
   const bookView=b=>`<h2 tabindex="-1">어휘노트 내려받기</h2><p class="lead">단원을 배우기 전에 낱말을 먼저 만나는 노트예요. 내려받아 종이에 뽑아 써요. 빈칸 문제는 수업에서 선생님과 함께 채워요.</p><div class="book"><img src="book/${b.f}.jpg" width="264" height="374" alt=""><div><small>${b.unit}</small><h3>${b.name}</h3><p>${b.about}</p><small>${b.size}</small><br><a class="go" href="book/${b.f}.pdf" download="${b.unit} ${b.name} 어휘노트.pdf" aria-label="${b.name} 어휘노트 내려받기">내려받기</a></div></div>`;
   /* 수업에서 배운 것을 그림 한 장으로 정리한 것 */
   const noteView=b=>`<h2 tabindex="-1">오늘 수업 한 줄 정리</h2>${b.notes.map(x=>`<section class="note"><p class="lead">${x.d} 수업, ${x.n}</p><a class="go" href="note/${x.f}.png" download="${x.d} ${b.name} 오늘 수업 한 줄 정리.png">그림 내려받기</a><img class="sheet" src="note/${x.f}.webp" width="${x.w}" height="${x.h}" alt="${x.alt}"></section>`).join('')}`;
@@ -370,7 +375,7 @@ else{
   const expView=(s,i)=>{ const e=s.L[i], p=s.L[i-1], n=s.L[i+1]; return `<a class="up" href="#${s.id}">${s.n} 영상 목록으로</a>
   <h2 tabindex="-1">${e.n}</h2><p class="ask">${e.ask}</p>
   <div class="two">
-    <video controls playsinline preload="none" poster="video/${e.k}.jpg" src="video/${e.k}.mp4" aria-label="${e.n} 실험 영상"></video>
+    <video controls playsinline preload="none" poster="video/${e.k}.jpg" src="video/${e.k}.mp4" aria-label="${e.n} 영상"></video>
     <div class="know"><h3>영상에서 알게 된 것</h3><p>${e.know}</p>
       <dl class="words">${e.words.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join('')}</dl></div>
   </div>
@@ -378,7 +383,7 @@ else{
     <div><h3>생각해 보기</h3><details><summary>${e.q}</summary><p>${e.a}</p></details></div>
     <div><h3>집에서 해 보기</h3><p>${e.home}</p></div>
   </div>
-  <a class="go" href="${s.go}">실험실에서 직접 해 보기</a>
+  <a class="go" href="${e.go||s.go}">${e.gt||'실험실에서 직접 해 보기'}</a>
   <nav class="pn" aria-label="다른 영상">${p?`<a href="#${p.k}"><small>이전 영상</small>${p.n}</a>`:''}${n?`<a class="nx" href="#${n.k}"><small>다음 영상</small>${n.n}</a>`:''}</nav>`; };
   let was=null;
   const draw=()=>{ const v=read(), s=SETS[v.u]; document.documentElement.dataset.u=v.u+1;
