@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>스터디아 히어로즈 선생님</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=2027.01.02-1443">
-<script>window.PAGE_VERSION='2027.01.02-1443';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<link rel="stylesheet" href="fonts/fonts.css?v=2027.01.02-2356">
+<script>window.PAGE_VERSION='2027.01.02-2356';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2027.01.02-1443"></script>
-<script src="game-data.js?v=2027.01.02-1443"></script>
-<script src="raid-engine.js?v=2027.01.02-1443"></script>
-<script src="library/world/w4-stickers.js?v=2027.01.02-1443"></script>
+<script src="config.js?v=2027.01.02-2356"></script>
+<script src="game-data.js?v=2027.01.02-2356"></script>
+<script src="raid-engine.js?v=2027.01.02-2356"></script>
+<script src="library/world/w4-stickers.js?v=2027.01.02-2356"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Paperlogy','SUIT','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;--f-body:'SUIT','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -843,7 +843,7 @@ function leTab(stu){
   const sel=(id,v,opts,ph)=>`<select id="${id}" style="max-width:200px"><option value="">${ph}</option>${opts.map(([k,l])=>`<option value="${esc(k)}" ${v===k?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   const txt=L.slice(0,200).map(e=>[new Date(e.at).toLocaleString('ko-KR'),leWho(e),e.k,(LEW[e.w]||['',e.w])[1],e.p,e.n,e.x!=null?`(${e.x},${e.z})`:'',e.m,e.v,e.ua].join(' | ')).join('\n');
   return `<div class="card"><div class="row"><h2 style="flex:1">🛠️ 도서관 오류 기록</h2>${sel('leD',String(LEF.days),[['7','최근 7일'],['30','최근 30일'],['90','최근 90일']],'기간').replace('<option value="">기간</option>','')}<button class="btn ghost sm" id="leRe">새로 고침</button></div>
-   <p class="small muted">달빛 숲속 도서관에서 학생 화면에 문제가 생기면 자동으로 기록돼요(🧱 끼임 · 📳 흔들림 · 🚪 입장 실패 · 💥 화면 오류 · 🐢 느려짐). 학생이 화면 오른쪽 <b>🛠️ 오류 신고</b>를 누르면 <b>신고</b>로 표시돼요. 구글 시트 [도서관오류] 탭에도 쌓여요. 고친 뒤엔 [확인]을 눌러 두면 보호자 화면에도 "선생님이 확인했어요"로 보여요.</p>
+   <p class="small muted">달빛 숲속 도서관에서 학생 화면에 문제가 생기면 자동으로 기록돼요(🧱 끼임 · 📳 흔들림 · 🚪 입장 실패 · 💥 화면 오류 · 🐢 느려짐). 학생이 화면 오른쪽(건물 안에서는 ☰ 메뉴 안) <b>🛠️ 오류 신고</b>를 누르면 <b>신고</b>로 표시돼요. 구글 시트 [도서관오류] 탭에도 쌓여요. 고친 뒤엔 [확인]을 눌러 두면 보호자 화면에도 "선생님이 확인했어요"로 보여요.</p>
    <div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0">
     <div class="stat"><span class="tiny muted">전체</span><b>${all.length}건</b></div><div class="stat"><span class="tiny muted">학생 신고</span><b>${rep}건</b></div><div class="stat ${open?'alert':''}"><span class="tiny muted">확인 안 함</span><b>${open}건</b></div><div class="stat"><span class="tiny muted">⛲ 분수대 주변</span><b>${fu}건</b></div><div class="stat"><span class="tiny muted">겪은 학생·기기</span><b>${whoC.length}명</b></div></div>
    <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">${leMap(L)}

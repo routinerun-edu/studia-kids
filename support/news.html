@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2027.01.02-1443">
-<link rel="stylesheet" href="style.css?v=2027.01.02-1443">
-<script src="../game-data.js?v=2027.01.02-1443"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2027.01.02-2356">
+<link rel="stylesheet" href="style.css?v=2027.01.02-2356">
+<script src="../game-data.js?v=2027.01.02-2356"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,6 +27,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2027-01-02',title:'☰ 도서관 건물 안 화면이 깔끔해졌어요',
+  body:'<p>도서관 건물이나 눈꽃 골짜기에 들어가면 위쪽에 <b>장소 이름 · 🚪 산책로로 나가기 · ☰ 메뉴</b>만 보여요.</p><ul><li>음악, 꾸미기, 꽃 주머니, 퀘스트, 🛠️ 오류 신고는 <b>☰ 메뉴</b>를 누르면 나와요.</li><li>바닥을 누르면 메뉴가 다시 접혀요. 산책로 화면은 그대로예요.</li></ul>'},
 {type:'notice',date:'2027-01-02',title:'📲 홈 화면 아이콘이 멋지게 바뀌었어요',
   body:'<p>홈 화면 아이콘이 <b>별 앞의 고양이 기사</b>로 바뀌고, 아이콘 이름은 짧게 <b>스터디아</b>가 되었어요.</p><ul><li>전에 만든 아이콘도 그대로 열려요.</li><li>새 그림으로 바꾸려면 예전 아이콘을 지우고 <a href="home-icon.html">홈 화면 아이콘 만들기</a>를 따라 새로 만들어요. 아이디와 비밀번호를 한 번 다시 넣어야 하니 먼저 확인해 두세요.</li></ul>'},
 {type:'notice',date:'2027-01-02',title:'✅ 체크가 안 될 때 이유를 알려 줘요',
@@ -379,6 +381,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2027.01.02-1443"></script>
+<script src="site.js?v=2027.01.02-2356"></script>
 </body>
 </html>
