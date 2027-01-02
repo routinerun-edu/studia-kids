@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2027.01.03-0003">
-<link rel="stylesheet" href="style.css?v=2027.01.03-0003">
-<script src="../game-data.js?v=2027.01.03-0003"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2027.01.03-0041">
+<link rel="stylesheet" href="style.css?v=2027.01.03-0041">
+<script src="../game-data.js?v=2027.01.03-0041"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -27,6 +27,8 @@
 <script>
 /* 새 글을 쓸 때: 아래 목록 맨 위에 {type:'event'|'notice', date:'YYYY-MM-DD', end:'YYYY-MM-DD'(이벤트만), title, body(HTML)} 하나 추가 */
 var NEWS=[
+{type:'notice',date:'2027-01-03',title:'🧱 도서관에서 캐릭터가 끼던 곳을 고쳤어요',
+  body:'<p>달빛 숲속 도서관에서 걷는 방법을 새로 만들었어요.</p><ul><li>⛲ 분수, 🌳 도서관, 폭포 앞, 🏡 집 앞에서 몸이 파묻히지 않아요. 나무·바위·벤치도 옆으로 돌아가요.</li><li>건물 안에서 바닥이나 자리를 누르면 책상을 뚫지 않고 돌아서 가요.</li><li>나의 집은 가구를 바꾸면 걷는 길도 바로 바뀌어요.</li></ul>'},
 {type:'notice',date:'2027-01-03',title:'🛋️ 나의 집 처음 가구 10종도 새 모양',
   body:'<p>달빛 숲속 도서관 <b>나의 집</b>의 처음 가구 10종이 더 예쁜 모양으로 바뀌었어요.</p><ul><li>🛏️ 침대, 📚 책장, 🪴 화분, 🧶 달무늬 러그, 🌙 달 스탠드, 🛋️ 소파, ✏️ 책상과 의자, 🔭 망원경, 🐟 어항, 🎹 피아노예요.</li><li>산 가구와 놓은 자리, 값은 그대로예요.</li></ul>'},
 {type:'notice',date:'2027-01-02',title:'⛄ 새 눈싸움 판! 협동 · 눈사람 지키기',
@@ -385,6 +387,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2027.01.03-0003"></script>
+<script src="site.js?v=2027.01.03-0041"></script>
 </body>
 </html>
