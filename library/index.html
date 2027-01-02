@@ -299,7 +299,7 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2027.01.02-2224"></script>
+<script src="../config.js?v=2027.01.02-2238"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -400,27 +400,27 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2027.01.02-2224';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2027.01.02-2238';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2027.01.02-2224"></script>
-<script src="world/w4-terrain.js?v=2027.01.02-2224"></script>
-<script src="world/w4-build.js?v=2027.01.02-2224"></script>
-<script src="world/w4-assets.js?v=2027.01.02-2224"></script>
-<script src="world/w4-stickers.js?v=2027.01.02-2224"></script>
-<script src="world/w4-scilab.js?v=2027.01.02-2224"></script>
-<script src="world/w4-snowfb.js?v=2027.01.02-2224"></script>
-<script src="world/w4-snow.js?v=2027.01.02-2224"></script>
-<script src="world/w4-carol.js?v=2027.01.02-2224"></script>
-<script src="world/w4-focus.js?v=2027.01.02-2224"></script>
-<script src="world/w4-board.js?v=2027.01.02-2224"></script>
-<script src="world/w4-wings-b.js?v=2027.01.02-2224"></script>
-<script src="world/w4-wings.js?v=2027.01.02-2224"></script>
-<script src="world/w4-rooms-data.js?v=2027.01.02-2224"></script>
-<script src="world/w4-rooms.js?v=2027.01.02-2224"></script>
-<script src="world/w4-home.js?v=2027.01.02-2224"></script>
-<script src="world/w4-fast.js?v=2027.01.02-2224"></script>
+<script src="world/w4-palette.js?v=2027.01.02-2238"></script>
+<script src="world/w4-terrain.js?v=2027.01.02-2238"></script>
+<script src="world/w4-build.js?v=2027.01.02-2238"></script>
+<script src="world/w4-assets.js?v=2027.01.02-2238"></script>
+<script src="world/w4-stickers.js?v=2027.01.02-2238"></script>
+<script src="world/w4-scilab.js?v=2027.01.02-2238"></script>
+<script src="world/w4-snowfb.js?v=2027.01.02-2238"></script>
+<script src="world/w4-snow.js?v=2027.01.02-2238"></script>
+<script src="world/w4-carol.js?v=2027.01.02-2238"></script>
+<script src="world/w4-focus.js?v=2027.01.02-2238"></script>
+<script src="world/w4-board.js?v=2027.01.02-2238"></script>
+<script src="world/w4-wings-b.js?v=2027.01.02-2238"></script>
+<script src="world/w4-wings.js?v=2027.01.02-2238"></script>
+<script src="world/w4-rooms-data.js?v=2027.01.02-2238"></script>
+<script src="world/w4-rooms.js?v=2027.01.02-2238"></script>
+<script src="world/w4-home.js?v=2027.01.02-2238"></script>
+<script src="world/w4-fast.js?v=2027.01.02-2238"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -3664,7 +3664,7 @@ if(/[?&]dbg=1/.test(location.search)) window.LIBDBG={HMR,HM,hmBuild:()=>hmBuild(
 /* 미니맵 · 전체 보기 */
 const MAPC=document.createElement('canvas'); MAPC.id='miniMap'; MAPC.width=MAPC.height=280; MAPC.setAttribute('aria-label','미니맵: 누르면 그곳으로 걸어가요'); document.body.appendChild(MAPC);
 const MAPB=document.createElement('button'); MAPB.id='mapAll'; MAPB.textContent='🗺️ 전체 보기'; document.body.appendChild(MAPB);
-{ const css=document.createElement('style'); css.textContent='#miniMap{position:fixed;right:12px;top:150px;width:140px;height:140px;border-radius:50%;border:3px solid rgba(242,193,78,.85);background:#1d2a24;z-index:5;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}#mapAll{position:fixed;right:22px;top:296px;z-index:5;font-size:12px;min-height:30px;padding:0 10px;border-radius:15px;border:0;background:#2C3140;color:#F6EFE0;cursor:pointer}body:not(.in) #miniMap,body:not(.in) #mapAll,body.notyard #miniMap,body.notyard #mapAll{display:none}@media (max-width:600px),(pointer:coarse){#miniMap{top:64px;width:96px;height:96px}#mapAll{top:166px;right:14px}}'; document.head.appendChild(css); }
+{ const css=document.createElement('style'); css.textContent='#miniMap{position:fixed;right:12px;top:150px;width:140px;height:140px;border-radius:50%;border:3px solid rgba(242,193,78,.85);background:#1d2a24;z-index:5;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}#mapAll{position:fixed;right:22px;top:296px;z-index:5;font-size:12px;min-height:30px;padding:0 10px;border-radius:15px;border:0;background:#2C3140;color:#F6EFE0;cursor:pointer}body:not(.in) #miniMap,body:not(.in) #mapAll,body.notyard #miniMap,body.notyard #mapAll{display:none}@media (max-width:600px),(pointer:coarse){#miniMap{top:64px;width:96px;height:96px}#mapAll{top:166px;right:14px}}body.mob #miniMap{top:64px;width:96px;height:96px}body.mob #mapAll{top:166px;right:14px}'; document.head.appendChild(css); }
 const MS=280/96, mxy=(x,z)=>[140+x*MS,140+z*MS];
 const MAPICON=()=>{ const L=[]; for(const k in BDOOR) if(PL[k]) L.push([BDOOR[k],({seodang:'漢',museum:'🏛️',ai:'🤖',sci:'🔬',en:'🔤',hall:'🌟'})[k]||'🏠']); L.push([[0,LZ+5],'🌳'],[PAVDOOR,'⚫'],[KGDOOR,'🏰'],[[13,12],'🎣'],[SHOPSPOT,'🌸'],[[0,-10],'⛲']); SOON.forEach(s=>L.push([[s.x,s.z],s.name.slice(0,2)])); return L; };
 let mapT=0; function mapFrame(dt){ document.body.classList.toggle('notyard',st.place!=='yard'); if(st.place!=='yard') return; mapT+=dt; if(mapT<.25) return; mapT=0; const g=MAPC.getContext('2d');
@@ -4301,7 +4301,9 @@ function cheer(seat){ pop(new THREE.Vector3(seat.x+(Math.random()-.5)*.4,3.2,sea
 /* ---------- 움직임 ---------- */
 const clock=new THREE.Clock(), tgt=new THREE.Vector3();
 /* ---------- 모바일: 왼쪽 조이스틱 + 오른쪽 이모티콘 버튼 ---------- */
-const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<=600; if(MOB) document.body.classList.add('mob');
+let MOB=matchMedia('(pointer:coarse)').matches||innerWidth<=600; if(MOB) document.body.classList.add('mob');
+/* 마우스·키보드 커버를 낀 태블릿은 PC로 알아봐 조이스틱이 안 나와요 → 손가락으로 한 번 누르면 태블릿 화면으로 바꿔요 */
+else addEventListener('pointerdown',function f(e){ if(e.pointerType!=='touch') return; removeEventListener('pointerdown',f,true); MOB=true; document.body.classList.add('mob'); hintFade(); },true);
 /* 12-14 사용자 '움직이는 감도를 좀 낮춰 줘': 숫자를 한곳에 모아 둠 (예전 값: rot .006·pit .004·spd 3.6·walk 3.4·dead .15·카메라 따라 돌기 2.2배) */
 const SENS={rot:.0035,pit:.0025,spd:3.0,walk:3.0,dead:.22,camDead:.6,camK:.9,camMax:.55};
 const JOY={on:false,x:0,y:0,id:null};
@@ -4401,7 +4403,7 @@ let FAST=null, frLast=0; function frame(){
   doorM.emissiveIntensity=.7+Math.sin(T*2)*.25; for(const m of EXD) m.emissiveIntensity=.55+Math.sin(T*2.4)*.3;
   for(const f of[flyY,flyR]){ f.rotation.y=T*.03; f.material.opacity=.6+Math.sin(T*2)*.3; }
   for(let i=thumbs.length-1;i>=0;i--){ const o=thumbs[i]; o.life-=dt; o.t.position.y+=dt*.9; const age=1.2-o.life, k=age<.25?.4+age/.25*.6:1; o.t.scale.set(o.base*k,o.base*k,1); o.t.material.opacity=Math.max(0,Math.min(1,o.life/.6)); if(o.life<=0){ o.sc.remove(o.t); o.t.material.map.dispose(); thumbs.splice(i,1); } }
-  const TG=PL[st.place].tg; tgt.set(me.position.x*TG[0],TG[1]+(st.place==='yard'?(st.bench?me.position.y:BY()):0),me.position.z-TG[2]); /* 12-31: 통통 걷는 높이를 카메라가 따라가며 화면이 흔들리던 것 고침 */
+  const TG=PL[st.place].tg; tcy=Math.cos(view.yaw); tgt.set(me.position.x*(1-(1-TG[0])*tcy*tcy)-Math.sin(view.yaw)*TG[2],TG[1]+(st.place==='yard'?(st.bench?me.position.y:BY()):0),me.position.z-tcy*TG[2]); /* 2027-01-02 '패드 방향': 화면을 옆으로 돌리면 내 캐릭터가 가운데에서 밀려 위로 밀어도 비스듬히 가 보이던 것 고침 (정면일 땐 예전과 같음) */ /* 12-31: 통통 걷는 높이를 카메라가 따라가며 화면이 흔들리던 것 고침 */
   const HC=HMR&&st.place==='home'?HMR.cam():0; if(HC){ tgt.x+=(me.position.x-tgt.x)*HC; tgt.y+=(me.position.y+.35-tgt.y)*HC; tgt.z+=(me.position.z-tgt.z)*HC; }
   { const asp=cam.aspect<.85?Math.min(1.45,.85/cam.aspect+.15):1, D=view.dist*asp*(1-.42*HC), P=view.pitch+(asp>1&&st.place==='yard'?.12:asp>1?-.08:0)+(HC?Math.max(0,.72-view.pitch)*HC:0), YW=view.yaw+(HC?HMR.yaw():0); cam.position.set(tgt.x+Math.sin(YW)*Math.cos(P)*D, tgt.y+Math.sin(P)*D, tgt.z+Math.cos(YW)*Math.cos(P)*D); }
   cam.lookAt(tgt);

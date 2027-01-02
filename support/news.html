@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2027.01.02-2224">
-<link rel="stylesheet" href="style.css?v=2027.01.02-2224">
-<script src="../game-data.js?v=2027.01.02-2224"></script>
+<link rel="stylesheet" href="../fonts/fonts.css?v=2027.01.02-2238">
+<link rel="stylesheet" href="style.css?v=2027.01.02-2238">
+<script src="../game-data.js?v=2027.01.02-2238"></script>
 </head>
 <body data-page="news">
 <div class="page-hero"><div class="wrap"><div class="txt">
@@ -29,6 +29,8 @@
 var NEWS=[
 {type:'notice',date:'2027-01-02',title:'🛏️ 나의 집 침대에 누울 수 있어요 · 새 가구 14종',
   body:'<p>달빛 숲속 도서관 <b>나의 집</b>에서 침대를 누르면 이불을 덮고 누워 쉴 수 있어요. 소파·빈백·텐트·벤치·방석·책상에는 앉을 수 있어요.</p><ul><li>🛋️ 꽃집에 새 가구 14종이 들어왔어요: 캐노피 침대, 해먹, 빈백, 놀이 텐트, 벽난로, 큰 곰인형, 다과 테이블, 방석 모둠, 숲속 벤치, 지구본, 꽃 화단, 눈사람, 달빛 가로등, 안내로봇.</li><li>✨ 가구 자리가 6곳에서 <b>9곳</b>으로 늘었어요.</li><li>🌅 걸어가거나 <b>일어나기</b>를 누르면 일어나요.</li></ul>'},
+ {type:'notice',date:'2027-01-02',title:'🧭 태블릿에서 걷는 방향이 더 똑바로!',
+  body:'<p>도서관에서 화면을 옆으로 돌려도 <b>내 캐릭터가 늘 가운데</b>에 있고, 조이스틱을 위로 밀면 똑바로 앞으로 가요. 마우스나 키보드를 끼운 태블릿은 화면을 손가락으로 한 번 누르면 조이스틱이 나와요.</p>'},
 {type:'notice',date:'2027-01-02',title:'🌙 인강 보면서 공부해도 25분 완주! (하루 1번)',
   body:'<p>열람실에서 공부를 시작하고 <b>화면을 끄거나 다른 탭에서 인강</b>을 봐도 그 시간을 25분·50분 완주로 인정해요. <b>하루 1번만</b> 돼요.</p><ul><li>도서관 창은 닫지 말고 그대로 두어요.</li><li>돌아와서 「다 했어요!」를 꼭 눌러요.</li><li>두 번째부터는 도서관을 켜 둔 시간만 세요.</li></ul>'},
 {type:'notice',date:'2027-01-02',title:'🎄 도서관 안에서도 캐롤이 나와요',
@@ -371,6 +373,6 @@ var NEWS=[
    return '<details class="card news"'+(i===0||(n.type==='event'&&today<=n.end)?' open':'')+'><summary><span class="ndate">'+n.date.replace(/-/g,'.')+'</span>'+st+'<b>'+n.title+'</b>'+(n.type==='event'?'<span class="tiny muted"> · '+fmt(n.start)+'~'+fmt(n.end)+'</span>':'')+'</summary><div class="nbody">'+n.body+'</div></details>'}).join('')||'<p class="muted">아직 글이 없어요.</p>'}
  document.querySelectorAll('[data-nt]').forEach(function(b){b.onclick=function(){tab=b.dataset.nt;history.replaceState(null,'','#'+tab);draw()}});draw()})();
 </script>
-<script src="site.js?v=2027.01.02-2224"></script>
+<script src="site.js?v=2027.01.02-2238"></script>
 </body>
 </html>
