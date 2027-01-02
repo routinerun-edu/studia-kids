@@ -89,6 +89,7 @@ button.go{border:0;font:700 18px "Gowun Dodum",sans-serif;cursor:pointer}button.
 .tmsg{margin-top:12px;font-weight:700}
 .sheet{display:block;width:100%;max-width:760px;height:auto;margin-top:18px;border:2px solid var(--line);border-radius:8px}
 .book.sim{grid-template-columns:320px minmax(0,1fr)}.simh{font-size:22px;color:var(--green);margin-top:26px}
+.note+.note{margin-top:40px}.note .lead{margin-bottom:12px}
 .safe{margin:16px 0 0;padding-left:1.2em}.safe li{margin:0 0 8px}
 footer{background:var(--board);color:var(--on);padding:40px 0;text-align:center}
 footer p{font:400 clamp(24px,4vw,32px)/1.3 "Jua",sans-serif;color:var(--on);margin-bottom:18px}
@@ -138,7 +139,7 @@ footer .go{background:var(--green);color:#fff}
   <footer><div class="in"><p>이제 내 손으로 실험해 볼까요?</p><a class="go" href="../">사이언스런 들어가기</a></div></footer>
 </div>
 <script src="../site.js?v=3"></script>
-<script src="books.js?v=3"></script>
+<script src="books.js?v=4"></script>
 <script>
 const LIST=[
 {k:'stick',n:'자석에 붙는 물체 찾기',ask:'자석에 붙는 물체는 무엇일까요?',
@@ -343,13 +344,15 @@ else{
   ['마시멜로 화산처럼 뜨거운 것을 쓰는 실험은 꼭 어른과 함께 해요.','스파게티 면이나 우드록을 부러뜨릴 때는 조각이 튈 수 있으니 얼굴에서 멀리 들어요.','흙과 모래를 만진 손으로 눈을 비비지 않아요. 실험이 끝나면 비누로 손을 씻어요.','냇가에서 돌을 살펴볼 때는 어른과 함께 가고, 물이 불었거나 비가 올 때는 가지 않아요.','흙이나 돌이 무너질 수 있는 언덕과 절벽 가까이에는 가지 않아요.','지진으로 흔들리면 책상 아래에서 머리와 몸을 보호하고, 멈추면 계단으로 내려가 넓은 곳으로 가요.'],
   ['곰팡이는 맨손으로 만지거나 코를 가까이 대고 냄새 맡지 않아요. 살펴볼 때는 마스크를 써요.','곰팡이가 핀 음식은 먹지 않아요. 관찰이 끝나면 봉지에 담긴 그대로 어른과 함께 버려요.','산이나 들에서 본 버섯은 만지거나 먹지 않아요.','돋보기나 현미경으로 해를 보지 않아요. 눈을 크게 다칠 수 있어요.','연못이나 냇가에는 어른과 함께 가고, 떠 온 물은 마시지 않아요.','관찰이 끝나면 비누로 30초 동안 손을 씻어요.']];
   const safeView=(s,u)=>`<h2 tabindex="-1">${s.n.replace(/^\d단원 /,'')}, 안전하게 실험해요</h2><ul class="safe">${SAFE[u].map(t=>`<li>${t}</li>`).join('')}</ul>`;
-  /* 주소 뒤쪽(#)으로 화면을 골라요. #u1 영상 목록, #u1-book 어휘노트, #u1-sim 시뮬레이터, #u1-test 단원평가, #u1-safe 안전 약속, #stick 실험 하나. #books는 예전 주소 */
+  /* 주소 뒤쪽(#)으로 화면을 골라요. #u1 영상 목록, #u1-note 오늘 수업 한 줄 정리, #u1-book 어휘노트, #u1-sim 시뮬레이터, #u1-test 단원평가, #u1-safe 안전 약속, #stick 실험 하나. #books는 예전 주소 */
   const read=()=>{ const h=location.hash.slice(1), e=SETS.findIndex(s=>s.L.some(x=>x.k===h));
     if(e>=0) return {u:e,kind:'',i:SETS[e].L.findIndex(x=>x.k===h)};
-    const m=h.match(/^u([1-4])(-book|-sim|-test|-safe)?$/); return m?{u:m[1]-1,kind:m[2]==='-sim'&&!BOOKS[m[1]-1].sim?'':m[2]||'',i:-1}:{u:0,kind:h==='books'?'-book':'',i:-1}; };
+    const m=h.match(/^u([1-4])(-note|-book|-sim|-test|-safe)?$/); return m?{u:m[1]-1,kind:m[2]==='-sim'&&!BOOKS[m[1]-1].sim||m[2]==='-note'&&!BOOKS[m[1]-1].notes?'':m[2]||'',i:-1}:{u:0,kind:h==='books'?'-book':'',i:-1}; };
   const on=c=>c?' aria-current="true"':'';
   const listView=s=>`<h2 tabindex="-1">실험 영상 ${s.L.length}개</h2><p class="lead">보고 싶은 실험을 골라요. 영상은 1분 남짓이에요.</p><ul class="cards">${s.L.map(e=>`<li><a href="#${e.k}"><img src="video/${e.k}.jpg" width="640" height="360" alt=""><div><b>${e.n}</b><span>${e.ask}</span></div></a></li>`).join('')}</ul>`;
   const bookView=b=>`<h2 tabindex="-1">어휘노트 내려받기</h2><p class="lead">단원을 배우기 전에 낱말을 먼저 만나는 노트예요. 내려받아 종이에 뽑아 써요. 빈칸 문제는 수업에서 선생님과 함께 채워요.</p><div class="book"><img src="book/${b.f}.jpg" width="264" height="374" alt=""><div><small>${b.unit}</small><h3>${b.name}</h3><p>${b.about}</p><small>${b.size}</small><br><a class="go" href="book/${b.f}.pdf" download="${b.unit} ${b.name} 어휘노트.pdf" aria-label="${b.name} 어휘노트 내려받기">내려받기</a></div></div>`;
+  /* 수업에서 배운 것을 그림 한 장으로 정리한 것 */
+  const noteView=b=>`<h2 tabindex="-1">오늘 수업 한 줄 정리</h2>${b.notes.map(x=>`<section class="note"><p class="lead">${x.d} 수업, ${x.n}</p><a class="go" href="note/${x.f}.png" download="${x.d} ${b.name} 오늘 수업 한 줄 정리.png">그림 내려받기</a><img class="sheet" src="note/${x.f}.webp" width="${x.w}" height="${x.h}" alt="${x.alt}"></section>`).join('')}`;
   /* 인터넷 없이 되는 실험 파일. 자료실이 닫힌 뒤에도 쓰라고 내려받게 해요 */
   const simView=(b,s)=>`<h2 tabindex="-1">실험 시뮬레이터 내려받기</h2><p class="lead">파일을 받아 두면 과학자료실이 닫힌 뒤에도, 인터넷이 없어도 실험할 수 있어요.</p><div class="book sim"><img src="sim/${b.f}.jpg" width="640" height="440" alt=""><div><small>${b.unit}</small><h3>${b.name} 실험실</h3><p>실험 9개, 미니게임 9개, 단원 문제 24개가 모두 들어 있어요. 아이디 없이 열려요.</p><small>HTML 파일, ${b.sim}</small><br><a class="go" href="sim/${b.f}.html" download="${b.unit} ${b.name} 실험 시뮬레이터.html">내려받기</a></div></div>
   <h3 class="simh">이렇게 써요</h3><ol class="safe"><li>컴퓨터에서 내려받기를 눌러요. 카카오톡 안에서 안 되면 크롬에서 이 화면을 열어요.</li><li>받은 파일을 두 번 누르면 실험실이 열려요.</li><li>도장과 점수는 그 컴퓨터에만 남고 선생님께 보내지지 않아요.</li></ol><p>아이폰과 아이패드에서는 받은 파일의 실험이 움직이지 않을 수 있어요. 그때는 <a href="${s.go}">사이트 실험실</a>에서 해요.</p>`;
@@ -381,8 +384,8 @@ else{
   const draw=()=>{ const v=read(), s=SETS[v.u]; document.documentElement.dataset.u=v.u+1;
     $('units').innerHTML=SETS.map((x,j)=>`<a href="#${x.id}${v.kind}"${on(j===v.u)}><b>${j+1}단원</b><span>${x.n.replace(/^\d단원 /,'')}</span></a>`).join('');
     $('now').textContent=s.n;
-    $('kinds').innerHTML=[['','실험 영상'],['-book','어휘노트'],...(BOOKS[v.u].sim?[['-sim','시뮬레이터']]:[]),['-test','단원평가'],['-safe','안전 약속']].map(([k,n])=>`<a href="#${s.id}${k}"${on(k===v.kind)}>${n}</a>`).join('');
-    $('main').innerHTML=v.i>=0?expView(s,v.i):v.kind==='-book'?bookView(BOOKS[v.u]):v.kind==='-sim'?simView(BOOKS[v.u],s):v.kind==='-test'?testView(BOOKS[v.u],v.u):v.kind==='-safe'?safeView(s,v.u):listView(s);
+    $('kinds').innerHTML=[['','실험 영상'],...(BOOKS[v.u].notes?[['-note','한&nbsp;줄 정리']]:[]),['-book','어휘노트'],...(BOOKS[v.u].sim?[['-sim','시뮬레이터']]:[]),['-test','단원평가'],['-safe','안전 약속']].map(([k,n])=>`<a href="#${s.id}${k}"${on(k===v.kind)}>${n}</a>`).join('');
+    $('main').innerHTML=v.i>=0?expView(s,v.i):v.kind==='-note'?noteView(BOOKS[v.u]):v.kind==='-book'?bookView(BOOKS[v.u]):v.kind==='-sim'?simView(BOOKS[v.u],s):v.kind==='-test'?testView(BOOKS[v.u],v.u):v.kind==='-safe'?safeView(s,v.u):listView(s);
     /* 영상 하나를 열면 그 영상부터, 목록으로 돌아오면 보던 카드 자리부터 보여요 */
     const top=()=>{ const y=$('open').querySelector('header').offsetHeight; scrollTo(0,y); };
     if(v.i>=0){ top(); if(was) $('main').querySelector('h2').focus({preventScroll:true}); }
