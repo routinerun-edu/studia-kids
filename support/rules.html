@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../fonts/fonts.css?v=2027.01.02-2248">
-<link rel="stylesheet" href="style.css?v=2027.01.02-2248">
+<link rel="stylesheet" href="../fonts/fonts.css?v=2027.01.02-2340">
+<link rel="stylesheet" href="style.css?v=2027.01.02-2340">
 <script>(function(){var q=/[?&]new=([01])/.exec(location.search),live=q?q[1]==='1':new Date(Date.now()+9*36e5).toISOString().slice(0,10)>='2026-12-30';if(!live)location.replace('rules-old.html'+location.search+location.hash)})()</script>
-<script src="../game-data.js?v=2027.01.02-2248"></script>
+<script src="../game-data.js?v=2027.01.02-2340"></script>
 </head>
 <body data-page="rules">
 
@@ -104,7 +104,7 @@
       <h3>⚡ 궁극기 게이지</h3>
       <p>출석 상자 +20% · 마무리 상자 +10% · 청소 +20% · 15분 집중 타이머 +40% · 도서관 25분 집중 +20%(하루 4번).</p></section>
     <section id="bosses"><h2>과목 보스</h2><p class="small muted">매달 1일 새로 나타나요. 한 달 300점을 하면 모두 쓰러뜨릴 수 있게 맞췄어요.</p><div id="bs"></div></section>
-    <section id="checks"><h2>점수표</h2><div id="ck"></div><div class="chips"><span>📈 하루 랭킹 상한 30점</span><span>🌙 체크 마감 밤 12시</span><span>⚔️ 1점 = 10 데미지</span><span>➕ 버프 합은 최대 +100%, 한 번에 최대 4배</span></div><p class="small"><b>EBS</b>는 선생님이 열어 준 학생만 보이고, '평일만' 학생은 토·일에 체크할 수 없어요(주 4번까지). EBS가 닫힌 날은 올클리어 조건에서 빠져요.</p></section>
+    <section id="checks"><h2>점수표</h2><div id="ck"></div><div class="chips"><span>📈 하루 랭킹 상한 30점</span><span>🌙 체크 마감 밤 12시</span><span>⚔️ 1점 = 10 데미지</span><span>➕ 버프 합은 최대 +100%, 한 번에 최대 4배</span></div><p class="small"><b>EBS</b>는 선생님이 열어 준 학생만 보이고, '평일만' 학생은 토·일에 체크할 수 없어요(버튼에 [주말 쉼], 주 4번까지). EBS가 닫힌 날은 올클리어 조건에서 빠져요.</p></section>
     <section id="att"><h2>🗓️ 출석 · 마무리 상자 · 방패</h2>
       <table><tbody>
         <tr><td>출석 도장</td><td>수학·영어·국어·EBS 중 1개 이상 체크한 날. ⚡ 20%</td></tr>
@@ -246,7 +246,7 @@
   </div>
 </div>
 
-<script src="site.js?v=2027.01.02-2248"></script>
+<script src="site.js?v=2027.01.02-2340"></script>
 <script>
 (function(){const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
@@ -260,6 +260,6 @@ $('ck').innerHTML='<div class="cgrid ck">'+SK.ORDER.map(a=>{const A=SK.ACT[a];re
 
 SK.hydrate(document)})();
 </script>
-<script src="doc-ui.js?v=2027.01.02-2248"></script>
+<script src="doc-ui.js?v=2027.01.02-2340"></script>
 </body>
 </html>

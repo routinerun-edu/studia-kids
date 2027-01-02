@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>스터디아 히어로즈 선생님</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=2027.01.02-2248">
-<script>window.PAGE_VERSION='2027.01.02-2248';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<link rel="stylesheet" href="fonts/fonts.css?v=2027.01.02-2340">
+<script>window.PAGE_VERSION='2027.01.02-2340';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
-<script src="config.js?v=2027.01.02-2248"></script>
-<script src="game-data.js?v=2027.01.02-2248"></script>
-<script src="raid-engine.js?v=2027.01.02-2248"></script>
-<script src="library/world/w4-stickers.js?v=2027.01.02-2248"></script>
+<script src="config.js?v=2027.01.02-2340"></script>
+<script src="game-data.js?v=2027.01.02-2340"></script>
+<script src="raid-engine.js?v=2027.01.02-2340"></script>
+<script src="library/world/w4-stickers.js?v=2027.01.02-2340"></script>
 <style>
 :root{--bg:#FBF4E6;--paper:#FFFDF8;--ink:#3A2C22;--muted:#8A7766;--line:#EADFCB;--accent:#F08A4B;--soft:#FDE6D3;--good:#3E9B6B;--bad:#D2504A;--purple:#7A4FD0;
   --f-display:'Paperlogy','SUIT','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;--f-body:'SUIT','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;--shadow:0 2px 0 rgba(90,60,30,.06),0 8px 24px rgba(90,60,30,.05)}
@@ -482,7 +482,7 @@ function render(){
   if(TAB==='liberr') h+=leTab(stu);
   if(TAB==='lsum') h+=lsTab(stu,today);
   if(TAB==='students'){
-    h+=`<div class="card"><h2>학생 계정</h2><p class="small muted"><b>EBS</b> 칸: 닫힘(앱에 EBS가 안 보여요) · 평일만(토·일은 체크 못 해요) · 매일. EBS는 주 4번까지예요. 비밀번호는 시트에 암호화돼 저장되어 선생님도 원래 비밀번호를 볼 수 없어요. 잊었다면 [새 비밀번호]로 다시 발급하세요. [삭제]는 계정과 기록을 모두 지우고 되돌릴 수 없어요. 잠깐 쉬게 하려면 [멈추기]를 쓰세요.</p>
+    h+=`<div class="card"><h2>학생 계정</h2><p class="small muted"><b>EBS</b> 칸: 닫힘(앱에 EBS가 안 보여요) · 평일만(토·일은 체크 못 해요, 앱에 [주말 쉼]으로 보여요) · 매일. EBS는 주 4번까지예요. 비밀번호는 시트에 암호화돼 저장되어 선생님도 원래 비밀번호를 볼 수 없어요. 잊었다면 [새 비밀번호]로 다시 발급하세요. [삭제]는 계정과 기록을 모두 지우고 되돌릴 수 없어요. 잠깐 쉬게 하려면 [멈추기]를 쓰세요.</p>
     <div class="tscroll"><table><thead><tr><th>이름</th><th>아이디</th><th>상태</th><th>캐릭터</th><th>🌙 도서관 이름</th><th>보호자 동의</th><th>마지막 접속</th><th>EBS</th><th>히든미션</th><th>구역</th><th>펫</th><th>메모</th><th></th></tr></thead><tbody>
     ${D.students.map(s=>`<tr><td>${esc(s.name)}${plinkHTML(s)}</td><td>${esc(s.id)}</td><td>${s.role==='admin'?'<span class="pill p">관리자</span>':s.active?'<span class="pill">사용</span>':'<span class="pill off">멈춤</span>'}${s.role==='student'?` <button class="btn ghost sm" data-trial="${esc(s.id)}" title="도서관 무료 체험: 랭킹에 안 올라가고 도서관 기록은 나가면 처음으로">${s.trial?'🎟️ 체험 끄기':'체험으로'}</button>${s.trial?' <span class="pill bad">🎟️ 체험</span>':''}`:''}</td>
       <td>${s.char?esc(s.char.name):'-'}${s.role==='student'?` <button class="btn ghost sm" data-rn="${esc(s.id)}" title="캐릭터 이름 바꾸기">✏️ 이름</button>`:''}</td><td>${s.role==='student'?libNmCell(s):''}</td><td class="tiny">${s.role==='student'?(s.consent?esc(String(s.consent).slice(0,10)):'<span class="pill bad">없음</span>')+` <button class="btn ghost sm" data-cs="${esc(s.id)}">고치기</button>`:''}</td><td class="tiny">${ago(s.lastLogin)}</td><td>${s.role==='student'?(()=>{const v=s.ebs||(SK.EBS_DEFAULT||{})[s.id]||'off';return `<select data-ebs="${esc(s.id)}" aria-label="${esc(s.name)} EBS" style="min-width:96px">${[['off','닫힘'],['wd','평일만'],['on','매일']].map(([k,n])=>`<option value="${k}" ${v===k?'selected':''}>${n}</option>`).join('')}</select>`})():''}</td><td>${s.role==='student'?`<select data-m1="${esc(s.id)}" aria-label="${esc(s.name)} 히든미션 설정">${SK.M1_PLANS.map(([n,p])=>`<option value="${n}x${p}" ${(s.m1w||2)===n&&(s.m1||SK.ACT.m1.pt)===p?'selected':''}>주 ${n}회 × ${p}점</option>`).join('')}</select>`:''}</td><td>${s.role==='student'?zoneCell(s):''}</td><td class="tiny">${s.role==='student'?petCell(s):''}</td><td class="tiny">${esc(s.memo)}</td>
