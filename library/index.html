@@ -299,7 +299,7 @@ body.menuopen #miniMap,body.menuopen #mapAll,body.menuopen #errBtn{display:none!
 </div>
 <div class="timer" id="timer"><div><small id="tlabel">📘 문제집 · 25분</small><div class="clock" id="clock">25:00</div></div><button class="done" id="done">다 했어요!</button></div>
 <div class="toast" id="toast"><div class="stamp">참 잘했어요</div><b>도장 쾅!</b><div id="toastM">산책로에 꽃이 한 송이 피었어요</div></div>
-<script src="../config.js?v=2027.01.02-2214"></script>
+<script src="../config.js?v=2027.01.02-2236"></script>
 <script>/* 🔗 학생 전용 링크 (12-14 사용자: 학생마다 누르면 자기 이름으로 바로 들어가는 링크, 서버 k36 libLinkLogin)
    주소 library/?k=열쇠 → 서버가 열쇠로 학생을 찾아 통행증(sk-auth-v1)을 줘요. 비밀번호는 링크에 없어요.
    들어간 뒤 주소창에서 열쇠를 지워요(화면 캡처·주소 복사로 새지 않게). 같은 기기에서 다시 누르면 서버에 묻지 않고 바로 열려요.
@@ -400,27 +400,27 @@ window.LIBERR=(function(){ var Q='lib3d-err-q', H='lib3d-err', seen={}, busy=fal
   setTimeout(flush,8000);
   return {add:add, flush:flush, setCtx:function(f){ ctx=f; }, list:function(){ return ls(H)||[]; }, dev:dev};
 })();</script>
-<script>window.PAGE_VERSION='2027.01.02-2214';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
+<script>window.PAGE_VERSION='2027.01.02-2236';/* 옛 화면이 캐시에 남아 있으면 새 버전으로 한 번 다시 불러와요 */
 (function(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(!v||!v.version||v.version===window.PAGE_VERSION)return;var k='sk-lib-reload-'+v.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var u=new URL(location.href);u.searchParams.set('v',v.version);location.replace(u.toString())}).catch(function(){})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 4.0 월드 모듈: 팔레트 · 지형 · 만들기 (다음 단계 에셋도 여기에 추가) -->
-<script src="world/w4-palette.js?v=2027.01.02-2214"></script>
-<script src="world/w4-terrain.js?v=2027.01.02-2214"></script>
-<script src="world/w4-build.js?v=2027.01.02-2214"></script>
-<script src="world/w4-assets.js?v=2027.01.02-2214"></script>
-<script src="world/w4-stickers.js?v=2027.01.02-2214"></script>
-<script src="world/w4-scilab.js?v=2027.01.02-2214"></script>
-<script src="world/w4-snowfb.js?v=2027.01.02-2214"></script>
-<script src="world/w4-snow.js?v=2027.01.02-2214"></script>
-<script src="world/w4-carol.js?v=2027.01.02-2214"></script>
-<script src="world/w4-focus.js?v=2027.01.02-2214"></script>
-<script src="world/w4-board.js?v=2027.01.02-2214"></script>
-<script src="world/w4-wings-b.js?v=2027.01.02-2214"></script>
-<script src="world/w4-wings.js?v=2027.01.02-2214"></script>
-<script src="world/w4-rooms-data.js?v=2027.01.02-2214"></script>
-<script src="world/w4-rooms.js?v=2027.01.02-2214"></script>
-<script src="world/w4-home.js?v=2027.01.02-2214"></script>
-<script src="world/w4-fast.js?v=2027.01.02-2214"></script>
+<script src="world/w4-palette.js?v=2027.01.02-2236"></script>
+<script src="world/w4-terrain.js?v=2027.01.02-2236"></script>
+<script src="world/w4-build.js?v=2027.01.02-2236"></script>
+<script src="world/w4-assets.js?v=2027.01.02-2236"></script>
+<script src="world/w4-stickers.js?v=2027.01.02-2236"></script>
+<script src="world/w4-scilab.js?v=2027.01.02-2236"></script>
+<script src="world/w4-snowfb.js?v=2027.01.02-2236"></script>
+<script src="world/w4-snow.js?v=2027.01.02-2236"></script>
+<script src="world/w4-carol.js?v=2027.01.02-2236"></script>
+<script src="world/w4-focus.js?v=2027.01.02-2236"></script>
+<script src="world/w4-board.js?v=2027.01.02-2236"></script>
+<script src="world/w4-wings-b.js?v=2027.01.02-2236"></script>
+<script src="world/w4-wings.js?v=2027.01.02-2236"></script>
+<script src="world/w4-rooms-data.js?v=2027.01.02-2236"></script>
+<script src="world/w4-rooms.js?v=2027.01.02-2236"></script>
+<script src="world/w4-home.js?v=2027.01.02-2236"></script>
+<script src="world/w4-fast.js?v=2027.01.02-2236"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1644,7 +1644,7 @@ function speakEn(w){ const k=w.replace(/\(.*?\)/g,'').trim().toLowerCase().repla
    if(enAud) enAud.pause(); const au=enAud=new Audio(url); au.onended=()=>URL.revokeObjectURL(url);
    au.play().catch(err=>{ if(id!==enSayId || enAud!==au || (err&&err.name==='AbortError')) return; speakTTS(w); }); }); /* 녹음이 멈춰진 거면 기계 목소리로 다시 읽지 않아요 */
 }
-function speakTTS(w){ try{ const u=new SpeechSynthesisUtterance(w.replace(/\(.*?\)/g,'')); u.lang='en-US'; u.rate=.9; const V=enVoices(); const v=V.find(x=>x.name===enVoiceName)||V[0]; if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+function speakTTS(w){ try{ const u=new SpeechSynthesisUtterance(w.replace(/\(.*?\)/g,'')); u.lang='en-US'; u.rate=.9; const V=enVoices(); const v=V.find(x=>x.name===enVoiceName)||V[0]; if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.cancel(); pkDuck(u); speechSynthesis.speak(u); }catch(e){} }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b){ e.stopImmediatePropagation(); speakEn(b.dataset.say); } },true);
 const enS=shell('#17142a','#8C7B6A','#4A4466',24,12), enr=enS.sc, ENP=[]; /* 12-14 사용자 '영어방도 좁아' → 가로 18→24 */
 enS.sc.children.forEach(o=>{ if(o.isHemisphereLight) o.intensity=.75; });
@@ -2312,7 +2312,7 @@ let JG={k:null,stop:null};
 function jgClose(){ if(JG.stop) JG.stop(); JG.stop=null; $('#jg').classList.remove('on'); }
 function jgShow(t){ $('#jgT').textContent=t; $('#jgS').textContent='0점'; $('#jg').classList.add('on'); }
 function jipOpen(k){ if(k==='quiz') return jpQuiz(); jgShow(JST.find(x=>x[0]===k)[1]); ({hangul:jpHangul,mole:jpMole,marble:jpMarble})[k](); }
-function speakKo(t){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; u.rate=.9; const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.cancel(); speechSynthesis.speak(u); return true; }catch(e){ return false; } }
+function speakKo(t){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; u.rate=.9; const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.cancel(); pkDuck(u); speechSynthesis.speak(u); return true; }catch(e){ return false; } }
 /* 1) 한글 블록 조립: 초성 + 중성 (+ 종성) */
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const hgSplit=ch=>{ const c=ch.charCodeAt(0)-0xAC00; return [CHO[Math.floor(c/588)],JUNG[Math.floor(c%588/28)],JONG[c%28]]; };
@@ -3794,7 +3794,7 @@ const PK_CH=[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]]; // C Am F
 const PK_MEL=[[76,0],[79,2],[81,4],[79,6],[76,8],[74,10],[72,12],[0,14], [74,0],[76,2],[79,4],[76,6],[74,8],[72,10],[69,12],[0,14],
               [72,0],[74,2],[76,4],[72,6],[69,8],[72,10],[74,12],[0,14], [71,0],[74,2],[79,4],[77,6],[76,8],[74,10],[71,12],[74,14]];
 function pkInit(){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return false; const c=mu.ctx=mu.ctx||new C();
-  if(!pk.out){ pk.out=c.createGain(); pk.out.gain.value=0; pk.out.connect(c.destination);
+  if(!pk.out){ pk.out=c.createGain(); pk.out.gain.value=0; pk.dk=c.createGain(); pk.out.connect(pk.dk); pk.dk.connect(c.destination);
     pk.lp=c.createBiquadFilter(); pk.lp.type='lowpass'; pk.lp.frequency.value=2600; pk.lp.connect(pk.out);
     pk.dl=c.createDelay(); pk.dl.delayTime.value=.38; const fb=c.createGain(); fb.gain.value=.3; pk.dl.connect(fb); fb.connect(pk.dl); pk.dl.connect(pk.lp);
     // 풀벌레: 짧게 반복되는 높은 소리
@@ -3811,10 +3811,11 @@ function pkBugs(){ if(!pk.on) return; const c=mu.ctx, t=c.currentTime+.02, f=420
   for(let i=0;i<n;i++){ const o=c.createOscillator(),g=c.createGain(); o.type='sine'; o.frequency.value=f; const ti=t+i*.07; g.gain.setValueAtTime(0,ti); g.gain.linearRampToValueAtTime(.012,ti+.01); g.gain.linearRampToValueAtTime(0,ti+.045); o.connect(g); g.connect(pk.out); o.start(ti); o.stop(ti+.06); }
   pk.tm.push(setTimeout(pkBugs,900+Math.random()*2600)); }
 /* 🎄 겨울 오르골 캐롤 (12-28 사용자: 배경음악을 캐롤처럼 랜덤으로): 눈꽃 골짜기가 열린 겨울 이벤트 기간엔 공원 음악이 옛 캐롤(world/w4-carol.js)로 바뀌어요.
-   산책로·눈꽃 골짜기는 모든 곡, 나의 집은 잔잔한 곡만. 한 곡이 끝나면 다른 곡이 랜덤으로 이어져요. 풀벌레 대신 썰매 방울 소리. */
+   산책로·눈꽃 골짜기·건물 안은 모든 곡, 열람실·나의 집은 잔잔한 곡만(1-2 사용자: 도서관 안에도 캐롤). 한 곡이 끝나면 다른 곡이 랜덤으로 이어져요. 풀벌레 대신 썰매 방울 소리. */
 const CR={last:'',s:null,i:0};
 const CR_CH=[['C',48,[0,4,7]],['G',43,[7,11,2]],['F',41,[5,9,0]],['Am',45,[9,0,4]],['Dm',50,[2,5,9]],['Em',40,[4,7,11]]];
 function crOn(){ return !!(window.SNOW_ON&&window.CAROLS&&window.CAROLS.length); }
+function crCalm(){ return st.place==='home'||st.place==='room'; }
 function crPrep(c){ if(c.bars) return c.bars; let at=0; const N=c.m.map(([n,d])=>{ const o=[n,at,d]; at+=d; return o; }), end=at, bars=[];
   for(let t=c.up?c.up-c.bar:0; t<end-1e-6; t+=c.bar){ const a=Math.max(0,t), z=Math.min(end,t+c.bar), ns=N.filter(([n,s,d])=>s>=a-1e-6&&s<z-1e-6);
     let best=CR_CH[0], bs=-1; CR_CH.forEach((ch,k)=>{ let v=-k*.01; ns.forEach(([n,s,d])=>{ if(n&&ch[2].includes(n%12)) v+=d*(ch[2][0]===n%12?1.2:1); }); if(z>=end-1e-6&&k===0) v+=9; if(v>bs){ bs=v; best=ch; } });
@@ -3822,7 +3823,7 @@ function crPrep(c){ if(c.bars) return c.bars; let at=0; const N=c.m.map(([n,d])=
   return c.bars=bars; }
 function crShake(t,v){ const c=mu.ctx; if(!pk.nz){ const b=c.createBuffer(1,c.sampleRate*.12,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(c.sampleRate*.02)); pk.nz=b; pk.hp=c.createBiquadFilter(); pk.hp.type='highpass'; pk.hp.frequency.value=6500; pk.hp.connect(pk.out); }
   const s=c.createBufferSource(), g=c.createGain(); s.buffer=pk.nz; g.gain.value=v; s.connect(g); g.connect(pk.hp); s.start(t); }
-function crNext(){ if(!pk.on) return; const calm=st.place==='home', L=CAROLS.filter(c=>(!calm||c.mood==='calm')&&c.k!==CR.last), c=L[Math.floor(Math.random()*L.length)]||CAROLS[0];
+function crNext(){ if(!pk.on) return; const calm=crCalm(), L=CAROLS.filter(c=>(!calm||c.mood==='calm')&&c.k!==CR.last), c=L[Math.floor(Math.random()*L.length)]||CAROLS[0];
   CR.s=c; CR.last=c.k; CR.i=0; crPrep(c); CR.at=Math.max(CR.at||0,mu.ctx.currentTime+.12); $('#park').title='🎄 지금 나오는 캐롤: '+c.n; crBar(); }
 function crBar(){ if(!pk.on||!CR.s) return; const c=CR.s, B=c.bars[CR.i], b=c.b, now=mu.ctx.currentTime; if(CR.at<now+.03) CR.at=now+.06; /* 박자 맞춤: 타이머가 늦어도 소리는 오디오 시계(CR.at) 기준으로 딱딱 이어 붙여요 */
   const t0=CR.at, [nm,root,pc]=B.ch, pick=!B.full&&CR.i===0;
@@ -3831,11 +3832,15 @@ function crBar(){ if(!pk.on||!CR.s) return; const c=CR.s, B=c.bars[CR.i], b=c.b,
   if(!pick) for(let k=1;k<Math.round(B.len);k++){ const p=pc[k%3], n=60+((p-0+12)%12); pkNote(n<62?n+12:n,t0+k*b,b*.9,.02,'triangle',1); }
   if(c.bells) for(let k=0;k<Math.round(B.len*2);k++) crShake(t0+k*b/2,k%2?.007:.013);
   CR.i++; CR.at=t0+B.len*b; const more=CR.i<c.bars.length; if(!more) CR.at+=2.2;
-  pk.tm.push(setTimeout(more?crBar:crNext, Math.max(0,(CR.at-mu.ctx.currentTime-.35)*1000))); }
+  pk.tm.push(setTimeout(more?crBar:crNext, Math.max(0,(CR.at-mu.ctx.currentTime-(document.hidden?1.6:.35))*1000) /* 탭이 가려지면 타이머가 1초까지 늦어져서 더 미리 예약해요 */)); }
 function parkOn(){ if(pk.on||mu.on) return; if(!pkInit()) return; mu.ctx.resume(); const t=mu.ctx.currentTime; pk.out.gain.cancelScheduledValues(t); pk.out.gain.setValueAtTime(pk.out.gain.value,t); pk.out.gain.linearRampToValueAtTime(.55,t+2.5);
   pk.on=true; if(crOn()) crNext(); else { pkBar(); pkBugs(); } $('#park').setAttribute('aria-pressed','true'); }
 function parkOff(){ if(!pk.on) return; pk.on=false; pk.tm.forEach(clearTimeout); pk.tm=[]; CR.at=0; const t=mu.ctx.currentTime; pk.out.gain.cancelScheduledValues(t); pk.out.gain.setValueAtTime(pk.out.gain.value,t); pk.out.gain.linearRampToValueAtTime(0,t+1); $('#park').setAttribute('aria-pressed','false'); }
-function parkAuto(){ const here=st.place==='yard'||(crOn()&&(st.place==='snow'||st.place==='home')); if(pk.want && here && !mu.on && !intro.on){ if(pk.on&&crOn()&&st.place==='home'&&CR.s&&CR.s.mood!=='calm'){ parkOff(); setTimeout(parkAuto,1100); return; } parkOn(); } else parkOff(); }
+/* 단어·한자를 읽어 주는 동안은 캐롤을 작게 */
+let dkTm=0;
+function pkDuck(u){ if(!pk.dk||!pk.on) return; const to=v=>pk.dk.gain.setTargetAtTime(v,mu.ctx.currentTime,.12), up=()=>{ clearTimeout(dkTm); dkTm=setTimeout(()=>{ if(!speechSynthesis.speaking) to(1); },300); };
+  to(.2); u.onend=u.onerror=up; clearTimeout(dkTm); dkTm=setTimeout(()=>to(1),8000); }
+function parkAuto(){ const here=st.place==='yard'||crOn(); if(pk.want && here && !mu.on && !intro.on){ if(pk.on&&crOn()&&crCalm()&&CR.s&&CR.s.mood!=='calm'){ parkOff(); setTimeout(parkAuto,1100); return; } parkOn(); } else parkOff(); }
 $('#park').onclick=()=>{ if(pk.on){ pk.want=false; parkOff(); } else { pk.want=true; if(mu.on){ musicOff(); $('#music').setAttribute('aria-pressed','false'); } parkOn(); } try{ localStorage.setItem('lib3d-park',pk.want?'on':'off'); }catch(e){} };
 /* ---------- 집중 음악 5곡 랜덤 (악보·연주기: world/w4-focus.js) ---------- */
 const mu={ctx:null,on:false,pl:null};
