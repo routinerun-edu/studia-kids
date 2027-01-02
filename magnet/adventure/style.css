@@ -88,3 +88,4 @@ button:focus-visible{outline:4px solid #ffd84d;outline-offset:3px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.card .tabs button{flex:1 1 120px;min-height:48px;font-size:17px}
 .rank{background:#eef3ff;border-radius:16px;padding:12px 14px;margin-top:10px}.rank p{font-size:16px;margin:4px 0 0}.rk{list-style:none;margin:6px 0 0;padding:0;font-size:17px}.rk li{display:flex;gap:10px;padding:5px 10px;border-radius:10px}.rk li span:nth-child(2){flex:1;overflow-wrap:anywhere}.rk .me{background:#ffe08a}.rk .gap{padding:0 10px}.rk .up{animation:rkup 2.4s ease-out}@keyframes rkup{0%,40%{background:#ffcf3b}}.rknew:empty{display:none}
 .card .res{flex-wrap:wrap}.card .res div{flex:1 1 92px}
+.film{width:min(960px,100%);padding:14px}.film video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#0b1237}.bar{flex-wrap:wrap}
