@@ -5,7 +5,7 @@
 .cover,.portrait{background-image:url(cover.webp);background-size:300% auto;background-position:var(--pos) 48%}.cover{aspect-ratio:1.13}.portrait{width:64px;height:64px;border-radius:50%;background-position:var(--pos) center;flex:none}.pilot{display:flex;align-items:center;gap:14px;font-size:15px;font-weight:bold;color:#43567c}.back{text-decoration:none;font-weight:800;border-radius:14px;padding:12px 18px}.rk{list-style:none;margin:0;padding:0}.rk li{display:flex;gap:10px;padding:5px 10px;border-radius:10px}.rk li span:nth-child(2){flex:1;overflow-wrap:anywhere}.rk .me{background:#dfeaff;font-weight:700}.rk .gap{color:#536883;padding:0 10px}.rk .up{background:#ffefb0}.rknew,.rklive,#rank p{margin:6px 0 0;font-size:14px;color:#2854b1}.rknew:empty{display:none}#rank b{font-size:17px}@media(prefers-reduced-motion:reduce){.spin{animation:none}}@media print{.back{display:none}}
 </style>
 <header><button class=brand onclick="home()" id=logo></button><a class="light back" href="../#game">1단원 미니게임</a></header><main id=app></main>
-<script src="../site.js?v=4"></script>
+<script src="../site.js?v=5"></script>
 <script>
 /* 학생 아이디는 1단원 화면(../index.html)에서 들어온 것을 함께 써요. 최고 기록과 아직 못 보낸 점수는 아이디마다 따로 둬요. */
 const KEYS=['cnorth','cfield','csail'],read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||{}}catch{return {}}},ME=read('magnetlab-4-1-now').id||'',SLOT='compass-4-1:'+ME,DB=Object.assign({best:[0,0,0],h:[[],[],[]],q:[]},read(SLOT))
