@@ -1,6 +1,6 @@
 {
   "name": "스터디아 히어로즈",
-  "short_name": "히어로즈",
+  "short_name": "스터디아",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,8 +9,8 @@
   "theme_color": "#46B1D8",
   "lang": "ko",
   "icons": [
-    {"src": "icons/icon-192.png?2", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png?2", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-maskable-512.png?2", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icons/icon-192.png?3", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png?3", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png?3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
