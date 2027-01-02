@@ -14,5 +14,20 @@ window.MAG={
   async unlock(buf,key){ const k=await crypto.subtle.importKey('raw',Uint8Array.from(key.match(/../g),h=>parseInt(h,16)),'AES-GCM',false,['decrypt']); return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12)); },
   /* 학생용 시험지: 앞 4바이트 그림 길이 + 첫 장 그림 + PDF */
   splitTest(buf){ const n=new DataView(buf).getUint32(0); return {jpg:new Blob([buf.slice(4,4+n)],{type:'image/jpeg'}),pdf:new Blob([buf.slice(4+n)],{type:'application/pdf'})}; },
+  /* 미니게임의 '우리 반 순위': 화면에 떠 있는 동안 5초마다 다시 물어 친구들 점수가 저절로 바뀌어요.
+     10분 넘게 켜 두거나 인터넷이 끊기면 30초까지 천천히 묻고, 다른 창을 보는 동안이나 게임 중에는 묻지 않아요. first: 내 점수를 다 보낼 때까지 기다리는 일 */
+  async board(el,game,who,first){ const id=who(), on=()=>el.getClientRects().length>0&&who()===id, nap=t=>new Promise(r=>setTimeout(r,t)), t0=Date.now(); let old=null, seen='', bad=0;
+    el.innerHTML='<p>순위를 불러오고 있어요</p>'; await first();
+    while(on()){ if(document.hidden){ await nap(1000); continue; }
+      let j=null; try{ j=await Promise.race([this.call({action:'rank',id,game}),nap(15000)]); }catch(e){}
+      if(!on()) return;
+      if(j&&j.ok){ bad=0; const all=j.me&&!j.top.some(x=>x.id===id)?[...j.top,j.me]:j.top, key=JSON.stringify(all);
+        if(key!==seen){ seen=key; const up=x=>old&&(!old[x.id]||x.score>old[x.id].score), li=x=>`<li class="${x.id===id?'me':''}${up(x)?' up':''}"><span>${x.at}등</span><span>${x.id}${x.id===id?' (나)':''}</span><span>${x.score}점</span></li>`, n=all.find(x=>x.id!==id&&up(x));
+          el.innerHTML=(all.length?`<ol class="rk">${j.top.map(li).join('')}${all.length>j.top.length?'<li class="gap">⋮</li>'+li(j.me):''}</ol>`:'<p>아직 점수가 없어요. 첫 번째로 도전해 봐요!</p>')+`<p class="rknew" aria-live="polite"></p><p class="rklive"></p>`;
+          if(n) el.querySelector('.rknew').textContent=`방금 ${n.id} 친구가 ${n.score}점으로 ${n.at}등이 됐어요!`;
+          old={}; all.forEach(x=>old[x.id]=x); }
+      }else{ bad++; if(!seen) el.innerHTML='<p>인터넷이 연결되면 순위가 보여요.</p>'; }
+      const l=el.querySelector('.rklive'); if(l){ l.classList.toggle('off',!!bad); l.textContent=bad?'연결을 다시 찾고 있어요. 조금 전 순위예요.':'실시간 순위예요. 저마다 가장 높은 점수가 남아요.'; }
+      await nap(bad?Math.min(30000,5000*2**bad):Date.now()-t0<6e5?5000:30000); } },
   async call(o){ const r=await fetch(this.API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}); return r.json(); }
 };
